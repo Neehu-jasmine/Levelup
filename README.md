@@ -192,6 +192,30 @@ the time between. Leave after four minutes and your mentor will bring it up.
 
 If you stop early because something hurts, there is no joke. The day becomes a rest day.
 
+### 👟 Steps
+
+![Today's steps, the mentor's opinion, the last week, a live walk, the goal and the link to a phone](docs/steps.webp)
+
+Pick a daily goal and your mentor bets on the sofa. Steps come from three places:
+
+1. **The LEVELUP Steps app for Android** (in [`android/`](android)) reads Health Connect, where your
+   phone already keeps its count, and sends the last seven days. Websites cannot read Health Connect
+   themselves. Get a code on the Steps screen and open the app with it.
+2. **The walk counter** in the browser counts live with the phone's motion sensor, on Android and iPhone.
+3. **Typing a number in.** It shows in your history but earns nothing.
+
+- **Rewards:** 20 XP for a day's goal, 15 for a walking mission, 60 for the week's walk, a badge for
+  seven goals, and damage to the boss. Each pays once.
+- **Fair play:** the biggest source counts, never the sum. Steps typed into a health app earn nothing,
+  a lower goal starts tomorrow, and numbers nobody could walk are refused. No sensor can prove who
+  carried the phone, so the prizes stay small.
+- **Rest:** on a rest day the goal is paused, the streak is safe and nobody jokes.
+- **Privacy:** the app asks only for steps. Its key can send steps and nothing else, and you can unlink
+  it or delete every number at any time.
+
+Distance and calories are estimates from an average step. Apple Health needs an app from the App Store,
+which LEVELUP does not have.
+
 ### 👹 The weekly boss
 
 ![The Sofa Oni, its health, the hits, and the level-up screen](docs/boss.webp)
@@ -203,7 +227,9 @@ Dragon, one for each universe. Only real training hurts it, and your mentor comm
 |---|---|
 | Mission or gym workout finished | 100 |
 | Mission partly done | 40 |
+| Step goal reached | 40 |
 | Gym visit, or a new personal record | 30 |
+| Walking mission done | 20 |
 
 Its health is 100 for each day you planned, up to five, so keeping your plan always wins. One day can
 take 200 at most. A rest day for pain or illness makes it weaker. Winning pays 100 XP once, and if it
@@ -258,7 +284,7 @@ along.
 
 - **Five ranks per universe**, such as Academy Student to Kage-Level. Higher ranks need XP and steady
   weeks, so one heroic weekend is not enough. From the second rank, an aura grows behind your avatar.
-- **Trophy Room.** Fifteen badges in each universe, each with its own artwork, story and rarity, from your
+- **Trophy Room.** Sixteen badges in each universe, each with its own artwork, story and rarity, from your
   first mission to the highest rank.
 - **Challenges.** Two each week and two each month. Targets come from the training days you chose, and
   days of rest for pain or illness lower them. If one runs out, you lose nothing.
@@ -380,6 +406,10 @@ Checked against the code on 25 December 2026.
 | Workout log | ✅ Implemented | Sets, weights, rest timer, records, strength and muscle charts |
 | Gym roasts | ✅ Implemented | About skipped days and unfinished sets, from your real log. Never about pain |
 | Gym check-in and check-out | ✅ Implemented | Live photos, server time, optional location. Tested with a simulated camera, not yet on a real phone |
+| Steps | ✅ Implemented | Goals, streaks, history, weekly walk and mentor roasts |
+| Walk counter in the browser | ✅ Implemented | Tested with simulated movement, not yet on a real walk |
+| Android app for Health Connect | ✅ Implemented | Tested on an emulated Android 14 phone, not yet on a real one |
+| Apple Health | ❌ Not built | Needs an App Store app |
 | Weekly boss | ✅ Implemented | One per universe, hurt only by real training, with spoken commentary |
 | Levels | ✅ Implemented | A number beside your rank, with a level-up screen |
 | Leaderboard | ✅ Implemented | Weekly, by universe, only for players who join, under an invented name |
@@ -391,7 +421,7 @@ Checked against the code on 25 December 2026.
 | Excuse-proof workouts | ✅ Implemented | Checked with 45 sentences in 7 languages |
 | Roast cards | ✅ Implemented | Saving tested in Chromium. The phone share sheet is not tested yet |
 | Avatar gear | ✅ Implemented | Five pieces, earned with XP |
-| Trophy Room | ✅ Implemented | Fifteen badges per universe |
+| Trophy Room | ✅ Implemented | Sixteen badges per universe |
 | Weekly and monthly challenges | ✅ Implemented | Two of each at a time |
 | Comeback missions | ✅ Implemented | After four days away |
 | Statistics | ✅ Implemented | |
@@ -455,6 +485,7 @@ backend/
     challenges.py      weekly and monthly challenges
     comeback.py        short missions after time away
     visits.py          gym check-in and check-out
+    steps.py           steps, walks and the link to the Android app
     bosses.py          the weekly boss and the leaderboard
     awards.py          badges and the Trophy Room
     progression.py     XP and rank rules
@@ -471,6 +502,7 @@ frontend/
   figure/              the four training characters and their 30 exercise movements
   worlds/              mission card for each universe
   lib/                 API client, voice, workout clock
+android/               the LEVELUP Steps app, built and tested by GitHub Actions
 art/                   the voxel worlds, training grounds and badges, modelled in Python and rendered with Blender.
                        heads.py cuts the training characters' heads out of their sheet
 docker-compose.yml     local PostgreSQL

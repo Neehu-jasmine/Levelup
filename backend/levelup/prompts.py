@@ -478,7 +478,7 @@ GYM_MOODS = {
     ],
     "steps_low": [
         "The day is half gone and most of the steps are missing. Roast the sitting without mercy: "
-        "the chair that knows them too well, the shoes that think they were adopted by mistake, "
+        "the chair that is begging for a day off, the shoes that have forgotten what a road is, "
         "the phone that travels further than they do.",
         "End by daring them to go for a walk now. Name no other exercise.",
     ],
