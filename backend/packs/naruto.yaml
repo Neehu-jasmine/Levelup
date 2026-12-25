@@ -59,6 +59,25 @@ badges:
   rank_5:
     name: "Hokage Achievement Emblem"
     story: "The village lights a lantern for this one. Goro lights it himself and denies it."
+  gym_first:
+    name: "The Open Gate"
+    story: "You walked through a real gym door. Goro checked twice."
+  workouts_10:
+    name: "Ten Ropes Knot"
+    story: "One knot for each workout. The rope is getting hard to argue with."
+  five_days:
+    name: "Five Torches Token"
+    story: "Five planned days in a row, and not one torch went out."
+  record:
+    name: "Unbroken Log Splinter"
+    story: "From the training log that lost. You lifted more than you ever had."
+  boss:
+    name: "Oni Mask Trophy"
+    story: "The Sofa Oni left in a hurry and forgot its face."
+# The weekly boss. Its picture is drawn by art/bosses.py.
+boss:
+  name: "The Sofa Oni"
+  story: "An ogre that has been sitting for so long that the sofa grew onto its back."
 challenges:
   week_days: "The Weekly Patrol"
   week_minutes: "Chakra Reserve"

@@ -58,6 +58,25 @@ badges:
   rank_5:
     name: "Hogwarts Champion Trophy"
     story: "It took years to polish and it was always going to be yours."
+  gym_first:
+    name: "Door Knocker Charm"
+    story: "The door asked who was there. For once, it was you."
+  workouts_10:
+    name: "Tenth Lesson Ribbon"
+    story: "Ten lessons attended. Quill has had to sit down."
+  five_days:
+    name: "Five Candle Stand"
+    story: "Five planned days, five candles, and none of them blown out."
+  record:
+    name: "Heavier Than Expected"
+    story: "Quill wrote down the old number in ink. She is annoyed about the ink."
+  boss:
+    name: "Dragon’s Nightcap"
+    story: "The Duvet Dragon wants it back. It is not getting it back."
+# The weekly boss. Its picture is drawn by art/bosses.py.
+boss:
+  name: "The Duvet Dragon"
+  story: "It is warm, it is heavy, and it has never let anybody get up."
 challenges:
   week_days: "House Championship"
   week_minutes: "Filling the Hourglass"

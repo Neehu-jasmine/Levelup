@@ -5,6 +5,7 @@ from psycopg import Connection
 BASE_XP = 40
 XP_PER_MINUTE = 2
 DAYS_IN_A_STEADY_WEEK = 3
+LEVEL_XP = 50
 
 # (XP, steady weeks) needed for each of a universe's five ranks. Weeks stop anyone rushing.
 RANKS = [(0, 0), (300, 0), (1200, 3), (3500, 8), (8000, 16)]
@@ -24,6 +25,18 @@ def gear(xp: int) -> list[dict]:
     return [
         {"key": key, "name": name, "xp": need, "earned": xp >= need} for key, name, need in GEAR
     ]
+
+
+def level(xp: int) -> dict:
+    """A number beside the rank that grows more often. Each level takes 50 XP more than the last."""
+    n = 1
+    while xp >= LEVEL_XP * (n + 1) * n // 2:
+        n += 1
+    return {
+        "level": n,
+        "level_from": LEVEL_XP * n * (n - 1) // 2,
+        "level_to": LEVEL_XP * (n + 1) * n // 2,
+    }
 
 
 def mission_xp(active_seconds: int, planned_seconds: int) -> int:
@@ -63,4 +76,9 @@ def current(connection: Connection, player, names: list[str]) -> dict:
         # Someone who planned two days a week is steady when they train on both.
         {"id": player.id, "days": min(DAYS_IN_A_STEADY_WEEK, len(player.training_days))},
     ).fetchone()
-    return row | {"gear": gear(row["xp"])} | rank(row["xp"], row["steady_weeks"], names)
+    return (
+        row
+        | level(row["xp"])
+        | {"gear": gear(row["xp"])}
+        | rank(row["xp"], row["steady_weeks"], names)
+    )

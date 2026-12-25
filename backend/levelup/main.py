@@ -29,6 +29,7 @@ from pydantic import BaseModel, Field, ValidationError
 from levelup import (
     accounts,
     awards,
+    bosses,
     coach,
     comeback,
     dreams,
@@ -206,6 +207,7 @@ def dashboard(player: PlayerDep, connection: ConnectionDep) -> dict:
         "gym": training.brief(connection, player),
         "visit": visits.brief(connection, player, players.now()),
         "comeback": returning and {**returning, "title": pack.comeback.title},
+        "boss": bosses.overview(connection, player, player.joined(), today, pack.boss),
         "challenges": players.current_challenges(connection, player),
         "badges": awards.trophy_room(connection, player.id, pack),
         "ranks": pack.ranks,
@@ -254,6 +256,7 @@ def review_journey(player: PlayerDep, connection: ConnectionDep) -> dict:
 def rest_today(player: PlayerDep, connection: ConnectionDep) -> dict:
     """For somebody who says that something hurts. Nobody may joke or score until tomorrow."""
     players.rest_today(connection, player)
+    players.settle(connection, player)
     return dashboard(player, connection)
 
 
@@ -814,6 +817,36 @@ def gym_verdict(connection: Connection, player: Player) -> training.Verdict:
     if mood is None:
         raise HTTPException(409, NO_PLAN)
     return training.Verdict(mood, seen)
+
+
+@app.post("/api/v1/companion/boss", dependencies=[Depends(spend_turn)])
+def companion_boss(player: PlayerDep, companion: CompanionDep) -> StreamingResponse:
+    """The mentor comments on this week's fight."""
+    with get_pool().connection() as connection:
+        if training.resting(connection, player):
+            raise HTTPException(409, training.RESTING)
+        student = players.as_student(connection, player)
+        boss = pack_of(player).boss
+        verdict = bosses.opinion(connection, player, player.joined(), player.today(), boss)
+    return stream(gym_talk(companion, player, student, training.Verdict(*verdict)))
+
+
+@app.get("/api/v1/board")
+def leaderboard(player: PlayerDep, connection: ConnectionDep) -> dict:
+    return bosses.board(connection, player, player.today())
+
+
+@app.put("/api/v1/board")
+def join_leaderboard(player: PlayerDep, connection: ConnectionDep) -> dict:
+    bosses.join(connection, player.id)
+    bosses.record(connection, player, player.joined(), player.today())
+    return bosses.board(connection, player, player.today())
+
+
+@app.delete("/api/v1/board")
+def leave_leaderboard(player: PlayerDep, connection: ConnectionDep) -> dict:
+    bosses.leave(connection, player.id)
+    return bosses.board(connection, player, player.today())
 
 
 @app.get("/api/v1/companion/audio/{audio_id}")

@@ -64,6 +64,7 @@ def from_the_server() -> list[str]:
         *exercises,
         *briefings,
         *badges,
+        *(pack.boss.story for pack in packs),
         *(condition for _, condition in awards.BADGES.values()),
         *(mission.title for day in journey.DAYS for mission in day.missions),
         *(name for _, name, _ in GEAR),

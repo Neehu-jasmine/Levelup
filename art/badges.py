@@ -23,6 +23,12 @@ PICTURES = {
         "rank_3": "....r.... ....rr... ..r.rr... ..rrror.. .rrooorr. .rroyorr. .royyyor. ..oyyyo.. ...yyy...",
         "rank_4": "s.......s ss.....ss .ss...ss. ..ss.ss.. ...sss... ..ss.ss.. .oo...oo. noo...oon n.......n",
         "rank_5": "....k.... ..kkkkk.. .rrrrrrr. rroyyyorr royywyyor rroyyyorr .rrrrrrr. ..kkkkk.. ...y.y...",
+        "gym_first": "rrrrrrrrr rkkkkkkkr rkyyyyykr rkyyyyykr rkyywyykr rkyyyyykr rkyyyyykr rkyyyyykr rkyyyyykr",
+        "workouts_10": "......... ......... ss.....ss ssn...nss ssnnnnnss ssn...nss ss.....ss ......... .........",
+        "five_days": "y...y...y ry.ryr.yr .r..r..r. ......... ..y...y.. ..ry.yr.. ...r.r... .nnnnnnn. nnnnnnnnn",
+        "record": "....y.... ...yyy... ..yyyyy.. ....y.... ....y.... .rr.y.... .rr.y.bb. .rr.y.bb. nnnnnnnnn",
+        "steps": ".nn...... .nnn..... .n.n...ww .nnn..www nnnnn.w.w yyyyy.www .....wwww .....yyyy .........",
+        "boss": "w.......w ww.....ww .wrrrrrw. .rrrrrrr. rykrrrkyr rrrrrrrrr .rwkkkwr. .rwkkkwr. ..rrrrr..",
     },
     "avengers": {
         "first": "..s.s.s.. .bbbbbbb. sbkkkkkbs .bkccckb. sbkcccks. .bkcccksb sbkkkkkb. .bbbbbbbs ..s.s.s..",
@@ -35,6 +41,12 @@ PICTURES = {
         "rank_3": "s.......s ss.....ss sss...sss ssss.ssss .ssscsss. ..ssssss. ...sss... ....s.... .........",
         "rank_4": "..bbbbb.. .bbggbbb. bggggbbbb bgggbbggb bbggbbggg bbbgbbggg bbbbbbbgb .bbgbbbb. ..bbbbb..",
         "rank_5": "....y.... ....y.... .y..w..y. ..yywyy.. yywwwwwyy ..yywyy.. .y..w..y. ....y.... ....y....",
+        "gym_first": "sssssssss skkkkkkks skcccccks skcccccks skcwwwcks skcccccks skcccccks skcccccks sssssssss",
+        "workouts_10": "......... bb.....bb bbs...sbb bbs...sbb bbscccsbb bbs...sbb bbs...sbb bb.....bb .........",
+        "five_days": "......... cc....... cc.cc.... cc.cc.cc. ......... yy.yy.... yy.yy.... ......... bbbbbbbbb",
+        "record": "........y .......yy ......y.y ..y..y... .y.yy.... y...y.... ......... sssssssss bbbbbbbbb",
+        "steps": "......... sss...... ssss..... bsssss... bbbssssss bbbbbbbbs ccccccccc ......... c.cc.ccc.",
+        "boss": ".yy...yy. yyyybyyyy ..bbbbb.. .bkkkkkb. bkrrkrrkb bkkkkkkkb bkkyyykkb .bkkkkkb. ..bbbbb..",
     },
     "harry_potter": {
         "first": "....y.... ...yyy... ...yoy... ....o.... ...www... ...www... ...www... ...www... .yyyyyyy.",
@@ -47,11 +59,18 @@ PICTURES = {
         "rank_3": "........n .......nn ......nn. .....nn.. ...rnn... ..oorn... .oooo.... oooo..... oo.......",
         "rank_4": ".n.....n. .nnnnnnn. .nyynyyn. .nkynykn. .nnnonnn. nnwwwwwnn nnwnwnwnn .nwwwwwn. ..oo.oo..",
         "rank_5": "yyyyyyyyy y.ywyyy.y y.ywyyy.y .yywyyyy. ..yyyyy.. ...yyy... ....y.... ...yyy... ..nnnnn..",
+        "gym_first": "...sss... ..sssss.. .ssnnnss. .snnnnns. .snnnnns. .snnnyns. .snnnnns. .snnnnns. sssssssss",
+        "workouts_10": "......... ..kk.kk.. .kkkkkkk. kkykkkykk kkykkkykk .kkkkkkk. ..kk.kk.. ....y.... ...yyy...",
+        "five_days": "y.y.y.y.y o.o.o.o.o w.w.w.w.w w.w.w.w.w w.w.w.w.w w.w.w.w.w yyyyyyyyy ....y.... ...yyy...",
+        "record": "....y.... ..yyyyy.. .yy.r.yy. .y.rrr.y. yy.rrr.yy .y.rrr.y. .yy.r.yy. ..yyyyy.. ....y....",
+        "steps": "nn....... nnn...... nnn...... nnn...... nnnn..... nnnnnnn.. nnnnnnnnn yyyyyyyyy kk.....kk",
+        "boss": "...mmm..w ..mmmmmw. .mmmmmm.. .wwwwww.. pppppppp. pykppykp. pppppppp. .pwwwwp.. ..pppp...",
     },
 }
 RARITY = {
     "first": "common", "dare": "uncommon", "journey": "uncommon", "comeback": "uncommon", "week": "rare", "month": "epic",
     "rank_2": "uncommon", "rank_3": "rare", "rank_4": "epic", "rank_5": "legendary",
+    "gym_first": "common", "workouts_10": "rare", "five_days": "rare", "record": "uncommon", "steps": "uncommon", "boss": "epic",
 }  # fmt: skip
 RIMS = {"common": "#b8703c", "uncommon": "#b9c6dd", "rare": "#ffb01f", "epic": "#a566ff", "legendary": "#ffb70f"}
 PLATES = {"naruto": "#6e2b4a", "avengers": "#1d5088", "harry_potter": "#443587"}

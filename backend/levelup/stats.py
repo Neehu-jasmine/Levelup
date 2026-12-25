@@ -63,6 +63,16 @@ def overview(connection: Connection, player, joined: date, today: date) -> dict:
     }
 
 
+def best_streak(connection: Connection, player, joined: date, today: date) -> int:
+    trained = connection.execute(
+        "select distinct for_date as day from training where player_id = %s and earned_point",
+        [player.id],
+    )
+    rested = connection.execute("select day from rest_days where player_id = %s", [player.id])
+    days = {row["day"] for row in trained}, {row["day"] for row in rested}
+    return streaks(*days, player.training_days, joined, today)[1]
+
+
 def minutes(rows: list[dict]) -> int:
     return round(sum(row["active_seconds"] for row in rows) / 60)
 

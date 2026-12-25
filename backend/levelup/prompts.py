@@ -466,6 +466,22 @@ GYM_MOODS = {
         "what they did in there. Never call them a liar.",
         "End by telling them to log their sets next time, so that you run out of complaints.",
     ],
+    "boss_untouched": [
+        "Speak as the commentator of a fight that has not started. The enemy is comfortable: it "
+        "is bored, it has ordered snacks, it asked you whether anybody is coming. Roast the "
+        "player for being the enemy's favourite person.",
+        "End by daring them to land the first hit today, which means training.",
+    ],
+    "boss_hurt": [
+        "Speak as the commentator of a fight that is going on. Give one grudging word of credit "
+        "for the damage. Then roast them for letting the enemy catch its breath.",
+        "End by daring them to finish it before the week ends.",
+    ],
+    "boss_beaten": [
+        "They beat the enemy. You had bet on the enemy, out loud. Admit it, pay up, and describe "
+        "the enemy's embarrassing exit in one line.",
+        "End by warning them that it comes back on Monday.",
+    ],
 }
 
 
@@ -493,7 +509,7 @@ def gym_prompt(pack: Pack, student: Student, mood: str, facts: str) -> str:
         + mentor.character,
         f"Your world: {mentor.setting}. Use at most one detail from it.",
     ]
-    if mood in ("short", "skipped", "ready", "inside", "fled", "stayed"):
+    if mood in ("short", "skipped", "ready", "inside", "fled", "stayed") or mood.startswith("boss"):
         lines += [
             f"Your humour: {mentor.humour}",
             ROAST_LEVELS[student.roast_level],
