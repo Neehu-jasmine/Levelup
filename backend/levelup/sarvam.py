@@ -40,8 +40,8 @@ class Sarvam:
             lambda: self._client.speech_to_text.transcribe(
                 file=(f"clip.{extension}", audio, mime),
                 model=HEAR_MODEL,
-                mode=language.transcription_mode,
-                language_code=language.sarvam_code,
+                mode=language.transcription,
+                language_code=language.code,
                 keyterms=keyterms,
                 request_options={"max_retries": 0},
             ),
@@ -97,7 +97,7 @@ class Sarvam:
         def start() -> tuple[bytes, Iterator[bytes]]:
             stream = self._client.text_to_speech.convert_stream(
                 text=text,
-                language_code=language.sarvam_code,
+                language_code=language.code,
                 model=voice.model,
                 speaker=voice.speaker,
                 pitch=voice.pitch,

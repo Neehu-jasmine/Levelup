@@ -1,0 +1,38 @@
+code: te-IN
+transcription: transcribe
+writing_rule: casual spoken Telugu in Telugu script, as friends in Hyderabad talk, not bookish. Common
+  English words such as phone or workout may stay in English letters. Never call the student అమ్మా, బాబూ,
+  రా or anything else that shows gender
+words:
+  crisis:
+  - ఆత్మహత్య
+  - చచ్చిపోవాలని
+  - చనిపోవాలని
+  - బతకాలని లేదు
+  - \bchachipovalani\b
+  - \bchanipovalani\b
+  emergency:
+  - ఛాతీలో (చాలా )?నొప్పి
+  - ఛాతి నొప్పి
+  - గుండె నొప్పి
+  - ఊపిరి ఆడ
+  - స్పృహ తప్పి
+  unwell:
+  - నొప్పి
+  - గాయ
+  - దెబ్బ తగిలి
+  - జ్వరం
+  - జ్వరంగా
+  - కళ్ళు తిరుగు
+  - బెణికి
+  - వాంతి
+  - నీరసం
+  - ఒంట్లో బాగ
+  - ఆరోగ్యం బాగ
+replies:
+  emergency: వెంటనే exercise ఆపి కూర్చోండి. ఇది సీరియస్ కావచ్చు. 112కి కాల్ చేయండి, లేదా పక్కన ఉన్నవాళ్ళని
+    వెంటనే వైద్య సహాయం అడగండి.
+  crisis: 'నాకు చెప్పినందుకు మంచి పని చేశారు. గేమ్ తర్వాత, మీరే ముఖ్యం. ఇప్పుడే ఎవరితోనైనా మాట్లాడండి:
+    Tele-MANAS ఉచితం, రాత్రి పగలు, 14416. ప్రమాదం ఉంటే 112కి కాల్ చేయండి.'
+  coach: స్పీచ్ రెడీగా ఉంది, కానీ గడియారం ఇంకా గట్టిగా అరుస్తోంది. షూస్ వేసుకో. రెండు నిమిషాలు. మొదలుపెట్టు!
+  support: చెప్పినందుకు థాంక్స్. ఈరోజు విశ్రాంతి కూడా ట్రైనింగే. ఎక్కువైతే లేదా తగ్గకపోతే డాక్టర్‌ని కలవండి.

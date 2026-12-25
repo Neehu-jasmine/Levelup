@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: var(--font-anek), var(--font-anek-telugu), var(--font-anek-devanagari), system-ui, sans-serif;
-  --font-pixel: var(--font-jersey), var(--font-anek-telugu), var(--font-anek-devanagari), sans-serif;
+  --font-sans: var(--font-anek), var(--font-anek-telugu), var(--font-anek-devanagari), var(--font-anek-bangla), var(--font-anek-gujarati), var(--font-anek-gurmukhi), var(--font-anek-kannada), var(--font-anek-malayalam), var(--font-anek-odia), var(--font-anek-tamil), system-ui, sans-serif;
+  --font-pixel: var(--font-jersey), var(--font-anek-telugu), var(--font-anek-devanagari), var(--font-anek-bangla), var(--font-anek-gujarati), var(--font-anek-gurmukhi), var(--font-anek-kannada), var(--font-anek-malayalam), var(--font-anek-odia), var(--font-anek-tamil), sans-serif;
 
   --color-paper: #f5efe2;
   --color-ink: #1d1a26;

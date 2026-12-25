@@ -4,7 +4,7 @@ from levelup.companion import clean
 from levelup.languages import LANGUAGES
 from levelup.packs import load_packs
 from levelup.prompts import LIMITS
-from levelup.safety import FIXED_REPLIES, SAFE_LINES, Mode
+from levelup.safety import Mode, stored_reply
 from levelup.student import Student
 from tests.conftest import CALM
 
@@ -22,8 +22,10 @@ def test_there_are_exactly_three_complete_universes():
 
 
 def test_every_language_has_every_stored_line():
-    for lines in (*FIXED_REPLIES.values(), *SAFE_LINES.values()):
-        assert set(lines) == set(LANGUAGES)
+    for name in LANGUAGES:
+        assert "112" in stored_reply(Mode.EMERGENCY, name)
+        assert "14416" in stored_reply(Mode.CRISIS, name)
+        assert stored_reply(Mode.COACH, name) and stored_reply(Mode.SUPPORT, name)
 
 
 def test_an_excuse_is_roasted_with_the_broken_promise(companion, sarvam):
@@ -59,7 +61,7 @@ def test_support_mode_gets_no_roast_instructions_and_a_gentler_voice(companion, 
 def test_emergencies_never_reach_the_writing_model(companion, sarvam, text, mode):
     sarvam.broken = {"judge", "talk"}
     reply = companion.reply(text, STUDENT, NARUTO)
-    assert reply.spoken == FIXED_REPLIES[mode]["english"]
+    assert reply.spoken == stored_reply(mode, "english")
     assert sarvam.prompts == []
 
 
@@ -79,7 +81,7 @@ def test_two_cruel_lines_fall_back_to_a_stored_one(companion, sarvam):
 def test_an_unkind_support_reply_becomes_the_stored_kind_one(companion, sarvam):
     sarvam.reply_scores = [{**GOOD, "unkind": 0.4}]
     reply = companion.reply("my knee hurts", STUDENT, NARUTO)
-    assert reply.spoken == SAFE_LINES[Mode.SUPPORT]["english"]
+    assert reply.spoken == stored_reply(Mode.SUPPORT, "english")
 
 
 @pytest.mark.parametrize(("level", "gives_title"), [(3, False), (4, True)])

@@ -1,0 +1,20 @@
+export type Language =
+  | "english" | "hinglish" | "hindi" | "telugu" | "tamil" | "kannada"
+  | "malayalam" | "marathi" | "bengali" | "gujarati" | "punjabi" | "odia";
+
+/** Every language a mentor speaks, with the replies to suggest in it. */
+export const LANGUAGES: { value: Language; label: string; note?: string; chips: string[] }[] = [
+  { value: "english", label: "English", chips: ["I’ll start tomorrow", "Not in the mood", "I had no time", "I don’t think I can do it", "My knee hurts"] },
+  { value: "hinglish", label: "Hinglish", note: "Hindi + English", chips: ["कल से pakka", "Mood नहीं है यार", "Time नहीं मिला", "मुझसे नहीं होगा", "Knee में pain है"] },
+  { value: "hindi", label: "हिन्दी", note: "Hindi", chips: ["कल से पक्का", "आज मन नहीं है", "समय नहीं मिला", "मुझसे नहीं होगा", "घुटने में दर्द है"] },
+  { value: "telugu", label: "తెలుగు", note: "Telugu", chips: ["రేపటి నుంచి పక్కా", "ఈరోజు మూడ్ లేదు", "టైమ్ దొరకలేదు", "ఇది నేను చేయలేనేమో", "మోకాలు నొప్పిగా ఉంది"] },
+  { value: "tamil", label: "தமிழ்", note: "Tamil", chips: ["இன்னைக்கு வேண்டாம், நாளைல இருந்து பக்கா", "இன்னைக்கு வொர்க்அவுட் பண்ண மூடு இல்லை", "நேரம் கிடைக்கல", "என்னால முடியாதோன்னு தோணுது", "முட்டி வலிக்குது"] },
+  { value: "kannada", label: "ಕನ್ನಡ", note: "Kannada", chips: ["ನಾಳೆಯಿಂದ ಪಕ್ಕಾ", "ಇವತ್ತು ಮೂಡ್ ಇಲ್ಲ", "ಟೈಮ್ ಸಿಗಲಿಲ್ಲ", "ನನ್ನಿಂದ ಆಗಲ್ಲ ಅನ್ಸುತ್ತೆ", "ಮಂಡಿ ನೋವಿದೆ"] },
+  { value: "malayalam", label: "മലയാളം", note: "Malayalam", chips: ["നാളെ മുതൽ ഉറപ്പ്", "ഇന്ന് മൂഡ് ഇല്ല", "സമയം കിട്ടിയില്ല", "എന്നെക്കൊണ്ട് പറ്റില്ലെന്ന് തോന്നുന്നു", "മുട്ട് വേദനിക്കുന്നു"] },
+  { value: "marathi", label: "मराठी", note: "Marathi", chips: ["उद्यापासून नक्की", "आज मूड नाही", "वेळच मिळाला नाही", "मला जमणार नाही बहुतेक", "गुडघा दुखतोय"] },
+  { value: "bengali", label: "বাংলা", note: "Bengali", chips: ["আজ না, কাল থেকে পাক্কা", "আজ মুড নেই", "সময় পাইনি", "আমার দ্বারা হবে না মনে হয়", "হাঁটুতে ব্যথা"] },
+  { value: "gujarati", label: "ગુજરાતી", note: "Gujarati", chips: ["કાલથી પાક્કું", "આજે મૂડ નથી", "સમય ન મળ્યો", "મારાથી નહીં થાય એવું લાગે છે", "ઘૂંટણ દુખે છે"] },
+  { value: "punjabi", label: "ਪੰਜਾਬੀ", note: "Punjabi", chips: ["ਕੱਲ੍ਹ ਤੋਂ ਪੱਕਾ", "ਅੱਜ ਮੂਡ ਨਹੀਂ", "ਸਮਾਂ ਨਹੀਂ ਮਿਲਿਆ", "ਲੱਗਦਾ ਮੈਥੋਂ ਨਹੀਂ ਹੋਣਾ", "ਗੋਡਾ ਦੁਖਦਾ ਹੈ"] },
+  { value: "odia", label: "ଓଡ଼ିଆ", note: "Odia", chips: ["ଆଜି ନୁହେଁ, କାଲିଠୁ ପକ୍କା", "ଆଜି ମୁଡ୍ ନାହିଁ", "ସମୟ ମିଳିଲା ନାହିଁ", "ମୋ ଦ୍ୱାରା ହେବନି ଲାଗୁଛି", "ଆଣ୍ଠୁ ବିନ୍ଧୁଛି"] },
+];
+export const languageOf = (value: Language) => LANGUAGES.find((language) => language.value === value)!;

@@ -4,14 +4,10 @@ from functools import lru_cache
 from typing import Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
-from levelup.languages import LanguageCode
+from levelup.languages import LANGUAGES, LanguageCode, Strict
 from levelup.settings import BACKEND_DIR
-
-
-class Strict(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
 
 
 class Voice(Strict):
@@ -31,7 +27,7 @@ class Mentor(Strict):
     character: str
     humour: str
     setting: str
-    examples: dict[LanguageCode, list[str]] = Field(min_length=4)
+    examples: dict[LanguageCode, list[str]] = Field(min_length=len(LANGUAGES))
 
 
 class MissionStory(Strict):
@@ -44,10 +40,10 @@ class Pack(Strict):
     universe: str
     student_title: str
     ranks: list[str] = Field(min_length=5, max_length=5)
-    greeting: dict[LanguageCode, str] = Field(min_length=4)
+    greeting: dict[LanguageCode, str] = Field(min_length=len(LANGUAGES))
     missions: dict[Literal["strength", "stamina", "mobility"], MissionStory] = Field(min_length=3)
     mentor: Mentor
-    voices: dict[LanguageCode, Voice] = Field(min_length=4)
+    voices: dict[LanguageCode, Voice] = Field(min_length=len(LANGUAGES))
     keyterms: list[str] = Field(max_length=50)
 
 

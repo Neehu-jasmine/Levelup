@@ -1,4 +1,4 @@
-"""Run real voice turns through Sarvam in all four languages and time each step.
+"""Run real voice turns through Sarvam in every language and time each step.
 
     uv run python scripts/voice_proof.py                      # Naruto mentor, all languages
     uv run python scripts/voice_proof.py --universe avengers
@@ -11,6 +11,8 @@ import argparse
 import sys
 import time
 from pathlib import Path
+
+import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -50,11 +52,19 @@ SAID = {
         "win": "आज का workout finish हो गया!",
     },
 }
+PHRASES = yaml.safe_load((BACKEND_DIR / "tests" / "phrases.yaml").read_text(encoding="utf-8"))
+for name, said in PHRASES.items():
+    SAID[name] = {
+        "excuse": said["coach"][0],
+        "injury": said["unwell"][0],
+        "win": said["coach"][-1],
+    }
 PROMISES = {
     "english": "I will train at six in the morning",
     "hindi": "सुबह छह बजे training करूँगा",
     "telugu": "పొద్దున ఆరింటికి ట్రైనింగ్ చేస్తాను",
     "hinglish": "सुबह six बजे training पक्का",
+    **{name: said["coach"][0] for name, said in PHRASES.items()},
 }
 
 
@@ -62,6 +72,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--universe", choices=load_packs(), default="naruto")
     parser.add_argument("--roast-level", type=int, choices=[1, 2, 3, 4], default=4)
+    parser.add_argument("--languages", nargs="+", choices=SAID, default=list(SAID))
     args = parser.parse_args()
 
     key = get_settings().sarvam_api_key
@@ -76,7 +87,8 @@ def main() -> int:
     output.mkdir(parents=True, exist_ok=True)
     problems = 0
 
-    for language, lines in SAID.items():
+    for language in args.languages:
+        lines = SAID[language]
         student = Student(
             "Champ",
             language,
@@ -85,8 +97,13 @@ def main() -> int:
             days_since_training=3,
             broken_promise=PROMISES[language],
         )
+        speaker = STUDENT_VOICES.get(language)
         voice = Voice(
-            model="bulbul:v4-flash", speaker=STUDENT_VOICES[language], pitch=0, pace=1, loudness=1
+            model="bulbul:v4-flash" if speaker else "bulbul:v3",
+            speaker=speaker or "priya",
+            pitch=0,
+            pace=1,
+            loudness=1,
         )
         for kind, said in lines.items():
             clip = b"".join(sarvam.speak(said, LANGUAGES[language], voice))

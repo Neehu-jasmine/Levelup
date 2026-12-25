@@ -2,18 +2,13 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useEffect, useState } from "react";
-import type { Dashboard, Language } from "@/lib/api";
+import type { Dashboard } from "@/lib/api";
+import { languageOf } from "@/lib/languages";
 import { useVoice } from "@/lib/voice";
 import { Icon } from "./Icon";
 import { Art } from "./Art";
 import { MENTOR_ART } from "./Portrait";
 
-const CHIPS: Record<Language, string[]> = {
-  english: ["I’ll start tomorrow", "Not in the mood", "I had no time", "I don’t think I can do it", "My knee hurts"],
-  hindi: ["कल से पक्का", "आज मन नहीं है", "समय नहीं मिला", "मुझसे नहीं होगा", "घुटने में दर्द है"],
-  telugu: ["రేపటి నుంచి పక్కా", "ఈరోజు మూడ్ లేదు", "టైమ్ దొరకలేదు", "ఇది నేను చేయలేనేమో", "మోకాలు నొప్పిగా ఉంది"],
-  hinglish: ["कल से pakka", "Mood नहीं है यार", "Time नहीं मिला", "मुझसे नहीं होगा", "Knee में pain है"],
-};
 const STATUS = { idle: "Tap to talk", recording: "Tap to send", thinking: "Thinking", speaking: "Tap to answer back" };
 
 export function MentorStage({ data }: { data: Dashboard }) {
@@ -59,7 +54,7 @@ export function Mentor({ data, onTrain }: { data: Dashboard; onTrain: () => void
       <Mic />
 
       <div className="-mx-4 flex w-screen gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none] lg:mx-0 lg:w-full lg:flex-wrap lg:justify-center lg:px-0">
-        {CHIPS[player.language].map((chip) => (
+        {languageOf(player.language).chips.map((chip) => (
           <button key={chip} type="button" disabled={busy} onClick={() => type(chip)} className="chip min-h-11 shrink-0 px-4 font-medium disabled:opacity-60">
             {chip}
           </button>

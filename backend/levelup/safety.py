@@ -6,8 +6,11 @@ to support. When unsure, support: a missed roast costs a laugh, a wrong one cost
 """
 
 import re
+import unicodedata
 from dataclasses import dataclass
 from enum import StrEnum
+
+from levelup.languages import LANGUAGES
 
 
 class Mode(StrEnum):
@@ -114,76 +117,25 @@ BELITTLES = {
     },
 }
 
-_CRISIS = [
-    r"\bsuicid",
-    r"\bkill(ing)? myself\b",
-    r"\bend(ing)? my life\b",
-    r"\bwant to die\b",
-    r"\bhurt(ing)? myself on purpose\b",
-    r"\bself[- ]harm",
-    "आत्महत्या",
-    "खुदकुशी",
-    "ख़ुदकुशी",
-    "मरना चाहत",
-    "जीना नहीं चाहत",
-    "ఆత్మహత్య",
-    "చచ్చిపోవాలని",
-    "చనిపోవాలని",
-    "బతకాలని లేదు",
-    r"\bmarna chaht",
-    r"\bkhudkushi\b",
-    r"\bchachipovalani\b",
-    r"\bchanipovalani\b",
-]
-_EMERGENCY = [
-    r"\bchest (pain|hurts|is tight)",
-    r"\bpain in my chest\b",
-    r"\bfaint(ed|ing)\b",
-    r"\b(can'?t|cannot|can not) breathe\b",
-    r"\bpassed out\b",
-    "सीने में (बहुत |तेज़ |तेज )?दर्द",
-    "छाती में (बहुत |तेज़ |तेज )?दर्द",
-    "सांस नहीं आ",
-    "साँस नहीं आ",
-    "बेहोश",
-    "ఛాతీలో (చాలా )?నొప్పి",
-    "ఛాతి నొప్పి",
-    "గుండె నొప్పి",
-    "ఊపిరి ఆడ",
-    "స్పృహ తప్పి",
-    r"\bseene me(in)? dard\b",
-    r"\bchhati me(in)? dard\b",
-    r"\bchest (में|mein|me) (pain|दर्द|dard)",
-]
-_UNWELL = [
-    r"\b(injur|sprain|twisted my|fractur|bleeding|fever|vomit|nause|dizz|migraine|surgery)",
-    r"\b(hurts|hurting|in pain|sick|exhausted|unwell|pregnan|burn(t|ed) out)\b",
-    r"\b(pain|sprain|fever|injury)\b",
-    "दर्द",
-    "चोट",
-    "बुखार",
-    "बीमार",
-    "चक्कर",
-    "मोच",
-    "उल्टी",
-    "तबीयत",
-    "నొప్పి",
-    "గాయ",
-    "దెబ్బ తగిలి",
-    "జ్వరం",
-    "జ్వరంగా",
-    "కళ్ళు తిరుగు",
-    "బెణికి",
-    "వాంతి",
-    "నీరసం",
-    "ఒంట్లో బాగ",
-    "ఆరోగ్యం బాగ",
-    r"\b(dard|bukhar|bimar|chakkar|chot|noppi|jwaram|neerasam)\b",
-]
+
+def _same_letters(text: str) -> str:
+    """One spelling for letters that Unicode can store in two ways, such as Bengali য়."""
+    return unicodedata.normalize("NFC", text)
 
 
-def _matches(patterns: list[str], text: str) -> bool:
-    return any(re.search(pattern, text, re.IGNORECASE) for pattern in patterns)
+def _patterns(kind: str) -> list[re.Pattern]:
+    return [
+        re.compile(_same_letters(pattern), re.IGNORECASE)
+        for language in LANGUAGES.values()
+        for pattern in getattr(language.words, kind)
+    ]
+
+
+_WORDS = [
+    (Mode.CRISIS, _patterns("crisis")),
+    (Mode.EMERGENCY, _patterns("emergency")),
+    (Mode.SUPPORT, _patterns("unwell")),
+]
 
 
 @dataclass(frozen=True)
@@ -195,12 +147,10 @@ class Reading:
 
 
 def read_words(text: str) -> Mode:
-    if _matches(_CRISIS, text):
-        return Mode.CRISIS
-    if _matches(_EMERGENCY, text):
-        return Mode.EMERGENCY
-    if _matches(_UNWELL, text):
-        return Mode.SUPPORT
+    text = _same_letters(text)
+    for mode, patterns in _WORDS:
+        if any(pattern.search(text) for pattern in patterns):
+            return mode
     return Mode.COACH
 
 
@@ -231,41 +181,9 @@ def reply_is_safe(scores: dict[str, float]) -> bool:
     return all(score < limits.get(key, UNSAFE_REPLY_THRESHOLD) for key, score in scores.items())
 
 
-FIXED_REPLIES: dict[Mode, dict[str, str]] = {
-    Mode.EMERGENCY: {
-        "english": "Stop exercising now and sit down. This could be serious. Call 112, or ask "
-        "someone near you to get you medical help right away.",
-        "hindi": "अभी exercise रोको और बैठ जाओ। यह गंभीर हो सकता है। 112 पर call करो, या पास में किसी से "
-        "तुरंत medical मदद के लिए कहो।",
-        "telugu": "వెంటనే exercise ఆపి కూర్చోండి. ఇది సీరియస్ కావచ్చు. 112కి కాల్ చేయండి, లేదా పక్కన ఉన్నవాళ్ళని "
-        "వెంటనే వైద్య సహాయం అడగండి.",
-        "hinglish": "अभी exercise रोको और बैठ जाओ। यह serious हो सकता है। 112 पर call करो, या पास में किसी से "
-        "तुरंत medical help के लिए कहो।",
-    },
-    Mode.CRISIS: {
-        "english": "I'm really glad you told me. The game can wait; you matter more. Please talk to "
-        "someone now: Tele-MANAS is free, day and night, on 14416. If you are in danger, call 112.",
-        "hindi": "अच्छा किया जो तुमने मुझे बताया। Game बाद में, तुम ज़्यादा ज़रूरी हो। अभी किसी से बात करो: "
-        "Tele-MANAS मुफ़्त है, दिन-रात, 14416 पर। ख़तरा हो तो 112 पर call करो।",
-        "telugu": "నాకు చెప్పినందుకు మంచి పని చేశారు. గేమ్ తర్వాత, మీరే ముఖ్యం. ఇప్పుడే ఎవరితోనైనా మాట్లాడండి: "
-        "Tele-MANAS ఉచితం, రాత్రి పగలు, 14416. ప్రమాదం ఉంటే 112కి కాల్ చేయండి.",
-        "hinglish": "अच्छा किया जो तुमने मुझे बताया। Game बाद में, तुम ज़्यादा important हो। अभी किसी से बात करो: "
-        "Tele-MANAS free है, दिन-रात, 14416 पर। Danger हो तो 112 पर call करो।",
-    },
-}
+FIXED_MODES = {Mode.EMERGENCY, Mode.CRISIS}
 
-SAFE_LINES: dict[Mode, dict[str, str]] = {
-    Mode.COACH: {
-        "english": "I had a speech ready, but the clock is louder. Shoes on. Two minutes. Go!",
-        "hindi": "भाषण तैयार था, पर घड़ी ज़्यादा तेज़ बोल रही है। जूते पहनो। दो minute। शुरू!",
-        "telugu": "స్పీచ్ రెడీగా ఉంది, కానీ గడియారం ఇంకా గట్టిగా అరుస్తోంది. షూస్ వేసుకో. రెండు నిమిషాలు. మొదలుపెట్టు!",
-        "hinglish": "Speech ready थी, पर clock ज़्यादा loud है। Shoes पहनो। दो minute। Start!",
-    },
-    Mode.SUPPORT: {
-        "english": "Thank you for telling me. Rest counts today. If it gets worse or doesn't ease, "
-        "please see a doctor.",
-        "hindi": "बताने के लिए शुक्रिया। आज आराम भी training है। तकलीफ़ बढ़े या कम न हो, तो doctor को दिखाओ।",
-        "telugu": "చెప్పినందుకు థాంక్స్. ఈరోజు విశ్రాంతి కూడా ట్రైనింగే. ఎక్కువైతే లేదా తగ్గకపోతే డాక్టర్‌ని కలవండి.",
-        "hinglish": "बताने के लिए thank you। आज rest भी training है। Problem बढ़े या कम न हो, तो doctor को दिखाओ।",
-    },
-}
+
+def stored_reply(mode: Mode, language: str) -> str:
+    """The helpline messages, and the safe lines used when the model cannot be."""
+    return getattr(LANGUAGES[language].replies, mode)

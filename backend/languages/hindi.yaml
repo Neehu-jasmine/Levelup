@@ -1,0 +1,39 @@
+code: hi-IN
+transcription: transcribe
+writing_rule: 'everyday spoken Hindi in Devanagari. Never use a verb form that shows the student''s gender:
+  write commands (उठो, करो) and ''तुमने ... किया'' sentences, not रहे हो, रही हो, करोगे or करोगी'
+words:
+  crisis:
+  - आत्महत्या
+  - खुदकुशी
+  - ख़ुदकुशी
+  - मरना चाहत
+  - जीना नहीं चाहत
+  - \bmarna chaht
+  - \bkhudkushi\b
+  emergency:
+  - सीने में (बहुत |तेज़ |तेज )?दर्द
+  - छाती में (बहुत |तेज़ |तेज )?दर्द
+  - सांस नहीं आ
+  - साँस नहीं आ
+  - बेहोश
+  - \bseene me(in)? dard\b
+  - \bchhati me(in)? dard\b
+  - \bchest (में|mein|me) (pain|दर्द|dard)
+  unwell:
+  - दर्द
+  - चोट
+  - बुखार
+  - बीमार
+  - चक्कर
+  - मोच
+  - उल्टी
+  - तबीयत
+  - \b(dard|bukhar|bimar|chakkar|chot|noppi|jwaram|neerasam)\b
+replies:
+  emergency: अभी exercise रोको और बैठ जाओ। यह गंभीर हो सकता है। 112 पर call करो, या पास में किसी से तुरंत
+    medical मदद के लिए कहो।
+  crisis: 'अच्छा किया जो तुमने मुझे बताया। Game बाद में, तुम ज़्यादा ज़रूरी हो। अभी किसी से बात करो: Tele-MANAS
+    मुफ़्त है, दिन-रात, 14416 पर। ख़तरा हो तो 112 पर call करो।'
+  coach: भाषण तैयार था, पर घड़ी ज़्यादा तेज़ बोल रही है। जूते पहनो। दो minute। शुरू!
+  support: बताने के लिए शुक्रिया। आज आराम भी training है। तकलीफ़ बढ़े या कम न हो, तो doctor को दिखाओ।
