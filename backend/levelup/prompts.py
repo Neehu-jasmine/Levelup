@@ -345,9 +345,9 @@ def report_prompt(pack: Pack, student: Student, facts: str) -> str:
             "Say it in this order: 1. the promise and its date. 2. what they really did, with the "
             "numbers. 3. If they skipped days, one joke about the skipping or their favourite "
             "excuse. If they skipped none, admit out loud that they are keeping their word. If "
-            "there is nothing to count yet, openly doubt that it will last the week. "
-            "4. One order: keep the promise this week, on the days they planned. Give no other "
-            "exercise or target.",
+            "nothing can be counted yet, doubt out loud that they will still be training next "
+            "week. 4. One order: keep the promise this week, on the days they planned. Give no "
+            "other exercise or target.",
             NO_SCORES,
             LIMITS,
             f"Reply in {LANGUAGES[student.language].writing_rule}.",

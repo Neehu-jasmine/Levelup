@@ -254,10 +254,11 @@ def facts(connection: Connection, player, promise: Promise) -> str:
         f"On {spoken_day(promise.made_on)} they promised "
         + (promised if promise.private else f"«{promise.words}»")
         + ".",
-        f"They plan to train {len(player.training_days)} days a week.",
     ]
-    if promise.day == 0:
-        lines.append("They made the promise today, so there is nothing to count yet.")
+    if promise.day:
+        lines.append(f"They plan to train {len(player.training_days)} days a week.")
+    else:
+        lines.append("They made the promise today, so nothing can be counted yet.")
     if trained:
         names = ", ".join(f"{day:%A}" for day in trained)
         lines.append(
