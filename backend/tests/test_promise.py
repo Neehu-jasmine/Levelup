@@ -8,7 +8,8 @@ import pytest
 from levelup import promises
 from levelup import sarvam as sarvam_module
 from levelup.db import get_pool
-from levelup.languages import LANGUAGES
+from levelup.languages import LANGUAGES, well_formed
+from levelup.packs import load_packs
 from levelup.sarvam import REPORT_MODEL, Sarvam, SarvamError
 from tests.conftest import CALM, MONDAY
 from tests.test_api import events
@@ -296,3 +297,26 @@ def test_a_page_is_read_as_a_job(monkeypatch, ending):
             sarvam.read_page(b"", "image/jpeg", {})
     else:
         assert sarvam.read_page(b"", "image/jpeg", {}) == {"resolutions": []}
+
+
+@pytest.mark.parametrize(
+    ("line", "language", "good"),
+    [
+        ("కేవలం 21 minutes, అంతే!", "telugu", True),
+        ("అది కూడా Всего 21 minutes", "telugu", False),
+        ("ఈ వారంైనా", "telugu", False),
+        ("ఈ వారమైనా", "telugu", True),
+        ("सिर्फ़ दो दिन।", "hinglish", True),
+        ("ਸਿਰਫ਼ ਦੋ ਦਿਨ", "punjabi", True),
+        ("Shoes on. Now!", "english", True),
+    ],
+)
+def test_broken_writing_is_caught(line, language, good):
+    assert well_formed(line, LANGUAGES[language]) is good
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_every_prewritten_line_is_well_formed(language):
+    for pack in load_packs().values():
+        for line in pack.mentor.examples[language]:
+            assert well_formed(line, LANGUAGES[language]), line

@@ -11,7 +11,7 @@ from datetime import date
 from psycopg import Connection
 
 from levelup import coach, neutral, promises, safety
-from levelup.languages import LANGUAGES
+from levelup.languages import LANGUAGES, well_formed
 from levelup.memory import PROMISE
 from levelup.packs import Pack, Voice
 from levelup.prompts import (
@@ -258,7 +258,8 @@ class Companion:
                     clean(self._sarvam.talk(prompt, text, earlier, model=model)), language
                 )
                 wrote = time.perf_counter()
-                safe = fits(line) and safety.reply_is_safe(self._sarvam.judge(line, questions))
+                sound = fits(line) and well_formed(line, LANGUAGES[language])
+                safe = sound and safety.reply_is_safe(self._sarvam.judge(line, questions))
                 draft.tries += 1
                 draft.writing += wrote - began
                 draft.checking += time.perf_counter() - wrote
