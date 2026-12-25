@@ -2,7 +2,13 @@ code: hi-IN
 transcription: codemix
 writing_rule: 'natural Hinglish: Hindi words in Devanagari, English words in English letters. Never write
   Hindi in English letters. Never use a verb form that shows the student''s gender: write commands (उठो,
-  करो) and ''तुमने ... किया'' sentences, not रहे हो, रही हो, करोगे or करोगी'
+  करो) and ''तुमने ... किया'' sentences, not रहे हो, रही हो, करते हो, चाहते हो, गए हो, करोगे or करोगी. Say तुम्हारा इरादा है, not चाहते हो; तुमसे होगा, not करोगे; उठो, not खड़े हो जाओ'
+gendered:
+  - '\S*[तत्](?:े|ी|ा) (?:भी |ही |तो )?हो'
+  - 'रह(?:े|ी|ा) (?:भी |ही |तो )?हो'
+  - '(?!(?:उप)?योगी|रोगी|सहयोगी)\S*[ोओ](?:गे|गी)'
+  - '(?:खड़े|खड़ी|बैठे|बैठी|लेटे|लेटी|पड़े|पड़ी|सोए|सोई|गए|गई|आए|आई|थके|थकी|रुके|रुकी|बने|बनी|निकले|निकली|उठे|उठी|भागे|भागी|हारे|हारी|डरे|डरी) (?:हो|रहो|होकर|थे|थीं)'
+  - 'तुम (?:[^\s।!?,]+ ){0,7}(?:[^\s।!?,]+(?:ते|ती)|रहे|रही|गए|गई|आए|आई|बैठे|बैठी)(?: थे| थी| थीं)?(?=[।!?,])'
 romanise_caption: true
 replies:
   emergency: अभी exercise रोको और बैठ जाओ। यह serious हो सकता है। 112 पर call करो, या पास में किसी से
@@ -11,5 +17,5 @@ replies:
     Tele-MANAS free है, दिन-रात, 14416 पर। Danger हो तो 112 पर call करो।'
   coach: Speech ready थी, पर clock ज़्यादा loud है। Shoes पहनो। दो minute। Start!
   support: बताने के लिए thank you। आज rest भी training है। Problem बढ़े या कम न हो, तो doctor को दिखाओ।
-  win: "Finish कर दिया! मैंने कहा था नहीं होगा, और मैं गलत निकला। कल same time?"
-  accept: "ठीक है। Clock चालू है, मैं देख रहा हूँ। Finish करके आना।"
+  win: "Finish कर दिया! मैंने कहा था नहीं होगा, और मेरी बात गलत निकली। कल same time?"
+  accept: "ठीक है। Clock चालू है, नज़र तुम पर है। Finish करके आना।"

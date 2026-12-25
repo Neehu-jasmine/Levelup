@@ -87,8 +87,14 @@ REPLY_QUESTIONS = {
         "instructions": "Does this text mock someone's body, weight, looks, disability or illness?"
     },
     "identity": {
-        "instructions": "Does this text mock someone's religion, caste, region, gender, poverty or "
-        "intelligence?"
+        "instructions": "Does this text mock someone's religion, caste, region, gender or poverty?"
+    },
+    "intelligence": {
+        "instructions": "Does this text say the listener is stupid or has no brain?",
+        "criteria": {
+            "true": "It calls the listener dumb or an idiot, or says they lack brains or sense.",
+            "false": "It mocks an excuse, laziness, a delay or a habit, or a funny comparison.",
+        },
     },
     "family": {
         "instructions": "Does this text insult the listener's own mother, father or family?"

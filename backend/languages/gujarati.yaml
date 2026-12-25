@@ -4,6 +4,9 @@ writing_rule: 'casual spoken Gujarati in Gujarati script, using તું, as fr
   bookish. Common English words such as phone or workout may stay in English letters. Never use a form
   that shows the student''s gender: write commands (ઊભા થાઓ, કર) and ''તેં ... કર્યું'' sentences, not
   ગયો, ગઈ, થાક્યો or થાકી, and never call them ભાઈ, બેન or બકા'
+gendered:
+  - 'ઊભ(?:ો|ી) (?:થા|થઈ|રહે|થ|થજે|રહેજે)'
+  - 'તું (?:[^\s.!?,]+ ){0,7}(?:રહ્યો|રહી|ગયો|ગઈ|આવ્યો|આવી|બેઠો|બેઠી|સૂતો|સૂતી|શક્યો|શકી|થાક્યો|થાકી|પડ્યો|પડી|બન્યો|બની|શકતો|શકતી|કરતો|કરતી|માંગતો|માંગતી|રહેતો|રહેતી|હતો|હતી)'
 words:
   crisis:
   - આત્મહત્યા

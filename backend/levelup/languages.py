@@ -53,6 +53,8 @@ class Language(Strict):
     """What Sarvam calls it."""
     transcription: Literal["transcribe", "codemix"]
     writing_rule: str
+    gendered: list[str] = []
+    """Patterns for words that show whether the listener is a man or a woman."""
     romanise_caption: bool = False
     words: DangerWords = DangerWords()
     replies: StoredReplies

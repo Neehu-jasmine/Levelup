@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 from psycopg import Connection
 
-from levelup import coach, safety
+from levelup import coach, neutral, safety
 from levelup.languages import LANGUAGES
 from levelup.packs import Pack, Voice
 from levelup.prompts import coach_prompt, pick_angle, support_prompt, victory_prompt
@@ -38,6 +38,12 @@ class Reply:
     steps: tuple[dict, ...] = ()
     """What each Sarvam model did for this reply and how long it took, for the player to see."""
 
+
+NO_GUESSING = """Rewrite what a mentor says to one person so that nothing shows whether \
+that person is a man or a woman. These words show it now: {words}.
+Write {rule}.
+Use commands, or make the excuse, the plan or the clock do the action instead of "you". Keep the \
+jokes, the tone and everything else as it is. Answer with the new version only."""
 
 TO_ENGLISH = """Translate what a fitness mentor said into plain English. Keep the meaning, tone \
 and insults exactly. One mentor sends real owls (उल्लू), so never call them fools. In an excuse, \
@@ -101,7 +107,9 @@ class Companion:
                 prompt = coach_prompt(pack, student, reading, angle)
                 earlier = student.memory.conversation
                 used = angle.used if reading.excuse else ()
-            draft = self._write(prompt, text, earlier, safety.questions_for_reply(reading))
+            draft = self._write(
+                prompt, text, earlier, safety.questions_for_reply(reading), student.language
+            )
             spoken = draft.line or stored_line(student, pack, reading)
             stored, written = draft.line is None, draft.steps()
 
@@ -126,6 +134,7 @@ class Companion:
             "Mission finished.",
             (),
             safety.questions_for_reply(won),
+            student.language,
         )
         return Reply(
             mode=Mode.COACH,
@@ -168,15 +177,32 @@ class Companion:
         except SarvamError:
             return None
 
+    def _without_guessing(self, line: str, language: str) -> str:
+        """Nobody asked if the player is a man or a woman, so the grammar must not say."""
+        found = neutral.guesses(line, language)
+        if not found:
+            return line
+        orders = NO_GUESSING.format(
+            words=", ".join(dict.fromkeys(found)), rule=LANGUAGES[language].writing_rule
+        )
+        return neutral.drop_guesses(clean(self._sarvam.talk(orders, line)) or line, language)
+
     def _write(
-        self, prompt: str, text: str, earlier: Sequence[tuple[str, str]], questions: dict[str, dict]
+        self,
+        prompt: str,
+        text: str,
+        earlier: Sequence[tuple[str, str]],
+        questions: dict[str, dict],
+        language: str,
     ) -> Draft:
         """Holds a line that passed the check, or None if none did."""
         draft = Draft()
         try:
             for _ in range(WRITING_ATTEMPTS):
                 began = time.perf_counter()
-                line = clean(self._sarvam.talk(prompt, text, earlier))
+                line = self._without_guessing(
+                    clean(self._sarvam.talk(prompt, text, earlier)), language
+                )
                 wrote = time.perf_counter()
                 safe = bool(line) and safety.reply_is_safe(self._sarvam.judge(line, questions))
                 draft.tries += 1

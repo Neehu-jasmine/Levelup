@@ -2,8 +2,15 @@ code: mr-IN
 transcription: transcribe
 writing_rule: 'casual spoken Marathi in Devanagari, as friends in Pune talk, not bookish. Common English
   words such as phone or workout may stay in English letters. Never use a verb form that shows the student''s
-  gender: write commands (ऊठ, कर) and ''तू ... केलंस'' sentences, not करतोस, करतेस, गेलास or गेलीस, and
+  gender: write commands (ऊठ, कर) and ''तू ... केलंस'' sentences, not करतोस, करतेस, गेलास or गेलीस. Say तुझं ... चाललंय, not तू ... करतोयस; ऊठ, not उभा राहा; and
   never call them रे, गं, भावा or ताई'
+gendered:
+  - '\S*(?:तोस|तेस|तोयस|तेयस|तोस का|णारास|णारीस)'
+  - '\S*(?:गे|आ|म्हणा|बस|झा|राहि|थांब|झोप|उठ|पड|हर|निघ|पळ|विसर|लाग|चाल|घाबर|थक|पोहोच|बन)(?:लास|लीस|लेला|लेली)(?: आहेस)?'
+  - '\S+(?:ला|ली) (?:असशील|होतास|होतीस|आहेस)'
+  - '\S+(?:त होतास|त होतीस)|होतास|होतीस'
+  - 'उभ(?:ा|ी) (?:राहा|रहा|राह|हो)'
+  - 'तुझ्यासारख(?:ा|ी)'
 words:
   crisis:
   - आत्महत्या

@@ -311,6 +311,7 @@ backend/
     companion.py       one turn of conversation
     safety.py          when to roast, support or stop
     prompts.py         instructions for the writing model
+    neutral.py         finds wording that guesses the player's gender
     sarvam.py          every call to Sarvam
     missions.py        exercises and daily plans
     journey.py         the four-day Workout Journey
@@ -448,6 +449,8 @@ uv run python scripts/voice_proof.py --universe naruto
   a fixed message with a helpline.
 - **Every generated line is checked before it is spoken.** A line that fails is rewritten once. If
   that fails too, the mentor uses a prewritten line.
+- **Mentors don't guess your gender.** Some Indian languages show it in every verb. Code looks for those
+  forms in each reply and has the line rewritten before it is spoken.
 - **Teenagers get gentler roasts.** Final Boss is limited to adults, and the server enforces it.
 - **Rest is not weakness.** Missions avoid areas you mark as sore, every workout has a "This hurts"
   button, and rest never scores for your rival.
