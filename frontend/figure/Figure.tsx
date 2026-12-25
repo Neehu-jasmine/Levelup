@@ -2,15 +2,14 @@
 
 import { useReducedMotion } from "motion/react";
 import { useEffect, useRef } from "react";
-import type { Slug } from "@/lib/api";
 import { moveFor } from "./poses";
-import { HEIGHT, sprite, WIDTH } from "./sprite";
+import { type Buddy, HEIGHT, sprite, WIDTH } from "./sprite";
 
 const FRAMES_PER_SECOND = 14; // few enough to look like a drawn sprite
 
-/** A universe's fighter, doing an exercise or standing ready when none is named. */
-export function Figure({ slug, exercise, moving = true, className = "" }: {
-  slug: Slug;
+/** A training buddy, doing an exercise or standing ready when none is named. */
+export function Figure({ buddy, exercise, moving = true, className = "" }: {
+  buddy: Buddy;
   exercise?: string;
   moving?: boolean;
   className?: string;
@@ -24,7 +23,7 @@ export function Figure({ slug, exercise, moving = true, className = "" }: {
     const pixels = new Uint32Array(picture.data.buffer);
     const move = moveFor(exercise);
     const draw = (t: number, clock: number) => {
-      pixels.set(sprite(slug, move, t, clock));
+      pixels.set(sprite(buddy, move, t, clock));
       context.putImageData(picture, 0, 0);
     };
     if (!moving || still) return draw(0.5, 1);
@@ -42,7 +41,7 @@ export function Figure({ slug, exercise, moving = true, className = "" }: {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [slug, exercise, moving, still]);
+  }, [buddy, exercise, moving, still]);
 
   return <canvas ref={canvas} width={WIDTH} height={HEIGHT} aria-hidden className={`object-contain [image-rendering:pixelated] ${className}`} />;
 }

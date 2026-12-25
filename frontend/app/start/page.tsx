@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Art } from "@/components/Art";
 import { AvatarFigure } from "@/components/Avatar";
+import { BackButton } from "@/components/BackButton";
 import { CharacterForm } from "@/components/CharacterForm";
 import { Island } from "@/components/landing/Island";
 import { Particles } from "@/components/landing/Particles";
@@ -61,9 +62,12 @@ export default function Start() {
           <motion.div key="choose" exit={{ opacity: 0 }} className="relative min-h-dvh overflow-hidden bg-[url(/art/sky.webp)] bg-cover bg-bottom text-white">
             <Particles kind="petals" count={14} />
             <div className="relative mx-auto grid max-w-7xl gap-7 px-5 py-6 lg:px-10">
-              <Link href="/" className="justify-self-start">
-                <Art name="logo" alt="LEVELUP" sizes="190px" className="h-auto w-44" />
-              </Link>
+              <div className="flex items-center gap-5">
+                <BackButton onClick={() => router.push("/")} />
+                <Link href="/">
+                  <Art name="logo" alt="LEVELUP" sizes="190px" className="h-auto w-44" />
+                </Link>
+              </div>
               <div className="grid gap-2">
                 <h1 className="font-pixel text-4xl leading-none font-bold [text-shadow:0_4px_0_#0b1a4d] sm:text-6xl">{t("Choose your universe")}</h1>
                 <p className="max-w-xl text-lg leading-snug font-medium [text-shadow:0_1px_6px_#0b1a4dcc] sm:text-xl">

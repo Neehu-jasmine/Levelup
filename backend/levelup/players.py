@@ -31,6 +31,9 @@ from levelup.student import FINAL_BOSS, Student, one_plain_line
 ADULTS_ONLY = "Final Boss roasts are for players aged 18 and over."
 UniverseSlug = Literal["naruto", "avengers", "harry_potter"]
 Avatar = Literal["headband", "headphones"]
+Buddy = Literal["kai", "hana", "aira", "ryo"]
+"""Who shows the exercises."""
+FIRST_BUDDY: dict[Avatar, Buddy] = {"headband": "kai", "headphones": "hana"}
 BORED_AFTER = 3
 """The rival stops scoring after this many missed days in a row, so a return is never hopeless."""
 
@@ -90,6 +93,7 @@ class Player(BaseModel):
     id: UUID
     nickname: str
     avatar: Avatar
+    buddy: Buddy
     universe: UniverseSlug
     language: LanguageCode
     roast_level: int
@@ -177,6 +181,7 @@ def now() -> datetime:
 def create(connection: Connection, new: NewPlayer) -> tuple[Player, str]:
     fields = new.model_dump(exclude={"limits"}) | {
         "training_days": sorted(new.training_days),
+        "buddy": FIRST_BUDDY[new.avatar],
         "created_at": now(),
     }
     columns = ", ".join(fields)
@@ -185,7 +190,9 @@ def create(connection: Connection, new: NewPlayer) -> tuple[Player, str]:
         f"insert into players ({columns}) values ({values}) returning id", fields
     ).fetchone()
     set_limits(connection, row["id"], new.limits)
-    player = Player(id=row["id"], created_at=fields["created_at"], **new.model_dump())
+    player = Player(
+        id=row["id"], **new.model_dump() | {name: fields[name] for name in ("buddy", "created_at")}
+    )
     return player, accounts.open_session(connection, player.id)
 
 
@@ -233,6 +240,11 @@ def change_training_days(connection: Connection, player: Player, days: set[int])
 def change_avatar(connection: Connection, player: Player, avatar: Avatar) -> Player:
     connection.execute("update players set avatar = %s where id = %s", [avatar, player.id])
     return player.model_copy(update={"avatar": avatar})
+
+
+def change_buddy(connection: Connection, player: Player, buddy: Buddy) -> Player:
+    connection.execute("update players set buddy = %s where id = %s", [buddy, player.id])
+    return player.model_copy(update={"buddy": buddy})
 
 
 def delete(connection: Connection, player: Player) -> None:

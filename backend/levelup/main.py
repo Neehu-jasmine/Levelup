@@ -33,7 +33,7 @@ from levelup.companion import Companion, Reply, step
 from levelup.db import get_pool, migrate
 from levelup.languages import LanguageCode
 from levelup.packs import Pack, load_packs
-from levelup.players import Avatar, NewPlayer, Player, Preferences, UniverseSlug
+from levelup.players import Avatar, Buddy, NewPlayer, Player, Preferences, UniverseSlug
 from levelup.safety import FIXED_MODES, Mode, stored_reply
 from levelup.sarvam import DICTATE, HEAR_MODEL, READ_PAGES, Sarvam, SarvamError
 from levelup.settings import BACKEND_DIR, get_settings
@@ -300,6 +300,15 @@ class NewAvatar(BaseModel):
 @app.put("/api/v1/players/me/avatar")
 def change_avatar(new: NewAvatar, player: PlayerDep, connection: ConnectionDep) -> dict:
     return dashboard(players.change_avatar(connection, player, new.avatar), connection)
+
+
+class NewBuddy(BaseModel):
+    buddy: Buddy
+
+
+@app.put("/api/v1/players/me/buddy")
+def change_buddy(new: NewBuddy, player: PlayerDep, connection: ConnectionDep) -> dict:
+    return dashboard(players.change_buddy(connection, player, new.buddy), connection)
 
 
 @app.delete("/api/v1/players/me", status_code=204)

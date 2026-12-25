@@ -33,7 +33,7 @@ export function HomeStage({ data }: { data: Dashboard }) {
     <>
       <AvatarFigure avatar={player.avatar} tier={progress.tier} gear={progress.gear} />
       <header className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-4 lg:p-8">
-        <h1 className="font-pixel text-3xl leading-tight font-bold text-white [text-shadow:0_3px_0_#0b1238] sm:text-4xl">
+        <h1 className="beside-back font-pixel text-3xl leading-tight font-bold text-white [text-shadow:0_3px_0_#0b1238] sm:text-4xl">
           {player.nickname}
         </h1>
         <div className="grid justify-items-end gap-2">

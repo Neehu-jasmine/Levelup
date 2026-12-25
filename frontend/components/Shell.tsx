@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import type { Dashboard } from "@/lib/api";
+import { BackButton } from "./BackButton";
 import { Icon, type IconName } from "./Icon";
 import { Corners } from "./Journey";
 import { Stage } from "./Stage";
@@ -17,18 +18,20 @@ const TABS: { tab: Tab; icon: IconName; label: string }[] = [
 ];
 
 /** The training ground and one panel: stacked on a phone, side by side on a wide screen. */
-export function Shell({ data, tab, onTab, stage, children, bar = true }: {
+export function Shell({ data, tab, onTab, onBack, stage, children, bar = true }: {
   data: Dashboard;
   tab: Tab;
   onTab: (tab: Tab) => void;
+  onBack?: () => void;
   stage: ReactNode;
   children: ReactNode;
   bar?: boolean;
 }) {
   return (
     <main data-world={data.player.universe} className="lg:grid lg:h-dvh lg:grid-cols-[1.1fr_1fr] lg:overflow-hidden">
-      <div className={`relative ${tab === "home" || tab === "dreams" ? "h-[52dvh]" : "h-[37dvh]"} min-h-72 overflow-hidden lg:h-dvh`}>
+      <div className={`relative ${tab === "home" || tab === "dreams" ? "h-[52dvh]" : "h-[37dvh]"} min-h-72 overflow-hidden lg:h-dvh ${onBack ? "with-back" : ""}`}>
         <Stage slug={data.player.universe}>{stage}</Stage>
+        {onBack && <BackButton onClick={onBack} className="absolute top-4 left-4 z-10 lg:top-8 lg:left-8" />}
       </div>
       <div className="relative lg:h-dvh lg:overflow-y-auto">
         <div className="mx-auto w-full max-w-xl px-4 pb-32 lg:px-8 lg:pt-10">{children}</div>
@@ -39,10 +42,11 @@ export function Shell({ data, tab, onTab, stage, children, bar = true }: {
 }
 
 /** One wide sheet of paper instead of the training ground. */
-export function PaperShell({ data, tab, onTab, children }: { data: Dashboard; tab: Tab; onTab: (tab: Tab) => void; children: ReactNode }) {
+export function PaperShell({ data, tab, onTab, onBack, children }: { data: Dashboard; tab: Tab; onTab: (tab: Tab) => void; onBack: () => void; children: ReactNode }) {
   return (
     <main data-world={data.player.universe} className="paper-world relative">
       <Corners />
+      <div className="relative z-10 mx-auto max-w-7xl px-5 pt-5 lg:px-10"><BackButton onClick={onBack} /></div>
       {children}
       <TabBar tab={tab} onTab={onTab} />
     </main>
@@ -50,10 +54,13 @@ export function PaperShell({ data, tab, onTab, children }: { data: Dashboard; ta
 }
 
 /** The training ground's colours across the whole screen, without the ground itself. */
-export function WideShell({ data, tab, onTab, children }: { data: Dashboard; tab: Tab; onTab: (tab: Tab) => void; children: ReactNode }) {
+export function WideShell({ data, tab, onTab, onBack, children }: { data: Dashboard; tab: Tab; onTab: (tab: Tab) => void; onBack: () => void; children: ReactNode }) {
   return (
     <main data-world={data.player.universe} className="relative">
-      <div className="mx-auto max-w-6xl px-4 pt-7 pb-36 lg:px-10 lg:pt-10">{children}</div>
+      <div className="mx-auto max-w-6xl px-4 pt-5 pb-36 lg:px-10 lg:pt-8">
+        <BackButton onClick={onBack} className="mb-6" />
+        {children}
+      </div>
       <TabBar tab={tab} onTab={onTab} />
     </main>
   );

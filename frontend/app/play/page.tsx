@@ -2,16 +2,17 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Dreams } from "@/components/Dreams";
 import { Home, HomeStage } from "@/components/Home";
 import { JourneyBoard } from "@/components/Journey";
 import { Mentor, MentorStage } from "@/components/Mentor";
 import { Promises } from "@/components/Promise";
-import { PaperShell, Shell, type Tab, WideShell } from "@/components/Shell";
+import { PaperShell, Shell, WideShell } from "@/components/Shell";
 import { Train } from "@/components/Train";
-import { type Page, You } from "@/components/You";
+import { You } from "@/components/You";
 import { ApiError, type Dashboard, getDashboard } from "@/lib/api";
+import { useView } from "@/lib/navigation";
 import { useVoice } from "@/lib/voice";
 import { setLanguage, t, useLanguage } from "@/lib/text";
 
@@ -46,8 +47,7 @@ export default function Play() {
 }
 
 function Game({ data }: { data: Dashboard }) {
-  const [tab, setTab] = useState<Tab>("home");
-  const [page, setPage] = useState<Page>("trophies");
+  const { view: { tab, page }, go, back, leave, guard } = useView();
   const hush = useVoice((voice) => voice.hush);
   useEffect(() => void setLanguage(data.player.language), [data.player.language]);
   useEffect(() => {
@@ -55,50 +55,45 @@ function Game({ data }: { data: Dashboard }) {
     return hush;
   }, [tab, hush]);
 
-  function open(page: Page) {
-    setPage(page);
-    setTab("you");
-  }
-
-  if (tab === "train") return <Train key={data.mission.id} data={data} onTab={setTab} onTrophies={() => open("trophies")} />;
+  if (tab === "train") return <Train key={data.mission.id} data={data} onTab={go} onBack={back} onLeave={leave} guard={guard} onTrophies={() => go("you", "trophies")} />;
   if (tab === "journey") {
     return (
-      <PaperShell data={data} tab={tab} onTab={setTab}>
-        <JourneyBoard data={data} onTrain={() => setTab("train")} onMentor={() => setTab("mentor")} />
+      <PaperShell data={data} tab={tab} onTab={go} onBack={back}>
+        <JourneyBoard data={data} onTrain={() => go("train")} onMentor={() => go("mentor")} />
       </PaperShell>
     );
   }
   if (tab === "you") {
     return (
-      <WideShell data={data} tab={tab} onTab={setTab}>
-        <You data={data} page={page} onPage={setPage} />
+      <WideShell data={data} tab={tab} onTab={go} onBack={back}>
+        <You data={data} page={page} onPage={(page) => go("you", page)} />
       </WideShell>
     );
   }
   if (tab === "mentor") {
     return (
-      <Shell data={data} tab={tab} onTab={setTab} stage={<MentorStage data={data} />}>
-        <Mentor data={data} onTrain={() => setTab("train")} />
+      <Shell data={data} tab={tab} onTab={go} onBack={back} stage={<MentorStage data={data} />}>
+        <Mentor data={data} onTrain={() => go("train")} />
       </Shell>
     );
   }
   if (tab === "dreams") {
     return (
-      <Shell data={data} tab={tab} onTab={setTab} stage={<HomeStage data={data} />}>
+      <Shell data={data} tab={tab} onTab={go} onBack={back} stage={<HomeStage data={data} />}>
         <Dreams data={data} />
       </Shell>
     );
   }
   if (tab === "promise") {
     return (
-      <Shell data={data} tab={tab} onTab={setTab} stage={<MentorStage data={data} />}>
-        <Promises data={data} onTrain={() => setTab("train")} />
+      <Shell data={data} tab={tab} onTab={go} onBack={back} stage={<MentorStage data={data} />}>
+        <Promises data={data} onTrain={() => go("train")} />
       </Shell>
     );
   }
   return (
-    <Shell data={data} tab={tab} onTab={setTab} stage={<HomeStage data={data} />}>
-      <Home data={data} onStart={() => setTab("train")} onPromise={() => setTab("promise")} onDreams={() => setTab("dreams")} onJourney={() => setTab("journey")} onChallenges={() => open("challenges")} />
+    <Shell data={data} tab={tab} onTab={go} stage={<HomeStage data={data} />}>
+      <Home data={data} onStart={() => go("train")} onPromise={() => go("promise")} onDreams={() => go("dreams")} onJourney={() => go("journey")} onChallenges={() => go("you", "challenges")} />
     </Shell>
   );
 }

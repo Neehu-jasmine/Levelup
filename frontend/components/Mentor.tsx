@@ -24,7 +24,7 @@ export function MentorStage({ data }: { data: Dashboard }) {
       <div className={`mentor mentor-${universe} ${state === "speaking" ? "mentor-talking" : ""}`}>
         <Art name={MENTOR_ART[universe]} alt={data.mentor.name} className="h-full w-auto max-w-none" />
       </div>
-      <h1 className="absolute top-4 left-4 font-pixel text-3xl font-bold text-white [text-shadow:0_3px_0_#0b1238] lg:top-8 lg:left-8 lg:text-5xl">
+      <h1 className="beside-back absolute top-4 left-4 font-pixel text-3xl font-bold text-white [text-shadow:0_3px_0_#0b1238] lg:top-8 lg:left-8 lg:text-5xl">
         {data.mentor.name}
       </h1>
     </>

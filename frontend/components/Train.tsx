@@ -11,6 +11,7 @@ import { useVoice } from "@/lib/voice";
 import { useWorkout } from "@/lib/workout";
 import { AvatarFace, AvatarFigure } from "./Avatar";
 import { BadgeArt } from "./Badge";
+import { Buddies } from "./Buddies";
 import { DotTimer } from "./DotTimer";
 import { Icon, type IconName } from "./Icon";
 import { Portrait } from "./Portrait";
@@ -19,10 +20,20 @@ import { plural, t } from "@/lib/text";
 
 type Stage = "ready" | "working" | "rate" | "stopped";
 
-export function Train({ data, onTab, onTrophies }: { data: Dashboard; onTab: (tab: Tab) => void; onTrophies: () => void }) {
+export function Train({ data, onTab, onBack, onLeave, guard, onTrophies }: {
+  data: Dashboard;
+  onTab: (tab: Tab) => void;
+  onBack: () => void;
+  /** Goes back without asking. */
+  onLeave: () => void;
+  /** Holds what to do instead of going back while a workout is under way. */
+  guard: RefObject<(() => void) | null>;
+  onTrophies: () => void;
+}) {
   const { mission, player } = data;
   const queries = useQueryClient();
   const hurt = useRef<HTMLDialogElement>(null);
+  const leaving = useRef<HTMLDialogElement>(null);
   const [stage, setStage] = useState<Stage>("ready");
   const [muted, setMuted] = useState(false);
   const [before, setBefore] = useState<Dashboard | null>(null); // to show what this mission won
@@ -46,6 +57,16 @@ export function Train({ data, onTab, onTrophies }: { data: Dashboard; onTab: (ta
     else if (index === lastMain) void say("last");
   }, [running, index, phase, mission.timeline, count, lastMain, say, hush]);
 
+  const underWay = stage !== "ready" && !mission.completed;
+  useEffect(() => {
+    if (!underWay) return;
+    guard.current = () => {
+      setRunning(false);
+      leaving.current!.showModal();
+    };
+    return () => void (guard.current = null);
+  }, [underWay, guard, setRunning]);
+
   const begin = useMutation({
     mutationFn: () => startMission(mission.id),
     onSuccess: () => {
@@ -68,7 +89,7 @@ export function Train({ data, onTab, onTrophies }: { data: Dashboard; onTab: (ta
   const shown = resting ? mission.timeline[index + 1] ?? step : step;
   const stageView = (
     <Figure
-      slug={player.universe}
+      buddy={player.buddy}
       exercise={resting ? undefined : shown.name}
       moving={resting || running || stage === "ready"}
       className="on-ground"
@@ -77,7 +98,7 @@ export function Train({ data, onTab, onTrophies }: { data: Dashboard; onTab: (ta
 
   if (mission.completed || stage === "rate" || stage === "stopped") {
     return (
-      <Shell data={data} tab="train" onTab={onTab} stage={<AvatarFigure avatar={player.avatar} />} bar={mission.completed}>
+      <Shell data={data} tab="train" onTab={onTab} onBack={onBack} stage={<AvatarFigure avatar={player.avatar} />} bar={mission.completed}>
         {mission.completed ? (
           <>
             <Centered face={<AvatarFace avatar={player.avatar} mood={moodOf(data)} className="size-24" />} title={t("Mission done")} text={data.score.won_today ? t("You earned {xp} XP and today’s point. The next mission arrives tomorrow.", { xp: mission.xp_earned }) : t("You earned {xp} XP. The next mission arrives tomorrow.", { xp: mission.xp_earned })} />
@@ -98,6 +119,7 @@ export function Train({ data, onTab, onTrophies }: { data: Dashboard; onTab: (ta
               ))}
               <p role="alert" className="font-bold">{finish.error?.message}</p>
             </div>
+            <LeaveDialog dialog={leaving} onLeave={onLeave} />
           </>
         )}
       </Shell>
@@ -106,7 +128,7 @@ export function Train({ data, onTab, onTrophies }: { data: Dashboard; onTab: (ta
 
   const started = stage === "working";
   return (
-    <Shell data={data} tab="train" onTab={onTab} stage={stageView} bar={!started}>
+    <Shell data={data} tab="train" onTab={onTab} onBack={onBack} stage={stageView} bar={!started}>
       <Arc data={data} index={index} onPick={started ? jump : undefined} />
       <div className="grid justify-items-center gap-3 text-center">
         <p className="font-bold text-[var(--soft)] tabular-nums">{index + 1} / {mission.timeline.length}</p>
@@ -143,7 +165,9 @@ export function Train({ data, onTab, onTrophies }: { data: Dashboard; onTab: (ta
           </button>
         )}
         <p role="alert" className="font-bold">{begin.error?.message}</p>
+        {!started && <Buddies value={player.buddy} />}
       </div>
+      <LeaveDialog dialog={leaving} onLeave={onLeave} />
       <HurtDialog
         dialog={hurt}
         onSkip={() => {
@@ -233,13 +257,26 @@ function Arc({ data, index, onPick }: { data: Dashboard; index: number; onPick?:
             className="grid content-start justify-items-center gap-1 self-start"
           >
             <span className={`grid place-items-center tile overflow-hidden ${now ? "tile-now size-18" : "size-14"}`}>
-              <Figure slug={data.player.universe} exercise={item.name} moving={false} className="size-[88%]" />
+              <Figure buddy={data.player.buddy} exercise={item.name} moving={false} className="size-[88%]" />
             </span>
             <span className={`text-xs leading-tight ${now ? "font-bold" : "text-[var(--soft)]"}`}>{t(item.name)}</span>
           </button>
         );
       })}
     </div>
+  );
+}
+
+function LeaveDialog({ dialog, onLeave }: { dialog: RefObject<HTMLDialogElement | null>; onLeave: () => void }) {
+  return (
+    <dialog ref={dialog} aria-labelledby="leave-workout" className="slate m-auto max-w-sm p-7 backdrop:bg-black/70">
+      <h2 id="leave-workout" className="font-pixel text-2xl font-bold">{t("Leave this workout?")}</h2>
+      <p className="mt-2 leading-relaxed">{t("It isn’t saved yet. Next time you’ll start again from the first exercise.")}</p>
+      <div className="mt-6 grid gap-6 pb-2">
+        <button type="button" autoFocus onClick={() => dialog.current!.close()} className="gold-key gold-key-small">{t("Stay here")}</button>
+        <button type="button" onClick={onLeave} className="stone-key">{t("Leave")}</button>
+      </div>
+    </dialog>
   );
 }
 

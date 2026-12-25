@@ -1,3 +1,4 @@
+import type { Buddy } from "@/figure/sprite";
 import type { AvatarSlug } from "./avatar";
 import type { Language } from "./languages";
 import { numbered, t } from "./text";
@@ -89,6 +90,7 @@ export type Dashboard = {
   player: Preferences & {
     nickname: string;
     avatar: AvatarSlug;
+    buddy: Buddy;
     universe: Slug;
     age_band: "teen" | "adult";
     login: string | null;
@@ -189,6 +191,8 @@ export const restoreMission = async (id: string): Promise<Dashboard> =>
   (await call(`/missions/${id}/restore`, { method: "POST" })).json();
 export const feelBetter = async (): Promise<Dashboard> =>
   (await call("/rest", { method: "DELETE" })).json();
+export const changeBuddy = async (buddy: Buddy): Promise<Dashboard> =>
+  (await call("/players/me/buddy", { ...json({ buddy }), method: "PUT" })).json();
 export const changeAvatar = async (avatar: AvatarSlug): Promise<Dashboard> =>
   (await call("/players/me/avatar", { ...json({ avatar }), method: "PUT" })).json();
 export const changePreferences = async (preferences: Preferences): Promise<Dashboard> =>

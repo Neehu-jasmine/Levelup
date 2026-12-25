@@ -47,6 +47,15 @@ def test_the_avatar_is_chosen_once_and_can_be_swapped(client):
     assert client.put("/api/v1/players/me/avatar", json={"avatar": "goku"}).status_code == 422
 
 
+def test_the_training_buddy_matches_the_avatar_until_another_is_chosen(client):
+    first = client.post("/api/v1/players", json=ASHA | {"avatar": "headphones"}).json()
+    assert first["player"]["buddy"] == "hana"
+    changed = client.put("/api/v1/players/me/buddy", json={"buddy": "aira"}).json()
+    assert changed["player"]["buddy"] == "aira"
+    assert client.get("/api/v1/dashboard").json() == changed
+    assert client.put("/api/v1/players/me/buddy", json={"buddy": "goku"}).status_code == 422
+
+
 def test_old_zone_names_from_indian_browsers_work(client):
     body = client.post("/api/v1/players", json=ASHA | {"timezone": "Asia/Calcutta"})
     assert body.status_code == 201

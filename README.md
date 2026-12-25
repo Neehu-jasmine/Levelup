@@ -17,7 +17,7 @@ nobody is playing, so the first visit can take about a minute.
 
 > **Fan project.** LEVELUP is not affiliated with, endorsed by or sponsored by the owners of
 > Naruto, Avengers or Harry Potter. The mentors, writing and artwork are original. The two player
-> avatars come from character sheets supplied by Roshini.
+> avatars and the four training characters come from character sheets supplied by Roshini.
 
 ## ⏱️ See it in two minutes
 
@@ -74,7 +74,7 @@ If you say you are hurt, ill, exhausted or upset, the jokes stop at once.
 
 You choose one universe when you create your character, and one of two avatars to be you. Your avatar's
 face follows the game: happy after a mission, fired up when your rival is ahead, calm on a rest day.
-Each universe has its own pixel fighter who shows you every exercise.
+Kai, Hana, Aira or Ryo shows you every exercise. Pick whichever one you like on the training screen.
 
 | Universe | Mentor | Personality | Your mission arrives as |
 | --- | --- | --- | --- |
@@ -319,7 +319,9 @@ Checked against the code on 25 December 2026.
 | XP and progression | ✅ Implemented | Five ranks per universe |
 | You vs Your Rival score | ✅ Implemented | |
 | Player avatars | ✅ Implemented | Two to choose from, four expressions each, and you can swap later |
-| Universe dashboards | ✅ Implemented | Own training ground, fighter, colours and mission format |
+| Universe dashboards | ✅ Implemented | Own training ground, colours and mission format |
+| Training characters | ✅ Implemented | Four to choose from, each animated for all 30 exercises |
+| Back button | ✅ Implemented | Returns to the previous screen, on screen or with the phone's own button, and asks before leaving a workout |
 | Prove Me Wrong | ✅ Implemented | Accept by voice or text, and the mentor speaks first when you finish |
 | Conversation memory | ✅ Implemented | 30 days of excuses, promises and dares. You can clear it in Settings |
 | New Year promise | ✅ Implemented | Spoken or written, thrown back at excuses, with a spoken weekly report |
@@ -401,10 +403,11 @@ backend/
 frontend/
   app/                 landing, character creation, sign-in and play pages
   components/          home, journey, training, mentor, trophies, challenges, stats and settings screens
-  figure/              the pixel fighters and their 28 exercise movements
+  figure/              the four training characters and their 30 exercise movements
   worlds/              mission card for each universe
   lib/                 API client, voice, workout clock
-art/                   the voxel worlds, training grounds and badges, modelled in Python and rendered with Blender
+art/                   the voxel worlds, training grounds and badges, modelled in Python and rendered with Blender.
+                       heads.py cuts the training characters' heads out of their sheet
 docker-compose.yml     local PostgreSQL
 Dockerfile             the website and backend in one image
 render.yaml            free hosting setup
