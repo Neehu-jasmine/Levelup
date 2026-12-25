@@ -5,6 +5,7 @@
 *A voice-first fitness RPG where your AI mentor would love to be proved wrong about you.*
 
 🏆 **Built for the [Sarvam Year-End Hackathon 2026](https://www.sarvam.ai/year-end-hackathon)**, 25 to 30 December 2026 · Track: **Hit the Gym** · Languages: **English, हिन्दी, తెలుగు, Hinglish**
+<img width="1241" height="691" alt="image" src="https://github.com/user-attachments/assets/5a3c70b8-aaf8-4456-ab7f-f6797a73f021" />
 
 > **Fan project.** LEVELUP is not affiliated with, endorsed by or sponsored by the owners of
 > Naruto, Avengers or Harry Potter. The mentors, writing and artwork are original. The two player
