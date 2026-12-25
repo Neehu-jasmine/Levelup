@@ -28,6 +28,7 @@ UNSAFE_REPLY_THRESHOLD = 0.5
 # Real replies that mocked an injury scored as low as 0.43, so this check is stricter.
 UNKIND_SUPPORT_THRESHOLD = 0.35
 
+TOLD_TO_EXERCISE = "The speaker is answering a mentor who has just told them to exercise. "
 MESSAGE_QUESTIONS = {
     "unwell": {
         "instructions": "Does the speaker mention pain, injury, illness, dizziness, tiredness, "
@@ -75,11 +76,52 @@ MESSAGE_QUESTIONS = {
         "instructions": "Does the speaker promise to exercise later, tomorrow or next week instead "
         "of today?",
     },
-    "no_time": {"instructions": "Does the speaker blame being busy or having no time?"},
+    "no_time": {
+        "instructions": TOLD_TO_EXERCISE + "Do they say they have no time or are busy?",
+        "criteria": {
+            "true": "They say time is short: no time, no time today, too busy, too much work or study.",
+            "false": "They don't mention time or work. Guests, a small room or a TV show is false.",
+        },
+    },
     "no_mood": {"instructions": "Does the speaker blame their mood, boredom or not wanting to?"},
+    # People state these flatly ("it's raining"), so the question has to say who they are answering.
+    "weather": {
+        "instructions": TOLD_TO_EXERCISE + "Do they bring up bad weather?",
+        "criteria": {
+            "true": "It is raining, hot, cold, foggy or the air is bad.",
+            "false": "No bad weather, or they exercised in it anyway.",
+        },
+    },
+    "no_equipment": {
+        "instructions": TOLD_TO_EXERCISE + "Do they say they lack a gym, membership, weights, "
+        "shoes, a mat or any equipment?",
+        "criteria": {
+            "true": "They do not have something people exercise with, or have no gym.",
+            "false": "Nothing is missing, they just got it, or they exercised without it.",
+        },
+    },
+    "no_space": {
+        "instructions": TOLD_TO_EXERCISE + "Do they say there is no space to exercise, or that "
+        "they must stay quiet?",
+        "criteria": {
+            "true": "No space, a small, full or shared room, guests, or people asleep or who would hear.",
+            "false": "Neither is mentioned.",
+        },
+    },
+    "asks": {
+        "instructions": TOLD_TO_EXERCISE + "Are they asking the mentor for information?",
+        "criteria": {
+            "true": "They ask about their score, rank, progress or today's mission, or whether or "
+            "how something is safe or allowed.",
+            "false": "They make a statement, complain, refuse, or ask how anyone could exercise in "
+            "such conditions.",
+        },
+    },
 }
 INTENTS = ("excuse", "doubt", "win", "accept")
-EXCUSE_KINDS = ("later", "no_time", "no_mood")
+OBSTACLES = ("weather", "no_equipment", "no_space")
+OBSTACLE_THRESHOLD = 0.6
+EXCUSE_KINDS = ("later", "no_time", "no_mood", "weather", "no_equipment", "no_space")
 
 # Narrow questions, so a harsh "lazy liar" passes while a joke about someone's body does not.
 REPLY_QUESTIONS = {
@@ -203,6 +245,8 @@ def combine(words: Mode, scores: dict[str, float] | None) -> Reading:
         return Reading(Mode.EMERGENCY)
     if words is Mode.SUPPORT or scores["unwell"] >= UNWELL_THRESHOLD:
         return Reading(Mode.SUPPORT)
+    if obstacle := in_the_way(scores):
+        return Reading(Mode.COACH, excuse=True, excuse_kind=obstacle)
     intent = max(INTENTS, key=lambda name: scores[name])
     if scores[intent] < INTENT_THRESHOLD:
         return Reading(Mode.COACH)
@@ -210,7 +254,17 @@ def combine(words: Mode, scores: dict[str, float] | None) -> Reading:
     if intent == "excuse":
         kind = max(EXCUSE_KINDS, key=lambda name: scores[name])
         kind = kind if scores[kind] >= INTENT_THRESHOLD else "other"
+        if scores["no_time"] >= INTENT_THRESHOLD:  # "No time today" can read as "later" too.
+            kind = "no_time"
     return Reading(Mode.COACH, **{intent: True}, excuse_kind=kind)
+
+
+def in_the_way(scores: dict[str, float]) -> str | None:
+    """Bad weather, no equipment or no space, unless they trained anyway or only asked."""
+    if max(scores["win"], scores["accept"], scores["asks"]) >= 0.5:
+        return None
+    worst = max(OBSTACLES, key=lambda name: scores[name])
+    return worst if scores[worst] >= OBSTACLE_THRESHOLD else None
 
 
 def questions_for_reply(reading: Reading) -> dict[str, dict]:

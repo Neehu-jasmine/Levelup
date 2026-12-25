@@ -2,7 +2,7 @@
 
 from dataclasses import asdict, dataclass
 from datetime import date
-from typing import Annotated, Literal
+from typing import Annotated, Literal, get_args
 
 from pydantic import Field
 
@@ -14,6 +14,13 @@ Weekday = Annotated[int, Field(ge=0, le=6)]
 FEWEST_TRAINING_DAYS = 2
 """Sore places to leave out, and "jump" for anyone who has to keep the floor quiet."""
 Category = Literal["strength", "stamina", "mobility"]
+Place = Literal["floor", "chair", "wall", "feet"]
+Twist = Literal["no_time", "weather", "no_equipment", "no_space"]
+"""The excuses that change today's mission so that they stop being true."""
+TWISTS = get_args(Twist)
+SHORT_ROUNDS = 3
+FEWEST_MOVES = 3
+SHORT_MINUTES = 4
 
 SESSION_MINUTES = (10, 15, 20, 30)
 LEVEL_ORDER = ("beginner", "regular", "advanced")
@@ -43,15 +50,16 @@ class Exercise:
     level: Level = "beginner"
     loads: tuple[Area, ...] = ()
     """Body areas this puts weight or strain on, and whether it involves jumping."""
+    place: Place = "floor"
 
 
 EXERCISES = [
     Exercise("Wall push-ups", "Hands on a wall, body straight. Bend your elbows and press back.",
-             "strength", loads=("shoulder", "wrist")),
+             "strength", loads=("shoulder", "wrist"), place="wall"),
     Exercise("Glute bridges", "Lie on your back, knees bent. Lift your hips, pause, lower slowly.",
              "strength"),
     Exercise("Chair squats", "Sit back until you touch a chair, then stand up tall.",
-             "strength", loads=("knee",)),
+             "strength", loads=("knee",), place="chair"),
     Exercise("Heel slides", "Lie on your back. Slide one heel away along the floor and return.",
              "strength"),
     Exercise("Side-lying leg lifts", "Lie on one side. Lift the top leg a little and lower it.",
@@ -59,41 +67,41 @@ EXERCISES = [
     Exercise("Push-ups", "Hands under shoulders. Lower with control. Drop to your knees any time.",
              "strength", "regular", ("shoulder", "wrist")),
     Exercise("Squats", "Feet shoulder-width apart. Sit back and down, chest up, then stand.",
-             "strength", "regular", ("knee",)),
+             "strength", "regular", ("knee",), place="feet"),
     Exercise("Forearm plank", "Rest on your forearms, body in one line. Keep breathing.",
              "strength", "regular", ("shoulder", "back")),
     Exercise("Single-leg bridges", "A glute bridge with one foot lifted. Swap legs halfway.",
              "strength", "advanced", ("back",)),
     Exercise("Reverse lunges", "Step back and lower gently, then return. Swap legs each time.",
-             "strength", "advanced", ("knee", "ankle")),
+             "strength", "advanced", ("knee", "ankle"), place="feet"),
     Exercise("Seated punches", "Sit tall on a chair. Punch forward with loose, quick arms.",
-             "stamina"),
+             "stamina", place="chair"),
     Exercise("Seated arm circles", "Sit tall. Draw big circles with both arms. Reverse halfway.",
-             "stamina", loads=("shoulder",)),
+             "stamina", loads=("shoulder",), place="chair"),
     Exercise("Seated marches", "Sit tall. Lift one knee, then the other, at a steady beat.",
-             "stamina"),
+             "stamina", place="chair"),
     Exercise("Seated side reaches", "Sit tall. Reach across with one arm, then the other, briskly.",
-             "stamina"),
+             "stamina", place="chair"),
     Exercise("March on the spot", "Lift your knees and swing your arms.",
-             "stamina", loads=("knee", "ankle")),
+             "stamina", loads=("knee", "ankle"), place="feet"),
     Exercise("Side steps", "Step side to side with soft knees and swinging arms.",
-             "stamina", loads=("knee", "ankle")),
+             "stamina", loads=("knee", "ankle"), place="feet"),
     Exercise("Jumping jacks", "Jump feet out as arms go up. Step instead of jumping if you prefer.",
-             "stamina", "regular", ("knee", "ankle", "shoulder", "jump")),
+             "stamina", "regular", ("knee", "ankle", "shoulder", "jump"), place="feet"),
     Exercise("High knees", "Jog on the spot, bringing your knees up.",
-             "stamina", "regular", ("knee", "ankle", "jump")),
+             "stamina", "regular", ("knee", "ankle", "jump"), place="feet"),
     Exercise("Fast feet", "Quick, tiny steps on the spot. Stay light.",
-             "stamina", "advanced", ("knee", "ankle", "jump")),
+             "stamina", "advanced", ("knee", "ankle", "jump"), place="feet"),
     Exercise("Seated side bends", "Sit tall. Reach one arm over and lean gently. Swap sides.",
-             "mobility"),
+             "mobility", place="chair"),
     Exercise("Chest opener", "Clasp your hands behind you, or hold a towel, and open your chest.",
              "mobility", loads=("shoulder",)),
     Exercise("Lying leg stretch", "Lie down. Hold behind one thigh and straighten that leg gently.",
              "mobility"),
     Exercise("Seated twists", "Sit tall. Turn slowly to one side, breathe out, then swap.",
-             "mobility", loads=("back",)),
+             "mobility", loads=("back",), place="chair"),
     Exercise("Calf stretch", "Hands on a wall, one leg back, heel down. Swap legs halfway.",
-             "mobility", loads=("ankle",)),
+             "mobility", loads=("ankle",), place="wall"),
     Exercise("Lying hip stretch", "Lie down. Rest one ankle on the other knee. Swap halfway.",
              "mobility", loads=("knee",)),
     Exercise("Slow belly breathing", "Lie or sit. Breathe in for four counts and out for six.",
@@ -168,6 +176,44 @@ def build_plan(
     circuit = circuit[turn:] + circuit[:turn]
     rounds = range(slots(minutes, level))
     return category, wrap([main_step(circuit[i % len(circuit)], level, category) for i in rounds])
+
+
+def reshape(plan: list[dict], twist: Twist, level: Level, limits: set[Area]) -> list[dict]:
+    """The same mission with one excuse taken away. Every mission is already done indoors."""
+    if twist == "no_time":
+        return shorten(plan)
+    if twist == "no_equipment":
+        return swap(plan, ("chair", "wall"), level, limits)
+    if twist == "no_space":
+        return swap(plan, ("floor", "chair"), level, limits)
+    return plan
+
+
+def shorten(plan: list[dict]) -> list[dict]:
+    """Four minutes: one warm-up, three rounds from across the mission, one cool-down."""
+    parts = {part: [s for s in plan if s["part"] == part] for part in ("warm-up", "cool-down")}
+    rounds = list({(s["block"], s["name"]): s for s in plan if s["part"] == "main"}.values())
+    picked = [rounds[i * len(rounds) // SHORT_ROUNDS] for i in range(SHORT_ROUNDS)]
+    return [*parts["warm-up"][:1], *picked, *parts["cool-down"][-1:]]
+
+
+def swap(plan: list[dict], places: tuple[Place, ...], level: Level, limits: set[Area]) -> list:
+    """Trade the exercises that need another place for ones of the same kind that don't."""
+    known = {exercise.name: exercise for exercise in EXERCISES}
+    turn, changed = 0, []
+    for step in plan:
+        exercise = known.get(step["name"])
+        if step["part"] == "main" and exercise and exercise.place not in places:
+            found = suitable(exercise.category, level, limits)
+            choices = [choice for choice in found if choice.place in places]
+            # Two moves over and over is a poor workout. The floor is there in every room.
+            spare = [choice for choice in found if choice.place == "floor"]
+            choices += [c for c in spare if c not in choices][: max(0, FEWEST_MOVES - len(choices))]
+            if choices:
+                choice = choices[turn % len(choices)]
+                step, turn = {**step, "name": choice.name, "how": choice.how}, turn + 1
+        changed.append(step)
+    return changed
 
 
 def summarise(steps: list[dict]) -> list[dict]:

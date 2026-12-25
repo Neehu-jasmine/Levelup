@@ -67,6 +67,9 @@ export type Preferences = {
   limits: string[];
 };
 
+/** Excuses that change today's mission until they stop being true. */
+export type TwistKind = "no_time" | "weather" | "no_equipment" | "no_space";
+
 export type Stats = {
   minutes: number;
   missions: number;
@@ -76,7 +79,7 @@ export type Stats = {
   weeks: { start: string; minutes: number }[];
   kinds: Record<"strength" | "stamina" | "mobility", number>;
   efforts: { date: string; effort: number }[];
-  excuses: Record<"later" | "no_time" | "no_mood" | "other", number>;
+  excuses: Record<"later" | "no_mood" | "other" | TwistKind, number>;
   dares: { accepted: number; kept: number };
   rest_days: number;
 };
@@ -116,6 +119,7 @@ export type Dashboard = {
     minutes: number;
     steps: Step[];
     timeline: TimelineStep[];
+    twists: TwistKind[];
     completed: boolean;
     xp_earned: number | null;
   };
@@ -180,6 +184,8 @@ export const completeMission = async (
 ): Promise<Dashboard> => (await call(`/missions/${id}/complete`, json(result))).json();
 export const reviewJourney = async (): Promise<Dashboard> =>
   (await call("/journey/review", { method: "POST" })).json();
+export const restoreMission = async (id: string): Promise<Dashboard> =>
+  (await call(`/missions/${id}/restore`, { method: "POST" })).json();
 export const feelBetter = async (): Promise<Dashboard> =>
   (await call("/rest", { method: "DELETE" })).json();
 export const changeAvatar = async (avatar: AvatarSlug): Promise<Dashboard> =>

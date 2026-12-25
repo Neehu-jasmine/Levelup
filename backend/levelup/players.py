@@ -249,7 +249,7 @@ def todays_mission(connection: Connection, player: Player) -> dict:
         plan_mission(connection, player, today)
     row = connection.execute(
         """
-        select missions.id, category, title, briefing, plan, completed_at, amount
+        select missions.id, category, title, briefing, plan, twists, completed_at, amount
         from missions left join xp_ledger on mission_id = missions.id
         where missions.player_id = %s and for_date = %s
         """,
@@ -265,6 +265,7 @@ def todays_mission(connection: Connection, player: Player) -> dict:
         "title": row["title"],
         "briefing": row["briefing"],
         "minutes": round(sum(step["seconds"] + step["rest"] for step in row["plan"]) / 60),
+        "twists": row["twists"],
         "steps": missions.summarise(plan),
         "timeline": plan,
         "completed": row["completed_at"] is not None,
@@ -300,6 +301,31 @@ def plan_mission(connection: Connection, player: Player, today: date) -> None:
             stage,
             returning and returning["started_on"],
         ],
+    )
+
+
+def reshape_mission(connection: Connection, player: Player, twist: missions.Twist) -> None:
+    """Change today's mission so that an excuse stops being true. Each excuse works once."""
+    row = connection.execute(
+        "select id, plan from missions where player_id = %s and for_date = %s "
+        "and completed_at is null and not %s = any(twists) for update",
+        [player.id, player.today(), twist],
+    ).fetchone()
+    if row is None:
+        return
+    plan = missions.reshape(row["plan"], twist, player.fitness_level, player.limits)
+    connection.execute(
+        "update missions set full_plan = coalesce(full_plan, plan), plan = %s, "
+        "twists = twists || %s::text, started_at = null where id = %s",
+        [Jsonb(plan), twist, row["id"]],
+    )
+
+
+def restore_mission(connection: Connection, player: Player, mission_id: UUID) -> None:
+    connection.execute(
+        "update missions set plan = full_plan, full_plan = null, twists = '{}', started_at = null "
+        "where id = %s and player_id = %s and completed_at is null and full_plan is not null",
+        [mission_id, player.id],
     )
 
 

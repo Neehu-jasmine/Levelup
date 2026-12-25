@@ -137,6 +137,20 @@ When you skip, your mentor brings it up, with the days it has been waiting. Your
 - It is for things you do, not how you look. Words about looks, weight, pain or grief are not saved.
 - Your avatar earns gear on the way: a shaker, a mat, a dumbbell, a watch and a backpack.
 
+### 🌧️ Excuse-proof workouts
+
+The excuse changes the mission, so it stops being an excuse:
+
+| You say | The mission becomes |
+| --- | --- |
+| "I have no time" | Four minutes |
+| "I have no gym" | Moves that need a wall, a chair and the floor |
+| "Everyone is asleep" | Quiet moves that fit in one corner |
+| "It's raining" | The same mission, because every mission is indoors |
+
+Rules in code pick the new exercises, never a model, and they still leave out your sore places. One tap
+brings the full mission back. "My knee hurts" and "I'm exhausted" are not excuses: those switch to support mode.
+
 ## 🥊 Prove Me Wrong
 
 Your mentor doubts you out loud. Say **"Watch me"**, or anything that means it, in any of the 12
@@ -296,6 +310,7 @@ Checked against the code on 25 December 2026.
 | New Year promise | ✅ Implemented | Spoken or written, thrown back at excuses, with a spoken weekly report |
 | Photograph your resolutions | ✅ Implemented | Read an English and a Hindi sample page on the live app. Not yet tried on real handwriting |
 | Dream Wall | ✅ Implemented | Up to three private pictures. The mentor knows the dream, never the picture or your reason |
+| Excuse-proof workouts | ✅ Implemented | Checked with 45 sentences in 7 languages |
 | Avatar gear | ✅ Implemented | Five pieces, earned with XP |
 | Trophy Room | ✅ Implemented | Ten badges per universe |
 | Weekly and monthly challenges | ✅ Implemented | Two of each at a time |

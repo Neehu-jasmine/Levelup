@@ -6,7 +6,7 @@ import { type Dashboard, getStats, type Stats as Numbers } from "@/lib/api";
 import { shortDay } from "@/lib/dates";
 import { DotNumber } from "./DotTimer";
 
-const EXCUSES = { later: "“I’ll do it later”", no_time: "“I had no time”", no_mood: "“Not in the mood”", other: "Something more creative" };
+const EXCUSES = { later: "“I’ll do it later”", no_time: "“I had no time”", no_mood: "“Not in the mood”", weather: "“The weather”", no_equipment: "“I have no equipment”", no_space: "“There’s no space”", other: "Something more creative" };
 const KINDS = { strength: "Strength", stamina: "Stamina", mobility: "Mobility" };
 const EFFORTS = ["Very easy", "Easy", "Just right", "Hard", "Too hard"];
 

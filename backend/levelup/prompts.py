@@ -90,8 +90,23 @@ EXCUSE_KINDS = {
     "later": "putting it off until later",
     "no_time": "having no time",
     "no_mood": "not being in the mood",
+    "weather": "the weather",
+    "no_equipment": "having no equipment",
+    "no_space": "having no space or quiet",
     "other": "some other excuse",
 }
+
+TWIST_LINES = {
+    "no_time": "You have already cut today's mission down to {minutes} minutes, so having no time "
+    "no longer counts as an excuse. Announce that.",
+    "weather": "Every minute of today's mission happens indoors, so the weather outside no longer "
+    "counts as an excuse. Announce that.",
+    "no_equipment": "You have already changed today's mission so that it needs only a wall, a "
+    "chair and the floor, so having no equipment no longer counts as an excuse. Announce that.",
+    "no_space": "You have already changed today's mission so that it is silent and fits in "
+    "one small corner, so having no space or quiet no longer counts as an excuse. Announce that.",
+}
+"""What code has done about an excuse, for the mentor to announce."""
 
 FORMAT = (
     "Three or four short sentences, 50 words at most, easy to say aloud. "
@@ -250,6 +265,8 @@ def roast(pack: Pack, student: Student, kind: str | None, angle: Angle) -> list[
             "Give them this title, in words that sting naturally in the language you speak: "
             f"{angle.title}."
         )
+    if student.twist:
+        lines.append(TWIST_LINES[student.twist].format(minutes=student.mission_minutes))
     lines += [
         the_order(student),
         "Yesterday you said the line below to someone else. Keep that rhythm and bite, but "
@@ -327,10 +344,13 @@ YOUR_WORDS = "They said it about themselves, so turn their 'I' and 'my' into 'yo
 
 def the_dream(dream: Dream) -> str:
     """What they want to do, in their words. No model is given the picture or their reason."""
-    waiting = {0: "since today", 1: "for one day"}.get(dream.days, f"for {dream.days} days")
+    waiting = {
+        0: "They pinned it only today, and here is an excuse already",
+        1: "It has been waiting for one day",
+    }.get(dream.days, f"It has been waiting for {dream.days} days")
     return (
-        f"On their Dream Wall they pinned something they want to do: «{dream.words}». It has "
-        f"been waiting {waiting}. Start with the dream, by name, and say how long it has waited. "
+        f"On their Dream Wall they pinned something they want to do: «{dream.words}». {waiting}. "
+        "Start with the dream, by name, and say that. "
         "The waiting is the joke, never the dream or anyone in it. You have not seen the picture, "
         "so do not describe it. Never compare them with anyone named in their dream, and never "
         "say that person is let down. " + YOUR_WORDS

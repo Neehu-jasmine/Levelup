@@ -16,6 +16,8 @@ class Student:
     days_since_training: int = 0
     unfinished_mission: str | None = None
     mission_minutes: int = 0
+    twist: str | None = None
+    """The excuse they just used, when code has changed today's mission to remove it."""
     resting: bool = False
     """Told us today that they are hurt, ill or worn out. No excuse is roasted until tomorrow."""
     memory: Memory = field(default_factory=Memory)

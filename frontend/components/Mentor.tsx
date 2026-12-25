@@ -10,6 +10,7 @@ import { Icon } from "./Icon";
 import { Art } from "./Art";
 import { MENTOR_ART } from "./Portrait";
 import { SarvamSteps } from "./SarvamSteps";
+import { TwistNote } from "./Twist";
 
 const STATUS = { idle: "Tap to talk", recording: "Tap to send", thinking: "Thinking", speaking: "Tap to answer back" };
 
@@ -30,7 +31,7 @@ export function MentorStage({ data }: { data: Dashboard }) {
 
 export function Mentor({ data, onTrain }: { data: Dashboard; onTrain: () => void }) {
   const { player, mentor, mission } = data;
-  const { state, heard, reply, english, mode, intent, dream, problem, steps, type } = useVoice();
+  const { state, heard, reply, english, mode, intent, twist, dream, problem, steps, type } = useVoice();
   const { dare, ask, chips } = languageOf(player.language);
   const accepted = intent === "accept";
   const queries = useQueryClient();
@@ -50,6 +51,7 @@ export function Mentor({ data, onTrain }: { data: Dashboard; onTrain: () => void
         {(reply || (!heard && state !== "thinking")) && <p className="text-lg leading-snug font-medium">{reply || mentor.greeting}</p>}
         {english && <p className="text-[var(--soft)]">In English: {english}</p>}
         {thrown && <DreamQuote dream={thrown} />}
+        {twist && <TwistNote mission={mission} className="mb-2" />}
         {problem && <p className="font-bold">{problem}</p>}
         {reply && mode === "coach" && !mission.completed && (
           <div className="mx-1 mb-2 flex flex-wrap gap-x-6 gap-y-5">

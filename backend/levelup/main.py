@@ -221,6 +221,13 @@ def complete_mission(
     return dashboard(player, connection)
 
 
+@app.post("/api/v1/missions/{mission_id}/restore")
+def restore_mission(mission_id: UUID, player: PlayerDep, connection: ConnectionDep) -> dict:
+    """The mission as it was before today's excuses changed it."""
+    players.restore_mission(connection, player, mission_id)
+    return dashboard(player, connection)
+
+
 @app.post("/api/v1/journey/review")
 def review_journey(player: PlayerDep, connection: ConnectionDep) -> dict:
     if not journey.review(connection, player.id):
@@ -565,6 +572,8 @@ def answer(
         journey.talked(connection, player.id, today)
         if reply.mode is Mode.COACH:
             memory.save(connection, player.id, today, text, reply)
+            if reply.twist:
+                players.reshape_mission(connection, player, reply.twist)
         elif reply.checked:
             players.rest_today(connection, player)
         players.settle(connection, player)
@@ -613,6 +622,7 @@ def deliver(
             "excuse": reply.excuse,
             "text": companion.caption(reply.spoken, language),
             "stored": reply.stored,
+            "twist": reply.twist,
             "dream": reply.dream.id if reply.dream else None,
         },
     )

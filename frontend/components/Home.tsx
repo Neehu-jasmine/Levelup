@@ -16,6 +16,7 @@ import { FanNote } from "./FanNote";
 import { JourneyStrip } from "./Journey";
 import { Portrait } from "./Portrait";
 import { PromiseStrip } from "./Promise";
+import { TwistNote } from "./Twist";
 
 export type MissionProps = { data: Dashboard; onStart: () => void };
 const MISSIONS: Record<Slug, ComponentType<MissionProps>> = {
@@ -52,7 +53,9 @@ export function Home({ data, onStart, onPromise, onDreams, onJourney, onChalleng
       <DreamStrip dreams={data.dreams} onOpen={onDreams} />
       <Scoreboard data={data} />
       <JourneyStrip journey={data.journey} onOpen={onJourney} />
-      <Mission data={data} onStart={onStart} />
+      <TwistNote mission={data.mission} className="-mb-2" />
+      {/* A new plan starts the card afresh, because it may have fewer exercises to point at. */}
+      <Mission key={data.mission.twists.join()} data={data} onStart={onStart} />
       <ChallengeStrip data={data} onOpen={onChallenges} />
       <Progress data={data} />
       <footer className="grid justify-items-start gap-2 px-1 text-[var(--soft)]">

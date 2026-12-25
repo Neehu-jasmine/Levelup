@@ -5,7 +5,7 @@ import random
 import re
 import time
 from collections.abc import Callable, Iterator, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 
 from psycopg import Connection
@@ -13,6 +13,7 @@ from psycopg import Connection
 from levelup import coach, dreams, neutral, promises, safety
 from levelup.languages import LANGUAGES, well_formed
 from levelup.memory import DREAM, Dream
+from levelup.missions import SHORT_MINUTES, TWISTS
 from levelup.packs import Pack, Voice
 from levelup.prompts import (
     coach_prompt,
@@ -44,6 +45,8 @@ class Reply:
     checked: bool = True
     used: tuple[str, ...] = ()
     """The comedy topic and title, remembered so they are not used again soon."""
+    twist: str | None = None
+    """The excuse that today's mission has to be changed for."""
     dream: Dream | None = None
     """The dream this reply throws back, so the app can show its picture."""
     steps: tuple[dict, ...] = ()
@@ -103,6 +106,7 @@ class Companion:
         )
         if student.resting and reading.excuse:
             reading = Reading(Mode.SUPPORT)
+        student = without_the_excuse(student, reading)
         voice = pack.voices[student.language]
         if reading.mode is not Mode.COACH:
             voice = voice.softened()
@@ -137,6 +141,7 @@ class Companion:
             excuse_kind=reading.excuse_kind,
             checked=reading.checked,
             used=used,
+            twist=student.twist,
             dream=student.dream if DREAM in used and not stored else None,
             steps=(decided, *written),
         )
@@ -277,6 +282,17 @@ class Companion:
         except SarvamError:
             log.warning("Using a stored line because Sarvam failed")
         return draft
+
+
+def without_the_excuse(student: Student, reading: Reading) -> Student:
+    """The student as they are once today's mission has been changed to remove their excuse."""
+    kind = reading.excuse_kind
+    if reading.mode is not Mode.COACH or kind not in TWISTS or not student.unfinished_mission:
+        return student
+    minutes = student.mission_minutes
+    if kind == "no_time":
+        minutes = min(minutes, SHORT_MINUTES)
+    return replace(student, twist=kind, mission_minutes=minutes)
 
 
 def stored_line(student: Student, pack: Pack, reading: Reading) -> str:
