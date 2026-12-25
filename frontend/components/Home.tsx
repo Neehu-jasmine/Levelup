@@ -7,9 +7,9 @@ import { type Dashboard, feelBetter, type Slug } from "@/lib/api";
 import { CommandMission } from "@/worlds/avengers/Mission";
 import { LetterMission } from "@/worlds/harry-potter/Mission";
 import { ScrollMission } from "@/worlds/naruto/Mission";
-import { DISPLAY, SCENES } from "@/worlds/scenes";
 import { DotNumber } from "./DotTimer";
 import { FanNote } from "./FanNote";
+import { JourneyStrip } from "./Journey";
 import { LeaveGame } from "./LeaveGame";
 import { Portrait } from "./Portrait";
 
@@ -21,28 +21,26 @@ const MISSIONS: Record<Slug, ComponentType<MissionProps>> = {
 };
 
 export function HomeStage({ data }: { data: Dashboard }) {
-  const { player, progress, mission } = data;
-  const Scene = SCENES[player.universe];
-  const first = mission.steps.find((step) => step.part === "main");
+  const { player, progress } = data;
   return (
     <>
-      <Scene className="stage-fade absolute inset-0 size-full lg:[mask-image:none]" />
-      <Figure slug={player.universe} exercise={first?.name} className="absolute inset-x-0 bottom-2 mx-auto h-[78%] lg:bottom-[8%] lg:h-[66%]" />
+      <Figure slug={player.universe} className="on-ground" />
       <header className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-4 lg:p-8">
-        <h1 className={`text-3xl leading-tight text-white [text-shadow:0_2px_10px_#1b1724aa] sm:text-4xl ${DISPLAY[player.universe]}`}>
+        <h1 className="font-pixel text-3xl leading-tight font-bold text-white [text-shadow:0_3px_0_#0b1238] sm:text-4xl">
           {player.nickname}
         </h1>
-        <p className="glass rounded-full px-4 py-1.5 font-bold">{progress.rank}</p>
+        <p className="plate font-pixel font-semibold">{progress.rank}</p>
       </header>
     </>
   );
 }
 
-export function Home({ data, onStart }: MissionProps) {
+export function Home({ data, onStart, onJourney }: MissionProps & { onJourney: () => void }) {
   const Mission = MISSIONS[data.player.universe];
   return (
-    <div className="relative z-10 -mt-3 grid gap-5 lg:mt-0">
+    <div className="relative z-10 -mt-3 grid gap-7 lg:mt-0">
       <Scoreboard data={data} />
+      <JourneyStrip journey={data.journey} onOpen={onJourney} />
       <Mission data={data} onStart={onStart} />
       <Progress data={data} />
       <footer className="grid justify-items-start gap-2 px-1 text-[var(--soft)]">
@@ -61,7 +59,7 @@ function Scoreboard({ data }: { data: Dashboard }) {
     onSuccess: (fresh) => queries.setQueryData(["dashboard"], fresh),
   });
   return (
-    <section aria-label="You versus your rival" className="glass grid gap-3 rounded-3xl p-4">
+    <section aria-label="You versus your rival" className="slate grid gap-3 p-5">
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
         <div className="flex items-center gap-3">
           <DotNumber text={String(score.you)} slug={player.universe} className="h-11 shrink-0" />
@@ -96,16 +94,16 @@ function verdict({ score, mission }: Dashboard) {
 function Progress({ data }: { data: Dashboard }) {
   const { xp, next_rank, steady_weeks, missions_completed } = data.progress;
   return (
-    <section aria-label="Your rank" className="glass flex items-center gap-4 rounded-3xl p-4">
-      <Portrait slug={data.player.universe} className="size-14 shrink-0" />
+    <section aria-label="Your rank" className="slate flex items-center gap-4 p-5">
+      <Portrait slug={data.player.universe} className="size-16 shrink-0" />
       <div className="grid grow gap-1.5">
         <p className="font-bold tabular-nums">
           {xp} XP from {missions_completed} {missions_completed === 1 ? "mission" : "missions"}
         </p>
         {next_rank ? (
           <>
-            <div className="h-2.5 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--ink)_15%,transparent)]">
-              <div className="h-full rounded-full bg-[var(--accent)]" style={{ width: `${Math.min(100, (xp / next_rank.xp) * 100)}%` }} />
+            <div className="h-4 bg-[#0007] p-[3px] shadow-[0_0_0_2px_#0009]">
+              <div className="h-full bg-[var(--accent)] shadow-[inset_0_3px_0_#fff6]" style={{ width: `${Math.min(100, (xp / next_rank.xp) * 100)}%` }} />
             </div>
             <p className="text-sm leading-snug text-[var(--soft)]">
               {next_rank.name} at {next_rank.xp} XP

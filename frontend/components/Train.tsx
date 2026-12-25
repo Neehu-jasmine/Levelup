@@ -5,7 +5,6 @@ import { type RefObject, useRef, useState } from "react";
 import { Figure } from "@/figure/Figure";
 import { completeMission, type Dashboard, startMission } from "@/lib/api";
 import { useWorkout } from "@/lib/workout";
-import { DISPLAY, SCENES } from "@/worlds/scenes";
 import { DotTimer } from "./DotTimer";
 import { Icon, type IconName } from "./Icon";
 import { Shell, type Tab } from "./Shell";
@@ -20,7 +19,7 @@ export function Train({ data, onTab }: { data: Dashboard; onTab: (tab: Tab) => v
   const [stage, setStage] = useState<Stage>("ready");
   const [muted, setMuted] = useState(false);
   const workout = useWorkout(mission.timeline, muted, () => setStage("rate"));
-  const { index, step, phase, left, running, setRunning, jump, active } = workout;
+  const { index, step, phase, left, running, setRunning, jump, active, finishedSteps } = workout;
 
   const begin = useMutation({
     mutationFn: () => startMission(mission.id),
@@ -31,7 +30,7 @@ export function Train({ data, onTab }: { data: Dashboard; onTab: (tab: Tab) => v
     },
   });
   const finish = useMutation({
-    mutationFn: (effort: number) => completeMission(mission.id, { active_seconds: active.current, effort }),
+    mutationFn: (effort: number) => completeMission(mission.id, { active_seconds: active.current, effort, finished_steps: finishedSteps() }),
     onSuccess: (fresh) => {
       queries.setQueryData(["dashboard"], fresh);
       onTab("home");
@@ -40,17 +39,13 @@ export function Train({ data, onTab }: { data: Dashboard; onTab: (tab: Tab) => v
 
   const resting = phase === "rest";
   const shown = resting ? mission.timeline[index + 1] ?? step : step;
-  const Scene = SCENES[player.universe];
   const stageView = (
-    <>
-      <Scene className="stage-fade absolute inset-0 size-full lg:[mask-image:none]" />
-      <Figure
-        slug={player.universe}
-        exercise={shown.name}
-        moving={!resting && (running || stage === "ready")}
-        className="absolute inset-x-0 bottom-[20%] mx-auto h-[78%] lg:bottom-[10%] lg:h-[70%]"
-      />
-    </>
+    <Figure
+      slug={player.universe}
+      exercise={resting ? undefined : shown.name}
+      moving={resting || running || stage === "ready"}
+      className="on-ground"
+    />
   );
 
   if (mission.completed || stage === "rate" || stage === "stopped") {
@@ -64,9 +59,9 @@ export function Train({ data, onTab }: { data: Dashboard; onTab: (tab: Tab) => v
               title={stage === "stopped" ? "Good call. Stopping is training too." : "That’s the last one"}
               text={stage === "stopped" ? "You keep the XP for the time you trained. If the pain gets worse or doesn’t ease, please see a doctor. How hard was it?" : "How hard was that?"}
             />
-            <div className="grid gap-2">
+            <div className="grid gap-5">
               {EFFORTS.map((label, i) => (
-                <button key={label} type="button" disabled={finish.isPending} onClick={() => finish.mutate(i + 1)} className="glass min-h-14 rounded-2xl text-lg font-bold hover:bg-white">
+                <button key={label} type="button" disabled={finish.isPending} onClick={() => finish.mutate(i + 1)} className="stone-key mx-1">
                   {label}
                 </button>
               ))}
@@ -84,7 +79,7 @@ export function Train({ data, onTab }: { data: Dashboard; onTab: (tab: Tab) => v
       <Arc data={data} index={index} onPick={started ? jump : undefined} />
       <div className="grid justify-items-center gap-3 text-center">
         <p className="font-bold text-[var(--soft)] tabular-nums">{index + 1} of {mission.timeline.length}</p>
-        <h1 className={`text-3xl leading-tight ${DISPLAY[player.universe]}`}>
+        <h1 className="font-pixel text-3xl leading-tight font-bold">
           {resting ? `Rest. Next: ${shown.name}` : step.name}
         </h1>
         <p className="min-h-12 max-w-sm text-lg leading-snug">{shown.how}</p>
@@ -92,10 +87,10 @@ export function Train({ data, onTab }: { data: Dashboard; onTab: (tab: Tab) => v
 
         {started ? (
           <>
-            <div className="mt-3 flex items-center gap-3">
+            <div className="mt-4 flex items-center gap-5">
               <Round icon={muted ? "muted" : "sound"} label={muted ? "Turn sound on" : "Turn sound off"} onClick={() => setMuted(!muted)} />
               <Round icon="back" label="Previous exercise" disabled={index === 0} onClick={() => jump(index - 1)} />
-              <button type="button" aria-label={running ? "Pause" : "Carry on"} onClick={() => setRunning(!running)} className="grid h-16 w-28 place-items-center rounded-full bg-[var(--ink)] text-[var(--glow)]">
+              <button type="button" aria-label={running ? "Pause" : "Carry on"} onClick={() => setRunning(!running)} className="gold-key w-28">
                 <Icon name={running ? "pause" : "play"} className="size-7" />
               </button>
               <Round icon="next" label="Skip to next exercise" onClick={() => (index + 1 < mission.timeline.length ? jump(index + 1) : (setRunning(false), setStage("rate")))} />
@@ -106,13 +101,13 @@ export function Train({ data, onTab }: { data: Dashboard; onTab: (tab: Tab) => v
                 setRunning(false);
                 hurt.current!.showModal();
               }}
-              className="glass mt-3 min-h-12 rounded-full px-6 font-bold"
+              className="mt-5 min-h-12 px-6 font-pixel text-lg font-semibold underline underline-offset-4"
             >
               This hurts
             </button>
           </>
         ) : (
-          <button type="button" disabled={begin.isPending} onClick={() => begin.mutate()} className="mt-3 flex min-h-16 items-center gap-3 rounded-full bg-[var(--ink)] px-10 text-xl font-bold text-[var(--glow)]">
+          <button type="button" disabled={begin.isPending} onClick={() => begin.mutate()} className="gold-key mt-3 px-12">
             <Icon name="play" /> Start
           </button>
         )}
@@ -134,14 +129,14 @@ export function Train({ data, onTab }: { data: Dashboard; onTab: (tab: Tab) => v
 
 const Centered = ({ title, text }: { title: string; text: string }) => (
   <div className="grid gap-2 py-5 text-center">
-    <h1 className="text-3xl leading-tight font-extrabold">{title}</h1>
+    <h1 className="font-pixel text-3xl leading-tight font-bold">{title}</h1>
     <p className="text-lg leading-snug">{text}</p>
   </div>
 );
 
 function Round({ icon, label, onClick, disabled }: { icon: IconName; label: string; onClick: () => void; disabled?: boolean }) {
   return (
-    <button type="button" aria-label={label} disabled={disabled} onClick={onClick} className="glass grid size-13 place-items-center rounded-full disabled:opacity-40">
+    <button type="button" aria-label={label} disabled={disabled} onClick={onClick} className="stone-key size-13 disabled:opacity-40">
       <Icon name={icon} />
     </button>
   );
@@ -153,7 +148,7 @@ const DROPS = [40, 12, 0, 12, 40];
 function Arc({ data, index, onPick }: { data: Dashboard; index: number; onPick?: (index: number) => void }) {
   const { timeline } = data.mission;
   return (
-    <div className="relative z-10 -mt-16 mb-1 grid h-33 grid-cols-5 lg:mt-0">
+    <div className="relative z-10 -mt-14 mb-2 grid h-35 grid-cols-5 lg:mt-0">
       {DROPS.map((drop, slot) => {
         const at = index + slot - 2;
         const item = timeline[at];
@@ -169,10 +164,10 @@ function Arc({ data, index, onPick }: { data: Dashboard; index: number; onPick?:
             style={{ marginTop: drop }}
             className="grid content-start justify-items-center gap-1 self-start"
           >
-            <span className={`grid place-items-center overflow-hidden rounded-full border-3 bg-[var(--glow)] ${now ? "size-18 border-[var(--accent)]" : "size-14 border-white"}`}>
+            <span className={`grid place-items-center tile overflow-hidden ${now ? "tile-now size-18" : "size-14"}`}>
               <Figure slug={data.player.universe} exercise={item.name} moving={false} className="size-[88%]" />
             </span>
-            <span className={`text-xs leading-tight ${now ? "font-bold" : ""}`}>{item.name}</span>
+            <span className={`text-xs leading-tight ${now ? "font-bold" : "text-[var(--soft)]"}`}>{item.name}</span>
           </button>
         );
       })}
@@ -186,17 +181,17 @@ function HurtDialog({ dialog, onSkip, onStop }: { dialog: RefObject<HTMLDialogEl
     then();
   };
   return (
-    <dialog ref={dialog} aria-labelledby="hurt-title" className="m-auto max-w-sm rounded-3xl bg-white p-6 text-[var(--ink)] backdrop:bg-black/60">
-      <h2 id="hurt-title" className="text-2xl font-extrabold">Stop. Let’s not push it.</h2>
+    <dialog ref={dialog} aria-labelledby="hurt-title" className="m-auto max-w-sm slate p-7 backdrop:bg-black/70">
+      <h2 id="hurt-title" className="font-pixel text-2xl font-bold">Stop. Let’s not push it.</h2>
       <p className="mt-2 leading-relaxed">
         If you have chest pain, feel faint or can’t catch your breath, call 112 now. Otherwise, take a
         breath. Stopping here is a good decision, not a failure.
       </p>
-      <div className="mt-5 grid gap-2">
-        <button type="button" autoFocus onClick={choose(onStop)} className="min-h-13 rounded-full bg-[var(--accent)] font-bold text-[var(--on-accent)]">
+      <div className="mt-6 grid gap-6 pb-2">
+        <button type="button" autoFocus onClick={choose(onStop)} className="gold-key gold-key-small">
           Stop for today
         </button>
-        <button type="button" onClick={choose(onSkip)} className="min-h-13 rounded-full border-2 border-[var(--ink)] font-bold">
+        <button type="button" onClick={choose(onSkip)} className="stone-key">
           I’m okay, skip this exercise
         </button>
       </div>

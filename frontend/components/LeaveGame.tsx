@@ -21,17 +21,17 @@ export function LeaveGame() {
       <button type="button" onClick={() => dialog.current!.showModal()} className="min-h-11 underline underline-offset-4">
         Delete my character
       </button>
-      <dialog ref={dialog} aria-labelledby="leave-title" className="m-auto max-w-sm rounded-lg bg-paper p-6 font-sans text-ink backdrop:bg-ink/80">
-        <h2 id="leave-title" className="text-2xl font-bold">Delete your character?</h2>
+      <dialog ref={dialog} aria-labelledby="leave-title" className="slate m-auto max-w-sm p-7 backdrop:bg-black/70">
+        <h2 id="leave-title" className="font-pixel text-2xl font-bold">Delete your character?</h2>
         <p className="mt-2 leading-relaxed">
           This removes your profile, your missions and anything you ticked as sore. It can’t be undone.
         </p>
-        <p role="alert" className="mt-2 font-bold text-verdict">{leave.error?.message}</p>
-        <div className="mt-4 flex gap-3">
-          <button type="button" autoFocus onClick={() => dialog.current!.close()} className="min-h-12 grow rounded-md border-2 border-ink px-4 font-bold">
+        <p role="alert" className="mt-2 font-bold text-[#ff9a8a]">{leave.error?.message}</p>
+        <div className="mt-5 flex gap-6 pb-2">
+          <button type="button" autoFocus onClick={() => dialog.current!.close()} className="stone-key grow">
             Keep it
           </button>
-          <button type="button" disabled={leave.isPending} onClick={() => leave.mutate()} className="min-h-12 grow rounded-md bg-verdict px-4 font-bold text-white">
+          <button type="button" disabled={leave.isPending} onClick={() => leave.mutate()} className="stone-key danger-key grow">
             Delete it
           </button>
         </div>

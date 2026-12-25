@@ -15,7 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from psycopg import Connection
 from pydantic import BaseModel, Field
 
-from levelup import players
+from levelup import journey, players
 from levelup.companion import Companion, Reply
 from levelup.db import get_pool, migrate
 from levelup.packs import Pack, load_packs
@@ -119,6 +119,7 @@ def create_player(new: NewPlayer, response: Response, connection: ConnectionDep)
 @app.get("/api/v1/dashboard")
 def dashboard(player: PlayerDep, connection: ConnectionDep) -> dict:
     pack = load_packs()[player.universe]
+    mission = players.todays_mission(connection, player)
     return {
         "player": player.model_dump(
             include={"nickname", "universe", "language", "roast_level"}, mode="json"
@@ -129,7 +130,8 @@ def dashboard(player: PlayerDep, connection: ConnectionDep) -> dict:
             "name": pack.mentor.name,
             "greeting": pack.greeting[player.language].format(name=player.nickname),
         },
-        "mission": players.todays_mission(connection, player),
+        "mission": mission,
+        "journey": journey.overview(connection, player.id, player.today()),
     }
 
 
@@ -142,6 +144,8 @@ def start_mission(mission_id: UUID, player: PlayerDep, connection: ConnectionDep
 class Finish(BaseModel):
     active_seconds: int = Field(ge=0)
     effort: int = Field(ge=1, le=5)
+    finished_steps: set[int] = Field(default=set(), max_length=60)
+    """Places in the timeline of steps the player worked through for half their time or more."""
 
 
 @app.post("/api/v1/missions/{mission_id}/complete")
@@ -149,9 +153,16 @@ def complete_mission(
     mission_id: UUID, finish: Finish, player: PlayerDep, connection: ConnectionDep
 ) -> dict:
     if not players.complete_mission(
-        connection, player, mission_id, finish.active_seconds, finish.effort
+        connection, player, mission_id, finish.active_seconds, finish.effort, finish.finished_steps
     ):
         raise HTTPException(409, "Start the mission before you finish it.")
+    return dashboard(player, connection)
+
+
+@app.post("/api/v1/journey/review")
+def review_journey(player: PlayerDep, connection: ConnectionDep) -> dict:
+    if not journey.review(connection, player.id):
+        raise HTTPException(409, "Finish the Day 3 workout first.")
     return dashboard(player, connection)
 
 
@@ -226,8 +237,10 @@ def answer(companion: Companion, player: Player, text: str) -> Iterator[Event]:
     with get_pool().connection() as connection:
         student = players.as_student(connection, player)
     reply = companion.reply(text, student, pack_of(player))
-    if reply.mode is not Mode.COACH:
-        with get_pool().connection() as connection:
+    with get_pool().connection() as connection:
+        players.todays_mission(connection, player)  # so the talk has a day to count for
+        journey.talked(connection, player.id, player.today())
+        if reply.mode is not Mode.COACH:
             players.rest_today(connection, player)
     # Audio goes out before the caption so the browser can start fetching speech straight away.
     yield "audio", {"url": f"/api/v1/companion/audio/{keep_for_playback(reply, player)}"}

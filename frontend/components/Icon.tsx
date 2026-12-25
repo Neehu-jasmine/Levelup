@@ -1,5 +1,6 @@
 const PATHS = {
   home: "M4 11l8-7 8 7v9h-5v-6H9v6H4z",
+  journey: "M5 21V4M5 5h13l-3 4 3 4H5",
   train: "M3 9v6M6.500 6v12M17.500 6v12M21 9v6M6.500 12h11",
   mentor: "M12 3a3.500 3.500 0 0 1 3.500 3.500v5a3.500 3.500 0 0 1-7 0v-5A3.500 3.500 0 0 1 12 3zM5 11a7 7 0 0 0 14 0M12 18v3",
   play: "M7 4l13 8-13 8z",
@@ -14,7 +15,7 @@ export type IconName = keyof typeof PATHS;
 
 export function Icon({ name, className = "size-6" }: { name: IconName; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square" strokeLinejoin="miter" aria-hidden>
       <path d={PATHS[name]} />
     </svg>
   );
