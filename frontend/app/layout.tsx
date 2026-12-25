@@ -1,7 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import {
+  Anek_Bangla,
   Anek_Devanagari,
+  Anek_Gujarati,
+  Anek_Gurmukhi,
+  Anek_Kannada,
   Anek_Latin,
+  Anek_Malayalam,
+  Anek_Odia,
+  Anek_Tamil,
   Anek_Telugu,
 } from "next/font/google";
 import localFont from "next/font/local";
@@ -15,18 +22,29 @@ const anekDevanagari = Anek_Devanagari({
   subsets: ["devanagari"],
   variable: "--font-anek-devanagari",
 });
+// Fetched only when a page shows that script.
+const anekBangla = Anek_Bangla({ subsets: ["bengali"], variable: "--font-anek-bangla", preload: false });
+const anekGujarati = Anek_Gujarati({ subsets: ["gujarati"], variable: "--font-anek-gujarati", preload: false });
+const anekGurmukhi = Anek_Gurmukhi({ subsets: ["gurmukhi"], variable: "--font-anek-gurmukhi", preload: false });
+const anekKannada = Anek_Kannada({ subsets: ["kannada"], variable: "--font-anek-kannada", preload: false });
+const anekMalayalam = Anek_Malayalam({ subsets: ["malayalam"], variable: "--font-anek-malayalam", preload: false });
+const anekOdia = Anek_Odia({ subsets: ["oriya"], variable: "--font-anek-odia", preload: false });
+const anekTamil = Anek_Tamil({ subsets: ["tamil"], variable: "--font-anek-tamil", preload: false });
 const pixel = localFont({
   src: "./fonts/jersey-20.woff2",
   weight: "400 700",
   variable: "--font-jersey",
   declarations: [{ prop: "size-adjust", value: "116%" }],
 });
-const fonts = [pixel, anek, anekTelugu, anekDevanagari];
+const fonts = [
+  pixel, anek, anekTelugu, anekDevanagari,
+  anekBangla, anekGujarati, anekGurmukhi, anekKannada, anekMalayalam, anekOdia, anekTamil,
+];
 
 export const metadata: Metadata = {
   title: "LEVELUP: your real life is your main quest",
   description:
-    "A voice-first fitness RPG. Tell your mentor your excuse in English, Hindi, Telugu or Hinglish, and get roasted into moving.",
+    "A voice-first fitness RPG. Tell your mentor your excuse in English, Hinglish or ten Indian languages, and get roasted into moving.",
 };
 export const viewport: Viewport = { themeColor: "#1b2160" };
 

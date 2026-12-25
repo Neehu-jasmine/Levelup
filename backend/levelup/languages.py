@@ -1,46 +1,64 @@
-"""How each of the four languages is heard, written and spoken.
+"""How each language is heard, written, spoken and kept safe. One file each in backend/languages/.
 
 Hinglish is not a language in Sarvam's API. It is Hindi with `codemix` transcription and a reply
 that keeps Hindi in Devanagari and English in Latin letters, because romanised Hindi sounds worse.
 """
 
-from dataclasses import dataclass
-from typing import Literal
+from typing import Literal, get_args
 
-LanguageCode = Literal["english", "hindi", "telugu", "hinglish"]
+import yaml
+from pydantic import BaseModel, ConfigDict
+
+from levelup.settings import BACKEND_DIR
+
+LanguageCode = Literal[
+    "english",
+    "hinglish",
+    "hindi",
+    "telugu",
+    "tamil",
+    "kannada",
+    "malayalam",
+    "marathi",
+    "bengali",
+    "gujarati",
+    "punjabi",
+    "odia",
+]
 
 
-@dataclass(frozen=True)
-class Language:
-    sarvam_code: str
-    transcription_mode: str
+class Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class DangerWords(Strict):
+    """Patterns that must stop a roast. Every language's words are checked on every message."""
+
+    crisis: list[str] = []
+    emergency: list[str] = []
+    unwell: list[str] = []
+
+
+class StoredReplies(Strict):
+    emergency: str
+    crisis: str
+    coach: str
+    support: str
+
+
+class Language(Strict):
+    code: str
+    """What Sarvam calls it."""
+    transcription: Literal["transcribe", "codemix"]
     writing_rule: str
     romanise_caption: bool = False
+    words: DangerWords = DangerWords()
+    replies: StoredReplies
 
 
-LANGUAGES: dict[str, Language] = {
-    "english": Language("en-IN", "transcribe", "casual Indian English"),
-    "hindi": Language(
-        "hi-IN",
-        "transcribe",
-        "everyday spoken Hindi in Devanagari. Never use a verb form that shows the student's "
-        "gender: write commands (उठो, करो) and 'तुमने ... किया' sentences, "
-        "not रहे हो, रही हो, करोगे or करोगी",
-    ),
-    "telugu": Language(
-        "te-IN",
-        "transcribe",
-        "casual spoken Telugu in Telugu script, as friends in Hyderabad talk, not bookish. "
-        "Common English words such as phone or workout may stay in English letters. "
-        "Never call the student అమ్మా, బాబూ, రా or anything else that shows gender",
-    ),
-    "hinglish": Language(
-        "hi-IN",
-        "codemix",
-        "natural Hinglish: Hindi words in Devanagari, English words in English letters. "
-        "Never write Hindi in English letters. Never use a verb form that shows the student's "
-        "gender: write commands (उठो, करो) and 'तुमने ... किया' sentences, "
-        "not रहे हो, रही हो, करोगे or करोगी",
-        romanise_caption=True,
-    ),
-}
+def _load(name: str) -> Language:
+    text = (BACKEND_DIR / "languages" / f"{name}.yaml").read_text(encoding="utf-8")
+    return Language.model_validate(yaml.safe_load(text))
+
+
+LANGUAGES: dict[str, Language] = {name: _load(name) for name in get_args(LanguageCode)}

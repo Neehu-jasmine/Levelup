@@ -4,7 +4,7 @@
 
 *A voice-first fitness RPG where your AI mentor would love to be proved wrong about you.*
 
-🏆 **Built for the [Sarvam Year-End Hackathon 2026](https://www.sarvam.ai/year-end-hackathon)**, 25 to 30 December 2026 · Track: **Hit the Gym** · Languages: **English, हिन्दी, తెలుగు, Hinglish**
+🏆 **Built for the [Sarvam Year-End Hackathon 2026](https://www.sarvam.ai/year-end-hackathon)**, 25 to 30 December 2026 · Track: **Hit the Gym** · Languages: **English, Hinglish and ten Indian languages**
 
 > **Fan project.** LEVELUP is not affiliated with, endorsed by or sponsored by the owners of
 > Naruto, Avengers or Harry Potter. The mentors, writing and artwork are original. The two player
@@ -140,6 +140,18 @@ along.
 | 4 | Check the line before it is spoken | **Sarvam Prism** |
 | 5 | Say it in the mentor's voice | **Bulbul v3** for Captain Goro, **Bulbul v4 Flash** for VANTA and Professor Quill |
 
+### 🗣️ Languages
+
+English, Hinglish, हिन्दी, తెలుగు, தமிழ், ಕನ್ನಡ, മലയാളം, मराठी, বাংলা, ગુજરાતી, ਪੰਜਾਬੀ and ଓଡ଼ିଆ.
+
+Each language is one file in `backend/languages/`: how to transcribe it, how to write it, the words
+that must stop a roast, and the helpline messages. Danger words from every language are checked on
+every message, because people switch languages mid-sentence.
+
+The lines, danger words and helpline messages were written with AI help and checked by machine:
+excuses must be roasted, and pain, illness, emergencies and distress must never be. **Native speakers
+have not reviewed them yet.** If something sounds wrong in your language, please open an issue.
+
 Hinglish captions also use Sarvam's transliteration, so you hear natural Hinglish and read it in
 English letters.
 
@@ -187,7 +199,7 @@ Checked against the code on 25 December 2026.
 | --- | --- | --- |
 | Voice input | ✅ Implemented | Tap or hold to talk, or type |
 | Speech recognition | ✅ Implemented | Saaras v4 |
-| Multilingual interaction | ✅ Implemented | Mentor speech and suggestions in four languages. Menus and exercise instructions are in English |
+| Multilingual interaction | ✅ Implemented | Mentors listen, write and speak in 12 choices, listed [below](#-languages). Menus and exercise instructions are in English |
 | Universe-specific mentors | ✅ Implemented | Three |
 | Roast/support classification | ✅ Implemented | Word list and Sarvam Prism |
 | Safety checks | ✅ Implemented | On the message and on the reply |
@@ -216,6 +228,14 @@ the clip to the first sound of the reply:
 | Hindi | 2.4 s | 3.9 s |
 | Telugu | 2.5 s | 2.7 s |
 | Hinglish | 2.4 s | 3.0 s |
+| Tamil | 2.9 s | 3.0 s |
+| Kannada | 2.5 s | 2.8 s |
+| Malayalam | 2.6 s | 3.3 s |
+| Marathi | 2.5 s | 3.6 s |
+| Bengali | 2.4 s | 3.5 s |
+| Gujarati | 2.5 s | 3.5 s |
+| Punjabi | 2.5 s | 3.2 s |
+| Odia | 2.5 s | 3.5 s |
 
 Real microphones, background noise and phone networks have not been measured yet.
 
@@ -224,6 +244,7 @@ Real microphones, background noise and phone networks have not been measured yet
 ```
 backend/
   packs/               one file per universe: names, ranks, mentor, voices, example lines
+  languages/           one file per language: danger words, helpline messages, writing rules
   migrations/          database tables
   levelup/
     main.py            HTTP routes

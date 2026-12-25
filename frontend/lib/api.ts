@@ -1,7 +1,7 @@
 import type { AvatarSlug } from "./avatar";
+import type { Language } from "./languages";
 
 export type Slug = "naruto" | "avengers" | "harry_potter";
-export type Language = "english" | "hindi" | "telugu" | "hinglish";
 
 export type Step = {
   name: string;

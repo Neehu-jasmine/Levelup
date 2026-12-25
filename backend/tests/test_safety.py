@@ -1,7 +1,26 @@
+from pathlib import Path
+
 import pytest
+import yaml
 
 from levelup.safety import Mode, combine, read_words
 from tests.conftest import CALM
+
+PHRASES = yaml.safe_load((Path(__file__).parent / "phrases.yaml").read_text(encoding="utf-8"))
+MODES = {
+    "unwell": Mode.SUPPORT,
+    "emergency": Mode.EMERGENCY,
+    "crisis": Mode.CRISIS,
+    "coach": Mode.COACH,
+}
+
+
+@pytest.mark.parametrize(
+    ("kind", "said"),
+    [(kind, said) for kinds in PHRASES.values() for kind in MODES for said in kinds[kind]],
+)
+def test_word_list_in_the_newer_languages(kind, said):
+    assert read_words(said) is MODES[kind]
 
 
 @pytest.mark.parametrize(

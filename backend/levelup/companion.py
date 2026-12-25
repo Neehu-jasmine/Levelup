@@ -44,8 +44,8 @@ class Companion:
         if reading.mode is not Mode.COACH:
             voice = voice.softened()
 
-        if reading.mode in safety.FIXED_REPLIES:
-            spoken, stored = safety.FIXED_REPLIES[reading.mode][student.language], True
+        if reading.mode in safety.FIXED_MODES:
+            spoken, stored = safety.stored_reply(reading.mode, student.language), True
         else:
             line = self._write(text, student, pack, reading)
             spoken, stored = line or stored_line(student, pack, reading), line is None
@@ -99,7 +99,7 @@ def stored_line(student: Student, pack: Pack, reading: Reading) -> str:
     """A prewritten line. An excuse still gets a real roast, unless they chose gentle teasing."""
     if reading.excuse and student.roast_level > 1:
         return random.choice(pack.mentor.examples[student.language])
-    return safety.SAFE_LINES[reading.mode][student.language]
+    return safety.stored_reply(reading.mode, student.language)
 
 
 def clean(line: str) -> str:

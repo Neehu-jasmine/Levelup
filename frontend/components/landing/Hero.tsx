@@ -70,7 +70,7 @@ export function Hero() {
           <span className="hero-line font-pixel leading-none font-semibold text-balance">Your real life is your main quest.</span>
         </h1>
         <p className="hero-text">
-          Say your excuse out loud, in English, Hindi, Telugu or Hinglish. Your mentor will tear it
+          Say your excuse out loud, in English, Hinglish or ten Indian languages. Your mentor will tear it
           apart, then get you moving.
         </p>
         <div className="grid justify-items-start gap-5">

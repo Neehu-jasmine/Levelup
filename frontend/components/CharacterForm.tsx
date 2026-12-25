@@ -1,19 +1,14 @@
 "use client";
 
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
-import type { Language, NewPlayer } from "@/lib/api";
+import type { NewPlayer } from "@/lib/api";
 import type { AvatarSlug } from "@/lib/avatar";
+import { LANGUAGES, type Language } from "@/lib/languages";
 import type { WorldCard } from "@/lib/worlds";
 import { AvatarChoice } from "./Avatar";
 
 type Option<T> = { value: T; label: string; note?: string };
 
-const LANGUAGES: Option<Language>[] = [
-  { value: "english", label: "English" },
-  { value: "hindi", label: "हिन्दी", note: "Hindi" },
-  { value: "telugu", label: "తెలుగు", note: "Telugu" },
-  { value: "hinglish", label: "Hinglish", note: "Hindi + English" },
-];
 const AGES: Option<string>[] = [
   { value: "teen", label: "13 to 17", note: "Gentler roasts" },
   { value: "adult", label: "18 or over" },
@@ -131,7 +126,7 @@ export function CharacterForm({ world, avatar, onAvatar, onBack, onCreate }: {
               className="field"
             />
           </label>
-          <Choices legend="Your mentor speaks" name="language" options={LANGUAGES} value={language} onChange={setLanguage} columns={2} />
+          <Choices legend="Your mentor speaks" name="language" options={LANGUAGES} value={language} onChange={setLanguage} columns={3} />
         </>
       )}
       {step === 1 && (
@@ -234,7 +229,7 @@ function Face({ children }: { children: ReactNode }) {
   );
 }
 
-const COLUMNS = { 1: "", 2: "grid-cols-2", 4: "grid-cols-4" };
+const COLUMNS = { 1: "", 2: "grid-cols-2", 3: "grid-cols-2 sm:grid-cols-3", 4: "grid-cols-4" };
 
 function Choices<T extends string | number>({ legend, name, options, value, onChange, columns = 1 }: {
   legend: string;
@@ -242,7 +237,7 @@ function Choices<T extends string | number>({ legend, name, options, value, onCh
   options: Option<T>[];
   value: T | null;
   onChange: (value: T) => void;
-  columns?: 1 | 2 | 4;
+  columns?: 1 | 2 | 3 | 4;
 }) {
   return (
     <fieldset>
