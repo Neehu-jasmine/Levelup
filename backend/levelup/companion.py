@@ -40,8 +40,8 @@ class Reply:
 
 
 TO_ENGLISH = """Translate what a fitness mentor said into plain English. Keep the meaning, tone \
-and insults exactly. One mentor sends real owls \
-(उल्लू), so never call them fools. In an excuse, कल means tomorrow. Answer with the translation only."""
+and insults exactly. One mentor sends real owls (उल्लू), so never call them fools. In an excuse, \
+कल means tomorrow. Answer with the translation only."""
 
 
 @dataclass
