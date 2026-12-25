@@ -5,6 +5,7 @@ import {
   Anek_Telugu,
   Dela_Gothic_One,
   IM_Fell_English,
+  Pixelify_Sans,
   Saira,
 } from "next/font/google";
 import type { ReactNode } from "react";
@@ -25,14 +26,15 @@ const fell = IM_Fell_English({
   variable: "--font-fell",
 });
 const saira = Saira({ subsets: ["latin"], axes: ["wdth"], variable: "--font-saira" });
-const fonts = [anek, anekTelugu, anekDevanagari, dela, fell, saira];
+const pixel = Pixelify_Sans({ subsets: ["latin"], variable: "--font-pixelify" });
+const fonts = [pixel, anek, anekTelugu, anekDevanagari, dela, fell, saira];
 
 export const metadata: Metadata = {
   title: "LEVELUP: your real life is your main quest",
   description:
     "A voice-first fitness RPG. Tell your mentor your excuse in English, Hindi, Telugu or Hinglish, and get roasted into moving.",
 };
-export const viewport: Viewport = { themeColor: "#f5efe2" };
+export const viewport: Viewport = { themeColor: "#1b2160" };
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
