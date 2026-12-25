@@ -1,10 +1,12 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { type RefObject, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useRef, useState } from "react";
 import { Figure } from "@/figure/Figure";
 import { completeMission, type Dashboard, startMission } from "@/lib/api";
+import { moodOf } from "@/lib/avatar";
 import { useWorkout } from "@/lib/workout";
+import { AvatarFace, AvatarFigure } from "./Avatar";
 import { DotTimer } from "./DotTimer";
 import { Icon, type IconName } from "./Icon";
 import { Shell, type Tab } from "./Shell";
@@ -50,12 +52,13 @@ export function Train({ data, onTab }: { data: Dashboard; onTab: (tab: Tab) => v
 
   if (mission.completed || stage === "rate" || stage === "stopped") {
     return (
-      <Shell data={data} tab="train" onTab={onTab} stage={stageView} bar={mission.completed}>
+      <Shell data={data} tab="train" onTab={onTab} stage={<AvatarFigure avatar={player.avatar} />} bar={mission.completed}>
         {mission.completed ? (
-          <Centered title="Mission done" text={`You earned ${mission.xp_earned} XP${data.score.won_today ? " and today’s point" : ""}. The next mission arrives tomorrow.`} />
+          <Centered face={<AvatarFace avatar={player.avatar} mood={moodOf(data)} className="size-32" />} title="Mission done" text={`You earned ${mission.xp_earned} XP${data.score.won_today ? " and today’s point" : ""}. The next mission arrives tomorrow.`} />
         ) : (
           <>
             <Centered
+              face={<AvatarFace avatar={player.avatar} mood={stage === "stopped" ? "rest" : "happy"} className="size-24" />}
               title={stage === "stopped" ? "Good call. Stopping is training too." : "That’s the last one"}
               text={stage === "stopped" ? "You keep the XP for the time you trained. If the pain gets worse or doesn’t ease, please see a doctor. How hard was it?" : "How hard was that?"}
             />
@@ -127,8 +130,9 @@ export function Train({ data, onTab }: { data: Dashboard; onTab: (tab: Tab) => v
   );
 }
 
-const Centered = ({ title, text }: { title: string; text: string }) => (
-  <div className="grid gap-2 py-5 text-center">
+const Centered = ({ face, title, text }: { face: ReactNode; title: string; text: string }) => (
+  <div className="grid justify-items-center gap-3 py-5 text-center">
+    {face}
     <h1 className="font-pixel text-3xl leading-tight font-bold">{title}</h1>
     <p className="text-lg leading-snug">{text}</p>
   </div>

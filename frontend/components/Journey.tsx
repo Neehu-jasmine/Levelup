@@ -4,8 +4,10 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { type ReactNode, useRef, useState } from "react";
 import { type Dashboard, type Journey, type JourneyDay, reviewJourney } from "@/lib/api";
+import { type AvatarSlug, moodOf } from "@/lib/avatar";
 import { JOURNEY, JOURNEY_XP } from "@/lib/journey";
 import { Art } from "./Art";
+import { AvatarFace } from "./Avatar";
 import { Icon } from "./Icon";
 
 const EFFORTS = ["very easy", "easy", "just right", "hard", "too hard"];
@@ -44,7 +46,7 @@ export function JourneyBoard({ data, onTrain, onMentor }: { data: Dashboard; onT
   };
   return (
     <div className="relative mx-auto max-w-7xl px-4 pt-10 pb-36 lg:px-10 lg:pt-14">
-      <Heading reward={`${journey.earned} of ${journey.total} XP earned`} level={1} />
+      <Heading face={<AvatarFace avatar={data.player.avatar} mood={moodOf(data)} className="size-16 sm:size-20 lg:size-24" />} reward={`${journey.earned} of ${journey.total} XP earned`} level={1} />
       <ol className="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
         {journey.days.map((item) => (
           <li key={item.day} className="grid">
@@ -70,7 +72,7 @@ export function JourneyBoard({ data, onTrain, onMentor }: { data: Dashboard; onT
         onClick={(event) => event.target === event.currentTarget && event.currentTarget.close()}
         className="game-paper m-auto max-h-[calc(100dvh-2rem)] w-[min(32rem,calc(100vw-2rem))] overflow-y-auto text-[#1b1f5e] shadow-[0_0_0_4px_#1b1f5e,0_24px_60px_#0009] backdrop:bg-[#0a1236cc]"
       >
-        <DayDetail item={journey.days[open]} journey={journey} onTrain={go(onTrain)} onMentor={go(onMentor)} onClose={() => dialog.current!.close()} />
+        <DayDetail avatar={data.player.avatar} item={journey.days[open]} journey={journey} onTrain={go(onTrain)} onMentor={go(onMentor)} onClose={() => dialog.current!.close()} />
       </dialog>
     </div>
   );
@@ -78,7 +80,7 @@ export function JourneyBoard({ data, onTrain, onMentor }: { data: Dashboard; onT
 
 const done = (item: JourneyDay) => item.missions.filter((mission) => mission.done).length;
 
-function Heading({ reward, level }: { reward: string; level: 1 | 2 }) {
+function Heading({ reward, level, face }: { reward: string; level: 1 | 2; face?: ReactNode }) {
   const Title = level === 1 ? "h1" : "h2";
   return (
     <header className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
@@ -91,7 +93,10 @@ function Heading({ reward, level }: { reward: string; level: 1 | 2 }) {
           Your first four days of fitness adventure. Build the foundation, gain momentum and earn your first milestone!
         </p>
       </div>
-      <p className="reward flex items-center gap-3 font-pixel text-lg font-semibold tabular-nums"><Star /> {reward}</p>
+      <div className="flex items-center gap-5">
+        {face}
+        <p className="reward flex items-center gap-3 font-pixel text-base font-semibold tabular-nums min-[380px]:text-lg"><Star /> {reward}</p>
+      </div>
     </header>
   );
 }
@@ -123,7 +128,8 @@ const Badge = ({ children, className = "bg-[#142152] text-white" }: { children: 
   <span className={`absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 font-pixel text-sm font-semibold shadow-[0_0_0_3px_#0a1236] ${className}`}>{children}</span>
 );
 
-function DayDetail({ item, journey, onTrain, onMentor, onClose }: {
+function DayDetail({ avatar, item, journey, onTrain, onMentor, onClose }: {
+  avatar: AvatarSlug;
   item: JourneyDay;
   journey: Journey;
   onTrain: () => void;
@@ -158,7 +164,7 @@ function DayDetail({ item, journey, onTrain, onMentor, onClose }: {
             </li>
           ))}
         </ul>
-        {reviewed && <Milestone review={journey.review!} />}
+        {reviewed && <Milestone review={journey.review!} avatar={avatar} />}
         <p role="alert" className="font-bold text-[#b3262b] empty:hidden">{look.error?.message}</p>
         <div className="grid justify-items-stretch gap-6 px-1 pb-3 sm:flex sm:flex-wrap sm:gap-4">
           {item.state === "today" && <button type="button" onClick={onTrain} className="gold-key gold-key-small">Start the workout</button>}
@@ -174,13 +180,16 @@ function DayDetail({ item, journey, onTrain, onMentor, onClose }: {
 
 const showMe = (box: HTMLElement | null) => box?.scrollIntoView({ block: "center" });
 
-function Milestone({ review }: { review: NonNullable<Journey["review"]> }) {
+function Milestone({ review, avatar }: { review: NonNullable<Journey["review"]>; avatar: AvatarSlug }) {
   return (
-    <div ref={showMe} className="bg-[#142152] p-4 text-white shadow-[inset_0_0_0_3px_#ffc53d]">
+    <div ref={showMe} className="flex items-center gap-4 bg-[#142152] p-4 text-white shadow-[inset_0_0_0_3px_#ffc53d]">
+      <AvatarFace avatar={avatar} mood="happy" className="size-20" />
+      <div>
       <p className="font-pixel text-xl font-bold text-[#ffc53d]">Your first milestone</p>
       <p className="mt-1 leading-relaxed">
         You trained for {review.minutes} minutes across {review.workouts} workouts. Day 0 felt {EFFORTS[review.first_effort - 1]}. Day 3 felt {EFFORTS[review.last_effort - 1]}.
       </p>
+      </div>
     </div>
   );
 }

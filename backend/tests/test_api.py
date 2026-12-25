@@ -38,6 +38,15 @@ def test_onboarding_creates_a_character_and_a_first_mission(client):
     assert client.get("/api/v1/dashboard").json() == body
 
 
+def test_the_avatar_is_chosen_once_and_can_be_swapped(client):
+    chosen = client.post("/api/v1/players", json=ASHA | {"avatar": "headphones"}).json()
+    assert chosen["player"]["avatar"] == "headphones"
+    swapped = client.put("/api/v1/players/me/avatar", json={"avatar": "headband"}).json()
+    assert swapped["player"]["avatar"] == "headband"
+    assert client.get("/api/v1/dashboard").json() == swapped
+    assert client.put("/api/v1/players/me/avatar", json={"avatar": "goku"}).status_code == 422
+
+
 def test_old_zone_names_from_indian_browsers_work(client):
     body = client.post("/api/v1/players", json=ASHA | {"timezone": "Asia/Calcutta"})
     assert body.status_code == 201

@@ -17,12 +17,14 @@ from levelup.packs import load_packs
 from levelup.student import Student
 
 UniverseSlug = Literal["naruto", "avengers", "harry_potter"]
+Avatar = Literal["headband", "headphones"]
 
 
 class NewPlayer(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     universe: UniverseSlug
+    avatar: Avatar = "headband"
     nickname: str = Field(min_length=1, max_length=20)
     language: LanguageCode
     roast_level: int = Field(ge=1, le=4)
@@ -64,6 +66,7 @@ class NewPlayer(BaseModel):
 class Player(BaseModel):
     id: UUID
     nickname: str
+    avatar: Avatar
     universe: UniverseSlug
     language: LanguageCode
     roast_level: int
@@ -145,6 +148,11 @@ def find(connection: Connection, token: str) -> Player | None:
         [hash_token(token)],
     ).fetchone()
     return Player.model_validate(row) if row else None
+
+
+def change_avatar(connection: Connection, player: Player, avatar: Avatar) -> Player:
+    connection.execute("update players set avatar = %s where id = %s", [avatar, player.id])
+    return player.model_copy(update={"avatar": avatar})
 
 
 def delete(connection: Connection, player: Player) -> None:

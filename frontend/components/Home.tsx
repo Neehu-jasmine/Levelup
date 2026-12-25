@@ -2,11 +2,12 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ComponentType } from "react";
-import { Figure } from "@/figure/Figure";
 import { type Dashboard, feelBetter, type Slug } from "@/lib/api";
+import { moodOf } from "@/lib/avatar";
 import { CommandMission } from "@/worlds/avengers/Mission";
 import { LetterMission } from "@/worlds/harry-potter/Mission";
 import { ScrollMission } from "@/worlds/naruto/Mission";
+import { AvatarFace, AvatarFigure, ChangeAvatar } from "./Avatar";
 import { DotNumber } from "./DotTimer";
 import { FanNote } from "./FanNote";
 import { JourneyStrip } from "./Journey";
@@ -24,7 +25,7 @@ export function HomeStage({ data }: { data: Dashboard }) {
   const { player, progress } = data;
   return (
     <>
-      <Figure slug={player.universe} className="on-ground" />
+      <AvatarFigure avatar={player.avatar} />
       <header className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-4 lg:p-8">
         <h1 className="font-pixel text-3xl leading-tight font-bold text-white [text-shadow:0_3px_0_#0b1238] sm:text-4xl">
           {player.nickname}
@@ -45,6 +46,7 @@ export function Home({ data, onStart, onJourney }: MissionProps & { onJourney: (
       <Progress data={data} />
       <footer className="grid justify-items-start gap-2 px-1 text-[var(--soft)]">
         <FanNote />
+        <ChangeAvatar avatar={data.player.avatar} />
         <LeaveGame />
       </footer>
     </div>
@@ -61,16 +63,17 @@ function Scoreboard({ data }: { data: Dashboard }) {
   return (
     <section aria-label="You versus your rival" className="slate grid gap-3 p-5">
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4.5">
+          <AvatarFace avatar={player.avatar} mood={moodOf(data)} className="size-14" />
           <DotNumber text={String(score.you)} slug={player.universe} className="h-11 shrink-0" />
-          <span className="leading-tight font-bold">You</span>
         </div>
         <span className="font-bold text-[var(--soft)]">vs</span>
-        <div className="flex items-center justify-end gap-3 text-right">
-          <span className="leading-tight font-bold">{mentor.name}</span>
+        <div className="flex items-center justify-end gap-4.5">
           <DotNumber text={String(score.rival)} slug={player.universe} className="h-11 shrink-0" />
+          <Portrait slug={player.universe} className="size-14 shrink-0" />
         </div>
       </div>
+      <p className="-mt-1 flex justify-between gap-4 text-sm leading-tight font-bold"><span>You</span><span>{mentor.name}</span></p>
       <p className="leading-snug">{verdict(data)}</p>
       {score.resting_today && !data.mission.completed && (
         <button type="button" onClick={() => better.mutate()} disabled={better.isPending} className="min-h-11 justify-self-start font-bold underline underline-offset-4">
@@ -95,7 +98,7 @@ function Progress({ data }: { data: Dashboard }) {
   const { xp, next_rank, steady_weeks, missions_completed } = data.progress;
   return (
     <section aria-label="Your rank" className="slate flex items-center gap-4 p-5">
-      <Portrait slug={data.player.universe} className="size-16 shrink-0" />
+      <AvatarFace avatar={data.player.avatar} mood={moodOf(data)} className="size-16" />
       <div className="grid grow gap-1.5">
         <p className="font-bold tabular-nums">
           {xp} XP from {missions_completed} {missions_completed === 1 ? "mission" : "missions"}

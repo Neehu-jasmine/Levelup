@@ -1,4 +1,18 @@
 {
+ "avatar-headband": {
+  "size": [
+   406,
+   874
+  ],
+  "half": false
+ },
+ "avatar-headphones": {
+  "size": [
+   360,
+   908
+  ],
+  "half": false
+ },
  "avengers": {
   "size": [
    999,
@@ -122,6 +136,62 @@
     65.8
    ]
   ]
+ },
+ "headband-fierce": {
+  "size": [
+   288,
+   288
+  ],
+  "half": false
+ },
+ "headband-happy": {
+  "size": [
+   288,
+   288
+  ],
+  "half": false
+ },
+ "headband-ready": {
+  "size": [
+   288,
+   288
+  ],
+  "half": false
+ },
+ "headband-rest": {
+  "size": [
+   288,
+   288
+  ],
+  "half": false
+ },
+ "headphones-fierce": {
+  "size": [
+   288,
+   288
+  ],
+  "half": false
+ },
+ "headphones-happy": {
+  "size": [
+   288,
+   288
+  ],
+  "half": false
+ },
+ "headphones-ready": {
+  "size": [
+   288,
+   288
+  ],
+  "half": false
+ },
+ "headphones-rest": {
+  "size": [
+   288,
+   288
+  ],
+  "half": false
  },
  "islet-1": {
   "size": [

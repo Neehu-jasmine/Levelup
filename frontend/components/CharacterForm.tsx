@@ -2,7 +2,9 @@
 
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import type { Language, NewPlayer } from "@/lib/api";
+import type { AvatarSlug } from "@/lib/avatar";
 import type { WorldCard } from "@/lib/worlds";
+import { AvatarChoice } from "./Avatar";
 
 type Option<T> = { value: T; label: string; note?: string };
 
@@ -43,8 +45,10 @@ const AREAS: Option<string>[] = [
 ];
 const LAST = 3;
 
-export function CharacterForm({ world, onBack, onCreate }: {
+export function CharacterForm({ world, avatar, onAvatar, onBack, onCreate }: {
   world: WorldCard;
+  avatar: AvatarSlug;
+  onAvatar: (avatar: AvatarSlug) => void;
   onBack: () => void;
   onCreate: (answers: Omit<NewPlayer, "universe">) => Promise<void>;
 }) {
@@ -80,6 +84,7 @@ export function CharacterForm({ world, onBack, onCreate }: {
     setSending(true);
     try {
       await onCreate({
+        avatar,
         nickname: nickname.trim(),
         language,
         roast_level: roast,
@@ -115,6 +120,7 @@ export function CharacterForm({ world, onBack, onCreate }: {
 
       {step === 0 && (
         <>
+          <AvatarChoice value={avatar} onChange={onAvatar} />
           <label className="grid gap-2 text-lg font-bold">
             Nickname
             <input
