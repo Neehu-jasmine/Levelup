@@ -4,8 +4,9 @@ import secrets
 import time
 from collections.abc import Callable, Iterator
 from contextlib import asynccontextmanager
+from dataclasses import replace
 from functools import lru_cache
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import (
@@ -38,6 +39,7 @@ from levelup import (
     promises,
     stats,
     training,
+    visits,
 )
 from levelup.accounts import Login, TooManyTries
 from levelup.companion import Companion, Reply, step
@@ -202,6 +204,7 @@ def dashboard(player: PlayerDep, connection: ConnectionDep) -> dict:
         "mission": mission,
         "journey": journey.overview(connection, player.id, today, player.training_days),
         "gym": training.brief(connection, player),
+        "visit": visits.brief(connection, player, players.now()),
         "comeback": returning and {**returning, "title": pack.comeback.title},
         "challenges": players.current_challenges(connection, player),
         "badges": awards.trophy_room(connection, player.id, pack),
@@ -247,6 +250,13 @@ def review_journey(player: PlayerDep, connection: ConnectionDep) -> dict:
     return dashboard(player, connection)
 
 
+@app.post("/api/v1/rest")
+def rest_today(player: PlayerDep, connection: ConnectionDep) -> dict:
+    """For somebody who says that something hurts. Nobody may joke or score until tomorrow."""
+    players.rest_today(connection, player)
+    return dashboard(player, connection)
+
+
 @app.delete("/api/v1/rest")
 def feel_better(player: PlayerDep, connection: ConnectionDep) -> dict:
     players.feel_better(connection, player)
@@ -273,9 +283,12 @@ def save_fitness_profile(
     return training.overview(connection, changed)
 
 
+NO_PLAN = "Answer the fitness questions first."
+
+
 def with_a_plan(player: PlayerDep, connection: ConnectionDep) -> Player:
     if training.find_plan(connection, player) is None:
-        raise HTTPException(409, "Answer the fitness questions first.")
+        raise HTTPException(409, NO_PLAN)
     return player
 
 
@@ -380,6 +393,102 @@ def finish_workout(
 @app.delete("/api/v1/workouts/{workout_id}", status_code=204)
 def abandon_workout(workout_id: UUID, player: PlayerDep, connection: ConnectionDep) -> None:
     training.abandon(connection, player, workout_id)
+
+
+@app.get("/api/v1/visits")
+def gym_visits(player: PlayerDep, connection: ConnectionDep) -> dict:
+    return visits.overview(connection, player, players.now())
+
+
+@app.post("/api/v1/visits/ticket")
+def visit_ticket(player: PlayerDep, connection: ConnectionDep) -> dict:
+    """Asked for when the camera opens. The photo has to come back with it, once and soon."""
+    return {"ticket": visits.ticket(connection, player, players.now())}
+
+
+def where(
+    latitude: Annotated[float | None, Form()] = None,
+    longitude: Annotated[float | None, Form()] = None,
+    accuracy: Annotated[float | None, Form()] = None,
+) -> visits.Place | None:
+    if latitude is None or longitude is None or accuracy is None:
+        return None
+    try:
+        return visits.Place(latitude=latitude, longitude=longitude, accuracy=accuracy)
+    except ValidationError as error:
+        raise HTTPException(422, "That isn’t a place on Earth.") from error
+
+
+def photo_of(photo: UploadFile) -> bytes:
+    data = photo.file.read(visits.MAX_PHOTO_BYTES + 1)
+    if len(data) > visits.MAX_PHOTO_BYTES:
+        raise HTTPException(413, "That picture is too big.")
+    return data
+
+
+PlaceDep = Annotated[visits.Place | None, Depends(where)]
+PhotoDep = Annotated[bytes, Depends(photo_of)]
+TicketForm = Annotated[UUID, Form()]
+
+
+@app.post("/api/v1/visits", status_code=201)
+def check_in(
+    photo: PhotoDep,
+    ticket: TicketForm,
+    place: PlaceDep,
+    player: PlayerDep,
+    connection: ConnectionDep,
+    remember: Annotated[bool, Form()] = False,
+) -> dict:
+    if training.resting(connection, player):
+        raise HTTPException(409, visits.RESTING)
+    moment = players.now()
+    try:
+        visits.check_in(connection, player, ticket, photo, place, remember, moment)
+    except visits.Refused as refused:
+        raise HTTPException(422, str(refused)) from refused
+    return visits.overview(connection, player, moment)
+
+
+@app.post("/api/v1/visits/{visit_id}/leave")
+def check_out(
+    visit_id: UUID,
+    photo: PhotoDep,
+    ticket: TicketForm,
+    place: PlaceDep,
+    player: PlayerDep,
+    connection: ConnectionDep,
+) -> dict:
+    """Allowed on a rest day too: somebody who got hurt still has to get out."""
+    try:
+        visit = visits.check_out(connection, player, visit_id, ticket, photo, place, players.now())
+    except visits.Refused as refused:
+        raise HTTPException(422, str(refused)) from refused
+    players.settle(connection, player)
+    return {"visit": visit, "dashboard": dashboard(player, connection)}
+
+
+@app.get("/api/v1/visits/{visit_id}/{end}")
+def visit_photo(
+    visit_id: UUID, end: Literal["entry", "exit"], player: PlayerDep, connection: ConnectionDep
+) -> Response:
+    picture = visits.photo(connection, player.id, visit_id, end)
+    if picture is None:
+        raise HTTPException(404, "That picture isn't yours.")
+    headers = {"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"}
+    return Response(picture, media_type="image/jpeg", headers=headers)
+
+
+@app.delete("/api/v1/visits/photos")
+def forget_visit_photos(player: PlayerDep, connection: ConnectionDep) -> dict:
+    visits.forget_photos(connection, player.id)
+    return visits.overview(connection, player, players.now())
+
+
+@app.delete("/api/v1/visits/gym")
+def forget_gym_place(player: PlayerDep, connection: ConnectionDep) -> dict:
+    visits.forget_gym(connection, player.id)
+    return visits.overview(connection, player, players.now())
 
 
 @app.get("/api/v1/stats")
@@ -686,14 +795,25 @@ def companion_victory(player: PlayerDep, companion: CompanionDep) -> StreamingRe
 
 
 @app.post("/api/v1/companion/gym", dependencies=[Depends(spend_turn)])
-def companion_gym(player: LifterDep, companion: CompanionDep) -> StreamingResponse:
+def companion_gym(player: PlayerDep, companion: CompanionDep) -> StreamingResponse:
     """The mentor's opinion of what the player did, left out or skipped at the gym."""
     with get_pool().connection() as connection:
-        verdict = training.verdict(connection, player)
-        if verdict is None:
-            raise HTTPException(409, training.RESTING)
+        verdict = gym_verdict(connection, player)
         student = players.as_student(connection, player)
     return stream(gym_talk(companion, player, student, verdict))
+
+
+def gym_verdict(connection: Connection, player: Player) -> training.Verdict:
+    """A workout done today has the last word. Then today's visit, then the plan."""
+    if training.resting(connection, player):
+        raise HTTPException(409, training.RESTING)
+    plan = training.verdict(connection, player)
+    mood, seen = visits.opinion(connection, player, players.now())
+    if plan and (mood is None or plan.mood in ("won", "short", "tough")):
+        return replace(plan, facts=f"{plan.facts} {seen}".strip())
+    if mood is None:
+        raise HTTPException(409, NO_PLAN)
+    return training.Verdict(mood, seen)
 
 
 @app.get("/api/v1/companion/audio/{audio_id}")

@@ -111,6 +111,7 @@ export type Dashboard = {
   promise: Promised | null;
   dreams: Dream[];
   gym: { name: string; minutes: number; exercises: number; under_way: string | null; done_today: string | null } | null;
+  visit: { since: string | null; done_today: boolean };
   comeback: { title: string; done: number; of: number; after_rest: boolean } | null;
   challenges: Challenge[];
   badges: Badge[];
@@ -192,6 +193,7 @@ export const restoreMission = async (id: string): Promise<Dashboard> =>
   (await call(`/missions/${id}/restore`, { method: "POST" })).json();
 export const feelBetter = async (): Promise<Dashboard> =>
   (await call("/rest", { method: "DELETE" })).json();
+export const restToday = async (): Promise<Dashboard> => (await call("/rest", { method: "POST" })).json();
 export const changeBuddy = async (buddy: Buddy): Promise<Dashboard> =>
   (await call("/players/me/buddy", { ...json({ buddy }), method: "PUT" })).json();
 export const changeAvatar = async (avatar: AvatarSlug): Promise<Dashboard> =>

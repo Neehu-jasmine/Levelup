@@ -110,7 +110,9 @@ class LoggedSet(BaseModel):
 class Verdict:
     """What the mentor has to say about the gym right now. Code picks the mood, never the model."""
 
-    mood: Literal["won", "short", "tough", "skipped", "ready", "day_off"]
+    mood: Literal[
+        "won", "short", "tough", "skipped", "ready", "day_off", "inside", "fled", "stayed"
+    ]
     facts: str
 
 

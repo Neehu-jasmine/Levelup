@@ -448,6 +448,24 @@ GYM_MOODS = {
         "train. Say, with some bite, that rest is part of the plan, and warn them that you will "
         "be watching on the next training day.",
     ],
+    "inside": [
+        "They are inside the gym right now, phone in hand, asking you for an opinion. Roast the "
+        "phone and the stalling: it is the only thing they are lifting. Never doubt that they "
+        "really are there.",
+        "End by ordering them to put the phone down and start.",
+    ],
+    "fled": [
+        "They came to the gym and left almost at once. Roast the escape without mercy: the "
+        "shortest visit you ever saw, the door that had not even closed yet, the machines that "
+        "never got to say hello.",
+        "End by daring them to stay for a whole workout next time. Do not send them back today.",
+    ],
+    "stayed": [
+        "They went to the gym and stayed. Admit, annoyed, that they turned up and you were ready "
+        "to bet they would not. No set was logged, so ask them, with suspicion but as a joke, "
+        "what they did in there. Never call them a liar.",
+        "End by telling them to log their sets next time, so that you run out of complaints.",
+    ],
 }
 
 
@@ -475,13 +493,13 @@ def gym_prompt(pack: Pack, student: Student, mood: str, facts: str) -> str:
         + mentor.character,
         f"Your world: {mentor.setting}. Use at most one detail from it.",
     ]
-    if mood in ("short", "skipped", "ready"):
+    if mood in ("short", "skipped", "ready", "inside", "fled", "stayed"):
         lines += [
             f"Your humour: {mentor.humour}",
             ROAST_LEVELS[student.roast_level],
             DESI,
         ]
-    if mood in ("short", "skipped"):
+    if mood in ("short", "skipped", "fled"):
         lines.append(f"Your angle this time. {random.choice(TECHNIQUES)}")
     lines += [
         f"Use these facts and no others, and no number that is not in them: {facts}",

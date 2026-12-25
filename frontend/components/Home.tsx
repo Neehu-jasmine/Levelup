@@ -9,6 +9,7 @@ import { LetterMission } from "@/worlds/harry-potter/Mission";
 import { ScrollMission } from "@/worlds/naruto/Mission";
 import { AvatarFace, AvatarFigure } from "./Avatar";
 import { BadgeArt, wornBadge } from "./Badge";
+import { VisitStrip } from "./CheckIn";
 import { ChallengeStrip } from "./Challenges";
 import { DotNumber } from "./DotTimer";
 import { DreamStrip } from "./Dreams";
@@ -46,7 +47,7 @@ export function HomeStage({ data }: { data: Dashboard }) {
   );
 }
 
-export function Home({ data, onStart, onGym, onPromise, onDreams, onJourney, onChallenges }: MissionProps & { onGym: () => void; onPromise: () => void; onDreams: () => void; onJourney: () => void; onChallenges: () => void }) {
+export function Home({ data, onStart, onGym, onVisit, onPromise, onDreams, onJourney, onChallenges }: MissionProps & { onGym: () => void; onVisit: () => void; onPromise: () => void; onDreams: () => void; onJourney: () => void; onChallenges: () => void }) {
   const Mission = MISSIONS[data.player.universe];
   return (
     <div className="relative z-10 -mt-3 grid gap-7 lg:mt-0">
@@ -58,6 +59,7 @@ export function Home({ data, onStart, onGym, onPromise, onDreams, onJourney, onC
       <TwistNote mission={data.mission} className="-mb-2" />
       {/* A new plan starts the card afresh, because it may have fewer exercises to point at. */}
       <Mission key={data.mission.twists.join()} data={data} onStart={onStart} />
+      <VisitStrip data={data} onOpen={onVisit} />
       <GymStrip data={data} onOpen={onGym} />
       <ChallengeStrip data={data} onOpen={onChallenges} />
       <Progress data={data} />

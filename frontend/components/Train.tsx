@@ -187,7 +187,8 @@ export function Train({ data, onTab, onBack, onLeave, guard, onTrophies, onGym }
 }
 
 /** Straight after a mission: the mentor has to react, and new badges and challenges drop in. */
-export function Won({ data, before, onTrophies }: { data: Dashboard; before: Dashboard; onTrophies: () => void }) {
+/** `silent` leaves out what the mentor says, for screens that show it themselves. */
+export function Won({ data, before, onTrophies, silent = false }: { data: Dashboard; before: Dashboard; onTrophies: () => void; silent?: boolean }) {
   const { state, reply, problem } = useVoice();
   const had = new Set(before.badges.flatMap((badge) => (badge.earned_on ? [badge.key] : [])));
   const badges = data.badges.filter((badge) => badge.earned_on && !had.has(badge.key));
@@ -195,7 +196,7 @@ export function Won({ data, before, onTrophies }: { data: Dashboard; before: Das
   const challenges = data.challenges.filter((challenge) => challenge.complete && open.has(challenge.key));
   return (
     <div className="grid gap-7">
-      {(state === "thinking" || reply || problem) && (
+      {!silent && (state === "thinking" || reply || problem) && (
         <div aria-live="polite" className="slate flex items-center gap-5 p-5">
           <Portrait slug={data.player.universe} className="size-16 shrink-0 sm:size-20" />
           <p className="text-lg leading-snug font-medium">{reply || problem || t("{name} is checking the log twice.", { name: data.mentor.name })}</p>

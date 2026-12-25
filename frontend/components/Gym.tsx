@@ -8,6 +8,7 @@ import { getGym, muscleName, type PlannedGym, type ReadyDay, type ReadyLift, res
 import type { GymPage } from "@/lib/navigation";
 import { plural, t } from "@/lib/text";
 import { useVoice } from "@/lib/voice";
+import { CheckIn } from "./CheckIn";
 import { GymAnswers } from "./GymAnswers";
 import { GymEditor } from "./GymEditor";
 import { GymLog } from "./GymLog";
@@ -18,6 +19,7 @@ import { type Tab, WideShell } from "./Shell";
 
 const PAGES: { page: GymPage; icon: IconName; label: string }[] = [
   { page: "plan", icon: "train", label: "My plan" },
+  { page: "visit", icon: "camera", label: "Check in" },
   { page: "log", icon: "chart", label: "My log" },
 ];
 const REASONS: Record<Why, string> = {
@@ -44,6 +46,7 @@ export function Gym({ data, page, onPage, onTab, onBack, onLeave, guard, onTroph
   const [working, setWorking] = useState(false);
   const wide = (children: ReactNode) => <WideShell data={data} tab="gym" onTab={onTab} onBack={onBack}>{children}</WideShell>;
 
+  if (page === "visit") return <CheckIn data={data} onTab={onTab} onBack={onBack} onPlan={() => onPage("plan")} onTrophies={onTrophies} />;
   if (!gym) {
     return wide(error ? (
       <div className="grid justify-items-start gap-6">
@@ -60,7 +63,7 @@ export function Gym({ data, page, onPage, onTab, onBack, onLeave, guard, onTroph
   return wide(
     <>
       <h1 className="font-pixel text-3xl leading-tight font-bold sm:text-5xl">{t("Your gym")}</h1>
-      <nav aria-label={t("Your pages")} className="mt-5 mb-8 flex gap-4">
+      <nav aria-label={t("Your pages")} className="mt-5 mb-8 flex flex-wrap gap-4">
         {PAGES.map((item) => (
           <button key={item.page} type="button" aria-current={item.page === page ? "page" : undefined} onClick={() => onPage(item.page)} className="chip tab-chip flex min-h-13 items-center gap-2 px-5 font-pixel text-lg font-semibold">
             <Icon name={item.icon} className="size-5" /> {t(item.label)}
@@ -173,7 +176,7 @@ export function target({ sets, low, high, held, weight, kit }: ReadyLift) {
 export const kilos = (weight: number, each = false) => (each ? t("{weight} kg per dumbbell", { weight }) : t("{weight} kg", { weight }));
 
 /** The mentor on the plan: impressed, unimpressed or quiet, by what was really logged. */
-function GymTalk({ data, logged }: { data: Dashboard; logged: boolean }) {
+export function GymTalk({ data, logged }: { data: Dashboard; logged: boolean }) {
   const { state, reply, english, problem, aboutGym } = useVoice();
   const thinking = state === "thinking";
   return (
