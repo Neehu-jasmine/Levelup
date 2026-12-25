@@ -5,6 +5,7 @@ import type { Dashboard } from "@/lib/api";
 import { Icon, type IconName } from "./Icon";
 import { Corners } from "./Journey";
 import { Stage } from "./Stage";
+import { t } from "@/lib/text";
 
 export type Tab = "home" | "promise" | "dreams" | "journey" | "train" | "mentor" | "you";
 const TABS: { tab: Tab; icon: IconName; label: string }[] = [
@@ -60,7 +61,7 @@ export function WideShell({ data, tab, onTab, children }: { data: Dashboard; tab
 
 function TabBar({ tab, onTab, className = "" }: { tab: Tab; onTab: (tab: Tab) => void; className?: string }) {
   return (
-    <nav aria-label="Main" className={`slate fixed bottom-4 left-1/2 z-20 flex -translate-x-1/2 gap-0.5 p-2 sm:gap-1 sm:p-2.5 ${className}`}>
+    <nav aria-label={t("Main")} className={`slate fixed bottom-4 left-1/2 z-20 flex -translate-x-1/2 gap-0.5 p-2 sm:gap-1 sm:p-2.5 ${className}`}>
       {TABS.map((item) => (
         <button
           key={item.tab}
@@ -70,7 +71,7 @@ function TabBar({ tab, onTab, className = "" }: { tab: Tab; onTab: (tab: Tab) =>
           className="tab grid min-h-13 w-[clamp(3.500rem,17.500vw,4.750rem)] content-center justify-items-center gap-0.5 font-pixel text-sm font-semibold sm:w-22"
         >
           <Icon name={item.icon} />
-          {item.label}
+          {t(item.label)}
         </button>
       ))}
     </nav>

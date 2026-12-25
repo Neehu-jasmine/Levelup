@@ -1,5 +1,6 @@
 import { MENTOR_ART } from "@/components/Portrait";
 import type { Slug } from "./api";
+import { t } from "./text";
 
 const [WIDTH, HEIGHT] = [1080, 1350];
 const PANEL = { x: 56, y: 800, width: 968, height: 440 };
@@ -72,11 +73,11 @@ export async function drawCard({ universe, mentor, excuse, line }: Card): Promis
 
   pen.font = `700 38px ${pixel}`;
   pen.fillStyle = colour("accent");
-  pen.fillText(`Roasted by ${mentor}`, x, 1256);
+  pen.fillText(t("Roasted by {mentor}", { mentor }), x, 1256);
   pen.font = `500 27px ${sans}`;
   pen.fillStyle = colour("soft");
-  pen.fillText(`${location.host} · a fan project`, x, 1303);
-  return new Promise((done, fail) => canvas.toBlob((blob) => (blob ? done(blob) : fail(new Error("The picture couldn’t be drawn."))), "image/png"));
+  pen.fillText(`${location.host} · ${t("a fan project")}`, x, 1303);
+  return new Promise((done, fail) => canvas.toBlob((blob) => (blob ? done(blob) : fail(new Error(t("The picture couldn’t be drawn.")))), "image/png"));
 }
 
 async function load(name: string): Promise<HTMLImageElement> {

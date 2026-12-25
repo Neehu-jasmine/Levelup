@@ -1,5 +1,6 @@
 import type { AvatarSlug } from "./avatar";
 import type { Language } from "./languages";
+import { numbered, t } from "./text";
 
 export type Slug = "naruto" | "avengers" | "harry_potter";
 
@@ -158,11 +159,11 @@ export async function call(path: string, init?: RequestInit): Promise<Response> 
   try {
     response = await fetch(`/api/v1${path}`, init);
   } catch {
-    throw new ApiError("Can't reach the server. Check your connection and try again.", 0);
+    throw new ApiError(t("Can't reach the server. Check your connection and try again."), 0);
   }
   if (!response.ok) {
     const body = await response.json().catch(() => null);
-    const message = typeof body?.detail === "string" ? body.detail : "Something went wrong. Try again.";
+    const message = typeof body?.detail === "string" ? numbered(body.detail) : t("Something went wrong. Try again.");
     throw new ApiError(message, response.status);
   }
   return response;

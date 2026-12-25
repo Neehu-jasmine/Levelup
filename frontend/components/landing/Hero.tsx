@@ -8,6 +8,7 @@ import type { Slug } from "@/lib/api";
 import { WORLDS, type WorldCard } from "@/lib/worlds";
 import { Island } from "./Island";
 import { Particles } from "./Particles";
+import { t } from "@/lib/text";
 
 type Look = { x: MotionValue<number>; y: MotionValue<number> };
 const MIST: Record<Slug, string> = { naruto: "#ffc58a", avengers: "#b8ecff", harry_potter: "#dcc6ff" };
@@ -47,7 +48,7 @@ export function Hero() {
     <section onPointerMove={follow} className="hero relative isolate overflow-clip bg-[#1f5da6] text-white">
       <div ref={stage} className="absolute inset-0 will-change-transform">
         <Backdrop look={look} />
-        <Layer look={look} depth={13} label="The three universes">
+        <Layer look={look} depth={13} label={t("The three universes")}>
           {WORLDS.map((world, index) => (
             <Place key={world.slug} world={world} index={index} onEnter={enter} />
           ))}
@@ -67,23 +68,22 @@ export function Hero() {
       <div className={`hero-words relative z-10 transition-opacity duration-300 ${flight ? "opacity-0" : ""}`}>
         <h1 className="grid gap-[calc(var(--u)*18)]">
           <Art name="logo" alt="LEVELUP" sizes="(min-width: 900px) 33vw, 90vw" className="hero-logo h-auto max-w-full" />
-          <span className="hero-line font-pixel leading-none font-semibold text-balance">Your real life is your main quest.</span>
+          <span className="hero-line font-pixel leading-none font-semibold text-balance">{t("Your real life is your main quest.")}</span>
         </h1>
         <p className="hero-text">
-          Say your excuse out loud, in English, Hinglish or ten Indian languages. Your mentor will tear it
-          apart, then get you moving.
+          {t("Say your excuse out loud, in English, Hinglish or ten Indian languages. Your mentor will tear it apart, then get you moving.")}
         </p>
         <div className="grid justify-items-start gap-5">
           <Link href="/start" className="gold-key">
             <svg viewBox="0 0 11 11" className="size-5" fill="currentColor" shapeRendering="crispEdges" aria-hidden>
               <path d="M8 0h3v3h-1v1H9v1H8v1H7v1H6v1h1v1H6v1H5V9H4V8H3v1H2v1H1v1H0v-1h1V9h1V8h1V7H2V6h1V5h1v1h1V5h1V4h1V3h1V1z" />
             </svg>
-            Create your character
+            {t("Create your character")}
           </Link>
           <div className="mt-1.5 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <a href="#try" className="stone-key">Roast me now</a>
+            <a href="#try" className="stone-key">{t("Roast me now")}</a>
             <Link href="/play" className="hero-continue min-h-11 content-center font-pixel font-semibold underline decoration-2 underline-offset-6">
-              Continue playing
+              {t("Continue playing")}
             </Link>
           </div>
         </div>

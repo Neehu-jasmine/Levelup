@@ -9,6 +9,7 @@ import type { Slug } from "@/lib/api";
 import type { WorldCard } from "@/lib/worlds";
 import { Island } from "./Island";
 import { Particles } from "./Particles";
+import { languageName, t } from "@/lib/text";
 
 const LOOK: Record<Slug, { mentor: ArtName; accent: string; air: "leaves" | "sparks" | "motes"; sky: string }> = {
   naruto: { mentor: "goro", accent: "#ffd56b", air: "leaves", sky: "bg-[url(/art/sky-naruto.webp)]" },
@@ -40,19 +41,19 @@ export function WorldSection({ world, flip }: { world: WorldCard; flip: boolean 
         </div>
         <div className="relative grid gap-5">
           <h2 className="font-pixel text-5xl leading-none font-semibold [text-shadow:0_5px_0_#0b1238cc] lg:text-7xl" style={{ color: accent }}>{world.name}</h2>
-          <p className="max-w-lg text-xl leading-snug font-medium [text-shadow:0_1px_8px_#0b123899] lg:text-2xl">{world.pitch}</p>
+          <p className="max-w-lg text-xl leading-snug font-medium [text-shadow:0_1px_8px_#0b123899] lg:text-2xl">{t(world.pitch)}</p>
           <div className="slate mt-20 p-5 lg:mt-24 lg:p-7">
             <div className="flex items-end gap-4">
               <Art name={mentor} lazy className="-mt-24 -ml-2 h-auto w-32 shrink-0 lg:-mt-36 lg:w-52" />
               <div className="pb-1">
                 <h3 className="font-pixel text-2xl leading-tight font-semibold lg:text-3xl">{world.mentor}</h3>
-                <p className="leading-snug">{world.manner}</p>
+                <p className="leading-snug">{t(world.manner)}</p>
               </div>
             </div>
             <p lang={world.sample.lang} className="mt-4 text-xl leading-snug font-medium">{world.sample.text}</p>
             <div className="mt-6 flex flex-wrap gap-4">
-              <SampleButton slug={world.slug} mentor={world.mentor} language={world.sample.language} className="stone-key" />
-              <Link href={`/start?world=${world.slug}`} className="gold-key gold-key-small">Enter this world</Link>
+              <SampleButton slug={world.slug} mentor={world.mentor} language={languageName(world.sample.lang)} className="stone-key" />
+              <Link href={`/start?world=${world.slug}`} className="gold-key gold-key-small">{t("Enter this world")}</Link>
             </div>
           </div>
         </div>

@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { ApiError, type Guest, hearReport, hearVictory, sayClip, sayText, type ModelStep } from "./api";
+import { t } from "./text";
 
 export type VoiceState = "idle" | "recording" | "thinking" | "speaking";
 type Mode = "coach" | "support" | "emergency" | "crisis";
@@ -60,7 +61,7 @@ export const useVoice = create<Voice>((set, get) => {
         if (name === "reply") set({ reply: data.text, mode: data.mode as Mode, intent: data.intent as Intent, twist: data.twist, dream: data.dream });
         if (name === "steps") set({ steps: timed((data as unknown as { steps: ModelStep[] }).steps) });
         if (name === "english") set({ english: data.text });
-        if (name === "error") set({ problem: data.message });
+        if (name === "error") set({ problem: t(data.message) });
       }
     } catch (error) {
       // 409: this mission has been celebrated already, so there is nothing to say.
@@ -81,14 +82,14 @@ export const useVoice = create<Voice>((set, get) => {
     };
     try {
       const response = await fetch(url);
-      if (!response.ok) throw new Error((await response.json()).detail);
+      if (!response.ok) throw new Error(t((await response.json()).detail));
       await playAsItArrives(audio, response);
     } catch (error) {
       if ((error as Error).name === "AbortError") return;
       set({
         problem:
           (error as Error).name === "NotAllowedError"
-            ? "Your browser blocked the sound. Tap the page once, then try again."
+            ? t("Your browser blocked the sound. Tap the page once, then try again.")
             : (error as Error).message,
       });
     }
@@ -107,7 +108,7 @@ export const useVoice = create<Voice>((set, get) => {
       try {
         mic = await navigator.mediaDevices.getUserMedia({ audio: true });
       } catch {
-        set({ problem: "The microphone is blocked. Allow it in your browser, or type instead." });
+        set({ problem: t("The microphone is blocked. Allow it in your browser, or type instead.") });
         return;
       }
       const stopMic = () => mic.getTracks().forEach((track) => track.stop());
@@ -127,7 +128,7 @@ export const useVoice = create<Voice>((set, get) => {
         stopMic();
         recorder = null;
         if (Date.now() - started < SHORTEST_CLIP) {
-          set({ state: "idle", problem: "That was too short. Tap, speak, then tap again." });
+          set({ state: "idle", problem: t("That was too short. Tap, speak, then tap again.") });
           return;
         }
         const clip = new Blob(chunks, { type: current.mimeType });

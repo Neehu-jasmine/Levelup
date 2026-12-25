@@ -8,7 +8,7 @@ export type WorldCard = {
   pitch: string;
   mentor: string;
   manner: string;
-  sample: { text: string; lang: string; language: string };
+  sample: { text: string; lang: string };
   enter: string;
 };
 
@@ -23,7 +23,6 @@ export const WORLDS: WorldCard[] = [
     sample: {
       text: "మూడ్ లేదా? మూడ్‌కి శుభలేఖ పంపాలా? బొట్టు పెట్టి పిలవాలా? కుక్కర్ కూడా ఈరోజు నీకంటే ఎక్కువ కష్టపడింది! లే ముందు!",
       lang: "te",
-      language: "Telugu",
     },
     enter: "Walk through the gate",
   },
@@ -37,7 +36,6 @@ export const WORLDS: WorldCard[] = [
     sample: {
       text: "Analysis complete. You have said Monday eleven times. The aunty next door has opened a betting pool on it, and she is now a rich woman. Stand up. Ruin her investment.",
       lang: "en",
-      language: "English",
     },
     enter: "Begin the protocol",
   },
@@ -51,7 +49,6 @@ export const WORLDS: WorldCard[] = [
     sample: {
       text: "Mood nahi hai? Maine tumhare liye chai banayi, thandi ho gayi! Phir banayi, phir thandi! Woh chai tumse zyada baar present hui hai! Utho, utho!",
       lang: "hi-Latn",
-      language: "Hinglish",
     },
     enter: "Take your seat",
   },

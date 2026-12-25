@@ -5,14 +5,14 @@ import Link from "next/link";
 import { type ReactNode, useRef, useState } from "react";
 import { type Dashboard, type Journey, type JourneyDay, reviewJourney } from "@/lib/api";
 import { type AvatarSlug, moodOf } from "@/lib/avatar";
+import { dayAndDate } from "@/lib/dates";
+import { EFFORTS } from "@/lib/options";
 import { JOURNEY, JOURNEY_XP } from "@/lib/journey";
 import { Art } from "./Art";
 import { AvatarFace } from "./Avatar";
 import { Icon } from "./Icon";
+import { t } from "@/lib/text";
 
-const EFFORTS = ["very easy", "easy", "just right", "hard", "too hard"];
-const day = (iso: string) =>
-  new Date(`${iso}T00:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }).replace(",", "");
 
 /** The four days, waiting for a player: shown on the landing page. */
 export function JourneyPreview() {
@@ -20,12 +20,12 @@ export function JourneyPreview() {
     <section className="game-paper relative">
       <Corners />
       <div className="relative mx-auto max-w-7xl px-5 py-20 lg:px-10">
-        <Heading reward={`Total reward: ${JOURNEY_XP} XP`} level={2} />
+        <Heading reward={t("Total reward: {xp} XP", { xp: JOURNEY_XP })} level={2} />
         <ol className="mt-9 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
           {JOURNEY.map((chapter, n) => (
             <li key={chapter.title} className="grid">
               <Link href="/start" className="day-card group">
-                <Face n={n} when="" count={`${chapter.missions} missions`} />
+                <Face n={n} when="" count={t("{n} missions", { n: chapter.missions })} />
               </Link>
             </li>
           ))}
@@ -46,7 +46,7 @@ export function JourneyBoard({ data, onTrain, onMentor }: { data: Dashboard; onT
   };
   return (
     <div className="relative mx-auto max-w-7xl px-4 pt-10 pb-36 lg:px-10 lg:pt-14">
-      <Heading face={<AvatarFace avatar={data.player.avatar} mood={moodOf(data)} className="size-16 sm:size-20 lg:size-24" />} reward={`${journey.earned} of ${journey.total} XP earned`} level={1} />
+      <Heading face={<AvatarFace avatar={data.player.avatar} mood={moodOf(data)} className="size-16 sm:size-20 lg:size-24" />} reward={t("{earned} of {total} XP earned", { earned: journey.earned, total: journey.total })} level={1} />
       <ol className="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
         {journey.days.map((item) => (
           <li key={item.day} className="grid">
@@ -58,13 +58,13 @@ export function JourneyBoard({ data, onTrain, onMentor }: { data: Dashboard; onT
               }}
               className={`day-card group text-left ${item.state === "today" ? "day-card-today" : ""}`}
             >
-              <Face n={item.day} when={day(item.date)} state={item.state} count={`${done(item)} of ${item.missions.length} missions`} />
+              <Face n={item.day} when={dayAndDate(item.date)} state={item.state} count={t("{done} of {total} missions", { done: done(item), total: item.missions.length })} />
             </button>
           </li>
         ))}
       </ol>
       <p className="mt-7 max-w-2xl leading-relaxed">
-        Miss a day or need to rest? The journey waits for you, and the dates move along.
+        {t("Miss a day or need to rest? The journey waits for you, and the dates move along.")}
       </p>
       <dialog
         ref={dialog}
@@ -85,12 +85,12 @@ function Heading({ reward, level, face }: { reward: string; level: 1 | 2; face?:
   return (
     <header className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
       <div>
-        <p className="font-pixel text-sm tracking-wider">LEVELUP / WORKOUT JOURNEY</p>
+        <p className="font-pixel text-sm tracking-wider uppercase">LEVELUP / {t("Workout Journey")}</p>
         <Title className="mt-1 flex items-center gap-4 font-pixel text-5xl leading-none font-bold lg:text-6xl">
-          DAY 0 TO DAY 3 <Dumbbell className="w-14 shrink-0 lg:w-16" />
+          <span className="uppercase">{t("Day 0 to Day 3")}</span> <Dumbbell className="w-14 shrink-0 lg:w-16" />
         </Title>
         <p className="mt-3 max-w-2xl text-lg leading-snug font-medium">
-          Your first four days of fitness adventure. Build the foundation, gain momentum and earn your first milestone!
+          {t("Your first four days of fitness adventure. Build the foundation, gain momentum and earn your first milestone!")}
         </p>
       </div>
       <div className="flex items-center gap-5">
@@ -107,14 +107,14 @@ function Face({ n, when, count, state }: { n: number; when: string; count: strin
     <>
       <span className="relative block overflow-hidden">
         <Art name={art} lazy sizes="(min-width: 1280px) 300px, (min-width: 640px) 46vw, 92vw" className={`h-auto w-full transition-transform duration-500 group-hover:scale-105 ${state === "ahead" ? "brightness-[.62] saturate-[.7]" : ""}`} />
-        {state === "ahead" && <Badge><Lock /> Locked</Badge>}
-        {state === "today" && <Badge className="bg-[#ffc53d] text-[#2b1602]">Today</Badge>}
-        {state === "done" && <Badge className="bg-[#2f9a5c] text-white">Workout done</Badge>}
+        {state === "ahead" && <Badge><Lock /> {t("Locked")}</Badge>}
+        {state === "today" && <Badge className="bg-[#ffc53d] text-[#2b1602]">{t("Today")}</Badge>}
+        {state === "done" && <Badge className="bg-[#2f9a5c] text-white">{t("Workout done")}</Badge>}
       </span>
       <span className="flex grow flex-col p-4 pt-3.5">
-        <span className="flex items-center gap-2 font-pixel text-sm font-medium tracking-wide uppercase"><Calendar /> Day {n}{when && ` · ${when}`}</span>
+        <span className="flex items-center gap-2 font-pixel text-sm font-medium tracking-wide uppercase"><Calendar /> {t("Day {n}", { n })}{when && ` · ${when}`}</span>
         <span className="mt-2 font-pixel text-2xl leading-none font-bold">{title}</span>
-        <span className="mt-2.5 leading-snug">{text}</span>
+        <span className="mt-2.5 leading-snug">{t(text)}</span>
         <span className="mt-auto flex items-center justify-between gap-3 pt-4">
           <span className="flex items-center gap-2 font-pixel font-semibold tabular-nums"><Dumbbell className="w-7" /> {count}</span>
           <span className="arrow-key grid size-10 place-items-center"><Icon name="send" className="size-5" /></span>
@@ -149,9 +149,9 @@ function DayDetail({ avatar, item, journey, onTrain, onMentor, onClose }: {
       <Art name={art} sizes="512px" className="h-auto w-full" />
       <div className="grid gap-4 p-5 sm:p-6">
         <div>
-          <p className="flex items-center gap-2 font-pixel text-sm uppercase"><Calendar /> Day {item.day} · {day(item.date)}</p>
+          <p className="flex items-center gap-2 font-pixel text-sm uppercase"><Calendar /> {t("Day {day} · {date}", { day: item.day, date: dayAndDate(item.date) })}</p>
           <h2 id="day-title" className="mt-1 font-pixel text-3xl leading-tight font-bold">{title}</h2>
-          <p className="mt-1 leading-snug">{text}</p>
+          <p className="mt-1 leading-snug">{t(text)}</p>
         </div>
         <ul className="grid">
           {item.missions.map((mission) => (
@@ -159,7 +159,7 @@ function DayDetail({ avatar, item, journey, onTrain, onMentor, onClose }: {
               <span className={`grid size-7 shrink-0 place-items-center shadow-[inset_0_0_0_3px_#1b1f5e] ${mission.done ? "bg-[#2f9a5c] text-white" : "bg-white"}`}>
                 {mission.done && <Tick />}
               </span>
-              <span className="grow leading-tight font-semibold">{mission.title}<span className="sr-only">{mission.done ? ", done" : ", not done"}</span></span>
+              <span className="grow leading-tight font-semibold">{t(mission.title)}<span className="sr-only">, {mission.done ? t("done") : t("not done yet")}</span></span>
               <span className="shrink-0 font-pixel font-semibold tabular-nums">{mission.xp} XP</span>
             </li>
           ))}
@@ -167,12 +167,12 @@ function DayDetail({ avatar, item, journey, onTrain, onMentor, onClose }: {
         {reviewed && <Milestone review={journey.review!} avatar={avatar} />}
         <p role="alert" className="font-bold text-[#b3262b] empty:hidden">{look.error?.message}</p>
         <div className="grid justify-items-stretch gap-6 px-1 pb-3 sm:flex sm:flex-wrap sm:gap-4">
-          {item.state === "today" && <button type="button" onClick={onTrain} className="gold-key gold-key-small">Start the workout</button>}
-          {item.state !== "ahead" && waiting("mentor") && <button type="button" onClick={onMentor} className="stone-key">Talk to your mentor</button>}
-          {item.state === "done" && waiting("review") && <button type="button" disabled={look.isPending} onClick={() => look.mutate()} className="gold-key gold-key-small">See how far you’ve come</button>}
-          <button type="button" onClick={onClose} className="min-h-12 px-2 font-pixel font-semibold underline underline-offset-4">Close</button>
+          {item.state === "today" && <button type="button" onClick={onTrain} className="gold-key gold-key-small">{t("Start the workout")}</button>}
+          {item.state !== "ahead" && waiting("mentor") && <button type="button" onClick={onMentor} className="stone-key">{t("Talk to your mentor")}</button>}
+          {item.state === "done" && waiting("review") && <button type="button" disabled={look.isPending} onClick={() => look.mutate()} className="gold-key gold-key-small">{t("See how far you’ve come")}</button>}
+          <button type="button" onClick={onClose} className="min-h-12 px-2 font-pixel font-semibold underline underline-offset-4">{t("Close")}</button>
         </div>
-        {item.state === "ahead" && <p className="-mt-3 leading-snug">Opens on {day(item.date)}{item.day > 0 && `, once the Day ${item.day - 1} workout is done`}.</p>}
+        {item.state === "ahead" && <p className="-mt-3 leading-snug">{item.day > 0 ? t("Opens on {date}, once the Day {n} workout is done.", { date: dayAndDate(item.date), n: item.day - 1 }) : t("Opens on {date}.", { date: dayAndDate(item.date) })}</p>}
       </div>
     </>
   );
@@ -185,9 +185,9 @@ function Milestone({ review, avatar }: { review: NonNullable<Journey["review"]>;
     <div ref={showMe} className="flex items-center gap-4 bg-[#142152] p-4 text-white shadow-[inset_0_0_0_3px_#ffc53d]">
       <AvatarFace avatar={avatar} mood="happy" className="size-20" />
       <div>
-      <p className="font-pixel text-xl font-bold text-[#ffc53d]">Your first milestone</p>
+      <p className="font-pixel text-xl font-bold text-[#ffc53d]">{t("Your first milestone")}</p>
       <p className="mt-1 leading-relaxed">
-        You trained for {review.minutes} minutes across {review.workouts} workouts. Day 0 felt {EFFORTS[review.first_effort - 1]}. Day 3 felt {EFFORTS[review.last_effort - 1]}.
+        {t("You trained for {minutes} minutes across {workouts} workouts. Day 0 felt: {first}. Day 3 felt: {last}.", { minutes: review.minutes, workouts: review.workouts, first: t(EFFORTS[review.first_effort - 1]), last: t(EFFORTS[review.last_effort - 1]) })}
       </p>
       </div>
     </div>
@@ -202,9 +202,9 @@ export function JourneyStrip({ journey, onOpen }: { journey: Journey; onOpen: ()
     <button type="button" onClick={onOpen} className="day-card day-card-row group text-left">
       <Art name={JOURNEY[today.day].art} sizes="160px" className="h-full w-24 shrink-0 object-cover min-[380px]:w-32" />
       <span className="grid grow content-center gap-1 p-3.5">
-        <span className="font-pixel text-sm">Day {today.day} of your journey</span>
+        <span className="font-pixel text-sm">{t("Day {day} of your journey", { day: today.day })}</span>
         <span className="font-pixel text-xl leading-tight font-bold">{JOURNEY[today.day].title}</span>
-        <span className="text-sm font-semibold tabular-nums">{done(today)} of {today.missions.length} missions done</span>
+        <span className="text-sm font-semibold tabular-nums">{t("{done} of {total} missions done", { done: done(today), total: today.missions.length })}</span>
       </span>
       <span className="arrow-key mr-3 grid size-10 shrink-0 place-items-center self-center"><Icon name="send" className="size-5" /></span>
     </button>

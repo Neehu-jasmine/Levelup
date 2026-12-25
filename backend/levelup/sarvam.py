@@ -121,6 +121,7 @@ class Sarvam:
         earlier: Sequence[tuple[str, str]] = (),
         longest: int = 300,
         model: str = TALK_MODEL,
+        temperature: float = 0.8,
     ) -> str:
         """`earlier` is what was just said, as (player, mentor) pairs."""
         said = [
@@ -137,7 +138,7 @@ class Sarvam:
                     *said,
                     {"role": "user", "content": user},
                 ],
-                temperature=0.8,
+                temperature=temperature,
                 max_tokens=longest,
                 request_options={"max_retries": 0},
             ),

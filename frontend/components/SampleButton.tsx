@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { t } from "@/lib/text";
 
 let playing: HTMLAudioElement | null = null;
 
@@ -34,7 +35,7 @@ export function SampleButton({ slug, mentor, language, className }: {
         <svg viewBox="0 0 16 16" className="size-4 shrink-0" fill="currentColor" aria-hidden>
           {on ? <path d="M3 2h4v12H3zM9 2h4v12H9z" /> : <path d="M3 1.500v13l11-6.500z" />}
         </svg>
-        {failed ? "Sound unavailable" : on ? "Stop" : `Hear ${mentor} in ${language}`}
+        {failed ? t("Sound unavailable") : on ? t("Stop") : t("Hear {mentor} in {language}", { mentor, language })}
       </button>
       <audio
         ref={audio}

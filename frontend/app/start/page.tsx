@@ -15,6 +15,7 @@ import { Stage } from "@/components/Stage";
 import { createPlayer, type NewPlayer, type Slug } from "@/lib/api";
 import type { AvatarSlug } from "@/lib/avatar";
 import { WORLDS, type WorldCard } from "@/lib/worlds";
+import { t, useLanguage } from "@/lib/text";
 
 const SIZES: Record<Slug, string> = {
   naruto: "w-[52%] md:w-[80%]",
@@ -23,6 +24,7 @@ const SIZES: Record<Slug, string> = {
 };
 
 export default function Start() {
+  useLanguage();
   const [world, setWorld] = useState<WorldCard | null>(null);
   const [avatar, setAvatar] = useState<AvatarSlug>("headband");
   const router = useRouter();
@@ -63,9 +65,9 @@ export default function Start() {
                 <Art name="logo" alt="LEVELUP" sizes="190px" className="h-auto w-44" />
               </Link>
               <div className="grid gap-2">
-                <h1 className="font-pixel text-4xl leading-none font-bold [text-shadow:0_4px_0_#0b1a4d] sm:text-6xl">Choose your universe</h1>
+                <h1 className="font-pixel text-4xl leading-none font-bold [text-shadow:0_4px_0_#0b1a4d] sm:text-6xl">{t("Choose your universe")}</h1>
                 <p className="max-w-xl text-lg leading-snug font-medium [text-shadow:0_1px_6px_#0b1a4dcc] sm:text-xl">
-                  You’ll train here for your whole journey, so pick the mentor you deserve.
+                  {t("You’ll train here for your whole journey, so pick the mentor you deserve.")}
                 </p>
               </div>
               <div className="grid gap-9 pb-8 md:grid-cols-3 md:gap-7">
@@ -84,8 +86,8 @@ export default function Start() {
                     </span>
                     <span className="door-words relative grid content-start gap-1.5 p-5">
                       <span className="font-pixel text-3xl font-bold">{option.name}</span>
-                      <span className="leading-snug">{option.pitch}</span>
-                      <span className="mt-1 font-bold">Your mentor: {option.mentor}</span>
+                      <span className="leading-snug">{t(option.pitch)}</span>
+                      <span className="mt-1 font-bold">{t("Your mentor: {mentor}", { mentor: option.mentor })}</span>
                     </span>
                   </button>
                 ))}
@@ -109,7 +111,7 @@ function WorldBanner({ world, avatar }: { world: WorldCard; avatar: AvatarSlug }
         <Portrait slug={world.slug} className="my-1.5 size-13 shrink-0 md:size-20" />
         <div>
           <p className="font-pixel text-xl leading-tight font-bold md:text-2xl">{world.mentor}</p>
-          <p className="text-sm leading-snug md:text-base">{world.manner}</p>
+          <p className="text-sm leading-snug md:text-base">{t(world.manner)}</p>
         </div>
       </div>
     </div>

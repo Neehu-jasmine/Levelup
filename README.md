@@ -249,6 +249,13 @@ The lines, danger words and helpline messages were written with AI help and chec
 excuses must be roasted, and pain, illness, emergencies and distress must never be. **Native speakers
 have not reviewed them yet.** If something sounds wrong in your language, please open an issue.
 
+**The screens change language too.** Pick one on the front page, while creating your character or in
+Settings, and every menu, exercise and safety note follows. The word lists are in
+`frontend/public/text/`. Gemma 4 on Sarvam's Token Factory drafted them. We then had Sarvam 105B
+translate them back into English to find wrong meanings, and corrected those by hand. That caught
+real problems, such as the word "hurt" missing from a safety rule. A line without a translation
+appears in English. Names such as mission titles, ranks, badges and mentors stay in English.
+
 Hinglish captions also use Sarvam's transliteration, so you hear natural Hinglish and read it in
 English letters.
 
@@ -297,7 +304,8 @@ Checked against the code on 25 December 2026.
 | --- | --- | --- |
 | Voice input | ✅ Implemented | Tap or hold to talk, or type |
 | Speech recognition | ✅ Implemented | Saaras v4 |
-| Multilingual interaction | ✅ Implemented | Mentors listen, write and speak in 12 choices, listed [below](#-languages). Menus and exercise names are in English |
+| Multilingual interaction | ✅ Implemented | Mentors listen, write and speak in 12 choices, listed [below](#-languages) |
+| Whole app in your language | ✅ Implemented | Menus, exercises, safety notes and dates in all 12 choices. Mission titles, ranks and badge names stay in English |
 | Try it without a character | ✅ Implemented | On the front page. Ten turns a day for each visitor, and nothing said there is kept |
 | Sarvam steps on screen | ✅ Implemented | What each model did for a reply, with times |
 | Spoken workout coaching | ✅ Implemented | Every exercise in all 12 choices. Not yet checked by native speakers |
@@ -388,7 +396,7 @@ backend/
     guests.py          turns for visitors without a character
     accounts.py        logins and sessions
     players.py         players, missions and the rival score in the database
-  scripts/             voice timing check, landing-page samples and workout translations
+  scripts/             voice timing check, landing-page samples, workout and app translations
   tests/
 frontend/
   app/                 landing, character creation, sign-in and play pages
@@ -501,7 +509,7 @@ uv run python scripts/voice_proof.py --universe naruto
 
 1. **Testing on real phones** and microphones.
 2. **Native-speaker review** of all ten Indian languages.
-3. **Menus and exercise names** in every language the mentors speak.
+3. **Mission titles, ranks and badge names** in every language.
 
 ## 🛟 Safety and responsible AI
 

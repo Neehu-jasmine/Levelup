@@ -13,23 +13,25 @@ import { Train } from "@/components/Train";
 import { type Page, You } from "@/components/You";
 import { ApiError, type Dashboard, getDashboard } from "@/lib/api";
 import { useVoice } from "@/lib/voice";
+import { setLanguage, t, useLanguage } from "@/lib/text";
 
 export default function Play() {
+  useLanguage();
   const { data, error, refetch, isFetching } = useQuery({
     queryKey: ["dashboard"],
     queryFn: getDashboard,
     retry: (count, error) => !(error instanceof ApiError && error.status === 401) && count < 2,
   });
   if (data) return <Game data={data} />;
-  if (!error) return <Message title="Finding your mentor" />;
+  if (!error) return <Message title={t("Finding your mentor")} />;
   if (error instanceof ApiError && error.status === 401) {
     return (
-      <Message title="You don’t have a character yet">
+      <Message title={t("You don’t have a character yet")}>
         <Link href="/start" className="gold-key">
-          Create your character
+          {t("Create your character")}
         </Link>
         <Link href="/sign-in" className="stone-key">
-          Sign in
+          {t("Sign in")}
         </Link>
       </Message>
     );
@@ -37,7 +39,7 @@ export default function Play() {
   return (
     <Message title={error.message}>
       <button type="button" disabled={isFetching} onClick={() => refetch()} className="gold-key">
-        Try again
+        {t("Try again")}
       </button>
     </Message>
   );
@@ -47,6 +49,7 @@ function Game({ data }: { data: Dashboard }) {
   const [tab, setTab] = useState<Tab>("home");
   const [page, setPage] = useState<Page>("trophies");
   const hush = useVoice((voice) => voice.hush);
+  useEffect(() => void setLanguage(data.player.language), [data.player.language]);
   useEffect(() => {
     window.scrollTo(0, 0);
     return hush;

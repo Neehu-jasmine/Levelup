@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import { t } from "@/lib/text";
 import type { MissionProps } from "@/components/Home";
 import { amount, StartButton } from "@/components/StartButton";
 
@@ -18,13 +19,13 @@ export function ScrollMission({ data, onStart }: MissionProps) {
       >
         <div>
           <h2 id="mission" className="font-pixel text-3xl leading-tight font-bold">{mission.title}</h2>
-          <p className="mt-2 text-lg leading-snug">{mission.briefing}</p>
+          <p className="mt-2 text-lg leading-snug">{t(mission.briefing)}</p>
         </div>
         <StartButton data={data} onStart={onStart} />
         <ol className="grid">
           {mission.steps.filter((step) => step.part === "main").map((step) => (
             <li key={step.name} className="flex justify-between gap-4 border-t border-[#2a1d2b33] py-2.5">
-              <span className="font-bold">{step.name}</span>
+              <span className="font-bold">{t(step.name)}</span>
               <span className="shrink-0 tabular-nums">{amount(step)}</span>
             </li>
           ))}

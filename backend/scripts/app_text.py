@@ -1,0 +1,123 @@
+"""Every line the app itself shows, in English. These are the keys of the word lists in
+frontend/public/text, so this is what has to be translated."""
+
+import ast
+import re
+import sys
+from pathlib import Path
+
+BACKEND = Path(__file__).resolve().parent.parent
+FRONTEND = BACKEND.parent / "frontend"
+TEXT = FRONTEND / "public" / "text"
+sys.path.insert(0, str(BACKEND))
+
+from levelup import awards, dreams, journey, players, promises  # noqa: E402
+from levelup.coach import ALL_EXERCISES  # noqa: E402
+from levelup.packs import load_packs  # noqa: E402
+from levelup.progression import GEAR  # noqa: E402
+
+LITERAL = r'"((?:[^"\\]|\\.)*)"'
+CALLS = [
+    re.compile(rf"\bt\(\s*{LITERAL}"),
+    re.compile(rf"\bplural\([^\"]*?,\s*{LITERAL},\s*{LITERAL}"),
+]
+FIELDS = re.compile(rf"\b(?:label|note|text|pitch|manner|enter): {LITERAL}")
+LISTS = re.compile(
+    r"^(?:export )?const (?:STATUS|SIGNS|EXCUSES|KINDS|CHANGES|EFFORTS)\b.*?[}\]];",
+    re.S | re.M,
+)
+# These hold other languages, or names that stay as they are.
+OTHER_LANGUAGES = re.compile(r"^export const LANGUAGES.*?^\];|sample: \{.*?\}", re.S | re.M)
+
+OBJECTIVES = [
+    "{n} min",
+    "Train on {n} day this week",
+    "Train on {n} days this week",
+    "Train on {n} day this month",
+    "Train on {n} days this month",
+    "Train for {n} minutes in all",
+    "Train for {n} minutes in all this month",
+    "Finish two different kinds of mission",
+    "Tell your mentor “watch me”, then finish that day’s mission",
+]
+
+
+def on_screens() -> list[str]:
+    found = []
+    for folder in ("app", "components", "worlds", "lib"):
+        for path in sorted((FRONTEND / folder).rglob("*.ts*")):
+            code = OTHER_LANGUAGES.sub("", path.read_text(encoding="utf-8"))
+            for pattern in (*CALLS, FIELDS):
+                for match in pattern.finditer(code):
+                    found += match.groups()
+            for block in LISTS.findall(code):
+                found += re.findall(LITERAL, block.split("=", 1)[1])
+    return found
+
+
+def from_the_server() -> list[str]:
+    exercises = [line for e in ALL_EXERCISES for line in (e.name, e.how)]
+    packs = load_packs().values()
+    briefings = [story.briefing for pack in packs for story in pack.missions.values()]
+    badges = [badge.story for pack in packs for badge in pack.badges.values()]
+    return [
+        *exercises,
+        *briefings,
+        *badges,
+        *(condition for _, condition in awards.BADGES.values()),
+        *(mission.title for day in journey.DAYS for mission in day.missions),
+        *(name for _, name, _ in GEAR),
+        *OBJECTIVES,
+        *problems(),
+        promises.HEALTH,
+        promises.UNSAFE,
+        dreams.UNSAFE,
+        players.ADULTS_ONLY,
+    ]
+
+
+def problems() -> list[str]:
+    """What the server says when something can't be done."""
+    found = []
+    for name in ("main", "accounts", "players"):
+        tree = ast.parse((BACKEND / "levelup" / f"{name}.py").read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+                if node.func.id in ("HTTPException", "problem", "ValueError"):
+                    found += [sentence(part) for part in node.args]
+            elif isinstance(node, ast.Dict):
+                keys = [getattr(key, "value", None) for key in node.keys]
+                if "message" in keys:
+                    found.append(sentence(node.values[keys.index("message")]))
+            elif isinstance(node, ast.IfExp):
+                found.append(sentence(node.body))
+    wall = [
+        "Your wall is full. Take one dream down first.",
+        "There’s no room for new pictures right now.",
+    ]
+    return [line for line in found if line] + wall
+
+
+def sentence(node: ast.expr) -> str:
+    text = node.value if isinstance(node, ast.Constant) else ""
+    return text if isinstance(text, str) and re.search(r"[a-z] .*\.$", text) else ""
+
+
+def every_line() -> list[str]:
+    """Without anything that has no words in it."""
+    lines = dict.fromkeys([*on_screens(), *from_the_server()])
+    return [line for line in lines if has_words(line)]
+
+
+def has_words(line: str) -> bool:
+    if line.startswith(("#", "SARVAM_API_KEY")) or re.fullmatch(r"[a-z]+-[a-z]+", line):
+        return False
+    return bool(re.search("[a-z]{2}", re.sub(r"\{\w+\}", "", line)))
+
+
+def slots(line: str) -> list[str]:
+    return sorted(re.findall(r"\{\w+\}", line))
+
+
+if __name__ == "__main__":
+    print("\n".join(every_line()))

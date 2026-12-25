@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { t } from "@/lib/text";
 import type { MissionProps } from "@/components/Home";
 import { amount, StartButton } from "@/components/StartButton";
 import type { Step } from "@/lib/api";
@@ -20,7 +21,7 @@ export function CommandMission({ data, onStart }: MissionProps) {
     <section aria-labelledby="mission" className="grid slate gap-5 p-6">
       <div>
         <h2 id="mission" className="font-pixel text-3xl leading-tight font-bold">{mission.title}</h2>
-        <p className="mt-1.5 text-lg leading-snug">{mission.briefing}</p>
+        <p className="mt-1.5 text-lg leading-snug">{t(mission.briefing)}</p>
       </div>
       <div className="grid grid-cols-[2fr_3fr] items-center gap-4">
         <svg viewBox="0 0 400 400" className="w-full" aria-hidden>
@@ -45,15 +46,15 @@ export function CommandMission({ data, onStart }: MissionProps) {
           <text x="200" y="226" textAnchor="middle" fill="#ffb62e" fontSize="76" fontWeight="600">{mission.minutes}</text>
         </svg>
         <div aria-live="polite">
-          <h3 className="font-pixel text-xl leading-tight font-semibold">{step.name}</h3>
+          <h3 className="font-pixel text-xl leading-tight font-semibold">{t(step.name)}</h3>
           <p className="font-medium text-[#ffb62e] tabular-nums">{amount(step)}</p>
-          <p className="mt-1 leading-snug">{step.how}</p>
+          <p className="mt-1 leading-snug">{t(step.how)}</p>
         </div>
       </div>
       <div className="flex flex-wrap gap-3">
         {mission.steps.map((item, index) => item.part === "main" && (
           <button key={item.name} type="button" aria-pressed={index === chosen} onClick={() => setChosen(index)} className="chip min-h-11 px-3 font-medium aria-pressed:text-[#ffc53d]">
-            {item.name}
+            {t(item.name)}
           </button>
         ))}
       </div>

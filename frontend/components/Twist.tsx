@@ -2,6 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type Dashboard, restoreMission, type TwistKind } from "@/lib/api";
+import { t } from "@/lib/text";
 
 const CHANGES: Record<TwistKind, string> = {
   no_time: "Four minutes, start to finish.",
@@ -21,11 +22,11 @@ export function TwistNote({ mission, className = "" }: { mission: Dashboard["mis
   const replanned = mission.twists.some((twist) => twist !== "weather");
   return (
     <div className={`grid justify-items-start gap-1 border-l-4 border-[var(--accent)] pl-4 ${className}`}>
-      <p className="font-pixel text-xl leading-tight font-bold">{replanned ? "Your excuse changed the mission" : "The weather can’t help you"}</p>
-      <p className="leading-snug">{mission.twists.map((twist) => CHANGES[twist]).join(" ")}</p>
+      <p className="font-pixel text-xl leading-tight font-bold">{replanned ? t("Your excuse changed the mission") : t("The weather can’t help you")}</p>
+      <p className="leading-snug">{mission.twists.map((twist) => t(CHANGES[twist])).join(" ")}</p>
       {replanned && (
         <button type="button" disabled={restore.isPending} onClick={() => restore.mutate()} className="min-h-11 font-bold underline underline-offset-4">
-          Bring back the full mission
+          {t("Bring back the full mission")}
         </button>
       )}
       <p role="alert" className="font-bold empty:hidden">{restore.error?.message}</p>

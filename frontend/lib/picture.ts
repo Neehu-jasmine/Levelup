@@ -1,3 +1,5 @@
+import { t } from "./text";
+
 type Limits = { side: number; bytes: number };
 /** Big enough for small handwriting. */
 export const PAGE: Limits = { side: 1800, bytes: 4_000_000 };
@@ -10,7 +12,7 @@ export async function shrink(file: File, { side, bytes }: Limits): Promise<Blob>
   try {
     picture = await createImageBitmap(file, { imageOrientation: "from-image" });
   } catch {
-    throw new Error("That file isn’t a picture this browser can open. Try a JPEG or PNG.");
+    throw new Error(t("That file isn’t a picture this browser can open. Try a JPEG or PNG."));
   }
   const scale = Math.min(1, side / Math.max(picture.width, picture.height));
   const canvas = document.createElement("canvas");
@@ -25,5 +27,5 @@ export async function shrink(file: File, { side, bytes }: Limits): Promise<Blob>
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
     if (blob && blob.size <= bytes) return blob;
   }
-  throw new Error("That picture couldn’t be made small enough. Try another one.");
+  throw new Error(t("That picture couldn’t be made small enough. Try another one."));
 }

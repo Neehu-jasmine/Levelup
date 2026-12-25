@@ -6,6 +6,7 @@ import { Figure } from "@/figure/Figure";
 import { completeMission, type Dashboard, startMission } from "@/lib/api";
 import { moodOf } from "@/lib/avatar";
 import { useCoach } from "@/lib/coach";
+import { EFFORTS } from "@/lib/options";
 import { useVoice } from "@/lib/voice";
 import { useWorkout } from "@/lib/workout";
 import { AvatarFace, AvatarFigure } from "./Avatar";
@@ -14,9 +15,9 @@ import { DotTimer } from "./DotTimer";
 import { Icon, type IconName } from "./Icon";
 import { Portrait } from "./Portrait";
 import { Shell, type Tab } from "./Shell";
+import { plural, t } from "@/lib/text";
 
 type Stage = "ready" | "working" | "rate" | "stopped";
-const EFFORTS = ["Very easy", "Easy", "Just right", "Hard", "Too hard"];
 
 export function Train({ data, onTab, onTrophies }: { data: Dashboard; onTab: (tab: Tab) => void; onTrophies: () => void }) {
   const { mission, player } = data;
@@ -79,20 +80,20 @@ export function Train({ data, onTab, onTrophies }: { data: Dashboard; onTab: (ta
       <Shell data={data} tab="train" onTab={onTab} stage={<AvatarFigure avatar={player.avatar} />} bar={mission.completed}>
         {mission.completed ? (
           <>
-            <Centered face={<AvatarFace avatar={player.avatar} mood={moodOf(data)} className="size-24" />} title="Mission done" text={`You earned ${mission.xp_earned} XP${data.score.won_today ? " and today’s point" : ""}. The next mission arrives tomorrow.`} />
+            <Centered face={<AvatarFace avatar={player.avatar} mood={moodOf(data)} className="size-24" />} title={t("Mission done")} text={data.score.won_today ? t("You earned {xp} XP and today’s point. The next mission arrives tomorrow.", { xp: mission.xp_earned }) : t("You earned {xp} XP. The next mission arrives tomorrow.", { xp: mission.xp_earned })} />
             {before && <Won data={data} before={before} onTrophies={onTrophies} />}
           </>
         ) : (
           <>
             <Centered
               face={<AvatarFace avatar={player.avatar} mood={stage === "stopped" ? "rest" : "happy"} className="size-24" />}
-              title={stage === "stopped" ? "Good call. Stopping is training too." : "That’s the last one"}
-              text={stage === "stopped" ? "You keep the XP for the time you trained. If the pain gets worse or doesn’t ease, please see a doctor. How hard was it?" : "How hard was that?"}
+              title={stage === "stopped" ? t("Good call. Stopping is training too.") : t("That’s the last one")}
+              text={stage === "stopped" ? t("You keep the XP for the time you trained. If the pain gets worse or doesn’t ease, please see a doctor. How hard was it?") : t("How hard was that?")}
             />
             <div className="grid gap-5">
               {EFFORTS.map((label, i) => (
                 <button key={label} type="button" disabled={finish.isPending} onClick={() => { wake(); finish.mutate(i + 1); }} className="stone-key mx-1">
-                  {label}
+                  {t(label)}
                 </button>
               ))}
               <p role="alert" className="font-bold">{finish.error?.message}</p>
@@ -108,22 +109,22 @@ export function Train({ data, onTab, onTrophies }: { data: Dashboard; onTab: (ta
     <Shell data={data} tab="train" onTab={onTab} stage={stageView} bar={!started}>
       <Arc data={data} index={index} onPick={started ? jump : undefined} />
       <div className="grid justify-items-center gap-3 text-center">
-        <p className="font-bold text-[var(--soft)] tabular-nums">{index + 1} of {mission.timeline.length}</p>
+        <p className="font-bold text-[var(--soft)] tabular-nums">{index + 1} / {mission.timeline.length}</p>
         <h1 className="font-pixel text-3xl leading-tight font-bold">
-          {resting ? `Rest. Next: ${shown.name}` : step.name}
+          {resting ? t("Rest. Next: {name}", { name: t(shown.name) }) : t(step.name)}
         </h1>
-        <p className="min-h-12 max-w-sm text-lg leading-snug">{shown.how}</p>
+        <p className="min-h-12 max-w-sm text-lg leading-snug">{t(shown.how)}</p>
         <DotTimer seconds={left} slug={player.universe} className={`h-16 ${resting ? "text-[var(--soft)]" : ""}`} />
 
         {started ? (
           <>
             <div className="mt-4 flex items-center gap-5">
-              <Round icon={muted ? "muted" : "sound"} label={muted ? "Turn sound on" : "Turn sound off"} onClick={() => setMuted(!muted)} />
-              <Round icon="back" label="Previous exercise" disabled={index === 0} onClick={() => jump(index - 1)} />
-              <button type="button" aria-label={running ? "Pause" : "Carry on"} onClick={() => setRunning(!running)} className="gold-key w-28">
+              <Round icon={muted ? "muted" : "sound"} label={muted ? t("Turn sound on") : t("Turn sound off")} onClick={() => setMuted(!muted)} />
+              <Round icon="back" label={t("Previous exercise")} disabled={index === 0} onClick={() => jump(index - 1)} />
+              <button type="button" aria-label={running ? t("Pause") : t("Carry on")} onClick={() => setRunning(!running)} className="gold-key w-28">
                 <Icon name={running ? "pause" : "play"} className="size-7" />
               </button>
-              <Round icon="next" label="Skip to next exercise" onClick={() => (index + 1 < mission.timeline.length ? jump(index + 1) : (setRunning(false), setStage("rate")))} />
+              <Round icon="next" label={t("Skip to next exercise")} onClick={() => (index + 1 < mission.timeline.length ? jump(index + 1) : (setRunning(false), setStage("rate")))} />
             </div>
             <button
               type="button"
@@ -133,12 +134,12 @@ export function Train({ data, onTab, onTrophies }: { data: Dashboard; onTab: (ta
               }}
               className="mt-5 min-h-12 px-6 font-pixel text-lg font-semibold underline underline-offset-4"
             >
-              This hurts
+              {t("This hurts")}
             </button>
           </>
         ) : (
           <button type="button" disabled={begin.isPending} onClick={() => { warmUp(); begin.mutate(); }} className="gold-key mt-3 px-12">
-            <Icon name="play" /> Start
+            <Icon name="play" /> {t("Start")}
           </button>
         )}
         <p role="alert" className="font-bold">{begin.error?.message}</p>
@@ -169,12 +170,12 @@ function Won({ data, before, onTrophies }: { data: Dashboard; before: Dashboard;
       {(state === "thinking" || reply || problem) && (
         <div aria-live="polite" className="slate flex items-center gap-5 p-5">
           <Portrait slug={data.player.universe} className="size-16 shrink-0 sm:size-20" />
-          <p className="text-lg leading-snug font-medium">{reply || problem || `${data.mentor.name} is checking the log twice.`}</p>
+          <p className="text-lg leading-snug font-medium">{reply || problem || t("{name} is checking the log twice.", { name: data.mentor.name })}</p>
         </div>
       )}
       {badges.length > 0 && (
-        <section aria-label="New badges" className="slate grid gap-4 p-6 text-center">
-          <h2 className="font-pixel text-2xl font-bold">{badges.length === 1 ? "A new badge" : `${badges.length} new badges`}</h2>
+        <section aria-label={t("New badges")} className="slate grid gap-4 p-6 text-center">
+          <h2 className="font-pixel text-2xl font-bold">{plural(badges.length, "A new badge", "{n} new badges")}</h2>
           <ul className="flex flex-wrap justify-center gap-4">
             {badges.map((badge, n) => (
               <li key={badge.key} className="w-32">
@@ -183,11 +184,11 @@ function Won({ data, before, onTrophies }: { data: Dashboard; before: Dashboard;
               </li>
             ))}
           </ul>
-          <button type="button" onClick={onTrophies} className="gold-key gold-key-small mx-auto mt-2 mb-2">See my Trophy Room</button>
+          <button type="button" onClick={onTrophies} className="gold-key gold-key-small mx-auto mt-2 mb-2">{t("See my Trophy Room")}</button>
         </section>
       )}
       {challenges.map((challenge) => (
-        <p key={challenge.key} className="slate p-5 text-lg leading-snug"><strong>{challenge.title}</strong> complete. You won {challenge.xp} XP more.</p>
+        <p key={challenge.key} className="slate p-5 text-lg leading-snug">{t("{name} is complete. You won {xp} XP more.", { name: challenge.title, xp: challenge.xp })}</p>
       ))}
     </div>
   );
@@ -234,7 +235,7 @@ function Arc({ data, index, onPick }: { data: Dashboard; index: number; onPick?:
             <span className={`grid place-items-center tile overflow-hidden ${now ? "tile-now size-18" : "size-14"}`}>
               <Figure slug={data.player.universe} exercise={item.name} moving={false} className="size-[88%]" />
             </span>
-            <span className={`text-xs leading-tight ${now ? "font-bold" : "text-[var(--soft)]"}`}>{item.name}</span>
+            <span className={`text-xs leading-tight ${now ? "font-bold" : "text-[var(--soft)]"}`}>{t(item.name)}</span>
           </button>
         );
       })}
@@ -249,17 +250,16 @@ function HurtDialog({ dialog, onSkip, onStop }: { dialog: RefObject<HTMLDialogEl
   };
   return (
     <dialog ref={dialog} aria-labelledby="hurt-title" className="m-auto max-w-sm slate p-7 backdrop:bg-black/70">
-      <h2 id="hurt-title" className="font-pixel text-2xl font-bold">Stop. Let’s not push it.</h2>
+      <h2 id="hurt-title" className="font-pixel text-2xl font-bold">{t("Stop. Let’s not push it.")}</h2>
       <p className="mt-2 leading-relaxed">
-        If you have chest pain, feel faint or can’t catch your breath, call 112 now. Otherwise, take a
-        breath. Stopping here is a good decision, not a failure.
+        {t("If you have chest pain, feel faint or can’t catch your breath, call 112 now. Otherwise, take a breath. Stopping here is a good decision, not a failure.")}
       </p>
       <div className="mt-6 grid gap-6 pb-2">
         <button type="button" autoFocus onClick={choose(onStop)} className="gold-key gold-key-small">
-          Stop for today
+          {t("Stop for today")}
         </button>
         <button type="button" onClick={choose(onSkip)} className="stone-key">
-          I’m okay, skip this exercise
+          {t("I’m okay, skip this exercise")}
         </button>
       </div>
     </dialog>

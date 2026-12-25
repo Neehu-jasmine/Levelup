@@ -3,13 +3,15 @@
 import { motion } from "motion/react";
 import type { MissionProps } from "@/components/Home";
 import { StartButton } from "@/components/StartButton";
+import { t } from "@/lib/text";
 
-const times = (n: number) => (n === 1 ? "once" : n === 2 ? "twice" : `${n} times`);
+const times = (n: number) => (n === 1 ? t("once") : n === 2 ? t("twice") : t("{n} times", { n }));
 
 /** A letter from the professor, written as a letter rather than a list of sets. */
 export function LetterMission({ data, onStart }: MissionProps) {
   const { mission, player, mentor } = data;
   const main = mission.steps.filter((step) => step.part === "main");
+  const [before, after] = t("You will do {exercises}, {seconds} seconds each time. Warm up first. I will know.", { seconds: main[0].seconds }).split("{exercises}");
   return (
     <motion.article
       aria-labelledby="mission"
@@ -18,18 +20,18 @@ export function LetterMission({ data, onStart }: MissionProps) {
       transition={{ type: "spring", stiffness: 70, damping: 14 }}
       className="grid gap-4 bg-[#fbf3dc] px-6 py-7 text-[#33271a] shadow-[0_12px_26px_#33271a33]"
     >
-      <p className="text-lg font-semibold">Dear {player.nickname},</p>
+      <p className="text-lg font-semibold">{t("Dear {nickname},", { nickname: player.nickname })}</p>
       <h2 id="mission" className="font-pixel text-3xl leading-tight font-bold">{mission.title}</h2>
-      <p className="text-lg leading-snug">{mission.briefing}</p>
+      <p className="text-lg leading-snug">{t(mission.briefing)}</p>
       <p className="text-lg leading-relaxed">
-        You will do{" "}
+        {before}
         {main.map((step, index) => (
           <span key={step.name}>
-            {index > 0 && (index === main.length - 1 ? " and " : ", ")}
-            <strong className="font-semibold underline decoration-[#8d2234] decoration-2 underline-offset-4">{step.name.toLowerCase()}</strong> {times(step.rounds)}
+            {index > 0 && ", "}
+            <strong className="font-semibold underline decoration-[#8d2234] decoration-2 underline-offset-4">{t(step.name).toLowerCase()}</strong> {times(step.rounds)}
           </span>
         ))}
-        , {main[0].seconds} seconds each time. Warm up first. I will know.
+        {after}
       </p>
       <div className="flex items-end justify-between">
         <p className="font-pixel text-xl font-semibold">{mentor.name}</p>

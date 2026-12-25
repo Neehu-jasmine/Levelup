@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import type { Badge, Dashboard } from "@/lib/api";
 import { longDay } from "@/lib/dates";
 import { BadgeArt, RARITY } from "./Badge";
+import { t } from "@/lib/text";
 
 export function Trophies({ data }: { data: Dashboard }) {
   const { badges, player } = data;
@@ -15,7 +16,7 @@ export function Trophies({ data }: { data: Dashboard }) {
       <RankPath data={data} />
       <section aria-labelledby="trophies">
         <h2 id="trophies" className="font-pixel text-2xl font-bold">
-          {earned === 0 ? "Your shelf is waiting" : `${earned} of ${badges.length} badges earned`}
+          {earned === 0 ? t("Your shelf is waiting") : t("{done} of {total} badges earned", { done: earned, total: badges.length })}
         </h2>
         <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
           {badges.map((badge) => (
@@ -31,8 +32,8 @@ export function Trophies({ data }: { data: Dashboard }) {
                 <BadgeArt slug={player.universe} badge={badge} className="h-auto w-full max-w-36 transition-transform duration-300 group-hover:-translate-y-1.5 group-hover:scale-105" />
                 <span className="font-pixel text-lg leading-tight font-bold">{badge.name}</span>
                 <span className="text-sm font-semibold" style={{ color: RARITY[badge.rarity].color }}>
-                  {RARITY[badge.rarity].label}
-                  <span className="sr-only">{badge.earned_on ? ", earned" : ", not earned yet"}</span>
+                  {t(RARITY[badge.rarity].label)}
+                  <span className="sr-only">, {badge.earned_on ? t("Earned") : t("Not earned yet")}</span>
                 </span>
               </button>
             </li>
@@ -48,12 +49,12 @@ export function Trophies({ data }: { data: Dashboard }) {
         <div className="grid justify-items-center gap-3 p-7 text-center">
           <BadgeArt slug={player.universe} badge={open} className="h-auto w-56" />
           <h2 id="badge-name" className="font-pixel text-3xl leading-tight font-bold">{open.name}</h2>
-          <p className="font-bold" style={{ color: RARITY[open.rarity].color }}>{RARITY[open.rarity].label}</p>
-          <p className="text-lg leading-snug">{open.story}</p>
+          <p className="font-bold" style={{ color: RARITY[open.rarity].color }}>{t(RARITY[open.rarity].label)}</p>
+          <p className="text-lg leading-snug">{t(open.story)}</p>
           <p className="leading-snug text-[var(--soft)]">
-            {open.earned_on ? `Earned on ${longDay(open.earned_on)}` : "Not earned yet"}. {open.condition}.
+            {open.earned_on ? t("Earned on {date}", { date: longDay(open.earned_on) }) : t("Not earned yet")}. {t(open.condition)}.
           </p>
-          <button type="button" autoFocus onClick={() => dialog.current!.close()} className="stone-key mt-3 mb-2">Close</button>
+          <button type="button" autoFocus onClick={() => dialog.current!.close()} className="stone-key mt-3 mb-2">{t("Close")}</button>
         </div>
       </dialog>
     </div>
@@ -80,8 +81,10 @@ function RankPath({ data }: { data: Dashboard }) {
       </ol>
       <p className="leading-snug">
         {next_rank
-          ? `${next_rank.name} needs ${next_rank.xp} XP${next_rank.steady_weeks ? ` and ${next_rank.steady_weeks} steady weeks. You have ${steady_weeks}` : ""}.`
-          : "You’ve reached the highest rank."}
+          ? next_rank.steady_weeks > 0
+            ? t("{name} at {xp} XP and {weeks} steady weeks (you have {have})", { name: next_rank.name, xp: next_rank.xp, weeks: next_rank.steady_weeks, have: steady_weeks })
+            : t("{name} at {xp} XP", { name: next_rank.name, xp: next_rank.xp })
+          : t("You’ve reached the highest rank.")}
       </p>
     </section>
   );

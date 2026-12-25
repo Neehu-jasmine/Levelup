@@ -1,3 +1,5 @@
+/** How a finished mission felt, from 1 to 5. */
+export const EFFORTS = ["Very easy", "Easy", "Just right", "Hard", "Too hard"];
 /** The choices a player makes when they create a character, and can change later. */
 export type Option<T> = { value: T; label: string; note?: string };
 
@@ -23,7 +25,6 @@ export const LEVELS: Option<string>[] = [
   { value: "advanced", label: "Most days" },
 ];
 export const MINUTES: Option<number>[] = [10, 15, 20, 30].map((n) => ({ value: n, label: `${n} min` }));
-export const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 export const AREAS: Option<string>[] = [
   { value: "knee", label: "Knees" },
   { value: "ankle", label: "Ankles" },

@@ -10,6 +10,7 @@ import { Choices, TrainingDays } from "./Choices";
 import { Icon } from "./Icon";
 import { Mic } from "./Mentor";
 import { SarvamSteps } from "./SarvamSteps";
+import { plural, t } from "@/lib/text";
 
 const LONGEST = 160;
 /** Evenly spread days for "four days a week", as weekdays where Monday is 0. */
@@ -21,7 +22,7 @@ export function PromiseStrip({ data: { promise, mentor }, onOpen }: { data: Dash
   return (
     <button type="button" onClick={onOpen} className="slate group grid gap-2.5 p-5 text-left">
       <span className="flex items-center justify-between gap-4">
-        <span className="font-pixel text-xl leading-tight font-bold">{promise ? "Your 2027 promise" : "What’s your 2027 resolution?"}</span>
+        <span className="font-pixel text-xl leading-tight font-bold">{promise ? t("Your 2027 promise") : t("What’s your 2027 resolution?")}</span>
         <Icon name="send" className="size-5 shrink-0 transition-transform group-hover:translate-x-1" />
       </span>
       {promise ? (
@@ -30,16 +31,16 @@ export function PromiseStrip({ data: { promise, mentor }, onOpen }: { data: Dash
           <span className="leading-snug text-[var(--soft)]">{tally(promise)}</span>
         </>
       ) : (
-        <span className="leading-snug">Say it, write it or photograph your list. {mentor.name} will hold you to it.</span>
+        <span className="leading-snug">{t("Say it, write it or photograph your list. {name} will hold you to it.", { name: mentor.name })}</span>
       )}
     </button>
   );
 }
 
-const days = (count: number) => `${count} ${count === 1 ? "day" : "days"}`;
+const days = (n: number) => plural(n, "{n} day", "{n} days");
 function tally({ day, trained, missed }: Promised) {
-  if (day === 0 && trained === 0) return "Promised today. The count starts now.";
-  return `Day ${day + 1}. Trained ${days(trained)}, skipped ${days(missed)}.`;
+  if (day === 0 && trained === 0) return t("Promised today. The count starts now.");
+  return t("Day {day}. Trained {trained}, skipped {missed}.", { day: day + 1, trained: days(trained), missed: days(missed) });
 }
 
 export function Promises({ data, onTrain }: { data: Dashboard; onTrain: () => void }) {
@@ -59,39 +60,39 @@ function Kept({ data, promise, onTrain, onChange }: { data: Dashboard; promise: 
   return (
     <div className="grid gap-6">
       <Panel>
-        <h2 className="font-pixel text-xl font-bold">Your 2027 promise</h2>
+        <h2 className="font-pixel text-xl font-bold">{t("Your 2027 promise")}</h2>
         <p className="text-2xl leading-snug font-bold break-words">{promise.words}</p>
         <p className="leading-snug text-[var(--soft)]">
-          Promised to {data.mentor.name} on {longDay(promise.made_on)}.{promise.by && ` Due by ${longDay(promise.by)}.`}
+          {t("Promised to {name} on {date}.", { name: data.mentor.name, date: longDay(promise.made_on) })} {promise.by && t("Due by {date}.", { date: longDay(promise.by) })}
         </p>
         <dl className="grid grid-cols-3 gap-3">
-          <Count label="Day" value={promise.day + 1} />
-          <Count label="Trained" value={promise.trained} />
-          <Count label="Skipped" value={promise.missed} />
+          <Count label={t("Day")} value={promise.day + 1} />
+          <Count label={t("Trained")} value={promise.trained} />
+          <Count label={t("Skipped")} value={promise.missed} />
         </dl>
-        <p className="text-sm leading-snug text-[var(--soft)]">Days off and rest for pain or illness never count as skipped.</p>
+        <p className="text-sm leading-snug text-[var(--soft)]">{t("Days off and rest for pain or illness never count as skipped.")}</p>
       </Panel>
 
       <section aria-live="polite" className="slate grid gap-4 p-6">
-        <h2 className="font-pixel text-xl font-bold">Promise report</h2>
+        <h2 className="font-pixel text-xl font-bold">{t("Promise report")}</h2>
         {state === "thinking" ? (
-          <p className="text-lg">{data.mentor.name} is going through your week.</p>
+          <p className="text-lg">{t("{name} is going through your week.", { name: data.mentor.name })}</p>
         ) : reply ? (
           <>
             <p className="text-lg leading-snug font-medium">{reply}</p>
-            {english && <p className="text-[var(--soft)]">In English: {english}</p>}
+            {english && <p className="text-[var(--soft)]">{t("In English: {english}", { english })}</p>}
           </>
         ) : (
-          <p className="leading-snug">{resting ? "You’re resting today. The report can wait." : `What you promised beside what you did in the last seven days, read out by ${data.mentor.name}.`}</p>
+          <p className="leading-snug">{resting ? t("You’re resting today. The report can wait.") : t("What you promised beside what you did in the last seven days, read out by {name}.", { name: data.mentor.name })}</p>
         )}
         {problem && <p role="alert" className="font-bold">{problem}</p>}
         <div className="mx-1 mb-2 flex flex-wrap gap-x-6 gap-y-5">
           <button type="button" disabled={resting || state === "thinking"} onClick={report} className={`${reply ? "stone-key" : "gold-key gold-key-small"} grow disabled:opacity-60`}>
-            <Icon name="sound" className="size-5" /> {reply ? "Hear it again" : "Hear my report"}
+            <Icon name="sound" className="size-5" /> {reply ? t("Hear it again") : t("Hear my report")}
           </button>
           {reply && !data.mission.completed && (
             <button type="button" onClick={onTrain} className="gold-key gold-key-small grow">
-              <Icon name="play" className="size-5" /> Keep it. {data.mission.minutes} minutes
+              <Icon name="play" className="size-5" /> {t("Keep it. {minutes} minutes", { minutes: data.mission.minutes })}
             </button>
           )}
         </div>
@@ -99,8 +100,8 @@ function Kept({ data, promise, onTrain, onChange }: { data: Dashboard; promise: 
       <SarvamSteps steps={steps} />
 
       <div className="mx-1 mb-2 flex flex-wrap gap-x-6 gap-y-5">
-        <button type="button" onClick={() => { hush(); onChange(); }} className="stone-key">Change my promise</button>
-        <button type="button" disabled={drop.isPending} onClick={() => { hush(); drop.mutate(); }} className="stone-key">Delete it</button>
+        <button type="button" onClick={() => { hush(); onChange(); }} className="stone-key">{t("Change my promise")}</button>
+        <button type="button" disabled={drop.isPending} onClick={() => { hush(); drop.mutate(); }} className="stone-key">{t("Delete it")}</button>
       </div>
       <p role="alert" className="font-bold empty:hidden">{drop.error?.message}</p>
     </div>
@@ -141,32 +142,32 @@ function Make({ data, onDone }: { data: Dashboard; onDone: () => void }) {
       <div className="grid gap-6">
         <Panel>
           <Choices
-            legend="Which one do you promise?"
+            legend={t("Which one do you promise?")}
             name="idea"
             options={found.ideas.map((idea, n) => ({ value: n, label: idea.words }))}
             value={null}
             onChange={(n) => setChosen(found.ideas[n])}
           />
-          <p className="leading-snug text-[var(--soft)]">Pick one. {data.mentor.name} can only count training days, so a promise about exercise works best.</p>
+          <p className="leading-snug text-[var(--soft)]">{t("Pick one. {name} can only count training days, so a promise about exercise works best.", { name: data.mentor.name })}</p>
         </Panel>
         <SarvamSteps steps={found.steps} />
-        <button type="button" onClick={again} className="stone-key mx-1 mb-2 justify-self-start">Start again</button>
+        <button type="button" onClick={again} className="stone-key mx-1 mb-2 justify-self-start">{t("Start again")}</button>
       </div>
     );
   }
   return (
     <div className="grid grid-cols-[100%] justify-items-center gap-6">
       <Panel>
-        <h2 className="font-pixel text-2xl leading-tight font-bold">What’s your 2027 resolution?</h2>
-        <p className="text-lg leading-snug">Say it out loud. {data.mentor.name} will keep it, with today’s date, and bring it up the next time you make an excuse.</p>
-        <p className="leading-snug text-[var(--soft)]">Try “I’ll exercise four days a week and run a 5K by March.”</p>
-        {photo.isPending && <p className="font-bold" role="status">Reading your handwriting. This can take half a minute.</p>}
+        <h2 className="font-pixel text-2xl leading-tight font-bold">{t("What’s your 2027 resolution?")}</h2>
+        <p className="text-lg leading-snug">{t("Say it out loud. {name} will keep it, with today’s date, and bring it up the next time you make an excuse.", { name: data.mentor.name })}</p>
+        <p className="leading-snug text-[var(--soft)]">{t("Try “I’ll exercise four days a week and run a 5K by March.”")}</p>
+        {photo.isPending && <p className="font-bold" role="status">{t("Reading your handwriting. This can take half a minute.")}</p>}
         <p role="alert" className="font-bold empty:hidden">{!busy && problem}</p>
       </Panel>
       {!photo.isPending && <Mic onClip={async (clip) => void (await spoken.mutateAsync(clip).catch(() => null))} />}
       <div className="flex w-full flex-wrap justify-center gap-x-6 gap-y-5">
         <label className={`stone-key focus-within:outline-3 focus-within:outline-offset-4 ${busy ? "opacity-60" : ""}`}>
-          <Icon name="camera" className="size-5" /> Photograph my list
+          <Icon name="camera" className="size-5" /> {t("Photograph my list")}
           <input
             type="file"
             accept="image/jpeg,image/png"
@@ -180,11 +181,11 @@ function Make({ data, onDone }: { data: Dashboard; onDone: () => void }) {
           />
         </label>
         <button type="button" disabled={busy} onClick={() => setChosen(BLANK)} className="stone-key disabled:opacity-60">
-          <Icon name="pen" className="size-5" /> Write it
+          <Icon name="pen" className="size-5" /> {t("Write it")}
         </button>
       </div>
-      <p className="max-w-md text-center text-sm leading-snug text-[var(--soft)]">Your picture is sent to Sarvam to be read. LEVELUP never saves it.</p>
-      {data.promise && <button type="button" onClick={onDone} className="min-h-11 font-bold underline underline-offset-4">Keep my current promise</button>}
+      <p className="max-w-md text-center text-sm leading-snug text-[var(--soft)]">{t("Your picture is sent to Sarvam to be read. LEVELUP never saves it.")}</p>
+      {data.promise && <button type="button" onClick={onDone} className="min-h-11 font-bold underline underline-offset-4">{t("Keep my current promise")}</button>}
     </div>
   );
 }
@@ -212,19 +213,19 @@ function Confirm({ data, idea, steps, onBack, onDone }: { data: Dashboard; idea:
     >
       <Panel>
         <label className="grid gap-2 text-lg font-bold">
-          I promise {data.mentor.name}
-          <textarea value={words} onChange={(event) => setWords(event.target.value.replace(/\n/g, " "))} maxLength={LONGEST} rows={3} autoFocus={!idea.words} placeholder="I will exercise four days a week" className="field resize-none py-3 leading-snug" />
+          {t("I promise {name}", { name: data.mentor.name })}
+          <textarea value={words} onChange={(event) => setWords(event.target.value.replace(/\n/g, " "))} maxLength={LONGEST} rows={3} autoFocus={!idea.words} placeholder={t("I will exercise four days a week")} className="field resize-none py-3 leading-snug" />
         </label>
         <label className="grid gap-2 text-lg font-bold">
-          By when, if there’s a date
+          {t("By when, if there’s a date")}
           <input type="date" value={by} onChange={(event) => setBy(event.target.value)} className="field" />
         </label>
       </Panel>
       <TrainingDays value={training} onChange={setTraining} />
       <p role="alert" className="font-bold text-[#ffb3a3] empty:hidden">{save.error?.message}</p>
       <div className="mx-1 mb-2 flex flex-wrap gap-x-6 gap-y-5">
-        <button disabled={!ready || save.isPending} className="gold-key grow disabled:opacity-60">{save.isPending ? "Checking it" : "I promise"}</button>
-        <button type="button" onClick={onBack} className="stone-key">Start again</button>
+        <button disabled={!ready || save.isPending} className="gold-key grow disabled:opacity-60">{save.isPending ? t("Checking it") : t("I promise")}</button>
+        <button type="button" onClick={onBack} className="stone-key">{t("Start again")}</button>
       </div>
       <SarvamSteps steps={steps} />
     </form>

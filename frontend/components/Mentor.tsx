@@ -12,6 +12,7 @@ import { MENTOR_ART } from "./Portrait";
 import { RoastCard } from "./RoastCard";
 import { SarvamSteps } from "./SarvamSteps";
 import { TwistNote } from "./Twist";
+import { t } from "@/lib/text";
 
 const STATUS = { idle: "Tap to talk", recording: "Tap to send", thinking: "Thinking", speaking: "Tap to answer back" };
 
@@ -48,17 +49,17 @@ export function Mentor({ data, onTrain }: { data: Dashboard; onTrain: () => void
   return (
     <div className="grid grid-cols-[100%] justify-items-center gap-4">
       <div aria-live="polite" className="slate relative z-10 -mt-10 grid min-h-28 w-full content-center gap-3 p-6 lg:mt-0">
-        {heard && <p className="text-[var(--soft)]">You: {heard}</p>}
-        {state === "thinking" && <p className="text-lg">{mentor.name} is choosing words.</p>}
+        {heard && <p className="text-[var(--soft)]">{t("You: {heard}", { heard })}</p>}
+        {state === "thinking" && <p className="text-lg">{t("{name} is choosing words.", { name: mentor.name })}</p>}
         {(reply || (!heard && state !== "thinking")) && <p className="text-lg leading-snug font-medium">{reply || mentor.greeting}</p>}
-        {english && <p className="text-[var(--soft)]">In English: {english}</p>}
+        {english && <p className="text-[var(--soft)]">{t("In English: {english}", { english })}</p>}
         {thrown && <DreamQuote dream={thrown} />}
         {twist && <TwistNote mission={mission} className="mb-2" />}
         {problem && <p className="font-bold">{problem}</p>}
         {reply && mode === "coach" && !mission.completed && (
           <div className="mx-1 mb-2 flex flex-wrap gap-x-6 gap-y-5">
             <button type="button" onClick={onTrain} className="gold-key gold-key-small grow">
-              <Icon name="play" className="size-5" /> {accepted ? `Start now. ${mission.minutes} minutes` : `Prove it. ${mission.minutes} minutes`}
+              <Icon name="play" className="size-5" /> {accepted ? t("Start now. {minutes} minutes", { minutes: mission.minutes }) : t("Prove it. {minutes} minutes", { minutes: mission.minutes })}
             </button>
             {!accepted && (
               <button type="button" disabled={busy} onClick={() => type(dare)} className="stone-key grow normal-case disabled:opacity-60">
@@ -132,7 +133,7 @@ export function Mic({ onClip }: { onClip?: (clip: Blob) => Promise<void> }) {
           <Icon name={state === "recording" ? "send" : "mentor"} className="size-9" />
         </span>
       </span>
-      {STATUS[state]}
+      {t(STATUS[state])}
     </button>
   );
 }
@@ -148,8 +149,8 @@ export function TypeInstead({ busy }: { busy: boolean }) {
   }
   return (
     <form onSubmit={submit} className="slate flex w-full items-center p-3 pl-5">
-      <input value={text} onChange={(event) => setText(event.target.value)} maxLength={500} aria-label="Type to your mentor" placeholder="Or type your excuse" autoComplete="off" className="min-h-11 w-full min-w-0 bg-transparent text-lg placeholder:text-[var(--soft)]" />
-      <button disabled={busy} aria-label="Send" className="grid size-11 shrink-0 place-items-center bg-[var(--accent)] text-[var(--on-accent)] disabled:opacity-60">
+      <input value={text} onChange={(event) => setText(event.target.value)} maxLength={500} aria-label={t("Type to your mentor")} placeholder={t("Or type your excuse")} autoComplete="off" className="min-h-11 w-full min-w-0 bg-transparent text-lg placeholder:text-[var(--soft)]" />
+      <button disabled={busy} aria-label={t("Send")} className="grid size-11 shrink-0 place-items-center bg-[var(--accent)] text-[var(--on-accent)] disabled:opacity-60">
         <Icon name="send" />
       </button>
     </form>

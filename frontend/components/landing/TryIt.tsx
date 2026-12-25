@@ -9,14 +9,15 @@ import { Portrait } from "@/components/Portrait";
 import { RoastCard } from "@/components/RoastCard";
 import { SarvamSteps } from "@/components/SarvamSteps";
 import type { Slug } from "@/lib/api";
-import { LANGUAGES, type Language, languageOf } from "@/lib/languages";
+import { LANGUAGES, languageOf } from "@/lib/languages";
 import { useVoice } from "@/lib/voice";
 import { WORLDS } from "@/lib/worlds";
+import { setLanguage, t, useLanguage } from "@/lib/text";
 
 /** Say an excuse and get a real answer, before making a character. */
 export function TryIt() {
   const [universe, setUniverse] = useState<Slug>("naruto");
-  const [language, setLanguage] = useState<Language>("english");
+  const language = useLanguage();
   const { state, heard, reply, english, mode, intent, problem, steps, type, hush } = useVoice();
   const mentor = WORLDS.find((world) => world.slug === universe)!.mentor;
   const busy = state === "thinking" || state === "recording";
@@ -42,11 +43,11 @@ export function TryIt() {
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 lg:grid-cols-[1fr_1.1fr] lg:gap-16 lg:px-10 lg:py-20">
         <div className="grid content-start gap-8">
           <div>
-            <h2 id="try-title" className="font-pixel text-4xl leading-tight font-semibold lg:text-6xl">What’s your excuse today?</h2>
-            <p className="mt-3 text-xl leading-snug">Say it or type it, no sign-up needed. Your mentor answers out loud in a few seconds. LEVELUP keeps nothing you say here.</p>
+            <h2 id="try-title" className="font-pixel text-4xl leading-tight font-semibold lg:text-6xl">{t("What’s your excuse today?")}</h2>
+            <p className="mt-3 text-xl leading-snug">{t("Say it or type it, no sign-up needed. Your mentor answers out loud in a few seconds. LEVELUP keeps nothing you say here.")}</p>
           </div>
           <fieldset>
-            <legend className="mb-3 text-lg font-bold">Who gets to hear it?</legend>
+            <legend className="mb-3 text-lg font-bold">{t("Who gets to hear it?")}</legend>
             <div className="grid grid-cols-3 gap-4">
               {WORLDS.map((world) => (
                 <label key={world.slug} className="cursor-pointer">
@@ -60,7 +61,7 @@ export function TryIt() {
             </div>
           </fieldset>
           <fieldset>
-            <legend className="mb-3 text-lg font-bold">In which language? <span className="font-normal">{languageOf(language).note ?? "English"}</span></legend>
+            <legend className="mb-3 text-lg font-bold">{t("In which language?")} <span className="font-normal">{languageOf(language).note ?? "English"}</span></legend>
             <div className="grid grid-cols-3 gap-3.5">
               {LANGUAGES.map((option) => (
                 <Pill key={option.value}>
@@ -74,17 +75,17 @@ export function TryIt() {
 
         <div className="grid grid-cols-[100%] content-start justify-items-center gap-5">
           <div ref={answer} aria-live="polite" className="slate scroll-mt-4 grid min-h-36 w-full content-center gap-3 p-6">
-            {heard && <p className="text-[var(--soft)]">You: {heard}</p>}
-            {state === "thinking" && <p className="text-lg">{mentor} is choosing words.</p>}
+            {heard && <p className="text-[var(--soft)]">{t("You: {heard}", { heard })}</p>}
+            {state === "thinking" && <p className="text-lg">{t("{name} is choosing words.", { name: mentor })}</p>}
             {reply && <p className="text-xl leading-snug font-medium">{reply}</p>}
-            {english && <p className="text-[var(--soft)]">In English: {english}</p>}
-            {!heard && !reply && !problem && state !== "thinking" && <p className="text-xl leading-snug font-medium">{mentor} is waiting. Tap the microphone, say why you’re not training today, then tap again.</p>}
+            {english && <p className="text-[var(--soft)]">{t("In English: {english}", { english })}</p>}
+            {!heard && !reply && !problem && state !== "thinking" && <p className="text-xl leading-snug font-medium">{t("{mentor} is waiting. Tap the microphone, say why you’re not training today, then tap again.", { mentor })}</p>}
             {problem && <p className="font-bold">{problem}</p>}
             {reply && mode === "coach" && intent === "excuse" && <RoastCard key={heard} universe={universe} mentor={mentor} excuse={heard} />}
           </div>
           {reply && mode === "coach" && (
-            <Link href={`/start?world=${universe}&language=${language}`} className="gold-key">
-              <Icon name="play" className="size-5" /> Prove {mentor} wrong
+            <Link href={`/start?world=${universe}`} className="gold-key">
+              <Icon name="play" className="size-5" /> {t("Prove {mentor} wrong", { mentor })}
             </Link>
           )}
           <SarvamSteps steps={steps} open />

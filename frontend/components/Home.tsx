@@ -17,6 +17,7 @@ import { JourneyStrip } from "./Journey";
 import { Portrait } from "./Portrait";
 import { PromiseStrip } from "./Promise";
 import { TwistNote } from "./Twist";
+import { plural, t } from "@/lib/text";
 
 export type MissionProps = { data: Dashboard; onStart: () => void };
 const MISSIONS: Record<Slug, ComponentType<MissionProps>> = {
@@ -73,7 +74,7 @@ function Scoreboard({ data }: { data: Dashboard }) {
     onSuccess: (fresh) => queries.setQueryData(["dashboard"], fresh),
   });
   return (
-    <section aria-label="You versus your rival" className="slate grid gap-3 p-5">
+    <section aria-label={t("You versus your rival")} className="slate grid gap-3 p-5">
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
         <div className="flex items-center gap-4.5">
           <AvatarFace avatar={player.avatar} mood={moodOf(data)} className="size-14" />
@@ -85,11 +86,11 @@ function Scoreboard({ data }: { data: Dashboard }) {
           <Portrait slug={player.universe} className="size-14 shrink-0" />
         </div>
       </div>
-      <p className="-mt-1 flex justify-between gap-4 text-sm leading-tight font-bold"><span>You</span><span>{mentor.name}</span></p>
+      <p className="-mt-1 flex justify-between gap-4 text-sm leading-tight font-bold"><span>{t("You")}</span><span>{mentor.name}</span></p>
       <p className="leading-snug">{verdict(data)}</p>
       {score.resting_today && !data.mission.completed && (
         <button type="button" onClick={() => better.mutate()} disabled={better.isPending} className="min-h-11 justify-self-start font-bold underline underline-offset-4">
-          I’m feeling better now
+          {t("I’m feeling better now")}
         </button>
       )}
       <p role="alert" className="font-bold empty:hidden">{better.error?.message}</p>
@@ -105,38 +106,38 @@ function Comeback({ data }: { data: Dashboard }) {
     <section aria-labelledby="comeback" className="slate grid gap-3 p-5">
       <div className="flex items-center justify-between gap-4">
         <h2 id="comeback" className="font-pixel text-xl leading-tight font-bold">{title}</h2>
-        <p className={`plate shrink-0 font-pixel font-semibold ${finished ? "plate-gold" : ""}`}>{done} of {of}</p>
+        <p className={`plate shrink-0 font-pixel font-semibold ${finished ? "plate-gold" : ""}`}>{done} / {of}</p>
       </div>
       {done === 0 && !after_rest && <p className="text-lg leading-snug">{data.mentor.greeting}</p>}
       <p className="leading-snug">
         {finished
-          ? "You’re back. The comeback is complete and your usual missions return tomorrow."
+          ? t("You’re back. The comeback is complete and your usual missions return tomorrow.")
           : after_rest && done === 0
-            ? "Welcome back. Start gently: three short missions, and stop if anything hurts."
-            : "Three short missions, each a little longer than the last. Nothing you earned was lost."}
+            ? t("Welcome back. Start gently: three short missions, and stop if anything hurts.")
+            : t("Three short missions, each a little longer than the last. Nothing you earned was lost.")}
       </p>
     </section>
   );
 }
 
 function verdict({ score, mission }: Dashboard) {
-  if (score.resting_today && !mission.completed) return "You’re resting today. Rest never scores for your rival.";
-  if (mission.completed && !score.won_today) return "You stopped before halfway, so today is a draw. Nobody scores.";
-  if (mission.completed) return "Today’s point is yours. Your rival has nothing to say, for once.";
-  if (!score.training_day) return "Today is a day off, so your rival can’t score. You still can.";
-  if (score.rival > score.you) return "Your rival is ahead. Finish today’s mission to take a point back.";
-  if (score.you > score.rival) return "You’re ahead. Skip today and your rival scores.";
-  return "All square. Finish today’s mission and you score. Skip it and your rival does.";
+  if (score.resting_today && !mission.completed) return t("You’re resting today. Rest never scores for your rival.");
+  if (mission.completed && !score.won_today) return t("You stopped before halfway, so today is a draw. Nobody scores.");
+  if (mission.completed) return t("Today’s point is yours. Your rival has nothing to say, for once.");
+  if (!score.training_day) return t("Today is a day off, so your rival can’t score. You still can.");
+  if (score.rival > score.you) return t("Your rival is ahead. Finish today’s mission to take a point back.");
+  if (score.you > score.rival) return t("You’re ahead. Skip today and your rival scores.");
+  return t("All square. Finish today’s mission and you score. Skip it and your rival does.");
 }
 
 function Progress({ data }: { data: Dashboard }) {
   const { xp, next_rank, steady_weeks, missions_completed } = data.progress;
   return (
-    <section aria-label="Your rank" className="slate flex items-center gap-4 p-5">
+    <section aria-label={t("Your rank")} className="slate flex items-center gap-4 p-5">
       <AvatarFace avatar={data.player.avatar} mood={moodOf(data)} className="size-16" />
       <div className="grid grow gap-1.5">
         <p className="font-bold tabular-nums">
-          {xp} XP from {missions_completed} {missions_completed === 1 ? "mission" : "missions"}
+          {plural(missions_completed, "{xp} XP from {n} mission", "{xp} XP from {n} missions", { xp })}
         </p>
         {next_rank ? (
           <>
@@ -144,12 +145,13 @@ function Progress({ data }: { data: Dashboard }) {
               <div className="h-full bg-[var(--accent)] shadow-[inset_0_3px_0_#fff6]" style={{ width: `${Math.min(100, (xp / next_rank.xp) * 100)}%` }} />
             </div>
             <p className="text-sm leading-snug text-[var(--soft)]">
-              {next_rank.name} at {next_rank.xp} XP
-              {next_rank.steady_weeks > 0 && ` and ${next_rank.steady_weeks} steady weeks (you have ${steady_weeks})`}
+              {next_rank.steady_weeks > 0
+                ? t("{name} at {xp} XP and {weeks} steady weeks (you have {have})", { name: next_rank.name, xp: next_rank.xp, weeks: next_rank.steady_weeks, have: steady_weeks })
+                : t("{name} at {xp} XP", { name: next_rank.name, xp: next_rank.xp })}
             </p>
           </>
         ) : (
-          <p className="text-sm">You’ve reached the highest rank.</p>
+          <p className="text-sm">{t("You’ve reached the highest rank.")}</p>
         )}
       </div>
     </section>
