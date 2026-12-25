@@ -35,6 +35,17 @@ const Photo = ({ src, alt = "", className = "" }: { src: string; alt?: string; c
   </span>
 );
 
+/** Beside a roast: the player's own picture and reason, word for word. */
+export const DreamQuote = ({ dream }: { dream: Dream }) => (
+  <figure className="mb-2 flex items-center gap-4">
+    <Photo src={dreamPicture(dream.id)} className="size-20 shrink-0" />
+    <figcaption className="grid min-w-0 gap-1">
+      <span className="text-[var(--soft)]">You pinned this</span>
+      <span className="leading-snug font-bold break-words">{dream.why || dream.words}</span>
+    </figcaption>
+  </figure>
+);
+
 export function Dreams({ data }: { data: Dashboard }) {
   const { dreams, mentor, progress } = data;
   const [adding, setAdding] = useState(false);
@@ -44,7 +55,7 @@ export function Dreams({ data }: { data: Dashboard }) {
       <section className="slate grid gap-3 p-6">
         <h2 className="font-pixel text-2xl leading-tight font-bold">Dream Wall</h2>
         <p className="text-lg leading-snug">Pin a picture of something you want to <strong>do</strong>: a finish line, a mountain, a dance floor, a game with your kids.</p>
-        <p className="leading-snug text-[var(--soft)]">Only you can see your pictures, and no AI looks at them. {mentor.name} knows your words, and brings them up when you skip.</p>
+        <p className="leading-snug text-[var(--soft)]">Only you can see your pictures, and no AI looks at them. {mentor.name} knows the dream, and brings it up when you skip.</p>
       </section>
       {dreams.map((dream) => <Pinned key={dream.id} dream={dream} />)}
       {adding ? (

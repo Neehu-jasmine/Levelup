@@ -102,10 +102,16 @@ def test_an_excuse_brings_the_dream_back(asha, sarvam, clock):
     clock(MONDAY + timedelta(days=9))
     excuse(asha, sarvam)
     prompt = sarvam.prompts[-1]
-    assert "«Climb Kedarkantha». Their reason: «My father did it at my age»." in prompt
-    assert "It has been waiting for 9 days." in prompt
+    assert "«Climb Kedarkantha». It has been waiting for 9 days." in prompt
+    assert "father" not in prompt
     excuse(asha, sarvam)
     assert "Kedarkantha" not in sarvam.prompts[-1]
+
+
+def test_the_app_shows_the_dream_beside_the_roast_only_when_it_was_thrown(asha, sarvam):
+    pin(asha, sarvam)
+    dream = board(asha)["dreams"][0]["id"]
+    assert [excuse(asha, sarvam)["dream"] for _ in range(2)] == [dream, None]
 
 
 def test_a_promise_and_a_dream_take_turns(asha, sarvam):

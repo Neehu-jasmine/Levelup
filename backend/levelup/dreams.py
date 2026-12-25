@@ -126,7 +126,7 @@ def wall(connection: Connection, player) -> list[dict]:
 
 
 def find_all(connection: Connection, player) -> list[Dream]:
-    return [Dream(d["words"], d["why"], d["days"]) for d in wall(connection, player)]
+    return [Dream(d["id"], d["words"], d["days"]) for d in wall(connection, player)]
 
 
 def picture(connection: Connection, player_id: UUID, dream_id: UUID) -> bytes | None:

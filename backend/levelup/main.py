@@ -613,6 +613,7 @@ def deliver(
             "excuse": reply.excuse,
             "text": companion.caption(reply.spoken, language),
             "stored": reply.stored,
+            "dream": reply.dream.id if reply.dream else None,
         },
     )
     spoke = step("spoke", reply.voice.model, 0)  # The browser times this one.

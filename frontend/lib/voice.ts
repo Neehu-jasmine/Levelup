@@ -15,6 +15,8 @@ type Voice = {
   english: string;
   mode: Mode | null;
   intent: Intent | null;
+  /** The dream the mentor just threw back, to show beside the reply. */
+  dream: string | null;
   problem: string;
   /** What each Sarvam model did for the last reply. */
   steps: ModelStep[];
@@ -41,7 +43,7 @@ let wanted = false;
 let player: HTMLAudioElement | null = null;
 
 export const useVoice = create<Voice>((set, get) => {
-  const quiet = { heard: "", reply: "", english: "", mode: null, intent: null, problem: "", steps: [] };
+  const quiet = { heard: "", reply: "", english: "", mode: null, intent: null, dream: null, problem: "", steps: [] };
   let voiceDelay = 0; // seconds from asking for the voice to hearing it
   const timed = (steps: ModelStep[]) => steps.map((step) => (step.step === "spoke" ? { ...step, seconds: voiceDelay } : step));
 
@@ -53,7 +55,7 @@ export const useVoice = create<Voice>((set, get) => {
       for await (const { name, data } of readEvents(response)) {
         if (name === "transcript") set({ heard: data.text });
         if (name === "audio") void speak(data.url);
-        if (name === "reply") set({ reply: data.text, mode: data.mode as Mode, intent: data.intent as Intent });
+        if (name === "reply") set({ reply: data.text, mode: data.mode as Mode, intent: data.intent as Intent, dream: data.dream });
         if (name === "steps") set({ steps: timed((data as unknown as { steps: ModelStep[] }).steps) });
         if (name === "english") set({ english: data.text });
         if (name === "error") set({ problem: data.message });

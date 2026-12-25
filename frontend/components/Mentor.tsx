@@ -5,6 +5,7 @@ import { type FormEvent, useEffect, useState } from "react";
 import type { Dashboard } from "@/lib/api";
 import { languageOf } from "@/lib/languages";
 import { useVoice } from "@/lib/voice";
+import { DreamQuote } from "./Dreams";
 import { Icon } from "./Icon";
 import { Art } from "./Art";
 import { MENTOR_ART } from "./Portrait";
@@ -29,10 +30,11 @@ export function MentorStage({ data }: { data: Dashboard }) {
 
 export function Mentor({ data, onTrain }: { data: Dashboard; onTrain: () => void }) {
   const { player, mentor, mission } = data;
-  const { state, heard, reply, english, mode, intent, problem, steps, type } = useVoice();
+  const { state, heard, reply, english, mode, intent, dream, problem, steps, type } = useVoice();
   const { dare, ask, chips } = languageOf(player.language);
   const accepted = intent === "accept";
   const queries = useQueryClient();
+  const thrown = data.dreams.find(({ id }) => id === dream);
   const busy = state === "thinking" || state === "recording";
 
   // A talk can finish a journey mission, and being told to rest changes the score, so fetch them again.
@@ -47,6 +49,7 @@ export function Mentor({ data, onTrain }: { data: Dashboard; onTrain: () => void
         {state === "thinking" && <p className="text-lg">{mentor.name} is choosing words.</p>}
         {(reply || (!heard && state !== "thinking")) && <p className="text-lg leading-snug font-medium">{reply || mentor.greeting}</p>}
         {english && <p className="text-[var(--soft)]">In English: {english}</p>}
+        {thrown && <DreamQuote dream={thrown} />}
         {problem && <p className="font-bold">{problem}</p>}
         {reply && mode === "coach" && !mission.completed && (
           <div className="mx-1 mb-2 flex flex-wrap gap-x-6 gap-y-5">

@@ -16,10 +16,14 @@ DREAM = "their dream"
 
 @dataclass(frozen=True)
 class Dream:
-    """Something they want to do, from their Dream Wall."""
+    """Something they want to do, from their Dream Wall.
 
+    Their reason is left out on purpose: it is often about someone they love, and the model made
+    jokes about that person. The app shows the reason itself, word for word.
+    """
+
+    id: str
     words: str
-    why: str
     days: int
     """How many days it has been waiting."""
 

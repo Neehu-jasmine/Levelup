@@ -12,6 +12,7 @@ from psycopg import Connection
 
 from levelup import coach, dreams, neutral, promises, safety
 from levelup.languages import LANGUAGES, well_formed
+from levelup.memory import DREAM, Dream
 from levelup.packs import Pack, Voice
 from levelup.prompts import (
     coach_prompt,
@@ -43,6 +44,8 @@ class Reply:
     checked: bool = True
     used: tuple[str, ...] = ()
     """The comedy topic and title, remembered so they are not used again soon."""
+    dream: Dream | None = None
+    """The dream this reply throws back, so the app can show its picture."""
     steps: tuple[dict, ...] = ()
     """What each Sarvam model did for this reply and how long it took, for the player to see."""
 
@@ -134,6 +137,7 @@ class Companion:
             excuse_kind=reading.excuse_kind,
             checked=reading.checked,
             used=used,
+            dream=student.dream if DREAM in used and not stored else None,
             steps=(decided, *written),
         )
 

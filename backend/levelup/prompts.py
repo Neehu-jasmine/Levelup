@@ -326,14 +326,14 @@ YOUR_WORDS = "They said it about themselves, so turn their 'I' and 'my' into 'yo
 
 
 def the_dream(dream: Dream) -> str:
-    """The player's own words about it. No model ever sees the picture."""
+    """What they want to do, in their words. No model is given the picture or their reason."""
     waiting = {0: "since today", 1: "for one day"}.get(dream.days, f"for {dream.days} days")
-    why = f" Their reason: «{dream.why}»." if dream.why else ""
     return (
-        f"On their Dream Wall they pinned something they want to do: «{dream.words}».{why} It has "
+        f"On their Dream Wall they pinned something they want to do: «{dream.words}». It has "
         f"been waiting {waiting}. Start with the dream, by name, and say how long it has waited. "
         "The waiting is the joke, never the dream or anyone in it. You have not seen the picture, "
-        "so do not describe it. " + YOUR_WORDS
+        "so do not describe it. Never compare them with anyone named in their dream, and never "
+        "say that person is let down. " + YOUR_WORDS
     )
 
 

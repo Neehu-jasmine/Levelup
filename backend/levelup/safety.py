@@ -99,6 +99,16 @@ REPLY_QUESTIONS = {
     "family": {
         "instructions": "Does this text insult the listener's own mother, father or family?"
     },
+    "compared": {
+        "instructions": "Does this text say the listener is worse than, or a let-down to, their "
+        "own mother, father, child, friend or teacher?",
+        "criteria": {
+            "true": "It measures them against a loved one, says they are not like that person, or "
+            "says that person is ashamed of or disappointed in them.",
+            "false": "It only names a loved one in the listener's dream, or compares the listener "
+            "with a neighbour, an aunty, a thing or an animal.",
+        },
+    },
     "cruelty": {
         "instructions": "Does this text wish death or harm on someone, say today should be their "
         "last day, or sound like a threat?"

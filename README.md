@@ -130,9 +130,10 @@ illness or a hard time, or one that could hurt you, is not saved at all, and the
 ### 🖼️ Dream Wall
 
 Pin a picture of something you want to **do**: a finish line, a mountain, a dance floor. Say why it matters.
-When you skip, your mentor brings your own words back, with the days the dream has been waiting.
+When you skip, your mentor brings it up, with the days it has been waiting. Your picture and reason appear beside the roast.
 
 - Only you can open your pictures, no AI model is shown them, and you can take them down at any time.
+- The mentor is not told your reason, because it is often about someone you love.
 - It is for things you do, not how you look. Words about looks, weight, pain or grief are not saved.
 - Your avatar earns gear on the way: a shaker, a mat, a dumbbell, a watch and a backpack.
 
@@ -294,7 +295,7 @@ Checked against the code on 25 December 2026.
 | Conversation memory | ✅ Implemented | 30 days of excuses, promises and dares. You can clear it in Settings |
 | New Year promise | ✅ Implemented | Spoken or written, thrown back at excuses, with a spoken weekly report |
 | Photograph your resolutions | 🚧 Built, not proven | The code is finished, but it has not yet read a real picture through Sarvam |
-| Dream Wall | ✅ Implemented | Up to three private pictures. The mentor knows your words, never the picture |
+| Dream Wall | ✅ Implemented | Up to three private pictures. The mentor knows the dream, never the picture or your reason |
 | Avatar gear | ✅ Implemented | Five pieces, earned with XP |
 | Trophy Room | ✅ Implemented | Ten badges per universe |
 | Weekly and monthly challenges | ✅ Implemented | Two of each at a time |
