@@ -4,6 +4,10 @@
 
 *A voice-first fitness RPG where your AI mentor would love to be proved wrong about you.*
 
+### ▶️ [Play it live](https://levelup-c8r2.onrender.com)
+
+The free server sleeps when nobody is playing, so the first visit can take about a minute.
+
 🏆 **Built for the [Sarvam Year-End Hackathon 2026](https://www.sarvam.ai/year-end-hackathon)**, 25 to 30 December 2026 · Track: **Hit the Gym** · Languages: **English, Hinglish and ten Indian languages**
 
 <img width="1241" height="691" alt="image" src="https://github.com/user-attachments/assets/5a3c70b8-aaf8-4456-ab7f-f6797a73f021" />
@@ -232,7 +236,7 @@ Checked against the code on 25 December 2026.
 | Statistics | ✅ Implemented | |
 | Settings | ✅ Implemented | Roast level, language, goal, training days, time, sore areas, no jumping and avatar |
 | User accounts | ✅ Implemented | Play as a guest, or save a login name and password to use another device. A forgotten password cannot be reset, because we never ask for an email |
-| Public live version | 🔜 Planned | Runs locally today |
+| Public live version | ✅ Implemented | [levelup-c8r2.onrender.com](https://levelup-c8r2.onrender.com). Not yet tested on real phones |
 
 ## ⚡ Performance benchmarks
 
@@ -388,7 +392,7 @@ uv run python scripts/voice_proof.py --universe naruto
 
 ## 🗺️ Roadmap
 
-1. **Public live version**, tested on real phones and microphones.
+1. **Testing on real phones** and microphones.
 2. **Native-speaker review** of all ten Indian languages.
 3. **Menus and exercise instructions** in every language the mentors speak.
 
