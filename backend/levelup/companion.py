@@ -170,11 +170,12 @@ class Companion:
         )
 
     def on_the_gym(self, student: Student, pack: Pack, mood: str, facts: str) -> Reply:
-        """The mentor's opinion of the gym plan. Raises when no safe line could be written."""
+        """The mentor on the gym plan or this week's boss. Raises without a safe line."""
+        topic = "the boss" if mood.startswith("boss") else "my gym plan"
         facts = gym_facts(student, mood, facts)
         draft = self._write(
             gym_prompt(pack, student, mood, facts),
-            "So, what do you say about my gym plan?",
+            f"So, what do you say about {topic}?",
             (),
             safety.REPLY_QUESTIONS,
             student.language,

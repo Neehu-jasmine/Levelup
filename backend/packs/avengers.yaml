@@ -58,6 +58,25 @@ badges:
   rank_5:
     name: "Legendary Hero Medal"
     story: "The archive has been renamed after your training log."
+  gym_first:
+    name: "Access Granted"
+    story: "Door sensor, camera and clock agree: this visit was real."
+  workouts_10:
+    name: "Tenth Deployment"
+    story: "Ten workouts logged. VANTA has stopped calling them a coincidence."
+  five_days:
+    name: "Five Day Uptime"
+    story: "Five planned days without an outage."
+  record:
+    name: "New Upper Limit"
+    story: "The old limit has been filed under fiction."
+  boss:
+    name: "Last Alarm Core"
+    story: "Taken from SNOOZE-9 on the morning it finally went quiet."
+# The weekly boss. Its picture is drawn by art/bosses.py.
+boss:
+  name: "SNOOZE-9"
+  story: "A towering alarm clock that knows only one sentence: five more minutes."
 challenges:
   week_days: "Shield Initiative"
   week_minutes: "Power Cell Charge"

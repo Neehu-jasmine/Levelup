@@ -40,6 +40,11 @@ class Badge(Strict):
     story: str
 
 
+class Boss(Strict):
+    name: str
+    story: str
+
+
 class Comeback(Strict):
     title: str
     greeting: dict[LanguageCode, str] = Field(min_length=len(LANGUAGES))
@@ -52,8 +57,9 @@ class Pack(Strict):
     ranks: list[str] = Field(min_length=5, max_length=5)
     greeting: dict[LanguageCode, str] = Field(min_length=len(LANGUAGES))
     missions: dict[Literal["strength", "stamina", "mobility"], MissionStory] = Field(min_length=3)
-    badges: dict[str, Badge] = Field(min_length=10)
+    badges: dict[str, Badge] = Field(min_length=15)
     challenges: dict[str, str] = Field(min_length=6)
+    boss: Boss
     comeback: Comeback
     mentor: Mentor
     voices: dict[LanguageCode, Voice] = Field(min_length=len(LANGUAGES))

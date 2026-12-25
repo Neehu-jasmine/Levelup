@@ -1,7 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import { ApiError, type Guest, hearAboutGym, hearReport, hearVictory, sayClip, sayText, type ModelStep } from "./api";
+import { ApiError, type Guest, hearAboutBoss, hearAboutGym, hearReport, hearVictory, sayClip, sayText, type ModelStep } from "./api";
 import { t } from "./text";
 
 export type VoiceState = "idle" | "recording" | "thinking" | "speaking";
@@ -35,6 +35,8 @@ type Voice = {
   celebrate: () => Promise<void>;
   /** The mentor on what was done, left out or skipped at the gym. */
   aboutGym: () => Promise<void>;
+  /** The mentor comments on this week’s boss. */
+  aboutBoss: () => Promise<void>;
   /** The mentor reads out how the promise is going. */
   report: () => Promise<void>;
   hush: () => void;
@@ -158,6 +160,10 @@ export const useVoice = create<Voice>((set, get) => {
     async aboutGym() {
       wakePlayer();
       await converse(hearAboutGym);
+    },
+    async aboutBoss() {
+      wakePlayer();
+      await converse(hearAboutBoss);
     },
     async report() {
       wakePlayer();

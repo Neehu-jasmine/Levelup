@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useEffect } from "react";
+import { Boss, BossStage, Celebration } from "@/components/Boss";
 import { Dreams } from "@/components/Dreams";
 import { Gym } from "@/components/Gym";
 import { Home, HomeStage } from "@/components/Home";
@@ -24,7 +25,7 @@ export default function Play() {
     queryFn: getDashboard,
     retry: (count, error) => !(error instanceof ApiError && error.status === 401) && count < 2,
   });
-  if (data) return <Game data={data} />;
+  if (data) return <><Game data={data} /><Celebration data={data} /></>;
   if (!error) return <Message title={t("Finding your mentor")} />;
   if (error instanceof ApiError && error.status === 401) {
     return (
@@ -86,6 +87,13 @@ function Game({ data }: { data: Dashboard }) {
       </Shell>
     );
   }
+  if (tab === "boss") {
+    return (
+      <Shell data={data} tab={tab} onTab={go} onBack={back} stage={<BossStage data={data} />}>
+        <Boss data={data} onTrain={() => go("train")} onGym={() => go("gym")} />
+      </Shell>
+    );
+  }
   if (tab === "promise") {
     return (
       <Shell data={data} tab={tab} onTab={go} onBack={back} stage={<MentorStage data={data} />}>
@@ -95,7 +103,7 @@ function Game({ data }: { data: Dashboard }) {
   }
   return (
     <Shell data={data} tab={tab} onTab={go} stage={<HomeStage data={data} />}>
-      <Home data={data} onStart={() => go("train")} onGym={() => go("gym")} onPromise={() => go("promise")} onDreams={() => go("dreams")} onJourney={() => go("journey")} onChallenges={() => go("you", "challenges")} />
+      <Home data={data} onStart={() => go("train")} onGym={() => go("gym")} onVisit={() => go("gym", "visit")} onBoss={() => go("boss")} onPromise={() => go("promise")} onDreams={() => go("dreams")} onJourney={() => go("journey")} onChallenges={() => go("you", "challenges")} />
     </Shell>
   );
 }

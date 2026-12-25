@@ -11,6 +11,7 @@ from pathlib import Path
 from PIL import Image, ImageEnhance
 
 import badges
+import bosses
 import grounds
 import journey
 import landing
@@ -98,6 +99,9 @@ PICTURES = {
     "goro": lambda: scene(mentors.goro, 860, 980, (0, 0, 2.6), 8.6),
     "vanta": lambda: scene(mentors.vanta, 860, 860, (0, 0, 0.4), 7.6),
     "quill": lambda: scene(mentors.quill, 860, 1030, (0, 0, 2.9), 8.4),
+    "boss-naruto": lambda: scene(bosses.sofa_oni, 860, 800, (0, 0, 1.6), 11.5),
+    "boss-avengers": lambda: scene(bosses.snooze_nine, 860, 860, (0, 0, 1.0), 11.5),
+    "boss-harry_potter": lambda: scene(bosses.duvet_dragon, 860, 860, (0, 0, 1.7), 11.5),
     "logo": lambda: scene(logo.logo, 1500, 460, (20.6, 0, 4.7), 45, lift=12),
     "sun": lambda: (sky.daystar(), {}),
     "sea": lambda: (sky.sea(), {}),

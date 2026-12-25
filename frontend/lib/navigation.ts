@@ -2,15 +2,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Tab } from "@/components/Shell";
 import type { Page as YourPage } from "@/components/You";
 
-export type GymPage = "plan" | "log" | "answers" | "edit";
+export type GymPage = "plan" | "visit" | "log" | "answers" | "edit";
 type Page = YourPage | GymPage;
 
 export type View = { tab: Tab; page: Page };
-const TABS: Tab[] = ["home", "promise", "dreams", "journey", "train", "gym", "mentor", "you"];
+const TABS: Tab[] = ["home", "promise", "dreams", "boss", "journey", "train", "gym", "mentor", "you"];
 /** Tabs with pages of their own. The first one opens when none is named. */
 const PAGES: Partial<Record<Tab, Page[]>> = {
   you: ["trophies", "challenges", "stats", "settings"],
-  gym: ["plan", "log", "answers", "edit"],
+  gym: ["plan", "visit", "log", "answers", "edit"],
 };
 const first = (tab: Tab): Page => PAGES[tab]?.[0] ?? "trophies";
 

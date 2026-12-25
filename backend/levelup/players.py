@@ -23,6 +23,7 @@ from levelup import (
     progression,
     promises,
     training,
+    visits,
 )
 from levelup.languages import LanguageCode
 from levelup.missions import FEWEST_TRAINING_DAYS, Weekday
@@ -172,7 +173,8 @@ def report(connection: Connection, player: Player, mission: dict) -> str:
     if record["next_rank"]:
         facts.append(f"The next rank is {record['next_rank']['name']}.")
     facts += training.facts(connection, player)
-    return " ".join(facts)
+    facts.append(visits.facts(connection, player, now()))
+    return " ".join(filter(None, facts))
 
 
 def now() -> datetime:

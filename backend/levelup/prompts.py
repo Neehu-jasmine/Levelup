@@ -448,6 +448,40 @@ GYM_MOODS = {
         "train. Say, with some bite, that rest is part of the plan, and warn them that you will "
         "be watching on the next training day.",
     ],
+    "inside": [
+        "They are inside the gym right now, phone in hand, asking you for an opinion. Roast the "
+        "phone and the stalling: it is the only thing they are lifting. Never doubt that they "
+        "really are there.",
+        "End by ordering them to put the phone down and start. Give that order once.",
+    ],
+    "fled": [
+        "They came to the gym and left almost at once. Roast the escape without mercy: the "
+        "shortest visit you ever saw, the door that had not even closed yet, the machines that "
+        "never got to say hello.",
+        "End by daring them to stay for a whole workout on their next visit.",
+    ],
+    "stayed": [
+        "They went to the gym and stayed. Admit, annoyed, that they turned up and you were ready "
+        "to bet they would not. No set was logged, so ask them, with suspicion but as a joke, "
+        "what they did in there. Never call them a liar.",
+        "End by telling them to log their sets next time, so that you run out of complaints.",
+    ],
+    "boss_untouched": [
+        "Speak as the commentator of a fight that has not started. The enemy is comfortable: it "
+        "is bored, it has ordered snacks, it asked you whether anybody is coming. Roast the "
+        "player for being the enemy's favourite person.",
+        "End by daring them to land the first hit today, which means training.",
+    ],
+    "boss_hurt": [
+        "Speak as the commentator of a fight that is going on. Give one grudging word of credit "
+        "for the damage. Then roast them for letting the enemy catch its breath.",
+        "End by daring them to finish it before the week ends.",
+    ],
+    "boss_beaten": [
+        "They beat the enemy. You had bet on the enemy, out loud. Admit it, pay up, and describe "
+        "the enemy's embarrassing exit in one line. They won: blame only yourself.",
+        "End by warning them that it comes back on Monday.",
+    ],
 }
 
 
@@ -475,13 +509,13 @@ def gym_prompt(pack: Pack, student: Student, mood: str, facts: str) -> str:
         + mentor.character,
         f"Your world: {mentor.setting}. Use at most one detail from it.",
     ]
-    if mood in ("short", "skipped", "ready"):
+    if mood in ("short", "skipped", "ready", "inside", "fled", "stayed") or mood.startswith("boss"):
         lines += [
             f"Your humour: {mentor.humour}",
             ROAST_LEVELS[student.roast_level],
             DESI,
         ]
-    if mood in ("short", "skipped"):
+    if mood in ("short", "skipped", "fled"):
         lines.append(f"Your angle this time. {random.choice(TECHNIQUES)}")
     lines += [
         f"Use these facts and no others, and no number that is not in them: {facts}",

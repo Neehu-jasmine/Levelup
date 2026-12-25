@@ -26,6 +26,13 @@
    ]
   ]
  },
+ "badge-avengers-boss": {
+  "size": [
+   384,
+   384
+  ],
+  "half": false
+ },
  "badge-avengers-comeback": {
   "size": [
    384,
@@ -41,6 +48,20 @@
   "half": false
  },
  "badge-avengers-first": {
+  "size": [
+   384,
+   384
+  ],
+  "half": false
+ },
+ "badge-avengers-five_days": {
+  "size": [
+   384,
+   384
+  ],
+  "half": false
+ },
+ "badge-avengers-gym_first": {
   "size": [
    384,
    384
@@ -89,7 +110,35 @@
   ],
   "half": false
  },
+ "badge-avengers-record": {
+  "size": [
+   384,
+   384
+  ],
+  "half": false
+ },
+ "badge-avengers-steps": {
+  "size": [
+   384,
+   384
+  ],
+  "half": false
+ },
  "badge-avengers-week": {
+  "size": [
+   384,
+   384
+  ],
+  "half": false
+ },
+ "badge-avengers-workouts_10": {
+  "size": [
+   384,
+   384
+  ],
+  "half": false
+ },
+ "badge-harry_potter-boss": {
   "size": [
    384,
    384
@@ -111,6 +160,20 @@
   "half": false
  },
  "badge-harry_potter-first": {
+  "size": [
+   384,
+   384
+  ],
+  "half": false
+ },
+ "badge-harry_potter-five_days": {
+  "size": [
+   384,
+   384
+  ],
+  "half": false
+ },
+ "badge-harry_potter-gym_first": {
   "size": [
    384,
    384
@@ -159,7 +222,35 @@
   ],
   "half": false
  },
+ "badge-harry_potter-record": {
+  "size": [
+   384,
+   384
+  ],
+  "half": false
+ },
+ "badge-harry_potter-steps": {
+  "size": [
+   384,
+   384
+  ],
+  "half": false
+ },
  "badge-harry_potter-week": {
+  "size": [
+   384,
+   384
+  ],
+  "half": false
+ },
+ "badge-harry_potter-workouts_10": {
+  "size": [
+   384,
+   384
+  ],
+  "half": false
+ },
+ "badge-naruto-boss": {
   "size": [
    384,
    384
@@ -181,6 +272,20 @@
   "half": false
  },
  "badge-naruto-first": {
+  "size": [
+   384,
+   384
+  ],
+  "half": false
+ },
+ "badge-naruto-five_days": {
+  "size": [
+   384,
+   384
+  ],
+  "half": false
+ },
+ "badge-naruto-gym_first": {
   "size": [
    384,
    384
@@ -229,10 +334,52 @@
   ],
   "half": false
  },
+ "badge-naruto-record": {
+  "size": [
+   384,
+   384
+  ],
+  "half": false
+ },
+ "badge-naruto-steps": {
+  "size": [
+   384,
+   384
+  ],
+  "half": false
+ },
  "badge-naruto-week": {
   "size": [
    384,
    384
+  ],
+  "half": false
+ },
+ "badge-naruto-workouts_10": {
+  "size": [
+   384,
+   384
+  ],
+  "half": false
+ },
+ "boss-avengers": {
+  "size": [
+   685,
+   661
+  ],
+  "half": false
+ },
+ "boss-harry_potter": {
+  "size": [
+   571,
+   726
+  ],
+  "half": false
+ },
+ "boss-naruto": {
+  "size": [
+   701,
+   717
   ],
   "half": false
  },
@@ -299,6 +446,41 @@
   "size": [
    48,
    512
+  ],
+  "half": false
+ },
+ "gear-dumbbell": {
+  "size": [
+   240,
+   134
+  ],
+  "half": false
+ },
+ "gear-mat": {
+  "size": [
+   240,
+   189
+  ],
+  "half": false
+ },
+ "gear-pack": {
+  "size": [
+   240,
+   218
+  ],
+  "half": false
+ },
+ "gear-shaker": {
+  "size": [
+   157,
+   240
+  ],
+  "half": false
+ },
+ "gear-watch": {
+  "size": [
+   202,
+   240
   ],
   "half": false
  },
@@ -551,41 +733,6 @@
   "size": [
    818,
    701
-  ],
-  "half": false
- },
- "gear-shaker": {
-  "size": [
-   157,
-   240
-  ],
-  "half": false
- },
- "gear-mat": {
-  "size": [
-   240,
-   189
-  ],
-  "half": false
- },
- "gear-dumbbell": {
-  "size": [
-   240,
-   134
-  ],
-  "half": false
- },
- "gear-watch": {
-  "size": [
-   202,
-   240
-  ],
-  "half": false
- },
- "gear-pack": {
-  "size": [
-   240,
-   218
   ],
   "half": false
  }
