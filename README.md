@@ -159,6 +159,58 @@ from the excuse alone, so your goal, promise and dreams never appear on it. The 
 device, you see it first, and nothing is sent until you share it. Excuses that mention illness, family trouble,
 money trouble or someone's name never become a card. Visitors can make one from "Roast me now" too.
 
+## 🏋️ Your gym plan and workout log
+
+Answer four short pages about your goal, level, equipment, days and sore places, and you get a weekly plan with sets,
+repetitions and starting weights. Every exercise is shown by your training character.
+
+![The gym interview, the plan, the mentor's verdict and the log, with a sample player](docs/gym.webp)
+
+- **Log each set** with its weight and repetitions, with a rest timer between sets.
+- **The plan adapts** to what you logged and how hard it felt. Miss a day and it waits for you. You can swap
+  exercises or edit the plan yourself.
+- **Records, strength charts and muscle balance** come only from sets you really logged.
+- **Your mentor reads the log.** Skip a gym day or leave sets behind and you hear about it. Finish everything and
+  the mentor has to admit defeat. Stop because something hurts, and there are no jokes and the day becomes a rest day.
+
+Fixed rules in code build the plans, not a model. They are general fitness guidance, not medical advice.
+
+### 🚪 Gym check-in and check-out
+
+Check in with one live photo at the gym door and check out with another. The server's clock counts
+the time between. Leave after four minutes and your mentor will bring it up.
+
+- **What earns XP:** a visit of 15 minutes to 5 hours, once a day. Sharing your location is optional
+  and worth 10 XP more (30 instead of 20). A visit far from your saved gym earns nothing.
+- **What is refused:** a photo older than three minutes, one that is too dark, and one that was used
+  before.
+- **What it does not do:** no face recognition, and no claim that a photo proves you trained. It makes
+  cheating more work than going.
+- **Privacy:** photos are shrunk, lose their hidden details, are shown only to you and are deleted
+  after 30 days, or at once if you ask. Only the distance to your gym is kept, never a map of you.
+
+If you stop early because something hurts, there is no joke. The day becomes a rest day.
+
+### 👹 The weekly boss
+
+![The Sofa Oni, its health, the hits, and the level-up screen](docs/boss.webp)
+
+Every Monday an enemy made of your excuses wakes up: the Sofa Oni, the Snooze Nine or the Duvet
+Dragon, one for each universe. Only real training hurts it, and your mentor commentates.
+
+| Hit | Damage |
+|---|---|
+| Mission or gym workout finished | 100 |
+| Mission partly done | 40 |
+| Gym visit, or a new personal record | 30 |
+
+Its health is 100 for each day you planned, up to five, so keeping your plan always wins. One day can
+take 200 at most. A rest day for pain or illness makes it weaker. Winning pays 100 XP once, and if it
+escapes you lose nothing.
+
+The **leaderboard** is only for players who join. Others see an invented name, your avatar and your
+damage, never your nickname.
+
 ## 🥊 Prove Me Wrong
 
 Your mentor doubts you out loud. Say **"Watch me"**, or anything that means it, in any of the 12
@@ -205,7 +257,7 @@ along.
 
 - **Five ranks per universe**, such as Academy Student to Kage-Level. Higher ranks need XP and steady
   weeks, so one heroic weekend is not enough. From the second rank, an aura grows behind your avatar.
-- **Trophy Room.** Ten badges in each universe, each with its own artwork, story and rarity, from your
+- **Trophy Room.** Fifteen badges in each universe, each with its own artwork, story and rarity, from your
   first mission to the highest rank.
 - **Challenges.** Two each week and two each month. Targets come from the training days you chose, and
   days of rest for pain or illness lower them. If one runs out, you lose nothing.
@@ -321,8 +373,15 @@ Checked against the code on 25 December 2026.
 | You vs Your Rival score | ✅ Implemented | |
 | Player avatars | ✅ Implemented | Two to choose from, four expressions each, and you can swap later |
 | Universe dashboards | ✅ Implemented | Own training ground, colours and mission format |
-| Training characters | ✅ Implemented | Four to choose from, each animated for all 30 exercises |
+| Training characters | ✅ Implemented | Four to choose from, each animated for 30 home and 40 gym exercises |
 | Back button | ✅ Implemented | Returns to the previous screen, on screen or with the phone's own button, and asks before leaving a workout |
+| Personal gym plan | ✅ Implemented | Built by rules from your answers, adapts to your log, and can be edited |
+| Workout log | ✅ Implemented | Sets, weights, rest timer, records, strength and muscle charts |
+| Gym roasts | ✅ Implemented | About skipped days and unfinished sets, from your real log. Never about pain |
+| Gym check-in and check-out | ✅ Implemented | Live photos, server time, optional location. Tested with a simulated camera, not yet on a real phone |
+| Weekly boss | ✅ Implemented | One per universe, hurt only by real training, with spoken commentary |
+| Levels | ✅ Implemented | A number beside your rank, with a level-up screen |
+| Leaderboard | ✅ Implemented | Weekly, by universe, only for players who join, under an invented name |
 | Prove Me Wrong | ✅ Implemented | Accept by voice or text, and the mentor speaks first when you finish |
 | Conversation memory | ✅ Implemented | 30 days of excuses, promises and dares. You can clear it in Settings |
 | New Year promise | ✅ Implemented | Spoken or written, thrown back at excuses, with a spoken weekly report |
@@ -331,7 +390,7 @@ Checked against the code on 25 December 2026.
 | Excuse-proof workouts | ✅ Implemented | Checked with 45 sentences in 7 languages |
 | Roast cards | ✅ Implemented | Saving tested in Chromium. The phone share sheet is not tested yet |
 | Avatar gear | ✅ Implemented | Five pieces, earned with XP |
-| Trophy Room | ✅ Implemented | Ten badges per universe |
+| Trophy Room | ✅ Implemented | Fifteen badges per universe |
 | Weekly and monthly challenges | ✅ Implemented | Two of each at a time |
 | Comeback missions | ✅ Implemented | After four days away |
 | Statistics | ✅ Implemented | |
@@ -385,6 +444,8 @@ backend/
     neutral.py         finds wording that guesses the player's gender
     sarvam.py          every call to Sarvam
     missions.py        exercises and daily plans
+    gym.py             gym exercises and the rules that build a plan
+    training.py        gym plans, the workout log and records
     journey.py         the four-day Workout Journey
     memory.py          excuses, promises and dares the mentor remembers
     promises.py        the New Year promise and its weekly report
@@ -392,6 +453,8 @@ backend/
     cards.py           what may go on a roast card
     challenges.py      weekly and monthly challenges
     comeback.py        short missions after time away
+    visits.py          gym check-in and check-out
+    bosses.py          the weekly boss and the leaderboard
     awards.py          badges and the Trophy Room
     progression.py     XP and rank rules
     stats.py           the numbers on the Stats page
