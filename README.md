@@ -220,6 +220,7 @@ frontend/
   figure/              the animated hero and its 28 exercise movements
   worlds/              scenery and mission card for each universe
   lib/                 API client, voice, workout clock
+art/                   the voxel worlds, modelled in Python and rendered with Blender
 docker-compose.yml     local PostgreSQL
 Dockerfile             the website and backend in one image
 render.yaml            free hosting setup
