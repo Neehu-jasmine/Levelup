@@ -10,6 +10,8 @@ from pathlib import Path
 
 from PIL import Image
 
+import grounds
+import journey
 import landing
 import logo
 import mentors
@@ -51,6 +53,16 @@ def scene(draw, width, height, middle, wide, **how):
     return shot.crop(shot.getbbox()), {}
 
 
+def ground(made, tone="#6f9bea"):
+    """A training ground from the front. The first and last blocks are cut off, so it can meet the edge of the screen."""
+    studio.clear()
+    studio.cubes(made, turn=False)
+    studio.sun((0.35, 1.0, -0.6), "#ffe6c0", 1.9, 6)  # light on the faces towards us
+    studio.daybreak(warm=3.4, tone=tone)
+    shot = studio.shoot(2200, 1200, (0, -20, 24), 184, 12, 64)
+    return shot.crop((0, shot.getbbox()[1], 2200, shot.getbbox()[3])), {}
+
+
 AIR = "#a9cfe6"
 NIGHT = [(0, "#0f2d6b"), (0.3, "#1f5da6"), (0.6, "#58a5d2"), (0.8, "#a9d6e2"), (1, "#f6e9c8")]
 PICTURES = {
@@ -66,6 +78,14 @@ PICTURES = {
     "cloud-1": lambda: world(worlds.cloud(4, 150, 26), 1200, samples=48),
     "cloud-2": lambda: world(worlds.cloud(8, 90, 20), 800, samples=48),
     "cloud-3": lambda: world(worlds.cloud(13, 60, 15), 560, samples=48),
+    "ground-naruto": lambda: ground(grounds.dojo_yard()),
+    "ground-avengers": lambda: ground(grounds.command_deck(), "#8fb4f2"),
+    "ground-harry_potter": lambda: ground(grounds.castle_court(), "#9a8fe0"),
+    "day-0": journey.awakening,
+    "day-1": journey.ignition,
+    "day-2": journey.training_grounds,
+    "day-3": journey.breakthrough,
+    "corner": journey.corner,
     "goro": lambda: scene(mentors.goro, 860, 980, (0, 0, 2.6), 8.6),
     "vanta": lambda: scene(mentors.vanta, 860, 860, (0, 0, 0.4), 7.6),
     "quill": lambda: scene(mentors.quill, 860, 1030, (0, 0, 2.9), 8.4),
@@ -80,7 +100,7 @@ PICTURES = {
     "sky-avengers": lambda: (sky.heaven([(0, "#071a3a"), (0.4, "#0f3d72"), (0.75, "#2a7fb4"), (1, "#8fd6ee")], seed=22, tint="#bfe9ff"), {}),
     "sky-harry_potter": lambda: (sky.heaven([(0, "#15123f"), (0.4, "#332a72"), (0.75, "#7359a8"), (1, "#e0a5bd")], seed=23, tint="#e6ccff", stars=190), {}),
 }
-HALVES = {"ledge", "tree", "naruto", "avengers", "harry_potter", "cloud-1", "logo"}  # also saved small, for phones
+HALVES = {"ledge", "tree", "naruto", "avengers", "harry_potter", "cloud-1", "logo", "ground-naruto", "ground-avengers", "ground-harry_potter"}  # also saved small, for phones
 
 
 if __name__ == "__main__":

@@ -11,6 +11,19 @@ export type Step = {
 };
 export type TimelineStep = Omit<Step, "rounds">;
 
+export type JourneyDay = {
+  day: number;
+  date: string;
+  state: "done" | "today" | "ahead";
+  missions: { key: string; title: string; xp: number; done: boolean }[];
+};
+export type Journey = {
+  days: JourneyDay[];
+  earned: number;
+  total: number;
+  review: { minutes: number; workouts: number; first_effort: number; last_effort: number } | null;
+};
+
 export type Dashboard = {
   player: { nickname: string; universe: Slug; language: Language; roast_level: number };
   progress: {
@@ -23,6 +36,7 @@ export type Dashboard = {
   };
   score: { you: number; rival: number; won_today: boolean; resting_today: boolean };
   mentor: { name: string; greeting: string };
+  journey: Journey;
   mission: {
     id: string;
     category: string;
@@ -83,8 +97,10 @@ export const createPlayer = async (player: NewPlayer): Promise<Dashboard> =>
 export const startMission = (id: string) => call(`/missions/${id}/start`, { method: "POST" });
 export const completeMission = async (
   id: string,
-  result: { active_seconds: number; effort: number },
+  result: { active_seconds: number; effort: number; finished_steps: number[] },
 ): Promise<Dashboard> => (await call(`/missions/${id}/complete`, json(result))).json();
+export const reviewJourney = async (): Promise<Dashboard> =>
+  (await call("/journey/review", { method: "POST" })).json();
 export const feelBetter = async (): Promise<Dashboard> =>
   (await call("/rest", { method: "DELETE" })).json();
 export const deletePlayer = () => call("/players/me", { method: "DELETE" });

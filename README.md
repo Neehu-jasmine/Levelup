@@ -110,6 +110,23 @@ The **You vs Your Rival** scoreboard keeps count. Train for at least half of a m
 Skip a day and your mentor scores. Stopping early is a draw, and rest for pain or illness never counts
 against you. The point is to get you moving, not to humiliate you.
 
+## 🗺️ The Workout Journey
+
+Your first four days are a small adventure with 17 missions and 450 bonus XP, on top of the XP every
+workout pays.
+
+| Day | Chapter | Missions | Bonus XP |
+| --- | --- | --- | --- |
+| 0 | **The Awakening**: a short first workout to find your baseline | 2 | 50 |
+| 1 | **Ignition**: beginner-friendly strength and endurance | 5 | 100 |
+| 2 | **The Training Grounds**: strength, mobility and cardio | 6 | 120 |
+| 3 | **First Breakthrough**: a challenge, then a look back at your progress | 4 | 180 |
+
+The dates count from your own first day. A mission ticks only after you have done it: each part of a
+workout has its own mission, and so does talking to your mentor. The next day opens once you have done
+at least half of the workout. If you miss a day or need to rest, the journey waits and the dates move
+along.
+
 ## 🎙️ How the voice pipeline works
 
 | Step | What happens | Sarvam product |
@@ -174,9 +191,10 @@ Checked against the code on 25 December 2026.
 | Voice generation | ✅ Implemented | Streamed speech |
 | Roast intensity controls | ✅ Implemented | Four levels, set at character creation. Changing it later is planned |
 | Mission engine | ✅ Implemented | A daily mission built from your goal, level, time and sore areas, with a guided timer |
+| Workout Journey | ✅ Implemented | Day 0 to Day 3, with missions and XP from your real record |
 | XP and progression | ✅ Implemented | Five ranks per universe |
 | You vs Your Rival score | ✅ Implemented | |
-| Universe dashboards | ✅ Implemented | Own scenery, hero, colours, type and mission format |
+| Universe dashboards | ✅ Implemented | Own training ground, fighter, colours and mission format |
 | Prove Me Wrong | 🟡 Partially implemented | See [above](#-prove-me-wrong) |
 | User accounts | 🟡 Partially implemented | Guest players through a browser cookie. No sign-in on a second device |
 | Conversation memory | 🔜 Planned | |
@@ -210,17 +228,18 @@ backend/
     prompts.py         instructions for the writing model
     sarvam.py          every call to Sarvam
     missions.py        exercises and daily plans
+    journey.py         the four-day Workout Journey
     progression.py     XP and rank rules
     players.py         players, missions and the rival score in the database
   scripts/             voice timing check and landing-page samples
   tests/
 frontend/
   app/                 landing, character creation and play pages
-  components/          home, training and mentor screens
-  figure/              the animated hero and its 28 exercise movements
-  worlds/              scenery and mission card for each universe
+  components/          home, journey, training and mentor screens
+  figure/              the pixel fighters and their 28 exercise movements
+  worlds/              mission card for each universe
   lib/                 API client, voice, workout clock
-art/                   the voxel worlds, modelled in Python and rendered with Blender
+art/                   the voxel worlds and training grounds, modelled in Python and rendered with Blender
 docker-compose.yml     local PostgreSQL
 Dockerfile             the website and backend in one image
 render.yaml            free hosting setup

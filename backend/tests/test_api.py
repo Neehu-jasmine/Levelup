@@ -6,7 +6,7 @@ import httpx
 import pytest
 from sarvamai.core.api_error import ApiError
 
-from levelup import main, players
+from levelup import journey, main, players
 from levelup import sarvam as sarvam_module
 from levelup.db import get_pool
 from levelup.sarvam import Sarvam, SarvamError
@@ -36,6 +36,11 @@ def test_onboarding_creates_a_character_and_a_first_mission(client):
     cookie = response.headers["set-cookie"]
     assert "HttpOnly" in cookie and "SameSite=lax" in cookie
     assert client.get("/api/v1/dashboard").json() == body
+
+
+def test_old_zone_names_from_indian_browsers_work(client):
+    body = client.post("/api/v1/players", json=ASHA | {"timezone": "Asia/Calcutta"})
+    assert body.status_code == 201
 
 
 def test_the_database_never_holds_the_session_itself(player):
@@ -73,6 +78,7 @@ def test_strangers_are_sent_to_onboarding(client):
 
 
 def test_a_new_day_brings_a_new_mission_by_the_players_clock(player, monkeypatch):
+    monkeypatch.setattr(journey, "next_day", lambda *_: None)
     # 18:29 UTC is still the same evening in India; 18:31 is the next day there.
     days = []
     for minute in (29, 31):

@@ -36,6 +36,41 @@
   "half": false,
   "falls": []
  },
+ "corner": {
+  "size": [
+   420,
+   420
+  ],
+  "half": false
+ },
+ "day-0": {
+  "size": [
+   1120,
+   660
+  ],
+  "half": false
+ },
+ "day-1": {
+  "size": [
+   1120,
+   660
+  ],
+  "half": false
+ },
+ "day-2": {
+  "size": [
+   1120,
+   660
+  ],
+  "half": false
+ },
+ "day-3": {
+  "size": [
+   1120,
+   660
+  ],
+  "half": false
+ },
  "fall": {
   "size": [
    48,
@@ -49,6 +84,27 @@
    949
   ],
   "half": false
+ },
+ "ground-avengers": {
+  "size": [
+   2200,
+   889
+  ],
+  "half": true
+ },
+ "ground-harry_potter": {
+  "size": [
+   2200,
+   1141
+  ],
+  "half": true
+ },
+ "ground-naruto": {
+  "size": [
+   2200,
+   1087
+  ],
+  "half": true
  },
  "harry_potter": {
   "size": [

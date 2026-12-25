@@ -105,10 +105,10 @@ export function CharacterForm({ world, onBack, onCreate }: {
   ];
 
   return (
-    <form onSubmit={next} className="mx-auto flex w-full max-w-xl flex-col gap-7 p-5 md:justify-center md:p-10">
+    <form onSubmit={next} className="mx-auto flex w-full max-w-2xl flex-col gap-7 p-5 md:justify-center md:p-10">
       <div className="grid gap-2">
-        <p className="text-ink-soft">Question {step + 1} of {LAST + 1}</p>
-        <h1 ref={heading} tabIndex={-1} className="text-3xl font-extrabold outline-none [font-stretch:110%]">
+        <p className="text-[var(--soft)]">Question {step + 1} of {LAST + 1}</p>
+        <h1 ref={heading} tabIndex={-1} className="font-pixel text-3xl leading-tight font-bold outline-none lg:text-4xl">
           {titles[step]}
         </h1>
       </div>
@@ -122,7 +122,7 @@ export function CharacterForm({ world, onBack, onCreate }: {
               onChange={(event) => setNickname(event.target.value)}
               maxLength={20}
               autoComplete="nickname"
-              className="min-h-12 rounded-md border-2 border-ink bg-white px-3 text-lg font-normal"
+              className="field"
             />
           </label>
           <Choices legend="Your mentor speaks" name="language" options={LANGUAGES} value={language} onChange={setLanguage} columns={2} />
@@ -162,9 +162,9 @@ export function CharacterForm({ world, onBack, onCreate }: {
               autoComplete="off"
               placeholder="Run a 10K in March"
               aria-describedby="dream-note"
-              className="min-h-12 rounded-md border-2 border-ink bg-white px-3 text-lg font-normal placeholder:text-ink-soft"
+              className="field"
             />
-            <span id="dream-note" className="text-base font-normal text-ink-soft">
+            <span id="dream-note" className="text-base font-normal text-[var(--soft)]">
               Your mentor will throw this back at you when you skip.
             </span>
           </label>
@@ -179,7 +179,7 @@ export function CharacterForm({ world, onBack, onCreate }: {
               Tick anything sore or injured and we’ll leave out exercises that strain it. Leave this
               empty if nothing is.
             </legend>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-3.5">
               {AREAS.map((area) => (
                 <Pill key={area.value}>
                   <input
@@ -195,7 +195,7 @@ export function CharacterForm({ world, onBack, onCreate }: {
               ))}
             </div>
           </fieldset>
-          <p className="leading-relaxed text-ink-soft">
+          <p className="leading-relaxed text-[var(--soft)]">
             What you tick is saved with your character, used only to choose exercises, and never
             joked about. You can delete everything from your dashboard. If you have a medical
             condition, check with a doctor before you start.
@@ -204,12 +204,12 @@ export function CharacterForm({ world, onBack, onCreate }: {
       )}
 
       <div className="grid gap-3">
-        <p role="alert" className="min-h-6 font-bold text-verdict">{problem}</p>
-        <div className="flex gap-3">
-          <button type="button" onClick={back} className="min-h-12 rounded-md border-2 border-ink px-5 font-bold hover:bg-white">
+        <p role="alert" className="min-h-6 font-bold text-[#ffb3a3]">{problem}</p>
+        <div className="flex gap-6 px-1 pb-4">
+          <button type="button" onClick={back} className="stone-key">
             Back
           </button>
-          <button disabled={sending} className="min-h-12 grow rounded-md bg-ink px-5 text-lg font-bold text-white hover:bg-verdict disabled:bg-ink-soft">
+          <button disabled={sending} className="gold-key grow">
             {step < LAST ? "Next" : sending ? "Creating your character" : world.enter}
           </button>
         </div>
@@ -222,7 +222,7 @@ const Pill = ({ children }: { children: ReactNode }) => <label className="grid">
 
 function Face({ children }: { children: ReactNode }) {
   return (
-    <span className="grid min-h-12 content-center rounded-md border-2 border-ink/25 bg-white px-4 py-2 leading-tight font-bold peer-checked:border-ink peer-checked:bg-ink peer-checked:text-white peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 hover:border-ink">
+    <span className="chip pick grid min-h-13 content-center px-4 py-2 leading-tight font-bold peer-focus-visible:outline-3 peer-focus-visible:outline-offset-4">
       {children}
     </span>
   );
@@ -241,7 +241,7 @@ function Choices<T extends string | number>({ legend, name, options, value, onCh
   return (
     <fieldset>
       <legend className="mb-2 text-lg font-bold">{legend}</legend>
-      <div className={`grid gap-2 ${COLUMNS[columns]}`}>
+      <div className={`grid gap-3.5 ${COLUMNS[columns]}`}>
         {options.map((option) => (
           <Pill key={option.value}>
             <input

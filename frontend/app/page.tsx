@@ -2,6 +2,7 @@ import Link from "next/link";
 import { FanNote } from "@/components/FanNote";
 import { Hero } from "@/components/landing/Hero";
 import { WorldSection } from "@/components/landing/WorldSection";
+import { JourneyPreview } from "@/components/Journey";
 import { WORLDS } from "@/lib/worlds";
 
 export default function Landing() {
@@ -11,6 +12,7 @@ export default function Landing() {
       {WORLDS.map((world, index) => (
         <WorldSection key={world.slug} world={world} flip={index % 2 === 1} />
       ))}
+      <JourneyPreview />
       <Rules />
     </main>
   );

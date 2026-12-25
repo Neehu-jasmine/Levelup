@@ -32,9 +32,10 @@ const move = (view: Move["view"], beat: number, from: Pose, to: Pose, prop?: Mov
   view, beat, from, to, prop,
 });
 
-const idle = move("front", 4,
-  { torso: 180, arms: mirrored([16, 8]), legs: STAND },
-  { torso: 180, arms: mirrored([21, 12]), legs: STAND },
+/** Standing ready, with both fists up. */
+const guard = move("front", 1.8,
+  { torso: 175, arms: [[-48, 74], [50, 152]], legs: [[-42, -10], [36, 16]] },
+  { torso: 174, arms: [[-42, 82], [45, 157]], legs: [[-47, -4], [41, 11]] },
 );
 const march = (lift: number, beat: number) => move("side", beat,
   { torso: 178, arms: [[-35, 40], [35, 110]], legs: [[lift, lift - 85], [-4, -8]] },
@@ -128,7 +129,7 @@ const MOVES: Record<string, Move> = {
     { torso: 180, arms: mirrored([27, -27]), ...SIT_FACING }, "stool"),
 };
 
-export const moveFor = (exercise?: string): Move => (exercise && MOVES[exercise]) || idle;
+export const moveFor = (exercise?: string): Move => (exercise && MOVES[exercise]) || guard;
 export const EXERCISES_WITH_MOVES = Object.keys(MOVES);
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;

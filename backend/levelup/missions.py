@@ -112,6 +112,8 @@ class Step:
     part: Literal["warm-up", "main", "cool-down"]
     seconds: int
     rest: int
+    block: str
+    """The group of rounds this belongs to."""
 
 
 def category_for(goal: Goal, day: date) -> Category:
@@ -131,28 +133,35 @@ def suitable(category: Category, level: Level, limits: set[Area]) -> list[Exerci
     return sorted(found, key=lambda exercise: -LEVEL_ORDER.index(exercise.level))
 
 
+def main_step(exercise: Exercise, level: Level, block: str) -> Step:
+    work, rest = (45, 15) if exercise.category == "mobility" else WORK_REST[level]
+    return Step(exercise.name, exercise.how, "main", work, rest, block)
+
+
+def slots(minutes: int, level: Level) -> int:
+    """How many one-minute rounds fit between the warm-up and the cool-down."""
+    easy = len(WARM_UP) + len(COOL_DOWN)
+    return (minutes * 60 - easy * EASY_SECONDS) // sum(WORK_REST[level])
+
+
+def wrap(main: list[Step]) -> list[Step]:
+    return [
+        *(Step(e.name, e.how, "warm-up", EASY_SECONDS, 0, "warm-up") for e in WARM_UP),
+        *main,
+        *(Step(e.name, e.how, "cool-down", EASY_SECONDS, 0, "cool-down") for e in COOL_DOWN),
+    ]
+
+
 def build_plan(
     goal: Goal, level: Level, minutes: int, limits: set[Area], day: date
 ) -> tuple[Category, list[Step]]:
     category = category_for(goal, day)
-    work, rest = WORK_REST[level]
-    if category == "mobility":
-        work, rest = 45, 15
-
-    easy = len(WARM_UP) + len(COOL_DOWN)
-    slots = (minutes * 60 - easy * EASY_SECONDS) // (work + rest)
     choices = suitable(category, level, limits)
     circuit = choices[: min(5, len(choices))]
     turn = day.toordinal() % len(circuit)
     circuit = circuit[turn:] + circuit[:turn]
-
-    main = [circuit[i % len(circuit)] for i in range(slots)]
-    steps = [
-        *(Step(e.name, e.how, "warm-up", EASY_SECONDS, 0) for e in WARM_UP),
-        *(Step(e.name, e.how, "main", work, rest) for e in main),
-        *(Step(e.name, e.how, "cool-down", EASY_SECONDS, 0) for e in COOL_DOWN),
-    ]
-    return category, steps
+    rounds = range(slots(minutes, level))
+    return category, wrap([main_step(circuit[i % len(circuit)], level, category) for i in rounds])
 
 
 def summarise(steps: list[dict]) -> list[dict]:

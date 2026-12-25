@@ -17,9 +17,9 @@ export function CommandMission({ data, onStart }: MissionProps) {
   let start = 0;
 
   return (
-    <section aria-labelledby="mission" className="grid gap-5 bg-[#14202a] p-5 font-console text-[#eef3f5] [clip-path:polygon(22px_0,100%_0,100%_calc(100%-22px),calc(100%-22px)_100%,0_100%,0_22px)]">
+    <section aria-labelledby="mission" className="grid slate gap-5 p-6">
       <div>
-        <h2 id="mission" className="text-2xl leading-tight font-semibold [font-stretch:115%]">{mission.title}</h2>
+        <h2 id="mission" className="font-pixel text-3xl leading-tight font-bold">{mission.title}</h2>
         <p className="mt-1.5 text-lg leading-snug">{mission.briefing}</p>
       </div>
       <div className="grid grid-cols-[2fr_3fr] items-center gap-4">
@@ -41,23 +41,23 @@ export function CommandMission({ data, onStart }: MissionProps) {
               />
             );
           })}
-          <circle cx="200" cy="200" r="70" fill="#14202a" />
+          <circle cx="200" cy="200" r="70" fill="#0b2247" />
           <text x="200" y="226" textAnchor="middle" fill="#ffb62e" fontSize="76" fontWeight="600">{mission.minutes}</text>
         </svg>
         <div aria-live="polite">
-          <h3 className="text-xl leading-tight font-semibold">{step.name}</h3>
+          <h3 className="font-pixel text-xl leading-tight font-semibold">{step.name}</h3>
           <p className="font-medium text-[#ffb62e] tabular-nums">{amount(step)}</p>
           <p className="mt-1 leading-snug">{step.how}</p>
         </div>
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-3">
         {mission.steps.map((item, index) => item.part === "main" && (
-          <button key={item.name} type="button" aria-pressed={index === chosen} onClick={() => setChosen(index)} className="min-h-11 border border-[#546a77] px-3 font-medium aria-pressed:border-[#ffb62e] aria-pressed:text-[#ffb62e]">
+          <button key={item.name} type="button" aria-pressed={index === chosen} onClick={() => setChosen(index)} className="chip min-h-11 px-3 font-medium aria-pressed:text-[#ffc53d]">
             {item.name}
           </button>
         ))}
       </div>
-      <div className="[--accent:#ffb62e] [--on-accent:#14202a]"><StartButton data={data} onStart={onStart} className="" /></div>
+      <StartButton data={data} onStart={onStart} />
     </section>
   );
 }

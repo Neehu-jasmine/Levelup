@@ -2,16 +2,10 @@
 
 @theme {
   --font-sans: var(--font-anek), var(--font-anek-telugu), var(--font-anek-devanagari), system-ui, sans-serif;
-  --font-brush: var(--font-dela), var(--font-anek-telugu), var(--font-anek-devanagari), sans-serif;
-  --font-console: var(--font-saira), var(--font-anek-telugu), var(--font-anek-devanagari), sans-serif;
-  --font-letter: var(--font-fell), var(--font-anek-telugu), var(--font-anek-devanagari), serif;
-
-  --font-pixel: var(--font-pixelify), var(--font-anek-telugu), var(--font-anek-devanagari), sans-serif;
+  --font-pixel: var(--font-jersey), var(--font-anek-telugu), var(--font-anek-devanagari), sans-serif;
 
   --color-paper: #f5efe2;
   --color-ink: #1d1a26;
-  --color-ink-soft: #5b5566;
-  --color-verdict: #c8371f;
 }
 
 @layer base {
@@ -24,35 +18,46 @@
   p { text-wrap: pretty; }
 }
 
-@keyframes flicker { 0%, 100% { opacity: 1; transform: scaleY(1); } 40% { opacity: .85; transform: scaleY(.94); } 70% { opacity: .95; transform: scaleY(1.04); } }
-@keyframes drift { from { transform: translate(0, 0) rotate(0); } to { transform: translate(-140px, 260px) rotate(200deg); } }
-@keyframes talk { 0%, 100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
 @keyframes rays { to { transform: rotate(360deg); } }
 @keyframes pulse { 50% { transform: scale(1.09); } }
+@keyframes speak { 35% { transform: translateX(-50%) scaleY(1.025) rotate(-.6deg); } 70% { transform: translateX(-50%) scaleY(.99) rotate(.6deg); } }
 
-.flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flicker 2.6s ease-in-out infinite; }
-.leaf { transform-box: fill-box; transform-origin: center; animation: drift 11s linear infinite; }
-.mouth-talking { transform-box: fill-box; transform-origin: center; animation: talk .32s ease-in-out infinite; }
 .rays { transform-origin: center; transform-box: fill-box; animation: rays 40s linear infinite; }
 .rays-live { animation: rays 6s linear infinite; }
 .breathe { animation: pulse 1.3s ease-in-out infinite; }
 
-/* Each universe sets its own light, ink and accent. The components below only use these names. */
-[data-world] { color: var(--ink); background: var(--sky) fixed; min-height: 100dvh; }
+/* Each universe sets its own colours for the panels. The components only use these names. */
+[data-world] {
+  --accent: #ffc53d; --on-accent: #3a1a02;
+  color: var(--ink); background: linear-gradient(var(--night), var(--dusk)) fixed; min-height: 100dvh;
+}
 [data-world="naruto"] {
-  --sky: linear-gradient(170deg, #ffdcbc, #fbf1e4 45%, #e9e6d6);
-  --ink: #2a1d2b; --soft: #6b5560; --accent: #c8371f; --on-accent: #fff; --glow: #f6b765; --fade: #fdeedd;
+  --night: #2a1440; --dusk: #6e2b4a; --ink: #fff3e6; --soft: #f0c4b4; --panel: #43204cf5; --panel-low: #2c1438f9;
+  --edge: #c8607a; --deep: #1c0a26; --key: #8f3d63; --key-low: #6b2a4d; --key-foot: #451733;
 }
 [data-world="avengers"] {
-  --sky: linear-gradient(170deg, #c9dbe5, #eef3f5 45%, #dfe6e9);
-  --ink: #14202a; --soft: #4d606c; --accent: #14202a; --on-accent: #ffb62e; --glow: #ffb62e; --fade: #dde8ed;
+  --night: #071a3a; --dusk: #12508a; --ink: #eef7ff; --soft: #a9d2ee; --panel: #13386af5; --panel-low: #0b2247f9;
+  --edge: #3f9be0; --deep: #061228; --key: #2a6cad; --key-low: #1d5088; --key-foot: #0f305a;
 }
 [data-world="harry_potter"] {
-  --sky: linear-gradient(170deg, #cfdcc4, #f7f1de 45%, #eee0c4);
-  --ink: #33271a; --soft: #6a5a44; --accent: #8d2234; --on-accent: #fff4d6; --glow: #f4c14f; --fade: #e6e9d2;
+  --night: #15123f; --dusk: #4a3a80; --ink: #f7f0ff; --soft: #cfc0f2; --panel: #2f2568f5; --panel-low: #1d164af9;
+  --edge: #9079dd; --deep: #0f0a2e; --key: #5d4bab; --key-low: #443587; --key-foot: #281d5a;
 }
-.glass { background: rgb(255 255 255 / .62); backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .8), 0 8px 24px rgb(40 30 30 / .08); }
-.stage-fade { mask-image: linear-gradient(#000 72%, transparent); }
+
+/* A training ground fills its box, and whoever stands on it keeps the same size beside it. */
+.stage { container-type: size; }
+.stage-ground, .on-ground, .mentor { --w: max(100cqw, 186cqh); }
+.stage-ground { width: var(--w); }
+.on-ground { position: absolute; left: 50%; bottom: calc(var(--w) * .089); height: calc(var(--w) * .34); width: auto; translate: -50% 0; }
+.mentor { position: absolute; left: 50%; bottom: calc(var(--w) * .062); height: calc(var(--w) * .37); transform: translateX(-50%); transform-origin: 50% 100%; }
+.mentor-avengers { bottom: calc(var(--w) * .15); height: calc(var(--w) * .28); }
+.mentor-talking { animation: speak .5s ease-in-out infinite; }
+
+/* Cream game paper, for the workout journey. */
+.game-paper, [data-world].paper-world {
+  --ink: #1b1f5e; color: var(--ink);
+  background: linear-gradient(#e9d9b466 2px, transparent 2px) 0 0 / 28px 28px, linear-gradient(90deg, #e9d9b466 2px, transparent 2px) 0 0 / 28px 28px, #fbf0d8;
+}
 
 /* The landing page is one scene. --u is one step of its plan, which is 1366 wide or, on a phone, 390. */
 .hero { --u: min(100vw / 390, 1.35px); height: calc(var(--u) * 946); }
@@ -155,18 +160,56 @@
     animation: shine 5.500s ease-in-out infinite;
   }
   .stone-key {
-    color: #f3f7ff; background: linear-gradient(#4a64b5, #34488f);
-    box-shadow: inset 0 0 0 3px #7d97e0, inset 0 -8px 0 #22306b, 0 0 0 4px #0b1538, 0 9px 0 4px #141d49;
+    color: #f3f7ff; background: linear-gradient(var(--key, #4a64b5), var(--key-low, #34488f));
+    box-shadow: inset 0 0 0 3px var(--edge, #7d97e0), inset 0 -8px 0 var(--key-foot, #22306b), 0 0 0 4px var(--deep, #0b1538), 0 9px 0 4px var(--key-foot, #141d49);
   }
   .gold-key:hover, .stone-key:hover { transform: translateY(-3px); filter: brightness(1.08); }
   .gold-key:active, .stone-key:active { transform: translateY(8px); }
   .gold-key:active { box-shadow: inset 0 0 0 3px #fff0b3, inset 0 -3px 0 #cf6d12, 0 0 0 4px #3a1a02, 0 1px 0 4px #7a3a08; }
-  .stone-key:active { box-shadow: inset 0 0 0 3px #7d97e0, inset 0 -3px 0 #22306b, 0 0 0 4px #0b1538, 0 1px 0 4px #141d49; }
+  .stone-key:active { box-shadow: inset 0 0 0 3px var(--edge, #7d97e0), inset 0 -3px 0 var(--key-foot, #22306b), 0 0 0 4px var(--deep, #0b1538), 0 1px 0 4px var(--key-foot, #141d49); }
   .stone-key, .gold-key-small { font-size: 1.063rem; padding-inline: 1.100rem; }
   .slate {
-    color: #f3f1ff; background: linear-gradient(#1a2759f2, #111a42f7);
-    box-shadow: inset 0 0 0 3px #4d67bb, inset 0 0 0 7px #0c1539, 0 0 0 4px #0a1236, 0 14px 0 0 #0a123699, 0 26px 44px #0a123666;
+    color: #f6f2ff; background: linear-gradient(var(--panel, #1a2759f2), var(--panel-low, #111a42f7));
+    box-shadow: inset 0 0 0 3px var(--edge, #4d67bb), inset 0 0 0 7px var(--deep, #0c1539), 0 0 0 4px var(--deep, #0a1236), 0 12px 0 0 #0006, 0 26px 44px #0004;
   }
+  .plate { padding: .4rem .9rem .55rem; color: #fff7e2; background: var(--panel); box-shadow: inset 0 0 0 2px var(--edge), inset 0 -5px 0 var(--deep), 0 0 0 3px var(--deep); }
+  .tile { background: linear-gradient(var(--edge), var(--key-low)); box-shadow: inset 0 0 0 3px var(--edge), 0 0 0 3px var(--deep); }
+  .tile-now { box-shadow: inset 0 0 0 3px #fff0b3, 0 0 0 4px var(--accent), 0 0 0 7px var(--deep); }
+  .chip { color: #f6f2ff; background: var(--panel); box-shadow: inset 0 0 0 2px var(--edge), inset 0 -4px 0 var(--deep), 0 0 0 3px var(--deep); transition: filter .15s; }
+  .chip:hover { filter: brightness(1.25); }
+  :checked + .pick { color: #2b1602; background: #ffc53d; box-shadow: inset 0 0 0 2px #fff0b3, inset 0 -5px 0 #d97f16, 0 0 0 3px var(--deep); }
+  :checked + .pick:hover { filter: none; }
+  .field {
+    width: 100%; min-height: 3.250rem; padding-inline: 1rem; font-size: 1.125rem; font-weight: 400; color: #1c1230;
+    background: #fff8ea; box-shadow: inset 0 4px 0 #dcc9a4, 0 0 0 3px var(--edge), 0 0 0 7px var(--deep);
+  }
+  .field::placeholder { color: #6d6078; }
+  .tab { color: #cdd8ff; }
+  .tab:hover { background: #ffffff1a; }
+  .tab[aria-current] { color: #3a1a02; background: #ffc53d; box-shadow: inset 0 0 0 2px #fff0b3, inset 0 -5px 0 #d97f16; }
+  .mic { color: #3a1a02; background: linear-gradient(#ffe27a, #ffbf35 55%, #f79a1e); box-shadow: inset 0 0 0 3px #fff0b3, inset 0 -8px 0 #cf6d12, 0 0 0 4px #3a1a02, 0 8px 0 4px #7a3a08; }
+  .mic-live { color: #fff; background: linear-gradient(#ff7a5c, #d92f35); box-shadow: inset 0 0 0 3px #ffc2a8, inset 0 -8px 0 #94151f, 0 0 0 4px #330509, 0 8px 0 4px #5e0c14; }
+  .danger-key { background: linear-gradient(#e2504a, #b52a30); box-shadow: inset 0 0 0 3px #ff9c8c, inset 0 -8px 0 #7a141c, 0 0 0 4px #330509, 0 9px 0 4px #4d0a10; }
+
+  .day-card {
+    display: flex; flex-direction: column; color: #1b1f5e; background: #fff6e0; transition: transform .2s;
+    box-shadow: 0 0 0 3px #1b1f5e, 0 0 0 7px #d9c08c, 0 0 0 10px #1b1f5e2b, 0 16px 22px #7a5a2a40;
+  }
+  .day-card:hover { transform: translateY(-6px); }
+  .day-card-today { box-shadow: 0 0 0 3px #1b1f5e, 0 0 0 8px #ffc53d, 0 0 0 11px #1b1f5e, 0 18px 26px #7a5a2a55; }
+  .day-card-row { flex-direction: row; margin-inline: 7px; }
+  .arrow-key { color: #1b1f5e; background: #fffaf0; box-shadow: inset 0 0 0 3px #1b1f5e, 0 4px 0 #d9c08c; transition: background .2s; }
+  .day-card:hover .arrow-key { background: #ffc53d; }
+  .reward { margin: 8px; padding: .7rem 1.200rem .85rem; background: #fff3cf; box-shadow: inset 0 0 0 3px #fff, 0 0 0 4px #1b1f5e, 0 0 0 8px #d9c08c, 0 8px 0 8px #a98a4e; }
+
+  .door {
+    display: grid; align-content: end; overflow: hidden; background-size: cover; background-position: bottom; text-align: left;
+    box-shadow: 0 0 0 4px #0a1236, 0 14px 0 #0a123699, 0 26px 40px #0a123666; transition: transform .25s, box-shadow .25s;
+  }
+  .door:hover, .door:focus-visible { transform: translateY(-6px); box-shadow: 0 0 0 4px #ffc53d, 0 0 0 8px #0a1236, 0 22px 0 #0a123699, 0 34px 44px #0a123666; }
+  .door-island { transition: transform .5s cubic-bezier(.2, .8, .3, 1); }
+  .door:hover .door-island { transform: scale(1.07); }
+  .door-words { background: linear-gradient(#142152f2, #0c1539fa); box-shadow: inset 0 4px 0 #4d6bc0; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation: none !important; transition: none !important; }

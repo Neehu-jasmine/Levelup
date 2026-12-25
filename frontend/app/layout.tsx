@@ -3,11 +3,8 @@ import {
   Anek_Devanagari,
   Anek_Latin,
   Anek_Telugu,
-  Dela_Gothic_One,
-  IM_Fell_English,
-  Pixelify_Sans,
-  Saira,
 } from "next/font/google";
+import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { Providers } from "@/components/Providers";
 import "./globals.css";
@@ -18,16 +15,13 @@ const anekDevanagari = Anek_Devanagari({
   subsets: ["devanagari"],
   variable: "--font-anek-devanagari",
 });
-const dela = Dela_Gothic_One({ subsets: ["latin"], weight: "400", variable: "--font-dela" });
-const fell = IM_Fell_English({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-fell",
+const pixel = localFont({
+  src: "./fonts/jersey-20.woff2",
+  weight: "400 700",
+  variable: "--font-jersey",
+  declarations: [{ prop: "size-adjust", value: "116%" }],
 });
-const saira = Saira({ subsets: ["latin"], axes: ["wdth"], variable: "--font-saira" });
-const pixel = Pixelify_Sans({ subsets: ["latin"], variable: "--font-pixelify" });
-const fonts = [pixel, anek, anekTelugu, anekDevanagari, dela, fell, saira];
+const fonts = [pixel, anek, anekTelugu, anekDevanagari];
 
 export const metadata: Metadata = {
   title: "LEVELUP: your real life is your main quest",

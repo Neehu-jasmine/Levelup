@@ -16,26 +16,26 @@ export function LetterMission({ data, onStart }: MissionProps) {
       initial={{ y: 40, rotate: -3, opacity: 0 }}
       animate={{ y: 0, rotate: -0.7, opacity: 1 }}
       transition={{ type: "spring", stiffness: 70, damping: 14 }}
-      className="grid gap-4 bg-[#fbf3dc] px-6 py-7 font-letter shadow-[0_12px_26px_#33271a33]"
+      className="grid gap-4 bg-[#fbf3dc] px-6 py-7 text-[#33271a] shadow-[0_12px_26px_#33271a33]"
     >
-      <p className="text-lg italic">Dear {player.nickname},</p>
-      <h2 id="mission" className="text-4xl leading-tight">{mission.title}</h2>
-      <p className="text-xl leading-snug">{mission.briefing}</p>
-      <p className="text-xl leading-relaxed">
+      <p className="text-lg font-semibold">Dear {player.nickname},</p>
+      <h2 id="mission" className="font-pixel text-3xl leading-tight font-bold">{mission.title}</h2>
+      <p className="text-lg leading-snug">{mission.briefing}</p>
+      <p className="text-lg leading-relaxed">
         You will do{" "}
         {main.map((step, index) => (
           <span key={step.name}>
             {index > 0 && (index === main.length - 1 ? " and " : ", ")}
-            <strong className="font-normal underline decoration-[#8d2234] decoration-2 underline-offset-4">{step.name.toLowerCase()}</strong> {times(step.rounds)}
+            <strong className="font-semibold underline decoration-[#8d2234] decoration-2 underline-offset-4">{step.name.toLowerCase()}</strong> {times(step.rounds)}
           </span>
         ))}
         , {main[0].seconds} seconds each time. Warm up first. I will know.
       </p>
       <div className="flex items-end justify-between">
-        <p className="text-2xl italic">{mentor.name}</p>
+        <p className="font-pixel text-xl font-semibold">{mentor.name}</p>
         <Seal />
       </div>
-      <div className="font-sans"><StartButton data={data} onStart={onStart} className="rounded-[2rem_1.4rem_2.2rem_1.6rem]" /></div>
+      <StartButton data={data} onStart={onStart} />
     </motion.article>
   );
 }

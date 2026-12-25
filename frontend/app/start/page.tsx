@@ -5,11 +5,21 @@ import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Art } from "@/components/Art";
 import { CharacterForm } from "@/components/CharacterForm";
+import { Island } from "@/components/landing/Island";
+import { Particles } from "@/components/landing/Particles";
 import { Portrait } from "@/components/Portrait";
-import { createPlayer, type NewPlayer } from "@/lib/api";
+import { Stage } from "@/components/Stage";
+import { Figure } from "@/figure/Figure";
+import { createPlayer, type NewPlayer, type Slug } from "@/lib/api";
 import { WORLDS, type WorldCard } from "@/lib/worlds";
-import { DISPLAY, SCENES } from "@/worlds/scenes";
+
+const SIZES: Record<Slug, string> = {
+  naruto: "w-[52%] md:w-[80%]",
+  avengers: "w-[38%] md:w-[66%]",
+  harry_potter: "w-[36%] md:w-[66%]",
+};
 
 export default function Start() {
   const [world, setWorld] = useState<WorldCard | null>(null);
@@ -37,41 +47,47 @@ export default function Start() {
             key={world.slug}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="grid min-h-dvh md:grid-cols-[2fr_3fr]"
+            data-world={world.slug}
+            className="grid min-h-dvh content-start md:grid-cols-[1fr_1.1fr] md:content-stretch"
           >
             <WorldBanner world={world} />
             <CharacterForm world={world} onBack={() => setWorld(null)} onCreate={create} />
           </motion.div>
         ) : (
-          <motion.div key="choose" exit={{ opacity: 0 }} className="mx-auto grid max-w-6xl gap-6 px-5 py-6">
-            <Link href="/" className="justify-self-start text-xl font-extrabold [font-stretch:125%]">
-              LEVELUP
-            </Link>
-            <div className="grid gap-2">
-              <h1 className="text-4xl font-extrabold [font-stretch:112%] sm:text-5xl">Choose your universe</h1>
-              <p className="text-lg text-ink-soft">
-                You’ll train here for your whole journey, so pick the mentor you deserve.
-              </p>
-            </div>
-            <div className="grid gap-4 md:grid-cols-3">
-              {WORLDS.map((option) => {
-                const Scene = SCENES[option.slug];
-                return (
+          <motion.div key="choose" exit={{ opacity: 0 }} className="relative min-h-dvh overflow-hidden bg-[url(/art/sky.webp)] bg-cover bg-bottom text-white">
+            <Particles kind="petals" count={14} />
+            <div className="relative mx-auto grid max-w-7xl gap-7 px-5 py-6 lg:px-10">
+              <Link href="/" className="justify-self-start">
+                <Art name="logo" alt="LEVELUP" sizes="190px" className="h-auto w-44" />
+              </Link>
+              <div className="grid gap-2">
+                <h1 className="font-pixel text-4xl leading-none font-bold [text-shadow:0_4px_0_#0b1a4d] sm:text-6xl">Choose your universe</h1>
+                <p className="max-w-xl text-lg leading-snug font-medium [text-shadow:0_1px_6px_#0b1a4dcc] sm:text-xl">
+                  You’ll train here for your whole journey, so pick the mentor you deserve.
+                </p>
+              </div>
+              <div className="grid gap-9 pb-8 md:grid-cols-3 md:gap-7">
+                {WORLDS.map((option, index) => (
                   <button
                     key={option.slug}
                     type="button"
                     onClick={() => setWorld(option)}
-                    className="group relative flex min-h-64 flex-col justify-end overflow-hidden rounded-lg bg-ink text-left text-white md:min-h-[32rem]"
+                    style={{ backgroundImage: `url(/art/sky-${option.slug}.webp)` }}
+                    className="door"
                   >
-                    <Scene className="absolute inset-0 size-full transition-transform duration-500 group-hover:scale-105" />
-                    <span className="relative grid gap-1.5 bg-ink/90 p-5">
-                      <span className={`text-3xl ${DISPLAY[option.slug]}`}>{option.name}</span>
+                    <span className="grid h-60 place-items-center md:h-[46svh] md:min-h-72">
+                      <span className={`door-island ${SIZES[option.slug]}`}>
+                        <Island name={option.slug} sizes="(min-width: 768px) 28vw, 50vw" delay={-index * 2} drop={1.15} />
+                      </span>
+                    </span>
+                    <span className="door-words relative grid content-start gap-1.5 p-5">
+                      <span className="font-pixel text-3xl font-bold">{option.name}</span>
                       <span className="leading-snug">{option.pitch}</span>
                       <span className="mt-1 font-bold">Your mentor: {option.mentor}</span>
                     </span>
                   </button>
-                );
-              })}
+                ))}
+              </div>
             </div>
           </motion.div>
         )}
@@ -80,15 +96,17 @@ export default function Start() {
   );
 }
 
+/** The training ground with the fighter the player is about to become, and the mentor waiting for them. */
 function WorldBanner({ world }: { world: WorldCard }) {
-  const Scene = SCENES[world.slug];
   return (
-    <div className="relative h-44 overflow-hidden text-white md:sticky md:top-0 md:h-dvh">
-      <Scene className="absolute inset-0 size-full" />
-      <div className="absolute inset-x-0 bottom-0 flex items-center gap-4 bg-ink/90 p-4 md:p-6">
-        <Portrait slug={world.slug} className="size-14 shrink-0 md:size-20" />
+    <div className="relative h-80 overflow-hidden text-white md:sticky md:top-0 md:h-dvh">
+      <Stage slug={world.slug}>
+        <Figure slug={world.slug} className="on-ground" />
+      </Stage>
+      <div className="plate absolute bottom-3 left-3 flex max-w-[calc(100%-1.500rem)] items-center gap-4 md:top-6 md:bottom-auto md:left-6 md:max-w-sm">
+        <Portrait slug={world.slug} className="my-1.5 size-13 shrink-0 md:size-20" />
         <div>
-          <p className={`text-xl md:text-2xl ${DISPLAY[world.slug]}`}>{world.mentor}</p>
+          <p className="font-pixel text-xl leading-tight font-bold md:text-2xl">{world.mentor}</p>
           <p className="text-sm leading-snug md:text-base">{world.manner}</p>
         </div>
       </div>

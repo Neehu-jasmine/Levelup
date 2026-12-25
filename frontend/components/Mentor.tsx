@@ -4,9 +4,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useEffect, useState } from "react";
 import type { Dashboard, Language } from "@/lib/api";
 import { useVoice } from "@/lib/voice";
-import { DISPLAY, SCENES } from "@/worlds/scenes";
 import { Icon } from "./Icon";
-import { Portrait } from "./Portrait";
+import { Art } from "./Art";
+import { MENTOR_ART } from "./Portrait";
 
 const CHIPS: Record<Language, string[]> = {
   english: ["I’ll start tomorrow", "Not in the mood", "I had no time", "I don’t think I can do it", "My knee hurts"],
@@ -19,14 +19,12 @@ const STATUS = { idle: "Tap to talk", recording: "Tap to send", thinking: "Think
 export function MentorStage({ data }: { data: Dashboard }) {
   const { universe } = data.player;
   const state = useVoice((voice) => voice.state);
-  const Scene = SCENES[universe];
   return (
     <>
-      <Scene className="stage-fade absolute inset-0 size-full lg:[mask-image:none]" />
-      <div className="absolute inset-0 grid place-items-center">
-        <Portrait slug={universe} talking={state === "speaking"} className="h-[66%] max-w-[80%] rounded-full shadow-[0_0_0_10px_#ffffff66]" />
+      <div className={`mentor mentor-${universe} ${state === "speaking" ? "mentor-talking" : ""}`}>
+        <Art name={MENTOR_ART[universe]} alt={data.mentor.name} className="h-full w-auto max-w-none" />
       </div>
-      <h1 className={`absolute top-4 left-4 text-2xl text-white [text-shadow:0_2px_10px_#1b1724aa] lg:top-8 lg:left-8 lg:text-4xl ${DISPLAY[universe]}`}>
+      <h1 className="absolute top-4 left-4 font-pixel text-3xl font-bold text-white [text-shadow:0_3px_0_#0b1238] lg:top-8 lg:left-8 lg:text-5xl">
         {data.mentor.name}
       </h1>
     </>
@@ -39,20 +37,20 @@ export function Mentor({ data, onTrain }: { data: Dashboard; onTrain: () => void
   const queries = useQueryClient();
   const busy = state === "thinking" || state === "recording";
 
-  // Being told to rest changes the score and today's plan, so fetch them again.
+  // A talk can finish a journey mission, and being told to rest changes the score, so fetch them again.
   useEffect(() => {
-    if (mode && mode !== "coach") void queries.invalidateQueries({ queryKey: ["dashboard"] });
+    if (mode) void queries.invalidateQueries({ queryKey: ["dashboard"] });
   }, [mode, queries]);
 
   return (
     <div className="grid grid-cols-[100%] justify-items-center gap-4">
-      <div aria-live="polite" className="glass relative z-10 -mt-14 grid min-h-32 w-full content-center gap-3 rounded-3xl p-5 lg:mt-0">
+      <div aria-live="polite" className="slate relative z-10 -mt-10 grid min-h-28 w-full content-center gap-3 p-6 lg:mt-0">
         {heard && <p className="text-[var(--soft)]">You: {heard}</p>}
         {state === "thinking" && <p className="text-lg">{mentor.name} is choosing words.</p>}
         {(reply || (!heard && state !== "thinking")) && <p className="text-lg leading-snug font-medium">{reply || mentor.greeting}</p>}
         {problem && <p className="font-bold">{problem}</p>}
         {reply && mode === "coach" && !mission.completed && (
-          <button type="button" onClick={onTrain} className="flex min-h-13 items-center justify-center gap-3 rounded-full bg-[var(--accent)] px-5 text-lg font-bold text-[var(--on-accent)]">
+          <button type="button" onClick={onTrain} className="gold-key gold-key-small mx-1 mb-2">
             <Icon name="play" className="size-5" /> Prove it. {mission.minutes} minutes
           </button>
         )}
@@ -62,7 +60,7 @@ export function Mentor({ data, onTrain }: { data: Dashboard; onTrain: () => void
 
       <div className="-mx-4 flex w-screen gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none] lg:mx-0 lg:w-full lg:flex-wrap lg:justify-center lg:px-0">
         {CHIPS[player.language].map((chip) => (
-          <button key={chip} type="button" disabled={busy} onClick={() => type(chip)} className="glass min-h-11 shrink-0 rounded-full px-4 font-medium hover:bg-white disabled:opacity-60">
+          <button key={chip} type="button" disabled={busy} onClick={() => type(chip)} className="chip min-h-11 shrink-0 px-4 font-medium disabled:opacity-60">
             {chip}
           </button>
         ))}
@@ -104,7 +102,7 @@ function Mic() {
       }}
       onKeyUp={(event) => [" ", "Enter"].includes(event.key) && letGo()}
       onContextMenu={(event) => event.preventDefault()}
-      className="grid touch-none justify-items-center gap-1 font-bold select-none [-webkit-touch-callout:none]"
+      className="grid touch-none justify-items-center gap-1 font-pixel text-lg font-semibold select-none [-webkit-touch-callout:none]"
     >
       <span className="relative grid size-36 place-items-center">
         <svg viewBox="0 0 144 144" className={`rays absolute inset-0 size-full ${live ? "rays-live" : ""}`} stroke="var(--accent)" strokeWidth="1.500" aria-hidden>
@@ -115,7 +113,7 @@ function Mic() {
             return <path key={i} d={`M${at(inner).join(" ")}L${at(outer).join(" ")}`} />;
           })}
         </svg>
-        <span className={`grid size-24 place-items-center rounded-full ${state === "recording" ? "breathe bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--glow)] text-[#2a1d2b]"}`}>
+        <span className={`grid size-24 place-items-center mic ${state === "recording" ? "breathe mic-live" : ""}`}>
           <Icon name={state === "recording" ? "send" : "mentor"} className="size-9" />
         </span>
       </span>
@@ -134,9 +132,9 @@ function TypeInstead({ busy }: { busy: boolean }) {
     setText("");
   }
   return (
-    <form onSubmit={submit} className="glass flex w-full items-center rounded-full p-1.5 pl-5">
+    <form onSubmit={submit} className="slate flex w-full items-center p-3 pl-5">
       <input value={text} onChange={(event) => setText(event.target.value)} maxLength={500} aria-label="Type to your mentor" placeholder="Or type your excuse" autoComplete="off" className="min-h-11 w-full min-w-0 bg-transparent text-lg placeholder:text-[var(--soft)]" />
-      <button disabled={busy} aria-label="Send" className="grid size-11 shrink-0 place-items-center rounded-full bg-[var(--accent)] text-[var(--on-accent)] disabled:opacity-60">
+      <button disabled={busy} aria-label="Send" className="grid size-11 shrink-0 place-items-center bg-[var(--accent)] text-[var(--on-accent)] disabled:opacity-60">
         <Icon name="send" />
       </button>
     </form>

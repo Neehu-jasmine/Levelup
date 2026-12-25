@@ -11,6 +11,7 @@ export function useWorkout(timeline: TimelineStep[], muted: boolean, onEnd: () =
   const [clock, setClock] = useState<Clock>({ index: 0, phase: "work", left: timeline[0].seconds });
   const [running, setRunning] = useState(false);
   const active = useRef(0);
+  const worked = useRef<number[]>([]); // seconds of real work on each step
   const clockNow = useRef(clock);
   const latest = useRef({ muted, onEnd });
   latest.current = { muted, onEnd };
@@ -50,6 +51,7 @@ export function useWorkout(timeline: TimelineStep[], muted: boolean, onEnd: () =
         spare -= 1;
         active.current += 1;
         const { left, ...rest } = clockNow.current;
+        if (rest.phase === "work") worked.current[rest.index] = (worked.current[rest.index] ?? 0) + 1;
         if (left > 1) show({ ...rest, left: left - 1 });
         else {
           advance();
@@ -64,5 +66,8 @@ export function useWorkout(timeline: TimelineStep[], muted: boolean, onEnd: () =
     if (index < 0 || index >= timeline.length) return;
     show({ index, phase: "work", left: timeline[index].seconds });
   };
-  return { ...clock, step: timeline[clock.index], running, setRunning, jump, active };
+  /** Steps done for at least half their time. */
+  const finishedSteps = () =>
+    timeline.flatMap((step, index) => ((worked.current[index] ?? 0) * 2 >= step.seconds ? [index] : []));
+  return { ...clock, finishedSteps, step: timeline[clock.index], running, setRunning, jump, active };
 }

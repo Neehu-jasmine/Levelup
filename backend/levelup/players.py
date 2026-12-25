@@ -11,7 +11,7 @@ from psycopg import Connection
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from levelup import missions, progression
+from levelup import journey, missions, progression
 from levelup.languages import LanguageCode
 from levelup.packs import load_packs
 from levelup.student import Student
@@ -154,16 +154,30 @@ def delete(connection: Connection, player: Player) -> None:
 def todays_mission(connection: Connection, player: Player) -> dict:
     """Today's mission, created the first time anyone asks for it."""
     today = player.today()
-    category, steps = missions.build_plan(
-        player.goal, player.fitness_level, player.session_minutes, player.limits, today
-    )
+    stage = journey.next_day(connection, player.id)
+    if stage is None:
+        category, steps = missions.build_plan(
+            player.goal, player.fitness_level, player.session_minutes, player.limits, today
+        )
+    else:
+        category, steps = journey.build_plan(
+            stage, player.fitness_level, player.session_minutes, player.limits
+        )
     story = load_packs()[player.universe].missions[category]
     connection.execute(
         """
-        insert into missions (player_id, for_date, category, title, briefing, plan)
-        values (%s, %s, %s, %s, %s, %s) on conflict (player_id, for_date) do nothing
+        insert into missions (player_id, for_date, category, title, briefing, plan, journey_day)
+        values (%s, %s, %s, %s, %s, %s, %s) on conflict (player_id, for_date) do nothing
         """,
-        [player.id, today, category, story.title, story.briefing, Jsonb(missions.as_json(steps))],
+        [
+            player.id,
+            today,
+            category,
+            story.title,
+            story.briefing,
+            Jsonb(missions.as_json(steps)),
+            stage,
+        ],
     )
     row = connection.execute(
         """
@@ -178,7 +192,7 @@ def todays_mission(connection: Connection, player: Player) -> dict:
         "category": row["category"],
         "title": row["title"],
         "briefing": row["briefing"],
-        "minutes": player.session_minutes,
+        "minutes": round(sum(step["seconds"] + step["rest"] for step in row["plan"]) / 60),
         "steps": missions.summarise(row["plan"]),
         "timeline": row["plan"],
         "completed": row["completed_at"] is not None,
@@ -198,11 +212,16 @@ def start_mission(connection: Connection, player: Player, mission_id: UUID) -> b
 
 
 def complete_mission(
-    connection: Connection, player: Player, mission_id: UUID, active_seconds: int, effort: int
+    connection: Connection,
+    player: Player,
+    mission_id: UUID,
+    active_seconds: int,
+    effort: int,
+    finished_steps: set[int],
 ) -> bool:
     """Save a finished mission and pay its XP once. False if it was never started."""
     mission = connection.execute(
-        "select plan, started_at, completed_at from missions "
+        "select plan, started_at, completed_at, journey_day from missions "
         "where id = %s and player_id = %s for update",
         [mission_id, player.id],
     ).fetchone()
@@ -224,6 +243,9 @@ def complete_mission(
         "insert into xp_ledger (player_id, mission_id, amount) values (%s, %s, %s)",
         [player.id, mission_id, progression.mission_xp(active, planned)],
     )
+    if mission["journey_day"] is not None:
+        blocks = journey.finished_blocks(mission["plan"], finished_steps, active)
+        journey.reward(connection, player.id, mission["journey_day"], blocks)
     return True
 
 
@@ -231,7 +253,9 @@ def progress(connection: Connection, player: Player) -> dict:
     row = connection.execute(
         """
         select
-          (select coalesce(sum(amount), 0) from xp_ledger where player_id = %(id)s) as xp,
+          (select coalesce(sum(amount), 0) from xp_ledger where player_id = %(id)s)
+            + (select coalesce(sum(amount), 0) from journey_rewards where player_id = %(id)s)
+            as xp,
           (select count(*) from missions where player_id = %(id)s and completed_at is not null)
             as missions_completed,
           (select count(*) from (
@@ -261,11 +285,15 @@ def feel_better(connection: Connection, player: Player) -> None:
 def scoreboard(connection: Connection, player: Player) -> dict:
     """Finished missions score for the player. Earlier days with no mission and no rest score for
     the rival. Stopping early is a draw. Today is still open, so it only scores for the player."""
+    # The first day is worked out here because databases do not know every browser's zone names.
+    joined = connection.execute(
+        "select created_at from players where id = %s", [player.id]
+    ).fetchone()["created_at"]
     row = connection.execute(
         """
         with days as (
           select day::date from generate_series(
-            (select (created_at at time zone timezone)::date from players where id = %(id)s),
+            %(first)s::date,
             %(today)s::date, interval '1 day'
           ) as day
         ), judged as (
@@ -285,7 +313,11 @@ def scoreboard(connection: Connection, player: Player) -> dict:
           coalesce(bool_or(rested) filter (where day = %(today)s), false) as resting_today
         from judged
         """,
-        {"id": player.id, "today": player.today()},
+        {
+            "id": player.id,
+            "first": joined.astimezone(ZoneInfo(player.timezone)).date(),
+            "today": player.today(),
+        },
     ).fetchone()
     return dict(row)
 
