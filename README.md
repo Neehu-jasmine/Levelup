@@ -27,9 +27,8 @@ language, then hands you one short mission you can start right away.
 > **Your mentor remembers your excuses, exposes your contradictions, challenges your ego and dares
 > you to prove it wrong.**
 
-That is the experience we are building. Today the mentor knows your goal, your last training day and
-today's unfinished mission. Remembering past excuses comes next. The
-[status table](#-implementation-status) says exactly what works.
+All of that works today. The [status table](#-implementation-status) says exactly what is built and
+what is not.
 
 If you say you are hurt, ill, exhausted or upset, the jokes stop at once.
 
@@ -72,12 +71,12 @@ The target is the gap between who you say you want to become and what you did to
 | Context-aware roasting | ✅ | Uses your goal in your own words, days since you trained and today's mission |
 | Excuse detection | ✅ | Sarvam Prism separates excuses, self-doubt, wins and ordinary talk |
 | Universe personalities | ✅ | Each mentor is a separate config file, with example lines written for each language |
-| Four intensity levels | ✅ | Chosen when you create your character |
-| Response diversity | 🟡 | Code varies the angle, comedy topic and title each turn. It does not yet track jokes already used |
+| Four intensity levels | ✅ | Chosen when you create your character, and changed at any time in Settings |
+| Response diversity | ✅ | Code varies the angle, comedy topic and title each turn, and avoids the ones used in your last few roasts |
 | Roast-to-mission conversion | ✅ | Every roast ends in today's real mission or one small safe step, chosen by code |
 | Recovery and support mode | ✅ | Pain, illness, exhaustion or distress switches off roasting until the next day, or until you say you feel better |
-| Behaviour patterns | 🟡 | Counts skipped days and time away. It does not yet spot repeated excuses |
-| Conversation memory | 🔜 | Each turn currently stands alone |
+| Behaviour patterns | ✅ | Counts how often you use each kind of excuse, spots a "tomorrow" that never came, and remembers a dare you accepted but did not finish |
+| Conversation memory | ✅ | Follows the last few turns, and recalls 30 days of excuses and promises. Words about pain, illness or distress are never saved |
 
 **Intensity levels**
 
@@ -91,11 +90,9 @@ personal circumstances are off limits at every level.
 
 ## 🥊 Prove Me Wrong
 
-> 🟡 **Partially implemented.** The loop below works: roast, dare, one-tap mission, timer, XP and a
-> point against your rival. The mentor reacting to "Watch me" as a dare you accepted, and speaking
-> first when you finish, are planned.
-
-An illustration of the finished interaction:
+Your mentor doubts you out loud. Say **"Watch me"**, or anything that means it, in any of the 12
+languages, and the dare is on. Finish the mission and your mentor speaks first, admits defeat and gives
+you a badge. An illustration, since the lines are written fresh every time:
 
 > **VANTA:** You keep announcing your fitness ambitions like they're breaking news. Unfortunately,
 > your activity log hasn't received the announcement. I doubt you'll finish today's mission.
@@ -113,7 +110,8 @@ An illustration of the finished interaction:
 
 The **You vs Your Rival** scoreboard keeps count. Train for at least half of a mission and you score.
 Skip a day and your mentor scores. Stopping early is a draw, and rest for pain or illness never counts
-against you. The point is to get you moving, not to humiliate you.
+against you. You choose your training days, and your rival can never score on a day off. The point is to
+get you moving, not to humiliate you.
 
 ## 🗺️ The Workout Journey
 
@@ -131,6 +129,18 @@ The dates count from your own first day. A mission ticks only after you have don
 workout has its own mission, and so does talking to your mentor. The next day opens once you have done
 at least half of the workout. If you miss a day or need to rest, the journey waits and the dates move
 along.
+
+## 🏆 Ranks, badges and challenges
+
+- **Five ranks per universe**, such as Academy Student to Kage-Level. Higher ranks need XP and steady
+  weeks, so one heroic weekend is not enough. From the second rank, an aura grows behind your avatar.
+- **Trophy Room.** Ten badges in each universe, each with its own artwork, story and rarity, from your
+  first mission to the highest rank.
+- **Challenges.** Two each week and two each month. Targets come from the training days you chose, and
+  days of rest for pain or illness lower them. If one runs out, you lose nothing.
+- **Comeback missions.** After four days away, your mentor welcomes you back with three short missions,
+  each a little longer than the last. Nothing you earned is taken away.
+- **Statistics.** Minutes for each week, what you trained, how hard it felt, and your favourite excuses.
 
 ## 🎙️ How the voice pipeline works
 
@@ -182,7 +192,8 @@ flowchart LR
 | --- | --- |
 | Whether a roast is allowed | How the line is worded |
 | Which exercises, for how long | |
-| XP, ranks and who scores | |
+| XP, ranks, badges, challenges and who scores | |
+| What the mentor is reminded of | |
 | The roast's angle and closing dare | |
 
 - **Frontend:** Next.js 16, React 19, TypeScript, Tailwind CSS 4, Motion, TanStack Query and Zustand,
@@ -206,17 +217,21 @@ Checked against the code on 25 December 2026.
 | Roast/support classification | ✅ Implemented | Word list and Sarvam Prism |
 | Safety checks | ✅ Implemented | On the message and on the reply |
 | Voice generation | ✅ Implemented | Streamed speech |
-| Roast intensity controls | ✅ Implemented | Four levels, set at character creation. Changing it later is planned |
+| Roast intensity controls | ✅ Implemented | Four levels, changed at any time. Final Boss is for adults only |
 | Mission engine | ✅ Implemented | A daily mission built from your goal, level, time and sore areas, with a guided timer |
 | Workout Journey | ✅ Implemented | Day 0 to Day 3, with missions and XP from your real record |
 | XP and progression | ✅ Implemented | Five ranks per universe |
 | You vs Your Rival score | ✅ Implemented | |
 | Player avatars | ✅ Implemented | Two to choose from, four expressions each, and you can swap later |
 | Universe dashboards | ✅ Implemented | Own training ground, fighter, colours and mission format |
-| Prove Me Wrong | 🟡 Partially implemented | See [above](#-prove-me-wrong) |
-| User accounts | 🟡 Partially implemented | Guest players through a browser cookie. No sign-in on a second device |
-| Conversation memory | 🔜 Planned | |
-| Trophy room | 🔜 Planned | |
+| Prove Me Wrong | ✅ Implemented | Accept by voice or text, and the mentor speaks first when you finish |
+| Conversation memory | ✅ Implemented | 30 days of excuses, promises and dares. You can clear it in Settings |
+| Trophy Room | ✅ Implemented | Ten badges per universe |
+| Weekly and monthly challenges | ✅ Implemented | Two of each at a time |
+| Comeback missions | ✅ Implemented | After four days away |
+| Statistics | ✅ Implemented | |
+| Settings | ✅ Implemented | Roast level, language, goal, training days, time, sore areas, no jumping and avatar |
+| User accounts | ✅ Implemented | Play as a guest, or save a login name and password to use another device. A forgotten password cannot be reset, because we never ask for an email |
 | Public live version | 🔜 Planned | Runs locally today |
 
 ## ⚡ Performance benchmarks
@@ -256,17 +271,23 @@ backend/
     sarvam.py          every call to Sarvam
     missions.py        exercises and daily plans
     journey.py         the four-day Workout Journey
+    memory.py          excuses, promises and dares the mentor remembers
+    challenges.py      weekly and monthly challenges
+    comeback.py        short missions after time away
+    awards.py          badges and the Trophy Room
     progression.py     XP and rank rules
+    stats.py           the numbers on the Stats page
+    accounts.py        logins and sessions
     players.py         players, missions and the rival score in the database
   scripts/             voice timing check and landing-page samples
   tests/
 frontend/
-  app/                 landing, character creation and play pages
-  components/          home, journey, training and mentor screens
+  app/                 landing, character creation, sign-in and play pages
+  components/          home, journey, training, mentor, trophies, challenges, stats and settings screens
   figure/              the pixel fighters and their 28 exercise movements
   worlds/              mission card for each universe
   lib/                 API client, voice, workout clock
-art/                   the voxel worlds and training grounds, modelled in Python and rendered with Blender
+art/                   the voxel worlds, training grounds and badges, modelled in Python and rendered with Blender
 docker-compose.yml     local PostgreSQL
 Dockerfile             the website and backend in one image
 render.yaml            free hosting setup
@@ -367,11 +388,9 @@ uv run python scripts/voice_proof.py --universe naruto
 
 ## 🗺️ Roadmap
 
-1. **Excuse memory**, so mentors can quote your last excuse and stop repeating jokes.
-2. **Prove Me Wrong, complete**: accept the dare by voice, and a mentor who has to admit defeat.
-3. **Trophy room** and comeback missions.
-4. **Public live version**, tested on real phones and microphones.
-5. **Sign-in**, so a character can move between devices.
+1. **Public live version**, tested on real phones and microphones.
+2. **Native-speaker review** of all ten Indian languages.
+3. **Menus and exercise instructions** in every language the mentors speak.
 
 ## 🛟 Safety and responsible AI
 
@@ -385,7 +404,8 @@ uv run python scripts/voice_proof.py --universe naruto
 - **Teenagers get gentler roasts.** Final Boss is limited to adults, and the server enforces it.
 - **Rest is not weakness.** Missions avoid areas you mark as sore, every workout has a "This hurts"
   button, and rest never scores for your rival.
-- **You can delete your character** and its data from the home screen.
+- **Hard days stay private.** What you say about pain, illness or distress is never saved.
+- **Your data is yours.** Settings can clear your mentor's memory or delete your character and its data.
 
 No automatic check is perfect. LEVELUP is not medical advice. If something hurts, stop, and see a
 doctor if it does not improve.

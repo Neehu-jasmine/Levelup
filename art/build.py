@@ -8,8 +8,9 @@ import math
 import sys
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageEnhance
 
+import badges
 import grounds
 import journey
 import landing
@@ -63,6 +64,14 @@ def ground(made, tone="#6f9bea"):
     return shot.crop((0, shot.getbbox()[1], 2200, shot.getbbox()[3])), {}
 
 
+def medal(universe, key):
+    """Kept square, so every badge is the same size beside the others."""
+    studio.clear()
+    badges.badge(universe, key)
+    studio.daybreak(warm=3.2, rim=2.0)
+    return ImageEnhance.Color(studio.shoot(384, 384, (0, 0, 0.2), 25.5, 6, 40)).enhance(1.3), {}
+
+
 AIR = "#a9cfe6"
 NIGHT = [(0, "#0f2d6b"), (0.3, "#1f5da6"), (0.6, "#58a5d2"), (0.8, "#a9d6e2"), (1, "#f6e9c8")]
 PICTURES = {
@@ -99,6 +108,11 @@ PICTURES = {
     "sky-naruto": lambda: (sky.heaven([(0, "#3a1f52"), (0.35, "#8a3a5c"), (0.65, "#e06a4c"), (0.85, "#f9a45c"), (1, "#ffd08a")], seed=21, tint="#ffd9b0"), {}),
     "sky-avengers": lambda: (sky.heaven([(0, "#071a3a"), (0.4, "#0f3d72"), (0.75, "#2a7fb4"), (1, "#8fd6ee")], seed=22, tint="#bfe9ff"), {}),
     "sky-harry_potter": lambda: (sky.heaven([(0, "#15123f"), (0.4, "#332a72"), (0.75, "#7359a8"), (1, "#e0a5bd")], seed=23, tint="#e6ccff", stars=190), {}),
+}
+PICTURES |= {
+    f"badge-{universe}-{key}": lambda u=universe, k=key: medal(u, k)
+    for universe, keys in badges.PICTURES.items()
+    for key in keys
 }
 HALVES = {"ledge", "tree", "naruto", "avengers", "harry_potter", "cloud-1", "logo", "ground-naruto", "ground-avengers", "ground-harry_potter"}  # also saved small, for phones
 

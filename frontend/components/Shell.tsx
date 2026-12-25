@@ -6,12 +6,13 @@ import { Icon, type IconName } from "./Icon";
 import { Corners } from "./Journey";
 import { Stage } from "./Stage";
 
-export type Tab = "home" | "journey" | "train" | "mentor";
+export type Tab = "home" | "journey" | "train" | "mentor" | "you";
 const TABS: { tab: Tab; icon: IconName; label: string }[] = [
   { tab: "home", icon: "home", label: "Home" },
   { tab: "journey", icon: "journey", label: "Journey" },
   { tab: "train", icon: "train", label: "Train" },
   { tab: "mentor", icon: "mentor", label: "Mentor" },
+  { tab: "you", icon: "you", label: "You" },
 ];
 
 /** The training ground and one panel: stacked on a phone, side by side on a wide screen. */
@@ -47,16 +48,26 @@ export function PaperShell({ data, tab, onTab, children }: { data: Dashboard; ta
   );
 }
 
+/** The training ground's colours across the whole screen, without the ground itself. */
+export function WideShell({ data, tab, onTab, children }: { data: Dashboard; tab: Tab; onTab: (tab: Tab) => void; children: ReactNode }) {
+  return (
+    <main data-world={data.player.universe} className="relative">
+      <div className="mx-auto max-w-6xl px-4 pt-7 pb-36 lg:px-10 lg:pt-10">{children}</div>
+      <TabBar tab={tab} onTab={onTab} />
+    </main>
+  );
+}
+
 function TabBar({ tab, onTab, className = "" }: { tab: Tab; onTab: (tab: Tab) => void; className?: string }) {
   return (
-    <nav aria-label="Main" className={`slate fixed bottom-4 left-1/2 z-20 flex -translate-x-1/2 gap-1 p-2.5 ${className}`}>
+    <nav aria-label="Main" className={`slate fixed bottom-4 left-1/2 z-20 flex -translate-x-1/2 gap-0.5 p-2 sm:gap-1 sm:p-2.5 ${className}`}>
       {TABS.map((item) => (
         <button
           key={item.tab}
           type="button"
           aria-current={item.tab === tab ? "page" : undefined}
           onClick={() => onTab(item.tab)}
-          className="tab grid min-h-13 w-19 content-center justify-items-center gap-0.5 font-pixel text-sm font-semibold sm:w-22"
+          className="tab grid min-h-13 w-[clamp(3.500rem,17.500vw,4.750rem)] content-center justify-items-center gap-0.5 font-pixel text-sm font-semibold sm:w-22"
         >
           <Icon name={item.icon} />
           {item.label}

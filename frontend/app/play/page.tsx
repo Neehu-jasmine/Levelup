@@ -6,8 +6,9 @@ import { useEffect, useState } from "react";
 import { Home, HomeStage } from "@/components/Home";
 import { JourneyBoard } from "@/components/Journey";
 import { Mentor, MentorStage } from "@/components/Mentor";
-import { PaperShell, Shell, type Tab } from "@/components/Shell";
+import { PaperShell, Shell, type Tab, WideShell } from "@/components/Shell";
 import { Train } from "@/components/Train";
+import { type Page, You } from "@/components/You";
 import { ApiError, type Dashboard, getDashboard } from "@/lib/api";
 import { useVoice } from "@/lib/voice";
 
@@ -17,13 +18,16 @@ export default function Play() {
     queryFn: getDashboard,
     retry: (count, error) => !(error instanceof ApiError && error.status === 401) && count < 2,
   });
-  if (data) return <Game key={data.mission.id} data={data} />;
+  if (data) return <Game data={data} />;
   if (!error) return <Message title="Finding your mentor" />;
   if (error instanceof ApiError && error.status === 401) {
     return (
       <Message title="You don’t have a character yet">
         <Link href="/start" className="gold-key">
           Create your character
+        </Link>
+        <Link href="/sign-in" className="stone-key">
+          Sign in
         </Link>
       </Message>
     );
@@ -39,18 +43,31 @@ export default function Play() {
 
 function Game({ data }: { data: Dashboard }) {
   const [tab, setTab] = useState<Tab>("home");
+  const [page, setPage] = useState<Page>("trophies");
   const hush = useVoice((voice) => voice.hush);
   useEffect(() => {
     window.scrollTo(0, 0);
     return hush;
   }, [tab, hush]);
 
-  if (tab === "train") return <Train data={data} onTab={setTab} />;
+  function open(page: Page) {
+    setPage(page);
+    setTab("you");
+  }
+
+  if (tab === "train") return <Train key={data.mission.id} data={data} onTab={setTab} onTrophies={() => open("trophies")} />;
   if (tab === "journey") {
     return (
       <PaperShell data={data} tab={tab} onTab={setTab}>
         <JourneyBoard data={data} onTrain={() => setTab("train")} onMentor={() => setTab("mentor")} />
       </PaperShell>
+    );
+  }
+  if (tab === "you") {
+    return (
+      <WideShell data={data} tab={tab} onTab={setTab}>
+        <You data={data} page={page} onPage={setPage} />
+      </WideShell>
     );
   }
   if (tab === "mentor") {
@@ -62,7 +79,7 @@ function Game({ data }: { data: Dashboard }) {
   }
   return (
     <Shell data={data} tab={tab} onTab={setTab} stage={<HomeStage data={data} />}>
-      <Home data={data} onStart={() => setTab("train")} onJourney={() => setTab("journey")} />
+      <Home data={data} onStart={() => setTab("train")} onJourney={() => setTab("journey")} onChallenges={() => open("challenges")} />
     </Shell>
   );
 }

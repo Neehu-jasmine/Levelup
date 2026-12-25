@@ -1,43 +1,14 @@
 "use client";
 
-import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import type { NewPlayer } from "@/lib/api";
 import type { AvatarSlug } from "@/lib/avatar";
 import { LANGUAGES, type Language } from "@/lib/languages";
+import { AGES, GOALS, LEVELS, MINUTES, ROASTS } from "@/lib/options";
 import type { WorldCard } from "@/lib/worlds";
 import { AvatarChoice } from "./Avatar";
+import { Choices, Limits, TrainingDays } from "./Choices";
 
-type Option<T> = { value: T; label: string; note?: string };
-
-const AGES: Option<string>[] = [
-  { value: "teen", label: "13 to 17", note: "Gentler roasts" },
-  { value: "adult", label: "18 or over" },
-];
-const ROASTS: Option<number>[] = [
-  { value: 1, label: "Friendly Teasing", note: "A smile and a nudge" },
-  { value: 2, label: "Savage Best Friend", note: "Knows exactly what you’re doing" },
-  { value: 3, label: "Ruthless Rival", note: "Enjoys your slump a little too much" },
-  { value: 4, label: "Final Boss", note: "Zero mercy. Will call you lazy to your face. 18 and over" },
-];
-const GOALS: Option<string>[] = [
-  { value: "habit", label: "Just get moving" },
-  { value: "strength", label: "Get stronger" },
-  { value: "stamina", label: "Last longer" },
-  { value: "flexibility", label: "Loosen up" },
-];
-const LEVELS: Option<string>[] = [
-  { value: "beginner", label: "New to this" },
-  { value: "regular", label: "Once or twice a week" },
-  { value: "advanced", label: "Most days" },
-];
-const MINUTES: Option<number>[] = [10, 15, 20, 30].map((n) => ({ value: n, label: `${n} min` }));
-const AREAS: Option<string>[] = [
-  { value: "knee", label: "Knees" },
-  { value: "ankle", label: "Ankles" },
-  { value: "back", label: "Back" },
-  { value: "shoulder", label: "Shoulders" },
-  { value: "wrist", label: "Wrists" },
-];
 const LAST = 3;
 
 export function CharacterForm({ world, avatar, onAvatar, onBack, onCreate }: {
@@ -56,6 +27,7 @@ export function CharacterForm({ world, avatar, onAvatar, onBack, onCreate }: {
   const [dream, setDream] = useState("");
   const [level, setLevel] = useState("beginner");
   const [minutes, setMinutes] = useState(10);
+  const [days, setDays] = useState<number[]>([0, 1, 2, 3, 4, 5, 6]);
   const [limits, setLimits] = useState<string[]>([]);
   const [problem, setProblem] = useState("");
   const [sending, setSending] = useState(false);
@@ -73,6 +45,7 @@ export function CharacterForm({ world, avatar, onAvatar, onBack, onCreate }: {
     event.preventDefault();
     if (step === 0 && !nickname.trim()) return setProblem("Your mentor needs something to call you.");
     if (step === 1 && !age) return setProblem("Choose your age group to continue.");
+    if (step === 2 && days.length < 2) return setProblem("Pick at least two training days.");
     setProblem("");
     if (step < LAST) return setStep(step + 1);
 
@@ -88,6 +61,7 @@ export function CharacterForm({ world, avatar, onAvatar, onBack, onCreate }: {
         fitness_level: level,
         session_minutes: minutes,
         age_band: age!,
+        training_days: days,
         limits,
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       });
@@ -171,34 +145,15 @@ export function CharacterForm({ world, avatar, onAvatar, onBack, onCreate }: {
           </label>
           <Choices legend="How often do you exercise now?" name="level" options={LEVELS} value={level} onChange={setLevel} />
           <Choices legend="Time for each mission" name="minutes" options={MINUTES} value={minutes} onChange={setMinutes} columns={4} />
+          <TrainingDays value={days} onChange={setDays} />
         </>
       )}
       {step === 3 && (
         <>
-          <fieldset className="grid gap-3">
-            <legend className="mb-3 text-lg leading-snug">
-              Tick anything sore or injured and we’ll leave out exercises that strain it. Leave this
-              empty if nothing is.
-            </legend>
-            <div className="flex flex-wrap gap-3.5">
-              {AREAS.map((area) => (
-                <Pill key={area.value}>
-                  <input
-                    type="checkbox"
-                    className="peer sr-only"
-                    checked={limits.includes(area.value)}
-                    onChange={(event) =>
-                      setLimits(event.target.checked ? [...limits, area.value] : limits.filter((x) => x !== area.value))
-                    }
-                  />
-                  <Face>{area.label}</Face>
-                </Pill>
-              ))}
-            </div>
-          </fieldset>
+          <Limits value={limits} onChange={setLimits} />
           <p className="leading-relaxed text-[var(--soft)]">
             What you tick is saved with your character, used only to choose exercises, and never
-            joked about. You can delete everything from your dashboard. If you have a medical
+            joked about. You can change this or delete everything in Settings. If you have a medical
             condition, check with a doctor before you start.
           </p>
         </>
@@ -219,46 +174,3 @@ export function CharacterForm({ world, avatar, onAvatar, onBack, onCreate }: {
   );
 }
 
-const Pill = ({ children }: { children: ReactNode }) => <label className="grid">{children}</label>;
-
-function Face({ children }: { children: ReactNode }) {
-  return (
-    <span className="chip pick grid min-h-13 content-center px-4 py-2 leading-tight font-bold peer-focus-visible:outline-3 peer-focus-visible:outline-offset-4">
-      {children}
-    </span>
-  );
-}
-
-const COLUMNS = { 1: "", 2: "grid-cols-2", 3: "grid-cols-2 sm:grid-cols-3", 4: "grid-cols-4" };
-
-function Choices<T extends string | number>({ legend, name, options, value, onChange, columns = 1 }: {
-  legend: string;
-  name: string;
-  options: Option<T>[];
-  value: T | null;
-  onChange: (value: T) => void;
-  columns?: 1 | 2 | 3 | 4;
-}) {
-  return (
-    <fieldset>
-      <legend className="mb-2 text-lg font-bold">{legend}</legend>
-      <div className={`grid gap-3.5 ${COLUMNS[columns]}`}>
-        {options.map((option) => (
-          <Pill key={option.value}>
-            <input
-              type="radio"
-              name={name}
-              className="peer sr-only"
-              checked={option.value === value}
-              onChange={() => onChange(option.value)}
-            />
-            <Face>
-              {option.label}
-              {option.note && <span className="block text-sm font-normal">{option.note}</span>}
-            </Face>
-          </Pill>
-        ))}
-      </div>
-    </fieldset>
-  );
-}

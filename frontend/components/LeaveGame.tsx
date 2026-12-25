@@ -24,7 +24,7 @@ export function LeaveGame() {
       <dialog ref={dialog} aria-labelledby="leave-title" className="slate m-auto max-w-sm p-7 backdrop:bg-black/70">
         <h2 id="leave-title" className="font-pixel text-2xl font-bold">Delete your character?</h2>
         <p className="mt-2 leading-relaxed">
-          This removes your profile, your missions and anything you ticked as sore. It can’t be undone.
+          This removes your profile, missions, badges, conversations and login. It can’t be undone.
         </p>
         <p role="alert" className="mt-2 font-bold text-[#ff9a8a]">{leave.error?.message}</p>
         <div className="mt-5 flex gap-6 pb-2">

@@ -6,10 +6,11 @@ import { changeAvatar } from "@/lib/api";
 import { AVATARS, type AvatarSlug, type Mood } from "@/lib/avatar";
 import { Art } from "./Art";
 
-/** The whole character, standing on a training ground. */
-export function AvatarFigure({ avatar }: { avatar: AvatarSlug }) {
+/** The whole character, standing on a training ground. From the second rank on, an aura grows behind them. */
+export function AvatarFigure({ avatar, tier = 1 }: { avatar: AvatarSlug; tier?: number }) {
   return (
     <div className="avatar">
+      {tier > 1 && <span aria-hidden className={`aura aura-${tier}`} />}
       <span aria-hidden className="avatar-shadow" />
       <Art key={avatar} name={`avatar-${avatar}`} className="avatar-body relative h-full w-auto max-w-none" />
     </div>

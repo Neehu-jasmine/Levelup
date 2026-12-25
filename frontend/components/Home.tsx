@@ -7,11 +7,12 @@ import { moodOf } from "@/lib/avatar";
 import { CommandMission } from "@/worlds/avengers/Mission";
 import { LetterMission } from "@/worlds/harry-potter/Mission";
 import { ScrollMission } from "@/worlds/naruto/Mission";
-import { AvatarFace, AvatarFigure, ChangeAvatar } from "./Avatar";
+import { AvatarFace, AvatarFigure } from "./Avatar";
+import { BadgeArt, wornBadge } from "./Badge";
+import { ChallengeStrip } from "./Challenges";
 import { DotNumber } from "./DotTimer";
 import { FanNote } from "./FanNote";
 import { JourneyStrip } from "./Journey";
-import { LeaveGame } from "./LeaveGame";
 import { Portrait } from "./Portrait";
 
 export type MissionProps = { data: Dashboard; onStart: () => void };
@@ -23,31 +24,35 @@ const MISSIONS: Record<Slug, ComponentType<MissionProps>> = {
 
 export function HomeStage({ data }: { data: Dashboard }) {
   const { player, progress } = data;
+  const badge = wornBadge(data.badges);
   return (
     <>
-      <AvatarFigure avatar={player.avatar} />
+      <AvatarFigure avatar={player.avatar} tier={progress.tier} />
       <header className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-4 lg:p-8">
         <h1 className="font-pixel text-3xl leading-tight font-bold text-white [text-shadow:0_3px_0_#0b1238] sm:text-4xl">
           {player.nickname}
         </h1>
-        <p className="plate font-pixel font-semibold">{progress.rank}</p>
+        <div className="grid justify-items-end gap-2">
+          <p className="plate font-pixel font-semibold">{progress.rank}</p>
+          {badge && <BadgeArt slug={player.universe} badge={badge} className="size-20 sm:size-28" />}
+        </div>
       </header>
     </>
   );
 }
 
-export function Home({ data, onStart, onJourney }: MissionProps & { onJourney: () => void }) {
+export function Home({ data, onStart, onJourney, onChallenges }: MissionProps & { onJourney: () => void; onChallenges: () => void }) {
   const Mission = MISSIONS[data.player.universe];
   return (
     <div className="relative z-10 -mt-3 grid gap-7 lg:mt-0">
+      {data.comeback && <Comeback data={data} />}
       <Scoreboard data={data} />
       <JourneyStrip journey={data.journey} onOpen={onJourney} />
       <Mission data={data} onStart={onStart} />
+      <ChallengeStrip data={data} onOpen={onChallenges} />
       <Progress data={data} />
       <footer className="grid justify-items-start gap-2 px-1 text-[var(--soft)]">
         <FanNote />
-        <ChangeAvatar avatar={data.player.avatar} />
-        <LeaveGame />
       </footer>
     </div>
   );
@@ -85,10 +90,33 @@ function Scoreboard({ data }: { data: Dashboard }) {
   );
 }
 
+/** After time away: three short missions, with the mentor's welcome. */
+function Comeback({ data }: { data: Dashboard }) {
+  const { title, done, of, after_rest } = data.comeback!;
+  const finished = done === of;
+  return (
+    <section aria-labelledby="comeback" className="slate grid gap-3 p-5">
+      <div className="flex items-center justify-between gap-4">
+        <h2 id="comeback" className="font-pixel text-xl leading-tight font-bold">{title}</h2>
+        <p className={`plate shrink-0 font-pixel font-semibold ${finished ? "plate-gold" : ""}`}>{done} of {of}</p>
+      </div>
+      {done === 0 && !after_rest && <p className="text-lg leading-snug">{data.mentor.greeting}</p>}
+      <p className="leading-snug">
+        {finished
+          ? "You’re back. The comeback is complete and your usual missions return tomorrow."
+          : after_rest && done === 0
+            ? "Welcome back. Start gently: three short missions, and stop if anything hurts."
+            : "Three short missions, each a little longer than the last. Nothing you earned was lost."}
+      </p>
+    </section>
+  );
+}
+
 function verdict({ score, mission }: Dashboard) {
   if (score.resting_today && !mission.completed) return "You’re resting today. Rest never scores for your rival.";
   if (mission.completed && !score.won_today) return "You stopped before halfway, so today is a draw. Nobody scores.";
   if (mission.completed) return "Today’s point is yours. Your rival has nothing to say, for once.";
+  if (!score.training_day) return "Today is a day off, so your rival can’t score. You still can.";
   if (score.rival > score.you) return "Your rival is ahead. Finish today’s mission to take a point back.";
   if (score.you > score.rival) return "You’re ahead. Skip today and your rival scores.";
   return "All square. Finish today’s mission and you score. Skip it and your rival does.";

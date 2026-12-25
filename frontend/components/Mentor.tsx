@@ -28,7 +28,9 @@ export function MentorStage({ data }: { data: Dashboard }) {
 
 export function Mentor({ data, onTrain }: { data: Dashboard; onTrain: () => void }) {
   const { player, mentor, mission } = data;
-  const { state, heard, reply, mode, problem, type } = useVoice();
+  const { state, heard, reply, mode, intent, problem, type } = useVoice();
+  const { dare, ask, chips } = languageOf(player.language);
+  const accepted = intent === "accept";
   const queries = useQueryClient();
   const busy = state === "thinking" || state === "recording";
 
@@ -45,16 +47,23 @@ export function Mentor({ data, onTrain }: { data: Dashboard; onTrain: () => void
         {(reply || (!heard && state !== "thinking")) && <p className="text-lg leading-snug font-medium">{reply || mentor.greeting}</p>}
         {problem && <p className="font-bold">{problem}</p>}
         {reply && mode === "coach" && !mission.completed && (
-          <button type="button" onClick={onTrain} className="gold-key gold-key-small mx-1 mb-2">
-            <Icon name="play" className="size-5" /> Prove it. {mission.minutes} minutes
-          </button>
+          <div className="mx-1 mb-2 flex flex-wrap gap-x-6 gap-y-5">
+            <button type="button" onClick={onTrain} className="gold-key gold-key-small grow">
+              <Icon name="play" className="size-5" /> {accepted ? `Start now. ${mission.minutes} minutes` : `Prove it. ${mission.minutes} minutes`}
+            </button>
+            {!accepted && (
+              <button type="button" disabled={busy} onClick={() => type(dare)} className="stone-key grow normal-case disabled:opacity-60">
+                {dare}
+              </button>
+            )}
+          </div>
         )}
       </div>
 
       <Mic />
 
       <div className="-mx-4 flex w-screen gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none] lg:mx-0 lg:w-full lg:flex-wrap lg:justify-center lg:px-0">
-        {languageOf(player.language).chips.map((chip) => (
+        {[...chips, ask].map((chip) => (
           <button key={chip} type="button" disabled={busy} onClick={() => type(chip)} className="chip min-h-11 shrink-0 px-4 font-medium disabled:opacity-60">
             {chip}
           </button>

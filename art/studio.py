@@ -4,6 +4,7 @@ The camera looks into the picture: x runs right, y runs away from us and z runs 
 """
 
 import math
+import os
 import random
 
 import bpy
@@ -327,6 +328,6 @@ def shoot(width, height, middle, wide, lift=8.0, samples=64, lens=0.0, turn=0.0)
     scene.view_settings.view_transform = "AgX"
     scene.view_settings.look = "AgX - Medium High Contrast"
     scene.view_settings.exposure = 0.35
-    scene.render.filepath = "/tmp/levelup-shot.png"
+    scene.render.filepath = f"/tmp/levelup-shot-{os.getpid()}.png"
     bpy.ops.render.render(write_still=True)
     return Image.open(scene.render.filepath).convert("RGBA")

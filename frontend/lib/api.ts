@@ -26,8 +26,57 @@ export type Journey = {
   review: { minutes: number; workouts: number; first_effort: number; last_effort: number } | null;
 };
 
+export type Rarity = "common" | "uncommon" | "rare" | "epic" | "legendary";
+export type BadgeKey = "first" | "dare" | "journey" | "comeback" | "week" | "month" | "rank_2" | "rank_3" | "rank_4" | "rank_5";
+export type Badge = { key: BadgeKey; name: string; story: string; rarity: Rarity; condition: string; earned_on: string | null };
+export type Challenge = {
+  key: string;
+  kind: string;
+  title: string;
+  period: "week" | "month";
+  objective: string;
+  done: number;
+  target: number;
+  xp: number;
+  ends: string;
+  complete: boolean;
+};
+
+/** What a player can change at any time in Settings. */
+export type Preferences = {
+  language: Language;
+  roast_level: number;
+  goal: string;
+  dream: string;
+  fitness_level: string;
+  session_minutes: number;
+  training_days: number[];
+  limits: string[];
+};
+
+export type Stats = {
+  minutes: number;
+  missions: number;
+  streak: number;
+  best_streak: number;
+  longest: number;
+  weeks: { start: string; minutes: number }[];
+  kinds: Record<"strength" | "stamina" | "mobility", number>;
+  efforts: { date: string; effort: number }[];
+  excuses: Record<"later" | "no_time" | "no_mood" | "other", number>;
+  dares: { accepted: number; kept: number };
+  rest_days: number;
+};
+
 export type Dashboard = {
-  player: { nickname: string; avatar: AvatarSlug; universe: Slug; language: Language; roast_level: number };
+  player: Preferences & {
+    nickname: string;
+    avatar: AvatarSlug;
+    universe: Slug;
+    age_band: "teen" | "adult";
+    login: string | null;
+    joined: string;
+  };
   progress: {
     xp: number;
     missions_completed: number;
@@ -36,9 +85,13 @@ export type Dashboard = {
     rank: string;
     next_rank: { name: string; xp: number; steady_weeks: number } | null;
   };
-  score: { you: number; rival: number; won_today: boolean; resting_today: boolean };
+  score: { you: number; rival: number; won_today: boolean; resting_today: boolean; training_day: boolean };
   mentor: { name: string; greeting: string };
   journey: Journey;
+  comeback: { title: string; done: number; of: number; after_rest: boolean } | null;
+  challenges: Challenge[];
+  badges: Badge[];
+  ranks: string[];
   mission: {
     id: string;
     category: string;
@@ -52,20 +105,15 @@ export type Dashboard = {
   };
 };
 
-export type NewPlayer = {
+export type NewPlayer = Preferences & {
   universe: Slug;
   avatar: AvatarSlug;
   nickname: string;
-  language: Language;
-  roast_level: number;
-  goal: string;
-  dream: string;
-  fitness_level: string;
-  session_minutes: number;
   age_band: string;
-  limits: string[];
   timezone: string;
 };
+
+export type Login = { name: string; password: string };
 
 export class ApiError extends Error {
   constructor(message: string, readonly status: number) {
@@ -108,6 +156,15 @@ export const feelBetter = async (): Promise<Dashboard> =>
   (await call("/rest", { method: "DELETE" })).json();
 export const changeAvatar = async (avatar: AvatarSlug): Promise<Dashboard> =>
   (await call("/players/me/avatar", { ...json({ avatar }), method: "PUT" })).json();
+export const changePreferences = async (preferences: Preferences): Promise<Dashboard> =>
+  (await call("/players/me", { ...json(preferences), method: "PUT" })).json();
+export const getStats = async (): Promise<Stats> => (await call("/stats")).json();
+export const saveLogin = async (login: Login): Promise<Dashboard> =>
+  (await call("/login", { ...json(login), method: "PUT" })).json();
+export const signIn = (login: Login) => call("/session", json(login));
+export const signOut = () => call("/session", { method: "DELETE" });
+export const forgetTalks = () => call("/memory", { method: "DELETE" });
+export const hearVictory = () => call("/companion/victory", { method: "POST" });
 export const deletePlayer = () => call("/players/me", { method: "DELETE" });
 export const sayText = (text: string) => call("/companion/text", json({ text }));
 export function sayClip(clip: Blob) {

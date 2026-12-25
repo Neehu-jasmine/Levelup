@@ -5,21 +5,26 @@ import { type ReactNode, type RefObject, useRef, useState } from "react";
 import { Figure } from "@/figure/Figure";
 import { completeMission, type Dashboard, startMission } from "@/lib/api";
 import { moodOf } from "@/lib/avatar";
+import { useVoice } from "@/lib/voice";
 import { useWorkout } from "@/lib/workout";
 import { AvatarFace, AvatarFigure } from "./Avatar";
+import { BadgeArt } from "./Badge";
 import { DotTimer } from "./DotTimer";
 import { Icon, type IconName } from "./Icon";
+import { Portrait } from "./Portrait";
 import { Shell, type Tab } from "./Shell";
 
 type Stage = "ready" | "working" | "rate" | "stopped";
 const EFFORTS = ["Very easy", "Easy", "Just right", "Hard", "Too hard"];
 
-export function Train({ data, onTab }: { data: Dashboard; onTab: (tab: Tab) => void }) {
+export function Train({ data, onTab, onTrophies }: { data: Dashboard; onTab: (tab: Tab) => void; onTrophies: () => void }) {
   const { mission, player } = data;
   const queries = useQueryClient();
   const hurt = useRef<HTMLDialogElement>(null);
   const [stage, setStage] = useState<Stage>("ready");
   const [muted, setMuted] = useState(false);
+  const [before, setBefore] = useState<Dashboard | null>(null); // to show what this mission won
+  const { wake, celebrate } = useVoice();
   const workout = useWorkout(mission.timeline, muted, () => setStage("rate"));
   const { index, step, phase, left, running, setRunning, jump, active, finishedSteps } = workout;
 
@@ -34,8 +39,10 @@ export function Train({ data, onTab }: { data: Dashboard; onTab: (tab: Tab) => v
   const finish = useMutation({
     mutationFn: (effort: number) => completeMission(mission.id, { active_seconds: active.current, effort, finished_steps: finishedSteps() }),
     onSuccess: (fresh) => {
+      setBefore(data);
       queries.setQueryData(["dashboard"], fresh);
-      onTab("home");
+      window.scrollTo(0, 0);
+      if (fresh.score.won_today) void celebrate();
     },
   });
 
@@ -54,7 +61,10 @@ export function Train({ data, onTab }: { data: Dashboard; onTab: (tab: Tab) => v
     return (
       <Shell data={data} tab="train" onTab={onTab} stage={<AvatarFigure avatar={player.avatar} />} bar={mission.completed}>
         {mission.completed ? (
-          <Centered face={<AvatarFace avatar={player.avatar} mood={moodOf(data)} className="size-32" />} title="Mission done" text={`You earned ${mission.xp_earned} XP${data.score.won_today ? " and today’s point" : ""}. The next mission arrives tomorrow.`} />
+          <>
+            <Centered face={<AvatarFace avatar={player.avatar} mood={moodOf(data)} className="size-24" />} title="Mission done" text={`You earned ${mission.xp_earned} XP${data.score.won_today ? " and today’s point" : ""}. The next mission arrives tomorrow.`} />
+            {before && <Won data={data} before={before} onTrophies={onTrophies} />}
+          </>
         ) : (
           <>
             <Centered
@@ -64,7 +74,7 @@ export function Train({ data, onTab }: { data: Dashboard; onTab: (tab: Tab) => v
             />
             <div className="grid gap-5">
               {EFFORTS.map((label, i) => (
-                <button key={label} type="button" disabled={finish.isPending} onClick={() => finish.mutate(i + 1)} className="stone-key mx-1">
+                <button key={label} type="button" disabled={finish.isPending} onClick={() => { wake(); finish.mutate(i + 1); }} className="stone-key mx-1">
                   {label}
                 </button>
               ))}
@@ -127,6 +137,42 @@ export function Train({ data, onTab }: { data: Dashboard; onTab: (tab: Tab) => v
         onStop={() => setStage("stopped")}
       />
     </Shell>
+  );
+}
+
+/** Straight after a mission: the mentor has to react, and new badges and challenges drop in. */
+function Won({ data, before, onTrophies }: { data: Dashboard; before: Dashboard; onTrophies: () => void }) {
+  const { state, reply, problem } = useVoice();
+  const had = new Set(before.badges.flatMap((badge) => (badge.earned_on ? [badge.key] : [])));
+  const badges = data.badges.filter((badge) => badge.earned_on && !had.has(badge.key));
+  const open = new Set(before.challenges.flatMap((challenge) => (challenge.complete ? [] : [challenge.key])));
+  const challenges = data.challenges.filter((challenge) => challenge.complete && open.has(challenge.key));
+  return (
+    <div className="grid gap-7">
+      {(state === "thinking" || reply || problem) && (
+        <div aria-live="polite" className="slate flex items-center gap-5 p-5">
+          <Portrait slug={data.player.universe} className="size-16 shrink-0 sm:size-20" />
+          <p className="text-lg leading-snug font-medium">{reply || problem || `${data.mentor.name} is checking the log twice.`}</p>
+        </div>
+      )}
+      {badges.length > 0 && (
+        <section aria-label="New badges" className="slate grid gap-4 p-6 text-center">
+          <h2 className="font-pixel text-2xl font-bold">{badges.length === 1 ? "A new badge" : `${badges.length} new badges`}</h2>
+          <ul className="flex flex-wrap justify-center gap-4">
+            {badges.map((badge, n) => (
+              <li key={badge.key} className="w-32">
+                <span className="badge-in block" style={{ animationDelay: `${0.3 + n * 0.25}s` }}><BadgeArt slug={data.player.universe} badge={badge} className="h-auto w-full" /></span>
+                <span className="font-pixel text-lg leading-tight font-bold">{badge.name}</span>
+              </li>
+            ))}
+          </ul>
+          <button type="button" onClick={onTrophies} className="gold-key gold-key-small mx-auto mt-2 mb-2">See my Trophy Room</button>
+        </section>
+      )}
+      {challenges.map((challenge) => (
+        <p key={challenge.key} className="slate p-5 text-lg leading-snug"><strong>{challenge.title}</strong> complete. You won {challenge.xp} XP more.</p>
+      ))}
+    </div>
   );
 }
 

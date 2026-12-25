@@ -1,20 +1,26 @@
 "use client";
 
 import { create } from "zustand";
-import { sayClip, sayText } from "./api";
+import { ApiError, hearVictory, sayClip, sayText } from "./api";
 
 export type VoiceState = "idle" | "recording" | "thinking" | "speaking";
 type Mode = "coach" | "support" | "emergency" | "crisis";
+type Intent = "excuse" | "doubt" | "win" | "accept" | "talk";
 
 type Voice = {
   state: VoiceState;
   heard: string;
   reply: string;
   mode: Mode | null;
+  intent: Intent | null;
   problem: string;
   listen: () => Promise<void>;
   send: () => void;
   type: (text: string) => Promise<void>;
+  /** Lets sound play later without another tap. Call it inside a tap. */
+  wake: () => void;
+  /** The mentor reacts to a mission that was just finished. */
+  celebrate: () => Promise<void>;
   hush: () => void;
 };
 
@@ -27,17 +33,18 @@ let player: HTMLAudioElement | null = null;
 
 export const useVoice = create<Voice>((set, get) => {
   async function converse(ask: () => Promise<Response>) {
-    set({ state: "thinking", heard: "", reply: "", mode: null, problem: "" });
+    set({ state: "thinking", heard: "", reply: "", mode: null, intent: null, problem: "" });
     try {
       const response = await ask();
       for await (const { name, data } of readEvents(response)) {
         if (name === "transcript") set({ heard: data.text });
         if (name === "audio") void speak(data.url);
-        if (name === "reply") set({ reply: data.text, mode: data.mode as Mode });
+        if (name === "reply") set({ reply: data.text, mode: data.mode as Mode, intent: data.intent as Intent });
         if (name === "error") set({ problem: data.message });
       }
     } catch (error) {
-      set({ problem: (error as Error).message });
+      // 409: this mission has been celebrated already, so there is nothing to say.
+      if (!(error instanceof ApiError && error.status === 409)) set({ problem: (error as Error).message });
     }
     if (get().state === "thinking") set({ state: "idle" });
   }
@@ -68,6 +75,7 @@ export const useVoice = create<Voice>((set, get) => {
     heard: "",
     reply: "",
     mode: null,
+    intent: null,
     problem: "",
 
     async listen() {
@@ -118,6 +126,9 @@ export const useVoice = create<Voice>((set, get) => {
       await converse(() => sayText(text));
     },
 
+    wake: wakePlayer,
+    celebrate: () => converse(hearVictory),
+
     hush() {
       wanted = false;
       if (recorder?.state === "recording") {
@@ -126,7 +137,7 @@ export const useVoice = create<Voice>((set, get) => {
         recorder = null;
       }
       player?.pause();
-      set({ state: "idle", heard: "", reply: "", mode: null, problem: "" });
+      set({ state: "idle", heard: "", reply: "", mode: null, intent: null, problem: "" });
     },
   };
 });

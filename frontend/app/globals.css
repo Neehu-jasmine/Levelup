@@ -18,6 +18,8 @@
   p { text-wrap: pretty; }
 }
 
+@keyframes badge-in { 0% { transform: scale(0) rotate(-200deg); } 70% { transform: scale(1.14) rotate(8deg); } 100% { transform: none; } }
+.badge-in { animation: badge-in .9s cubic-bezier(.2, .8, .3, 1) both; }
 @keyframes rays { to { transform: rotate(360deg); } }
 @keyframes pulse { 50% { transform: scale(1.09); } }
 @keyframes speak { 35% { transform: translateX(-50%) scaleY(1.025) rotate(-.6deg); } 70% { transform: translateX(-50%) scaleY(.99) rotate(.6deg); } }
@@ -53,6 +55,11 @@
 .avatar { position: absolute; left: 50%; bottom: calc(var(--w) * .078); height: calc(var(--w) * .355); translate: -50% 0; }
 .avatar-body { transform-origin: 50% 100%; animation: breath 3.600s ease-in-out infinite; }
 .avatar-shadow { position: absolute; inset: auto -6% -1.500%; height: 7%; border-radius: 50%; background: radial-gradient(#0a0a1e99 35%, transparent 70%); }
+.aura { position: absolute; inset: -6% -45% 2%; border-radius: 50%; mix-blend-mode: screen; background: radial-gradient(closest-side, var(--glow), transparent); animation: pulse 3.600s ease-in-out infinite; }
+.aura-2 { --glow: #6fd3ff66; }
+.aura-3 { --glow: #ffc53d80; }
+.aura-4 { --glow: #b784ffa6; }
+.aura-5 { --glow: #fff0a0cc; }
 .mentor-avengers { bottom: calc(var(--w) * .15); height: calc(var(--w) * .28); }
 .mentor-talking { animation: speak .5s ease-in-out infinite; }
 
@@ -179,6 +186,9 @@
   .plate { padding: .4rem .9rem .55rem; color: #fff7e2; background: var(--panel); box-shadow: inset 0 0 0 2px var(--edge), inset 0 -5px 0 var(--deep), 0 0 0 3px var(--deep); }
   .tile { background: linear-gradient(var(--edge), var(--key-low)); box-shadow: inset 0 0 0 3px var(--edge), 0 0 0 3px var(--deep); }
   .tile-now { box-shadow: inset 0 0 0 3px #fff0b3, 0 0 0 4px var(--accent), 0 0 0 7px var(--deep); }
+  .plate-gold { color: #2b1602; background: #ffc53d; box-shadow: inset 0 0 0 2px #fff0b3, inset 0 -5px 0 #d97f16, 0 0 0 3px var(--deep); }
+  .badge-locked { filter: brightness(.3) saturate(.3) drop-shadow(0 0 1px var(--edge)) drop-shadow(0 0 1px var(--edge)); }
+  .tab-chip[aria-current] { color: #2b1602; background: #ffc53d; box-shadow: inset 0 0 0 2px #fff0b3, inset 0 -5px 0 #d97f16, 0 0 0 3px var(--deep); }
   .face { background: #fdeccf; box-shadow: 0 0 0 3px #fff6e0, 0 0 0 6px var(--deep, #1b1f5e); }
   .chip { color: #f6f2ff; background: var(--panel); box-shadow: inset 0 0 0 2px var(--edge), inset 0 -4px 0 var(--deep), 0 0 0 3px var(--deep); transition: filter .15s; }
   .chip:hover { filter: brightness(1.25); }
