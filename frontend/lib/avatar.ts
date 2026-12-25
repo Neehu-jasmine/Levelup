@@ -5,8 +5,8 @@ export type AvatarSlug = "headband" | "headphones";
 export type Mood = "ready" | "happy" | "fierce" | "rest";
 
 export const AVATARS: { value: AvatarSlug; label: string }[] = [
-  { value: "headband", label: "Red headband" },
-  { value: "headphones", label: "Headphones" },
+  { value: "headband", label: "Man" },
+  { value: "headphones", label: "Woman" },
 ];
 
 /** How the player's avatar feels about today. */
