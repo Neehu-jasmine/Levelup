@@ -17,6 +17,7 @@ const PATHS = {
   muted: "M4 9v6h4l5 4V5L8 9zM17 9.500l5 5M22 9.500l-5 5",
   camera: "M4 8h4l2-3h4l2 3h4v11H4zM12 10.500a3 3 0 1 0 0 6 3 3 0 0 0 0-6",
   pen: "M4 20l1-5L16 4l4 4L9 19z",
+  steps: "M4 5v9l-1 1v4h18v-3l-8-4-3-7-2 2zM3 16h10",
   send: "M5 12h14M13 6l6 6-6 6",
 };
 export type IconName = keyof typeof PATHS;

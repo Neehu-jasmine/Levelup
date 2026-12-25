@@ -17,8 +17,10 @@ import { DreamStrip } from "./Dreams";
 import { FanNote } from "./FanNote";
 import { GymStrip } from "./Gym";
 import { JourneyStrip } from "./Journey";
+
 import { Portrait } from "./Portrait";
 import { PromiseStrip } from "./Promise";
+import { StepStrip } from "./Steps";
 import { TwistNote } from "./Twist";
 import { plural, t } from "@/lib/text";
 
@@ -48,7 +50,7 @@ export function HomeStage({ data }: { data: Dashboard }) {
   );
 }
 
-export function Home({ data, onStart, onGym, onVisit, onBoss, onPromise, onDreams, onJourney, onChallenges }: MissionProps & { onGym: () => void; onVisit: () => void; onBoss: () => void; onPromise: () => void; onDreams: () => void; onJourney: () => void; onChallenges: () => void }) {
+export function Home({ data, onStart, onGym, onVisit, onBoss, onSteps, onPromise, onDreams, onJourney, onChallenges }: MissionProps & { onGym: () => void; onVisit: () => void; onBoss: () => void; onSteps: () => void; onPromise: () => void; onDreams: () => void; onJourney: () => void; onChallenges: () => void }) {
   const Mission = MISSIONS[data.player.universe];
   return (
     <div className="relative z-10 -mt-3 grid gap-7 lg:mt-0">
@@ -61,6 +63,7 @@ export function Home({ data, onStart, onGym, onVisit, onBoss, onPromise, onDream
       <TwistNote mission={data.mission} className="-mb-2" />
       {/* A new plan starts the card afresh, because it may have fewer exercises to point at. */}
       <Mission key={data.mission.twists.join()} data={data} onStart={onStart} />
+      <StepStrip data={data} onOpen={onSteps} />
       <VisitStrip data={data} onOpen={onVisit} />
       <GymStrip data={data} onOpen={onGym} />
       <ChallengeStrip data={data} onOpen={onChallenges} />

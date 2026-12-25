@@ -466,6 +466,34 @@ GYM_MOODS = {
         "what they did in there. Never call them a liar.",
         "End by telling them to log their sets next time, so that you run out of complaints.",
     ],
+    "steps_done": [
+        "They reached their step goal. Admit defeat in plain words: you bet that the sofa would "
+        "win. Give full credit, impressed and annoyed about it.",
+        "End by saying you expect the sofa to win tomorrow.",
+    ],
+    "steps_close": [
+        "They are more than halfway to their step goal. One grudging word of credit, then roast "
+        "them for slowing down now: the few steps that are missing are waiting at the door.",
+        "End by daring them to walk the missing steps today.",
+    ],
+    "steps_low": [
+        "The day is half gone and most of the steps are missing. Roast the sitting without mercy: "
+        "the chair that is begging for a day off, the shoes that have forgotten what a road is, "
+        "the phone that travels further than they do.",
+        "End by daring them to go for a walk now. Name no other exercise.",
+    ],
+    "steps_early": [
+        "The day is young, so today they have not failed at anything yet. If yesterday's steps "
+        "are in the facts, roast yesterday. If not, roast only your own low expectations: openly "
+        "bet that the sofa will win today.",
+        "End by daring them to prove you wrong before tonight.",
+    ],
+    "steps_typed": [
+        "They typed their steps in by hand and no sensor saw them. Tease them about the only part "
+        "of the body that surely walked today: the thumb. Say you would love to believe them. "
+        "Never call them a liar.",
+        "End by daring them to walk with the counter on.",
+    ],
     "boss_untouched": [
         "Speak as the commentator of a fight that has not started. The enemy is comfortable: it "
         "is bored, it has ordered snacks, it asked you whether anybody is coming. Roast the "
@@ -509,13 +537,15 @@ def gym_prompt(pack: Pack, student: Student, mood: str, facts: str) -> str:
         + mentor.character,
         f"Your world: {mentor.setting}. Use at most one detail from it.",
     ]
-    if mood in ("short", "skipped", "ready", "inside", "fled", "stayed") or mood.startswith("boss"):
+    if mood in ("short", "skipped", "ready", "inside", "fled", "stayed") or mood.startswith(
+        ("boss", "steps")
+    ):
         lines += [
             f"Your humour: {mentor.humour}",
             ROAST_LEVELS[student.roast_level],
             DESI,
         ]
-    if mood in ("short", "skipped", "fled"):
+    if mood in ("short", "skipped", "fled", "steps_low"):
         lines.append(f"Your angle this time. {random.choice(TECHNIQUES)}")
     lines += [
         f"Use these facts and no others, and no number that is not in them: {facts}",

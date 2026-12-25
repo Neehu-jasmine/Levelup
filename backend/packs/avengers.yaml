@@ -64,6 +64,9 @@ badges:
   workouts_10:
     name: "Tenth Deployment"
     story: "Ten workouts logged. VANTA has stopped calling them a coincidence."
+  steps:
+    name: "Perimeter Patrol"
+    story: "Seven days of reaching your step goal. The whole perimeter has been walked."
   five_days:
     name: "Five Day Uptime"
     story: "Five planned days without an outage."

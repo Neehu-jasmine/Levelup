@@ -216,6 +216,15 @@ def find(connection: Connection, token: str) -> Player | None:
     return Player.model_validate(row) if row else None
 
 
+def by_id(connection: Connection, player_id: UUID) -> Player | None:
+    row = connection.execute(
+        "select players.*, array(select area from player_limits where player_id = players.id) "
+        "limits from players where id = %s",
+        [player_id],
+    ).fetchone()
+    return Player.model_validate(row) if row else None
+
+
 def change_preferences(connection: Connection, player: Player, new: Preferences) -> Player:
     if player.age_band == "teen" and new.roast_level == FINAL_BOSS:
         raise ValueError(ADULTS_ONLY)

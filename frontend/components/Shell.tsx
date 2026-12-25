@@ -8,7 +8,7 @@ import { Corners } from "./Journey";
 import { Stage } from "./Stage";
 import { t } from "@/lib/text";
 
-export type Tab = "home" | "promise" | "dreams" | "boss" | "journey" | "train" | "gym" | "mentor" | "you";
+export type Tab = "home" | "promise" | "dreams" | "boss" | "steps" | "journey" | "train" | "gym" | "mentor" | "you";
 const TABS: { tab: Tab; icon: IconName; label: string }[] = [
   { tab: "home", icon: "home", label: "Home" },
   { tab: "journey", icon: "journey", label: "Journey" },
@@ -18,7 +18,7 @@ const TABS: { tab: Tab; icon: IconName; label: string }[] = [
 ];
 
 /** Screens without a tab of their own. */
-const OPENED_FROM: Partial<Record<Tab, Tab>> = { promise: "home", dreams: "home", boss: "home", gym: "train" };
+const OPENED_FROM: Partial<Record<Tab, Tab>> = { promise: "home", dreams: "home", boss: "home", steps: "home", gym: "train" };
 
 /** The training ground and one panel: stacked on a phone, side by side on a wide screen. */
 export function Shell({ data, tab, onTab, onBack, stage, children, bar = true }: {

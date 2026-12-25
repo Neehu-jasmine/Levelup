@@ -20,6 +20,8 @@ const HITS: { value: Kind; label: string }[] = [
   { value: "part", label: "Mission partly done" },
   { value: "visit", label: "Gym visit" },
   { value: "record", label: "New personal record" },
+  { value: "steps", label: "Step goal reached" },
+  { value: "walk", label: "Walking mission done" },
 ];
 
 export function BossStage({ data }: { data: Dashboard }) {
@@ -60,7 +62,7 @@ export function Boss({ data, onTrain, onGym }: { data: Dashboard; onTrain: () =>
         ) : <p className="leading-snug">{t("None yet. It is getting comfortable.")}</p>}
         <details className="leading-snug text-[var(--soft)]">
           <summary className="cursor-pointer font-bold">{t("How the fight works")}</summary>
-          <p className="mt-2">{t("A mission or a gym workout takes 100, half a mission 40, and a gym visit or a new record 30. One day can take 200 at most.")}</p>
+          <p className="mt-2">{t("A mission or a gym workout takes 100, half a mission 40, a step goal 40, a gym visit or a new record 30, and a walking mission 20. One day can take 200 at most.")}</p>
           <p className="mt-2">{t("Its health follows your training days, so keeping your plan always wins. A rest day for pain or illness makes it weaker. If it escapes, you lose nothing.")}</p>
         </details>
       </section>

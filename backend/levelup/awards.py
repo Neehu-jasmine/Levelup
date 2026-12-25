@@ -15,6 +15,7 @@ BADGES: dict[str, tuple[str, str]] = {
     "comeback": ("uncommon", "Finish the three-day comeback after time away"),
     "gym_first": ("common", "Check in and out of a gym"),
     "record": ("uncommon", "Beat your own best at any gym exercise"),
+    "steps": ("rare", "Reach your step goal on seven days"),
     "five_days": ("rare", "Train on five planned days in a row"),
     "workouts_10": ("rare", "Finish ten missions or workouts, each at least halfway"),
     "boss": ("epic", "Beat a weekly boss"),
@@ -27,6 +28,7 @@ BADGES: dict[str, tuple[str, str]] = {
 }
 MANY_WORKOUTS = 10
 LONG_STREAK = 5
+MANY_WALKS = 7
 MEANINGFUL_WEEK = 2
 MEANINGFUL_MONTH = 6
 
@@ -59,6 +61,8 @@ def settle(connection: Connection, player, joined: date, today: date, pack: Pack
             as records,
           (select count(*) from bonus_xp where player_id = %(id)s and reason like 'boss-%%')
             as wins,
+          (select count(*) from bonus_xp where player_id = %(id)s and reason like 'steps-%%')
+            as step_days,
           count(*) filter (where earned_point) as finished,
           count(*) filter (where earned_point and exists (
             select 1 from talks where talks.player_id = training.player_id
@@ -78,6 +82,8 @@ def settle(connection: Connection, player, joined: date, today: date, pack: Pack
         earned.add("gym_first")
     if facts["records"]:
         earned.add("record")
+    if facts["step_days"] >= MANY_WALKS:
+        earned.add("steps")
     if facts["wins"]:
         earned.add("boss")
     if stats.best_streak(connection, player, joined, today) >= LONG_STREAK:

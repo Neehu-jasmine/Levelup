@@ -92,6 +92,13 @@ FORMAL = {
 
 # What the English alone does not tell a translator.
 NOTES = {
+    "Walk.": "a short order to start walking",
+    "End the walk": "button: stop counting this walk",
+    "Take the bet": "button: the mentor bet that the player fails; the player accepts the bet",
+    "{name} counted too": "the mentor {name} counted the player's steps as well",
+    "Count your steps": "heading of the step counter",
+    "of {goal} steps": "follows a big number: 3240 of 7500 steps",
+    "This week’s walk": "heading: the weekly walking challenge",
     "Mission partly done": "a hit on the weekly boss: part of a mission was finished",
     "Attack with a mission": "button: do a mission, which hurts the weekly boss",
     "Attack at the gym": "button: do a gym workout, which hurts the weekly boss",

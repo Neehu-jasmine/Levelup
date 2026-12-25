@@ -31,7 +31,7 @@ export type Journey = {
 };
 
 export type Rarity = "common" | "uncommon" | "rare" | "epic" | "legendary";
-export type BadgeKey = "first" | "gym_first" | "record" | "five_days" | "workouts_10" | "boss" | "dare" | "journey" | "comeback" | "week" | "month" | "rank_2" | "rank_3" | "rank_4" | "rank_5";
+export type BadgeKey = "first" | "gym_first" | "record" | "steps" | "five_days" | "workouts_10" | "boss" | "dare" | "journey" | "comeback" | "week" | "month" | "rank_2" | "rank_3" | "rank_4" | "rank_5";
 export type Badge = { key: BadgeKey; name: string; story: string; rarity: Rarity; condition: string; earned_on: string | null };
 export type Challenge = {
   key: string;
@@ -116,6 +116,7 @@ export type Dashboard = {
   dreams: Dream[];
   gym: { name: string; minutes: number; exercises: number; under_way: string | null; done_today: string | null } | null;
   visit: { since: string | null; done_today: boolean };
+  steps: { count: number; goal: number; met: boolean; paused: boolean };
   comeback: { title: string; done: number; of: number; after_rest: boolean } | null;
   boss: {
     name: string;
@@ -123,7 +124,7 @@ export type Dashboard = {
     health: number;
     left: number;
     beaten: boolean;
-    hits: { day: string; kind: "mission" | "part" | "workout" | "visit" | "record"; damage: number }[];
+    hits: { day: string; kind: "mission" | "part" | "workout" | "visit" | "record" | "steps" | "walk"; damage: number }[];
     days_left: number;
     xp: number;
     last_week: "beaten" | "escaped" | null;
@@ -246,6 +247,7 @@ export async function pinDream({ words, why, picture }: { words: string; why: st
 export const takeDreamDown = async (id: string): Promise<Dashboard> => (await call(`/dreams/${id}`, { method: "DELETE" })).json();
 export const hearAboutGym = () => call("/companion/gym", { method: "POST" });
 export const hearAboutBoss = () => call("/companion/boss", { method: "POST" });
+export const hearAboutSteps = () => call("/companion/steps", { method: "POST" });
 export const getBoard = async (): Promise<Board> => (await call("/board")).json();
 export const joinBoard = async (): Promise<Board> => (await call("/board", { method: "PUT" })).json();
 export const leaveBoard = async (): Promise<Board> => (await call("/board", { method: "DELETE" })).json();
