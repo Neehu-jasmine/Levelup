@@ -1,7 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import { ApiError, hearVictory, sayClip, sayText } from "./api";
+import { ApiError, type Guest, hearVictory, sayClip, sayText, type ModelStep } from "./api";
 
 export type VoiceState = "idle" | "recording" | "thinking" | "speaking";
 type Mode = "coach" | "support" | "emergency" | "crisis";
@@ -11,9 +11,15 @@ type Voice = {
   state: VoiceState;
   heard: string;
   reply: string;
+  /** The reply in English, when it was in another language. */
+  english: string;
   mode: Mode | null;
   intent: Intent | null;
   problem: string;
+  /** What each Sarvam model did for the last reply. */
+  steps: ModelStep[];
+  /** Set on the front page, where nobody has a character yet. */
+  guest: Guest | null;
   listen: () => Promise<void>;
   send: () => void;
   type: (text: string) => Promise<void>;
@@ -32,14 +38,21 @@ let wanted = false;
 let player: HTMLAudioElement | null = null;
 
 export const useVoice = create<Voice>((set, get) => {
+  const quiet = { heard: "", reply: "", english: "", mode: null, intent: null, problem: "", steps: [] };
+  let voiceDelay = 0; // seconds from asking for the voice to hearing it
+  const timed = (steps: ModelStep[]) => steps.map((step) => (step.step === "spoke" ? { ...step, seconds: voiceDelay } : step));
+
   async function converse(ask: () => Promise<Response>) {
-    set({ state: "thinking", heard: "", reply: "", mode: null, intent: null, problem: "" });
+    voiceDelay = 0;
+    set({ ...quiet, state: "thinking" });
     try {
       const response = await ask();
       for await (const { name, data } of readEvents(response)) {
         if (name === "transcript") set({ heard: data.text });
         if (name === "audio") void speak(data.url);
         if (name === "reply") set({ reply: data.text, mode: data.mode as Mode, intent: data.intent as Intent });
+        if (name === "steps") set({ steps: timed((data as unknown as { steps: ModelStep[] }).steps) });
+        if (name === "english") set({ english: data.text });
         if (name === "error") set({ problem: data.message });
       }
     } catch (error) {
@@ -51,7 +64,11 @@ export const useVoice = create<Voice>((set, get) => {
 
   async function speak(url: string) {
     const audio = player!;
-    audio.onplaying = () => set({ state: "speaking" });
+    const asked = performance.now();
+    audio.onplaying = () => {
+      voiceDelay ||= Math.round((performance.now() - asked) / 100) / 10;
+      set({ state: "speaking", steps: timed(get().steps) });
+    };
     audio.onended = audio.onpause = () => {
       if (get().state === "speaking") set({ state: "idle" });
     };
@@ -72,11 +89,8 @@ export const useVoice = create<Voice>((set, get) => {
 
   return {
     state: "idle",
-    heard: "",
-    reply: "",
-    mode: null,
-    intent: null,
-    problem: "",
+    ...quiet,
+    guest: null,
 
     async listen() {
       if (recorder || get().state === "thinking") return;
@@ -109,7 +123,7 @@ export const useVoice = create<Voice>((set, get) => {
           set({ state: "idle", problem: "That was too short. Tap, speak, then tap again." });
           return;
         }
-        void converse(() => sayClip(new Blob(chunks, { type: current.mimeType })));
+        void converse(() => sayClip(new Blob(chunks, { type: current.mimeType }), get().guest));
       };
       current.start();
       set({ state: "recording", problem: "" });
@@ -123,7 +137,7 @@ export const useVoice = create<Voice>((set, get) => {
     async type(text) {
       if (get().state === "thinking" || get().state === "recording") return;
       wakePlayer();
-      await converse(() => sayText(text));
+      await converse(() => sayText(text, get().guest));
     },
 
     wake: wakePlayer,
@@ -137,7 +151,7 @@ export const useVoice = create<Voice>((set, get) => {
         recorder = null;
       }
       player?.pause();
-      set({ state: "idle", heard: "", reply: "", mode: null, intent: null, problem: "" });
+      set({ ...quiet, state: "idle" });
     },
   };
 });
@@ -149,7 +163,7 @@ function wakePlayer() {
   player.src = SILENCE;
   player.play().catch(() => {});
 }
-const SILENCE =
+export const SILENCE =
   "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
 
 async function playAsItArrives(audio: HTMLAudioElement, response: Response) {

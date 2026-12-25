@@ -3,15 +3,18 @@
 import logging
 import random
 import re
+import time
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 
-from levelup import safety
+from psycopg import Connection
+
+from levelup import coach, safety
 from levelup.languages import LANGUAGES
 from levelup.packs import Pack, Voice
 from levelup.prompts import coach_prompt, pick_angle, support_prompt, victory_prompt
 from levelup.safety import Mode, Reading
-from levelup.sarvam import Sarvam, SarvamError
+from levelup.sarvam import JUDGE_MODEL, TALK_MODEL, Sarvam, SarvamError
 from levelup.student import Student
 
 log = logging.getLogger(__name__)
@@ -32,6 +35,33 @@ class Reply:
     checked: bool = True
     used: tuple[str, ...] = ()
     """The comedy topic and title, remembered so they are not used again soon."""
+    steps: tuple[dict, ...] = ()
+    """What each Sarvam model did for this reply and how long it took, for the player to see."""
+
+
+TO_ENGLISH = """Translate what a fitness mentor said into plain English. Keep the meaning, tone \
+and insults exactly. One mentor sends real owls \
+(उल्लू), so never call them fools. In an excuse, कल means tomorrow. Answer with the translation only."""
+
+
+@dataclass
+class Draft:
+    """The writing model's work: a safe line, or None, and the seconds it took."""
+
+    line: str | None = None
+    tries: int = 0
+    writing: float = 0
+    checking: float = 0
+
+    def steps(self) -> tuple[dict, ...]:
+        return (
+            step("wrote", TALK_MODEL, self.writing, tries=self.tries),
+            step("checked", JUDGE_MODEL, self.checking, safe=self.line is not None),
+        )
+
+
+def step(name: str, model: str, seconds: float, **details) -> dict:
+    return {"step": name, "model": model, "seconds": round(seconds, 1), **details}
 
 
 class Companion:
@@ -42,7 +72,17 @@ class Companion:
         return self._sarvam.hear(audio, mime, LANGUAGES[language], pack.keyterms)
 
     def reply(self, text: str, student: Student, pack: Pack) -> Reply:
-        reading = self.read(text)
+        began = time.perf_counter()
+        scores = self._scores(text)
+        reading = safety.combine(safety.read_words(text), scores)
+        decided = step(
+            "decided",
+            JUDGE_MODEL,
+            time.perf_counter() - began,
+            mode=reading.mode,
+            intent=reading.intent,
+            scores={name: round(score, 2) for name, score in (scores or {}).items()},
+        )
         if student.resting and reading.excuse:
             reading = Reading(Mode.SUPPORT)
         voice = pack.voices[student.language]
@@ -50,6 +90,7 @@ class Companion:
             voice = voice.softened()
 
         used: tuple[str, ...] = ()
+        written: tuple[dict, ...] = ()
         if reading.mode in safety.FIXED_MODES:
             spoken, stored = safety.stored_reply(reading.mode, student.language), True
         else:
@@ -60,8 +101,9 @@ class Companion:
                 prompt = coach_prompt(pack, student, reading, angle)
                 earlier = student.memory.conversation
                 used = angle.used if reading.excuse else ()
-            line = self._write(prompt, text, earlier, safety.questions_for_reply(reading))
-            spoken, stored = line or stored_line(student, pack, reading), line is None
+            draft = self._write(prompt, text, earlier, safety.questions_for_reply(reading))
+            spoken = draft.line or stored_line(student, pack, reading)
+            stored, written = draft.line is None, draft.steps()
 
         return Reply(
             mode=reading.mode,
@@ -73,12 +115,13 @@ class Companion:
             excuse_kind=reading.excuse_kind,
             checked=reading.checked,
             used=used,
+            steps=(decided, *written),
         )
 
     def celebrate(self, student: Student, pack: Pack, title: str, minutes: int) -> Reply:
         """The mentor reacting to a mission that was really finished."""
         won = Reading(Mode.COACH, win=True)
-        line = self._write(
+        draft = self._write(
             victory_prompt(pack, student, title, minutes),
             "Mission finished.",
             (),
@@ -87,22 +130,27 @@ class Companion:
         return Reply(
             mode=Mode.COACH,
             excuse=False,
-            spoken=line or safety.stored_reply("win", student.language),
+            spoken=draft.line or safety.stored_reply("win", student.language),
             voice=pack.voices[student.language],
-            stored=line is None,
+            stored=draft.line is None,
             intent=won.intent,
+            steps=draft.steps(),
         )
+
+    def coach(self, connection: Connection, pack: Pack, language: str, text: str) -> bytes:
+        return coach.recording(connection, self._sarvam, pack, language, text)
 
     def speak(self, reply: Reply, language: str) -> Iterator[bytes]:
         return self._sarvam.speak(reply.spoken, LANGUAGES[language], reply.voice)
 
     def read(self, text: str) -> Reading:
-        words = safety.read_words(text)
+        return safety.combine(safety.read_words(text), self._scores(text))
+
+    def _scores(self, text: str) -> dict[str, float] | None:
         try:
-            scores = self._sarvam.judge(text, safety.MESSAGE_QUESTIONS)
+            return self._sarvam.judge(text, safety.MESSAGE_QUESTIONS)
         except SarvamError:
-            scores = None
-        return safety.combine(words, scores)
+            return None
 
     def caption(self, spoken: str, language: str) -> str:
         """What the screen shows: Hinglish is spoken from mixed script, read in English letters."""
@@ -113,18 +161,33 @@ class Companion:
         except SarvamError:
             return spoken
 
+    def in_english(self, spoken: str) -> str | None:
+        """So friends and judges can follow a reply in a language they don't know."""
+        try:
+            return self._sarvam.talk(TO_ENGLISH, spoken)
+        except SarvamError:
+            return None
+
     def _write(
         self, prompt: str, text: str, earlier: Sequence[tuple[str, str]], questions: dict[str, dict]
-    ) -> str | None:
-        """A line that passed the check, or None if none did."""
+    ) -> Draft:
+        """Holds a line that passed the check, or None if none did."""
+        draft = Draft()
         try:
             for _ in range(WRITING_ATTEMPTS):
+                began = time.perf_counter()
                 line = clean(self._sarvam.talk(prompt, text, earlier))
-                if line and safety.reply_is_safe(self._sarvam.judge(line, questions)):
-                    return line
+                wrote = time.perf_counter()
+                safe = bool(line) and safety.reply_is_safe(self._sarvam.judge(line, questions))
+                draft.tries += 1
+                draft.writing += wrote - began
+                draft.checking += time.perf_counter() - wrote
+                if safe:
+                    draft.line = line
+                    break
         except SarvamError:
             log.warning("Using a stored line because Sarvam failed")
-        return None
+        return draft
 
 
 def stored_line(student: Student, pack: Pack, reading: Reading) -> str:

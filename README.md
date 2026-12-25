@@ -21,11 +21,12 @@ nobody is playing, so the first visit can take about a minute.
 
 ## ⏱️ See it in two minutes
 
-1. Open [the game](https://levelup-c8r2.onrender.com), pick a universe and create your character.
-2. Open **Mentor**, tap the microphone and say an excuse, such as "I'll start tomorrow". Use any of the
-   12 languages.
-3. Tap **Watch me** to accept the dare, then start the mission.
-4. Now say "my knee hurts". The jokes stop at once.
+1. Open [the game](https://levelup-c8r2.onrender.com) and tap **Roast me now**. Pick a mentor and any of
+   the 12 languages, then say an excuse, such as "I'll start tomorrow". No character needed.
+2. Read **How Sarvam AI answered** under the reply: what each model did and how long it took.
+3. Say "my knee hurts". The jokes stop at once.
+4. Tap the gold **Prove … wrong** button, create your character and start the mission. Your mentor explains every
+   exercise out loud, in your language.
 
 | A spoken Telugu excuse gets roasted | A sore knee gets kindness |
 | --- | --- |
@@ -175,6 +176,13 @@ along.
 | 4 | Check the line before it is spoken | **Sarvam Prism** |
 | 5 | Say it in the mentor's voice | **Bulbul v3** for Captain Goro, **Bulbul v4 Flash** for VANTA and Professor Quill |
 
+The app shows these steps, with their real times, under every reply. A reply in another language also
+gets an English version from **Sarvam 105B**.
+
+During a workout the mentor reads each exercise aloud before it starts, so you can put the phone down.
+Those words are fixed: Sarvam 105B translated them, we translated them back to check them, and corrected
+the lines that came out wrong. Each one is spoken by Bulbul once and then kept.
+
 ### 🗣️ Languages
 
 English, Hinglish, हिन्दी, తెలుగు, தமிழ், ಕನ್ನಡ, മലയാളം, मराठी, বাংলা, ગુજરાતી, ਪੰਜਾਬੀ and ଓଡ଼ିଆ.
@@ -235,7 +243,10 @@ Checked against the code on 25 December 2026.
 | --- | --- | --- |
 | Voice input | ✅ Implemented | Tap or hold to talk, or type |
 | Speech recognition | ✅ Implemented | Saaras v4 |
-| Multilingual interaction | ✅ Implemented | Mentors listen, write and speak in 12 choices, listed [below](#-languages). Menus and exercise instructions are in English |
+| Multilingual interaction | ✅ Implemented | Mentors listen, write and speak in 12 choices, listed [below](#-languages). Menus and exercise names are in English |
+| Try it without a character | ✅ Implemented | On the front page. Ten turns a day for each visitor, and nothing said there is kept |
+| Sarvam steps on screen | ✅ Implemented | What each model did for a reply, with times |
+| Spoken workout coaching | ✅ Implemented | Every exercise in all 12 choices. Not yet checked by native speakers |
 | Universe-specific mentors | ✅ Implemented | Three |
 | Roast/support classification | ✅ Implemented | Word list and Sarvam Prism |
 | Safety checks | ✅ Implemented | On the message and on the reply |
@@ -293,6 +304,7 @@ Real microphones, background noise and phone networks have not been measured yet
 backend/
   packs/               one file per universe: names, ranks, mentor, voices, example lines
   languages/           one file per language: danger words, helpline messages, writing rules
+  coach.yaml           what the mentor says during a workout, in every language
   migrations/          database tables
   levelup/
     main.py            HTTP routes
@@ -308,9 +320,11 @@ backend/
     awards.py          badges and the Trophy Room
     progression.py     XP and rank rules
     stats.py           the numbers on the Stats page
+    coach.py           the spoken workout instructions
+    guests.py          turns for visitors without a character
     accounts.py        logins and sessions
     players.py         players, missions and the rival score in the database
-  scripts/             voice timing check and landing-page samples
+  scripts/             voice timing check, landing-page samples and workout translations
   tests/
 frontend/
   app/                 landing, character creation, sign-in and play pages
@@ -423,7 +437,7 @@ uv run python scripts/voice_proof.py --universe naruto
 
 1. **Testing on real phones** and microphones.
 2. **Native-speaker review** of all ten Indian languages.
-3. **Menus and exercise instructions** in every language the mentors speak.
+3. **Menus and exercise names** in every language the mentors speak.
 
 ## 🛟 Safety and responsible AI
 

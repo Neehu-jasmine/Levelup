@@ -234,6 +234,7 @@ def test_a_typed_turn(player):
         "transcript",
         "audio",
         "reply",
+        "steps",
     }
 
 

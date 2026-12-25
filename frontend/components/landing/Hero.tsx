@@ -80,9 +80,12 @@ export function Hero() {
             </svg>
             Create your character
           </Link>
-          <Link href="/play" className="hero-continue min-h-11 content-center font-pixel font-semibold underline decoration-2 underline-offset-6">
-            Continue playing
-          </Link>
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <a href="#try" className="stone-key">Roast me now</a>
+            <Link href="/play" className="hero-continue min-h-11 content-center font-pixel font-semibold underline decoration-2 underline-offset-6">
+              Continue playing
+            </Link>
+          </div>
         </div>
       </div>
 

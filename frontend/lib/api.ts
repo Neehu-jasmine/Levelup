@@ -6,6 +6,8 @@ export type Slug = "naruto" | "avengers" | "harry_potter";
 export type Step = {
   name: string;
   how: string;
+  /** Its name in the coach's recordings. */
+  line: string;
   part: "warm-up" | "main" | "cool-down";
   seconds: number;
   rest: number;
@@ -105,6 +107,18 @@ export type Dashboard = {
   };
 };
 
+/** What one Sarvam model did for a reply. */
+export type ModelStep = {
+  step: "heard" | "decided" | "wrote" | "checked" | "spoke";
+  model: string;
+  seconds: number;
+  mode?: string;
+  intent?: string;
+  scores?: Record<string, number>;
+  tries?: number;
+  safe?: boolean;
+};
+
 export type NewPlayer = Preferences & {
   universe: Slug;
   avatar: AvatarSlug;
@@ -166,9 +180,14 @@ export const signOut = () => call("/session", { method: "DELETE" });
 export const forgetTalks = () => call("/memory", { method: "DELETE" });
 export const hearVictory = () => call("/companion/victory", { method: "POST" });
 export const deletePlayer = () => call("/players/me", { method: "DELETE" });
-export const sayText = (text: string) => call("/companion/text", json({ text }));
-export function sayClip(clip: Blob) {
+/** Someone trying a mentor from the front page, before they have a character. */
+export type Guest = { universe: Slug; language: Language };
+export const sayText = (text: string, guest: Guest | null) =>
+  guest ? call("/try/text", json({ text, ...guest })) : call("/companion/text", json({ text }));
+export function sayClip(clip: Blob, guest: Guest | null) {
   const body = new FormData();
   body.append("clip", clip, "clip");
-  return call("/companion/voice", { method: "POST", body });
+  if (guest) for (const [name, value] of Object.entries(guest)) body.append(name, value);
+  return call(guest ? "/try/voice" : "/companion/voice", { method: "POST", body });
 }
+export const coachLine = async (line: string): Promise<Blob> => (await call(`/coach/${line}`)).blob();

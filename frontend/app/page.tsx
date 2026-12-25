@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { FanNote } from "@/components/FanNote";
 import { Hero } from "@/components/landing/Hero";
+import { TryIt } from "@/components/landing/TryIt";
 import { WorldSection } from "@/components/landing/WorldSection";
 import { JourneyPreview } from "@/components/Journey";
 import { WORLDS } from "@/lib/worlds";
@@ -9,6 +10,7 @@ export default function Landing() {
   return (
     <main className="overflow-x-clip bg-[#123f78]">
       <Hero />
+      <TryIt />
       {WORLDS.map((world, index) => (
         <WorldSection key={world.slug} world={world} flip={index % 2 === 1} />
       ))}

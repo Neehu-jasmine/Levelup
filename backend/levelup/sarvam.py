@@ -65,7 +65,13 @@ class Sarvam:
         )
         return {key: result.answers[key].noul for key in questions}
 
-    def talk(self, system: str, user: str, earlier: Sequence[tuple[str, str]] = ()) -> str:
+    def talk(
+        self,
+        system: str,
+        user: str,
+        earlier: Sequence[tuple[str, str]] = (),
+        longest: int = 300,
+    ) -> str:
         """`earlier` is what was just said, as (player, mentor) pairs."""
         said = [
             {"role": role, "content": text}
@@ -82,7 +88,7 @@ class Sarvam:
                     {"role": "user", "content": user},
                 ],
                 temperature=0.8,
-                max_tokens=300,
+                max_tokens=longest,
                 request_options={"max_retries": 0},
             ),
         )

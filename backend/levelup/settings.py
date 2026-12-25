@@ -16,6 +16,9 @@ class Settings(BaseSettings):
     turns_per_player_per_day: int = 40
     turns_per_day: int = 400
     """Every player together. At about ₹0.75 a turn this caps a day near ₹300."""
+    turns_per_guest_per_day: int = 10
+    guest_turns_per_day: int = 150
+    """Every visitor without a character together."""
 
 
 @lru_cache

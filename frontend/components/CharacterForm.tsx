@@ -21,6 +21,11 @@ export function CharacterForm({ world, avatar, onAvatar, onBack, onCreate }: {
   const [step, setStep] = useState(0);
   const [nickname, setNickname] = useState("");
   const [language, setLanguage] = useState<Language>("english");
+  // The front page passes on the language somebody tried there.
+  useEffect(() => {
+    const tried = new URLSearchParams(window.location.search).get("language");
+    if (LANGUAGES.some((option) => option.value === tried)) setLanguage(tried as Language);
+  }, []);
   const [age, setAge] = useState<string | null>(null);
   const [roast, setRoast] = useState(3);
   const [goal, setGoal] = useState("habit");

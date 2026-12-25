@@ -2,27 +2,28 @@ import json
 import logging
 import secrets
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import asynccontextmanager
 from functools import lru_cache
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import Cookie, Depends, FastAPI, HTTPException, Request, Response, UploadFile
+from fastapi import Cookie, Depends, FastAPI, Form, HTTPException, Request, Response, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from psycopg import Connection
 from pydantic import BaseModel, Field
 
-from levelup import accounts, awards, comeback, journey, memory, players, stats
+from levelup import accounts, awards, coach, comeback, guests, journey, memory, players, stats
 from levelup.accounts import Login, TooManyTries
-from levelup.companion import Companion, Reply
+from levelup.companion import Companion, Reply, step
 from levelup.db import get_pool, migrate
+from levelup.languages import LanguageCode
 from levelup.packs import Pack, load_packs
-from levelup.players import Avatar, NewPlayer, Player, Preferences
+from levelup.players import Avatar, NewPlayer, Player, Preferences, UniverseSlug
 from levelup.safety import Mode
-from levelup.sarvam import Sarvam, SarvamError
+from levelup.sarvam import HEAR_MODEL, Sarvam, SarvamError
 from levelup.settings import BACKEND_DIR, get_settings
 from levelup.student import Student
 
@@ -45,7 +46,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="LEVELUP", lifespan=lifespan)
-waiting_audio: dict[str, tuple[Reply, Player, float]] = {}
+waiting_audio: dict[str, tuple[Reply, str, float]] = {}
 
 
 @app.exception_handler(RequestValidationError)
@@ -108,6 +109,29 @@ def spend_turn(player: PlayerDep) -> None:
         )
     if not allowed:
         raise HTTPException(429, "Your mentor has lost their voice for today. Come back tomorrow.")
+
+
+class Guest(BaseModel):
+    universe: UniverseSlug
+    language: LanguageCode
+
+
+class GuestTurn(Guest):
+    text: str = Field(min_length=1, max_length=500)
+
+
+def spend_guest_turn(request: Request) -> None:
+    settings = get_settings()
+    # Hosts put the visitor's address first in this header. It can be faked, so there is also a
+    # limit for all visitors together.
+    forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+    address = forwarded or (request.client.host if request.client else "")
+    with get_pool().connection() as connection:
+        allowed = guests.take_turn(
+            connection, address, settings.turns_per_guest_per_day, settings.guest_turns_per_day
+        )
+    if not allowed:
+        raise HTTPException(429, "No more free roasts today. Create a character for more.")
 
 
 @app.get("/api/v1/health")
@@ -271,13 +295,53 @@ def companion_text(turn: TextTurn, player: PlayerDep, companion: CompanionDep) -
 def companion_voice(
     clip: UploadFile, player: PlayerDep, companion: CompanionDep
 ) -> StreamingResponse:
-    mime = (clip.content_type or "").split(";")[0]
-    if mime not in AUDIO_TYPES:
-        raise HTTPException(415, "Send a WebM, MP4, OGG, WAV or MP3 recording.")
-    audio = clip.file.read(MAX_AUDIO_BYTES + 1)
-    if len(audio) > MAX_AUDIO_BYTES:
-        raise HTTPException(413, "That recording is too long. Keep it under 25 seconds.")
-    return stream(answer_voice(companion, player, audio, mime))
+    audio, mime = recording(clip)
+    return stream(
+        after_hearing(
+            companion,
+            (audio, mime, player.language, pack_of(player)),
+            lambda text, heard: answer(companion, player, text, heard),
+        )
+    )
+
+
+@app.post("/api/v1/try/text", dependencies=[Depends(spend_guest_turn)])
+def try_text(turn: GuestTurn, companion: CompanionDep) -> StreamingResponse:
+    """A roast for somebody who has not made a character. Nothing they say is kept."""
+    return stream(answer_guest(companion, turn, turn.text))
+
+
+@app.post("/api/v1/try/voice", dependencies=[Depends(spend_guest_turn)])
+def try_voice(
+    clip: UploadFile,
+    universe: Annotated[UniverseSlug, Form()],
+    language: Annotated[LanguageCode, Form()],
+    companion: CompanionDep,
+) -> StreamingResponse:
+    audio, mime = recording(clip)
+    guest = Guest(universe=universe, language=language)
+    return stream(
+        after_hearing(
+            companion,
+            (audio, mime, language, load_packs()[universe]),
+            lambda text, heard: answer_guest(companion, guest, text, heard),
+        )
+    )
+
+
+@app.get("/api/v1/coach/{line}")
+def coach_line(
+    line: str, player: PlayerDep, companion: CompanionDep, connection: ConnectionDep
+) -> Response:
+    """One spoken workout instruction, in the player's language and their mentor's voice."""
+    text = coach.words(line, player.universe, player.language)
+    if text is None:
+        raise HTTPException(404, "There is no such instruction.")
+    try:
+        audio = companion.coach(connection, pack_of(player), player.language, text)
+    except SarvamError as error:
+        raise HTTPException(502, "The voice is unavailable.") from error
+    return Response(audio, media_type="audio/mpeg", headers={"Cache-Control": "no-store"})
 
 
 @app.post("/api/v1/companion/victory", dependencies=[Depends(spend_turn)])
@@ -294,11 +358,11 @@ def companion_victory(player: PlayerDep, companion: CompanionDep) -> StreamingRe
 @app.get("/api/v1/companion/audio/{audio_id}")
 def companion_audio(audio_id: str, companion: CompanionDep) -> StreamingResponse:
     """Each id works once, so a link cannot be replayed to spend credits."""
-    reply, player, expires = waiting_audio.pop(audio_id, (None, None, 0.0))
+    reply, language, expires = waiting_audio.pop(audio_id, (None, None, 0.0))
     if reply is None or expires < time.monotonic():
         raise HTTPException(404, "That audio has already been played or has expired.")
     try:
-        chunks = companion.speak(reply, player.language)
+        chunks = companion.speak(reply, language)
     except SarvamError as error:
         raise HTTPException(502, "The voice is unavailable. Read the caption instead.") from error
     return StreamingResponse(chunks, media_type="audio/mpeg", headers={"Cache-Control": "no-store"})
@@ -311,19 +375,36 @@ def pack_of(player: Player) -> Pack:
     return load_packs()[player.universe]
 
 
-def answer_voice(companion: Companion, player: Player, audio: bytes, mime: str) -> Iterator[Event]:
+def recording(clip: UploadFile) -> tuple[bytes, str]:
+    mime = (clip.content_type or "").split(";")[0]
+    if mime not in AUDIO_TYPES:
+        raise HTTPException(415, "Send a WebM, MP4, OGG, WAV or MP3 recording.")
+    audio = clip.file.read(MAX_AUDIO_BYTES + 1)
+    if len(audio) > MAX_AUDIO_BYTES:
+        raise HTTPException(413, "That recording is too long. Keep it under 25 seconds.")
+    return audio, mime
+
+
+def after_hearing(
+    companion: Companion,
+    clip: tuple[bytes, str, str, Pack],
+    then: Callable[[str, dict], Iterator[Event]],
+) -> Iterator[Event]:
+    began = time.perf_counter()
     try:
-        text = companion.hear(audio, mime, player.language, pack_of(player))
+        text = companion.hear(*clip)
     except SarvamError as error:
         yield "error", {"message": problem(error, "I couldn't hear that. Try again, or type it.")}
         return
     if not text:
         yield "error", {"message": "I didn't catch any words. Hold the button and speak again."}
         return
-    yield from answer(companion, player, text)
+    yield from then(text, step("heard", HEAR_MODEL, time.perf_counter() - began))
 
 
-def answer(companion: Companion, player: Player, text: str) -> Iterator[Event]:
+def answer(
+    companion: Companion, player: Player, text: str, heard: dict | None = None
+) -> Iterator[Event]:
     yield "transcript", {"text": text}
     with get_pool().connection() as connection:
         # Also makes today's mission, so the talk has a day to count for.
@@ -337,37 +418,51 @@ def answer(companion: Companion, player: Player, text: str) -> Iterator[Event]:
         elif reply.checked:
             players.rest_today(connection, player)
         players.settle(connection, player)
-    yield from deliver(companion, player, reply)
+    yield from deliver(companion, player.language, reply, heard)
+
+
+def answer_guest(
+    companion: Companion, guest: Guest, text: str, heard: dict | None = None
+) -> Iterator[Event]:
+    yield "transcript", {"text": text}
+    reply = companion.reply(text, guests.as_student(guest.language), load_packs()[guest.universe])
+    yield from deliver(companion, guest.language, reply, heard)
 
 
 def victory(
     companion: Companion, player: Player, student: Student, mission: dict
 ) -> Iterator[Event]:
     reply = companion.celebrate(student, pack_of(player), mission["title"], mission["minutes"])
-    yield from deliver(companion, player, reply)
+    yield from deliver(companion, player.language, reply)
 
 
-def deliver(companion: Companion, player: Player, reply: Reply) -> Iterator[Event]:
+def deliver(
+    companion: Companion, language: str, reply: Reply, heard: dict | None = None
+) -> Iterator[Event]:
     # Audio goes out before the caption so the browser can start fetching speech straight away.
-    yield "audio", {"url": f"/api/v1/companion/audio/{keep_for_playback(reply, player)}"}
+    yield "audio", {"url": f"/api/v1/companion/audio/{keep_for_playback(reply, language)}"}
     yield (
         "reply",
         {
             "mode": reply.mode,
             "intent": reply.intent,
             "excuse": reply.excuse,
-            "text": companion.caption(reply.spoken, player.language),
+            "text": companion.caption(reply.spoken, language),
             "stored": reply.stored,
         },
     )
+    spoke = step("spoke", reply.voice.model, 0)  # The browser times this one.
+    yield "steps", {"steps": [*([heard] if heard else []), *reply.steps, spoke]}
+    if language != "english" and (meaning := companion.in_english(reply.spoken)):
+        yield "english", {"text": meaning}
 
 
-def keep_for_playback(reply: Reply, player: Player) -> str:
+def keep_for_playback(reply: Reply, language: str) -> str:
     now = time.monotonic()
     for old in [key for key, (_, _, expires) in list(waiting_audio.items()) if expires < now]:
         waiting_audio.pop(old, None)
     audio_id = secrets.token_urlsafe(16)
-    waiting_audio[audio_id] = (reply, player, now + AUDIO_LIFETIME_SECONDS)
+    waiting_audio[audio_id] = (reply, language, now + AUDIO_LIFETIME_SECONDS)
     return audio_id
 
 

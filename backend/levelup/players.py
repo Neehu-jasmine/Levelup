@@ -9,7 +9,17 @@ from psycopg import Connection
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from levelup import accounts, awards, challenges, comeback, journey, memory, missions, progression
+from levelup import (
+    accounts,
+    awards,
+    challenges,
+    coach,
+    comeback,
+    journey,
+    memory,
+    missions,
+    progression,
+)
 from levelup.languages import LanguageCode
 from levelup.packs import load_packs
 from levelup.student import FINAL_BOSS, Student
@@ -234,14 +244,18 @@ def todays_mission(connection: Connection, player: Player) -> dict:
         """,
         [player.id, today],
     ).fetchone()
+    how = coach.instructions(player.language)
+    plan = [
+        {**step, "how": how[step["name"]], "line": coach.key(step["name"])} for step in row["plan"]
+    ]
     return {
         "id": str(row["id"]),
         "category": row["category"],
         "title": row["title"],
         "briefing": row["briefing"],
         "minutes": round(sum(step["seconds"] + step["rest"] for step in row["plan"]) / 60),
-        "steps": missions.summarise(row["plan"]),
-        "timeline": row["plan"],
+        "steps": missions.summarise(plan),
+        "timeline": plan,
         "completed": row["completed_at"] is not None,
         "xp_earned": row["amount"],
     }

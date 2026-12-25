@@ -1,10 +1,11 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { type ReactNode, type RefObject, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import { Figure } from "@/figure/Figure";
 import { completeMission, type Dashboard, startMission } from "@/lib/api";
 import { moodOf } from "@/lib/avatar";
+import { useCoach } from "@/lib/coach";
 import { useVoice } from "@/lib/voice";
 import { useWorkout } from "@/lib/workout";
 import { AvatarFace, AvatarFigure } from "./Avatar";
@@ -27,6 +28,22 @@ export function Train({ data, onTab, onTrophies }: { data: Dashboard; onTab: (ta
   const { wake, celebrate } = useVoice();
   const workout = useWorkout(mission.timeline, muted, () => setStage("rate"));
   const { index, step, phase, left, running, setRunning, jump, active, finishedSteps } = workout;
+
+  const { warmUp, say, hush } = useCoach(mission.timeline, muted);
+  const count = mission.timeline.length;
+
+  const lastMain = mission.timeline.findLastIndex((step) => step.part === "main");
+
+  // Explains an exercise during the rest before it, so nobody has to look at the phone.
+  useEffect(() => {
+    if (!running) return hush();
+    if (phase === "rest") {
+      const next = mission.timeline[index + 1];
+      if (next) void say(next.line);
+    } else if (index === 0 || mission.timeline[index - 1].rest === 0) void say(mission.timeline[index].line);
+    else if (index === Math.floor(count / 2)) void say("halfway");
+    else if (index === lastMain) void say("last");
+  }, [running, index, phase, mission.timeline, count, lastMain, say, hush]);
 
   const begin = useMutation({
     mutationFn: () => startMission(mission.id),
@@ -120,7 +137,7 @@ export function Train({ data, onTab, onTrophies }: { data: Dashboard; onTab: (ta
             </button>
           </>
         ) : (
-          <button type="button" disabled={begin.isPending} onClick={() => begin.mutate()} className="gold-key mt-3 px-12">
+          <button type="button" disabled={begin.isPending} onClick={() => { warmUp(); begin.mutate(); }} className="gold-key mt-3 px-12">
             <Icon name="play" /> Start
           </button>
         )}

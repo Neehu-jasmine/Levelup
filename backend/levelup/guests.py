@@ -1,0 +1,46 @@
+"""A taste of the game for visitors who have not made a character."""
+
+import hashlib
+import secrets
+
+from psycopg import Connection
+
+from levelup import players
+from levelup.student import Student
+
+SALT = secrets.token_bytes(16)
+"""New at every start and never saved, so a stored visitor cannot be traced to an address."""
+ROAST_LEVEL = 3
+"""Final Boss is for adults, and nobody has told us their age yet."""
+
+
+def as_student(language: str) -> Student:
+    return Student(
+        nickname="Challenger",
+        language=language,
+        roast_level=ROAST_LEVEL,
+        goal="thirty minutes of exercise every day",
+        report="This is their first visit, so there is no record yet. Their first mission is ready "
+        "as soon as they create a character.",
+    )
+
+
+def take_turn(connection: Connection, address: str, per_visitor: int, everyone: int) -> bool:
+    day = players.now().date()
+    connection.execute("delete from guest_turns where day < %s", [day])
+    total = connection.execute(
+        "select coalesce(sum(turns), 0) as turns from guest_turns"
+    ).fetchone()
+    if total["turns"] >= everyone:
+        return False
+    visitor = hashlib.sha256(SALT + address.encode()).hexdigest()
+    row = connection.execute(
+        """
+        insert into guest_turns values (%s, %s, 1)
+        on conflict (day, visitor) do update set turns = guest_turns.turns + 1
+        where guest_turns.turns < %s
+        returning turns
+        """,
+        [day, visitor, per_visitor],
+    ).fetchone()
+    return row is not None

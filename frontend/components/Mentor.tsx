@@ -8,6 +8,7 @@ import { useVoice } from "@/lib/voice";
 import { Icon } from "./Icon";
 import { Art } from "./Art";
 import { MENTOR_ART } from "./Portrait";
+import { SarvamSteps } from "./SarvamSteps";
 
 const STATUS = { idle: "Tap to talk", recording: "Tap to send", thinking: "Thinking", speaking: "Tap to answer back" };
 
@@ -28,7 +29,7 @@ export function MentorStage({ data }: { data: Dashboard }) {
 
 export function Mentor({ data, onTrain }: { data: Dashboard; onTrain: () => void }) {
   const { player, mentor, mission } = data;
-  const { state, heard, reply, mode, intent, problem, type } = useVoice();
+  const { state, heard, reply, english, mode, intent, problem, steps, type } = useVoice();
   const { dare, ask, chips } = languageOf(player.language);
   const accepted = intent === "accept";
   const queries = useQueryClient();
@@ -45,6 +46,7 @@ export function Mentor({ data, onTrain }: { data: Dashboard; onTrain: () => void
         {heard && <p className="text-[var(--soft)]">You: {heard}</p>}
         {state === "thinking" && <p className="text-lg">{mentor.name} is choosing words.</p>}
         {(reply || (!heard && state !== "thinking")) && <p className="text-lg leading-snug font-medium">{reply || mentor.greeting}</p>}
+        {english && <p className="text-[var(--soft)]">In English: {english}</p>}
         {problem && <p className="font-bold">{problem}</p>}
         {reply && mode === "coach" && !mission.completed && (
           <div className="mx-1 mb-2 flex flex-wrap gap-x-6 gap-y-5">
@@ -60,6 +62,7 @@ export function Mentor({ data, onTrain }: { data: Dashboard; onTrain: () => void
         )}
       </div>
 
+      <SarvamSteps steps={steps} />
       <Mic />
 
       <div className="-mx-4 flex w-screen gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none] lg:mx-0 lg:w-full lg:flex-wrap lg:justify-center lg:px-0">
@@ -75,7 +78,7 @@ export function Mentor({ data, onTrain }: { data: Dashboard; onTrain: () => void
 }
 
 /** Tap to start and tap to send, or hold it down and let go. */
-function Mic() {
+export function Mic() {
   const { state, listen, send } = useVoice();
   const [pressedAt, setPressedAt] = useState(0);
   const live = state === "recording" || state === "speaking";
@@ -126,7 +129,7 @@ function Mic() {
   );
 }
 
-function TypeInstead({ busy }: { busy: boolean }) {
+export function TypeInstead({ busy }: { busy: boolean }) {
   const type = useVoice((voice) => voice.type);
   const [text, setText] = useState("");
   function submit(event: FormEvent) {
