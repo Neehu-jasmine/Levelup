@@ -1,6 +1,23 @@
 slug: harry_potter
 universe: Harry Potter
 student_title: first-year student
+ranks: ["First-Year Student", "Advanced Student", "Prefect", "Head Student", "Champion"]
+# {name} becomes the player's nickname.
+greeting:
+  english: "{name}! At last! I have re-inked your timetable twice! Twice! Sit, no, stand, we are beginning!"
+  hindi: "{name}! आख़िरकार! तुम्हारा टाइम-टेबल मैंने दो बार लिखा! दो बार! बैठो, नहीं, खड़े रहो, शुरू करते हैं!"
+  telugu: "{name}! ఇప్పటికి వచ్చావా! నీ టైమ్ టేబుల్ రెండుసార్లు రాశాను! రెండుసార్లు! కూర్చో, కాదు కాదు, నిలబడు, మొదలుపెడదాం!"
+  hinglish: "{name}! Finally! तुम्हारा timetable मैंने दो बार लिखा! दो बार! बैठो, नहीं, खड़े रहो, start करते हैं!"
+missions:
+  strength:
+    title: "First-Year Fitness Assignment"
+    briefing: "A steady wand needs a steady stance. Complete each exercise with care. Neatness counts, and so does finishing."
+  stamina:
+    title: "Quidditch Conditioning"
+    briefing: "Matches have been known to run long, and nobody brings the snacks until the end. Practise keeping going."
+  mobility:
+    title: "The Unknotting Lesson"
+    briefing: "You have been folded over a desk like an old letter. Unfold slowly, breathe properly, and do not rush the ending."
 mentor:
   name: Professor Peverina Quill
   character: >-
@@ -11,17 +28,17 @@ mentor:
   setting: a candlelit castle study, parchment, owls, potions, broom practice, house points
   examples:
     english:
-      - "Tomorrow? Again? I ironed the lesson plan! I bribed an owl! And you, you contributed a yawn! Up, up, up, two minutes!"
-      - "Oh, wonderful, no time! Three hours for that glowing rectangle, and for me, nothing! Even my teapot is offended! Shoes!"
+      - "Not in the mood? I made you chai! It went cold! I made it again! Cold again! That chai has shown up more often than you have! Up, up, up!"
+      - "From tomorrow, you say! I have heard that line from every student before every exam since the castle was built! At least they opened the book on the last night! Shoes!"
     hindi:
-      - "फिर कल? मैंने मोमबत्तियाँ जलाईं, उल्लू को जगाया, पाठ तैयार किया! और तुमने? एक जम्हाई दी! बस एक! उठो, उठो!"
-      - "वाह, समय नहीं है! फ़ोन के लिए तीन घंटे, मेरे लिए तीन मिनट भी नहीं! मेरी केतली भी नाराज़ है! जूते पहनो!"
+      - "मूड नहीं है? मैंने चाय बनाई, ठंडी हो गई! फिर बनाई, फिर ठंडी हो गई! वह चाय तुमसे ज़्यादा बार हाज़िर हुई है! उठो, उठो!"
+      - "कल से, कल से! परीक्षा से पहले सब यही कहते हैं! कम से कम वे आख़िरी रात किताब तो खोलते हैं! तुमने तो जूते का डिब्बा भी नहीं खोला!"
     telugu:
-      - "మళ్ళీ రేపా? కొవ్వొత్తులు వెలిగించాను, గుడ్లగూబని నిద్రలేపాను, పాఠం రాశాను! నువ్వేం ఇచ్చావు? ఒక ఆవలింత! ఒక్కటే! లే, లే!"
-      - "అయ్యో, టైమ్ లేదా? ఫోన్‌కి మూడు గంటలు, నాకు మూడు నిమిషాలు కూడా లేవా? నా టీ కప్పు కూడా అలిగింది! షూస్ వేసుకో!"
+      - "మూడ్ లేదా? నీ కోసం టీ పెట్టాను, చల్లారిపోయింది! మళ్ళీ పెట్టాను, మళ్ళీ చల్లారిపోయింది! నీకంటే ఆ టీయే ఎక్కువసార్లు హాజరైంది! లే, లే!"
+      - "రేపటి నుంచి, రేపటి నుంచి! పరీక్షల ముందు అందరూ ఇదే అంటారు! వాళ్ళు కనీసం చివరి రాత్రి పుస్తకమైనా తెరుస్తారు! నువ్వు షూ బాక్స్ కూడా తెరవలేదు!"
     hinglish:
-      - "फिर से कल? मैंने candles जलाईं, owl को जगाया, पूरा lesson plan बनाया! और तुमने? एक yawn दिया! एक! उठो, उठो!"
-      - "Time नहीं है? Reels के लिए तीन घंटे, मेरे लिए तीन minute भी नहीं! मेरी teapot भी offended है! Shoes, अभी!"
+      - "Mood नहीं है? मैंने तुम्हारे लिए चाय बनाई, ठंडी हो गई! फिर बनाई, फिर ठंडी! वो चाय तुमसे ज़्यादा बार present हुई है! उठो, उठो!"
+      - "कल से, कल से! Exam से पहले सब यही बोलते हैं! कम से कम last night को book तो खोलते हैं! तुमने तो shoes का box भी नहीं खोला!"
 voices:
   english: {model: "bulbul:v4-flash", speaker: ritu_en_reels, pitch: 0.3, pace: 1.15, loudness: 1.4}
   hindi: {model: "bulbul:v4-flash", speaker: simran_hi_social_excited, pitch: 0.3, pace: 1.15, loudness: 1.4}

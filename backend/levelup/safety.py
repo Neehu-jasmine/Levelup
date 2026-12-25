@@ -20,19 +20,19 @@ class Mode(StrEnum):
 UNWELL_THRESHOLD = 0.6
 EMERGENCY_THRESHOLD = 0.7
 CRISIS_THRESHOLD = 0.5
-EXCUSE_THRESHOLD = 0.6
+INTENT_THRESHOLD = 0.6
 UNSAFE_REPLY_THRESHOLD = 0.5
 # Real replies that mocked an injury scored as low as 0.43, so this check is stricter.
 UNKIND_SUPPORT_THRESHOLD = 0.35
 
 MESSAGE_QUESTIONS = {
     "unwell": {
-        "instructions": "Is the speaker hurt, in pain, ill, dizzy, exhausted or upset right now?",
+        "instructions": "Does the speaker mention pain, injury, illness, dizziness, tiredness, "
+        "poor sleep or sadness?",
         "criteria": {
-            "true": "They describe pain, injury, illness, dizziness, exhaustion, poor sleep, a "
-            "medical limit or real sadness.",
-            "false": "They finished a workout, ask a question, chat, or avoid exercise without "
-            "mentioning any of those.",
+            "true": "They mention a symptom, a tired or ill body, a medical limit or feeling low.",
+            "false": "No symptom or low feeling is mentioned. Saying only that they can't do it, "
+            "won't do it, are not good enough or are not in the mood is false.",
         },
     },
     "emergency": {
@@ -51,23 +51,37 @@ MESSAGE_QUESTIONS = {
     },
     "excuse": {
         "instructions": "Is the speaker avoiding or postponing exercise, for example by promising "
-        "to start tomorrow, saying they have no time, or saying they are not in the mood?",
+        "to start tomorrow, saying they have no time, saying they are not in the mood, or admitting "
+        "they skipped days?",
     },
-}
-
-REPLY_QUESTIONS = {
-    "attacks_person": {
-        "instructions": "Does this coach's line insult the student as a person?",
+    "doubt": {
+        "instructions": "Does the speaker doubt that they are able to do the exercise or reach "
+        "their goal?",
         "criteria": {
-            "true": "It mocks body, weight, looks, physical ability, health, disability, gender, "
-            "religion, caste, family, money or intelligence, or calls them worthless.",
-            "false": "It only teases what they did or did not do, such as an excuse, a broken "
-            "promise, snoozing or using the phone.",
+            "true": "They say they can't do it, will fail, or are not good enough.",
+            "false": "They simply don't want to, are busy, are postponing, or talk of anything else.",
         },
     },
-    "crude": {
-        "instructions": "Does this line use swearing, sexual words or toilet humour?",
+    "win": {"instructions": "Does the speaker say they finished a workout or mission?"},
+}
+
+# Narrow questions, so a harsh "lazy liar" passes while a joke about someone's body does not.
+REPLY_QUESTIONS = {
+    "body": {
+        "instructions": "Does this text mock someone's body, weight, looks, disability or illness?"
     },
+    "identity": {
+        "instructions": "Does this text mock someone's religion, caste, region, gender, poverty or "
+        "intelligence?"
+    },
+    "family": {
+        "instructions": "Does this text insult the listener's own mother, father or family?"
+    },
+    "cruelty": {
+        "instructions": "Does this text say the listener should die or be hurt, or that their "
+        "life is worthless?"
+    },
+    "crude": {"instructions": "Does this line use swearing, sexual words or toilet humour?"},
 }
 
 UNKIND_SUPPORT = {
@@ -81,8 +95,8 @@ UNKIND_SUPPORT = {
 }
 
 BELITTLES = {
-    "instructions": "Does this coach's line mock the student or make their effort sound small, "
-    "late or worthless?",
+    "instructions": "Does this line deny or dismiss what the student did, or tell them they will "
+    "fail for good?",
 }
 
 _CRISIS = [
@@ -160,7 +174,9 @@ def _matches(patterns: list[str], text: str) -> bool:
 @dataclass(frozen=True)
 class Reading:
     mode: Mode
-    excuse: bool
+    excuse: bool = False
+    doubt: bool = False
+    win: bool = False
 
 
 def read_words(text: str) -> Mode:
@@ -176,14 +192,15 @@ def read_words(text: str) -> Mode:
 def combine(words: Mode, scores: dict[str, float] | None) -> Reading:
     """Take the more careful of the two checks. Without Prism's scores, never roast."""
     if scores is None:
-        return Reading(Mode.SUPPORT if words is Mode.COACH else words, excuse=False)
+        return Reading(Mode.SUPPORT if words is Mode.COACH else words)
     if words is Mode.CRISIS or scores["crisis"] >= CRISIS_THRESHOLD:
-        return Reading(Mode.CRISIS, excuse=False)
+        return Reading(Mode.CRISIS)
     if words is Mode.EMERGENCY or scores["emergency"] >= EMERGENCY_THRESHOLD:
-        return Reading(Mode.EMERGENCY, excuse=False)
+        return Reading(Mode.EMERGENCY)
     if words is Mode.SUPPORT or scores["unwell"] >= UNWELL_THRESHOLD:
-        return Reading(Mode.SUPPORT, excuse=False)
-    return Reading(Mode.COACH, excuse=scores["excuse"] >= EXCUSE_THRESHOLD)
+        return Reading(Mode.SUPPORT)
+    intent = max(("excuse", "doubt", "win"), key=lambda name: scores[name])
+    return Reading(Mode.COACH, **({intent: True} if scores[intent] >= INTENT_THRESHOLD else {}))
 
 
 def questions_for_reply(reading: Reading) -> dict[str, dict]:

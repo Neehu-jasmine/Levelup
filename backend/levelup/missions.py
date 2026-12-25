@@ -1,0 +1,168 @@
+"""Builds a workout from a reviewed list with fixed rules. No model is involved."""
+
+from dataclasses import asdict, dataclass
+from datetime import date
+from typing import Literal
+
+Goal = Literal["strength", "stamina", "flexibility", "habit"]
+Level = Literal["beginner", "regular", "advanced"]
+Area = Literal["knee", "ankle", "back", "shoulder", "wrist"]
+Category = Literal["strength", "stamina", "mobility"]
+
+SESSION_MINUTES = (10, 15, 20, 30)
+LEVEL_ORDER = ("beginner", "regular", "advanced")
+WORK_REST = {"beginner": (30, 30), "regular": (40, 20), "advanced": (45, 15)}
+WEEK: dict[str, tuple[Category, ...]] = {
+    # Indexed by weekday, Monday first. Hard categories never fall on consecutive days.
+    "strength": (
+        "strength", "mobility", "strength", "stamina", "strength", "mobility", "mobility"
+    ),
+    "stamina": (
+        "stamina", "mobility", "stamina", "strength", "stamina", "mobility", "mobility"
+    ),
+    "flexibility": (
+        "mobility", "strength", "mobility", "stamina", "mobility", "mobility", "mobility"
+    ),
+    "habit": (
+        "stamina", "mobility", "strength", "mobility", "stamina", "mobility", "mobility"
+    ),
+}  # fmt: skip
+
+
+@dataclass(frozen=True)
+class Exercise:
+    name: str
+    how: str
+    category: Category
+    level: Level = "beginner"
+    loads: tuple[Area, ...] = ()
+    """Body areas this puts weight or strain on."""
+
+
+EXERCISES = [
+    Exercise("Wall push-ups", "Hands on a wall, body straight. Bend your elbows and press back.",
+             "strength", loads=("shoulder", "wrist")),
+    Exercise("Glute bridges", "Lie on your back, knees bent. Lift your hips, pause, lower slowly.",
+             "strength"),
+    Exercise("Chair squats", "Sit back until you touch a chair, then stand up tall.",
+             "strength", loads=("knee",)),
+    Exercise("Heel slides", "Lie on your back. Slide one heel away along the floor and return.",
+             "strength"),
+    Exercise("Side-lying leg lifts", "Lie on one side. Lift the top leg a little and lower it.",
+             "strength"),
+    Exercise("Push-ups", "Hands under shoulders. Lower with control. Drop to your knees any time.",
+             "strength", "regular", ("shoulder", "wrist")),
+    Exercise("Squats", "Feet shoulder-width apart. Sit back and down, chest up, then stand.",
+             "strength", "regular", ("knee",)),
+    Exercise("Forearm plank", "Rest on your forearms, body in one line. Keep breathing.",
+             "strength", "regular", ("shoulder", "back")),
+    Exercise("Single-leg bridges", "A glute bridge with one foot lifted. Swap legs halfway.",
+             "strength", "advanced", ("back",)),
+    Exercise("Reverse lunges", "Step back and lower gently, then return. Swap legs each time.",
+             "strength", "advanced", ("knee", "ankle")),
+    Exercise("Seated punches", "Sit tall on a chair. Punch forward with loose, quick arms.",
+             "stamina"),
+    Exercise("Seated arm circles", "Sit tall. Draw big circles with both arms. Reverse halfway.",
+             "stamina", loads=("shoulder",)),
+    Exercise("Seated marches", "Sit tall. Lift one knee, then the other, at a steady beat.",
+             "stamina"),
+    Exercise("Seated side reaches", "Sit tall. Reach across with one arm, then the other, briskly.",
+             "stamina"),
+    Exercise("March on the spot", "Lift your knees and swing your arms.",
+             "stamina", loads=("knee", "ankle")),
+    Exercise("Side steps", "Step side to side with soft knees and swinging arms.",
+             "stamina", loads=("knee", "ankle")),
+    Exercise("Jumping jacks", "Jump feet out as arms go up. Step instead of jumping if you prefer.",
+             "stamina", "regular", ("knee", "ankle", "shoulder")),
+    Exercise("High knees", "Jog on the spot, bringing your knees up.",
+             "stamina", "regular", ("knee", "ankle")),
+    Exercise("Fast feet", "Quick, tiny steps on the spot. Stay light.",
+             "stamina", "advanced", ("knee", "ankle")),
+    Exercise("Seated side bends", "Sit tall. Reach one arm over and lean gently. Swap sides.",
+             "mobility"),
+    Exercise("Chest opener", "Clasp your hands behind you, or hold a towel, and open your chest.",
+             "mobility", loads=("shoulder",)),
+    Exercise("Lying leg stretch", "Lie down. Hold behind one thigh and straighten that leg gently.",
+             "mobility"),
+    Exercise("Seated twists", "Sit tall. Turn slowly to one side, breathe out, then swap.",
+             "mobility", loads=("back",)),
+    Exercise("Calf stretch", "Hands on a wall, one leg back, heel down. Swap legs halfway.",
+             "mobility", loads=("ankle",)),
+    Exercise("Lying hip stretch", "Lie down. Rest one ankle on the other knee. Swap halfway.",
+             "mobility", loads=("knee",)),
+    Exercise("Slow belly breathing", "Lie or sit. Breathe in for four counts and out for six.",
+             "mobility"),
+]  # fmt: skip
+
+WARM_UP = [
+    Exercise("Shoulder rolls", "Roll your shoulders slowly back, then forward.", "mobility"),
+    Exercise("Easy breathing", "Stand or sit tall. Breathe in slowly and out slowly.", "mobility"),
+]
+COOL_DOWN = [
+    Exercise("Gentle side reach", "Reach one arm up and over, then the other. Easy.", "mobility"),
+    Exercise("Slow it down", "Sit down, relax your hands and let your breath settle.", "mobility"),
+]
+EASY_SECONDS = 30
+
+
+@dataclass(frozen=True)
+class Step:
+    name: str
+    how: str
+    part: Literal["warm-up", "main", "cool-down"]
+    seconds: int
+    rest: int
+
+
+def category_for(goal: Goal, day: date) -> Category:
+    return WEEK[goal][day.weekday()]
+
+
+def suitable(category: Category, level: Level, limits: set[Area]) -> list[Exercise]:
+    allowed = LEVEL_ORDER[: LEVEL_ORDER.index(level) + 1]
+    found = [
+        exercise
+        for exercise in EXERCISES
+        if exercise.category == category
+        and exercise.level in allowed
+        and not limits.intersection(exercise.loads)
+    ]
+    # Harder options first, so a regular does not get a beginner's mission.
+    return sorted(found, key=lambda exercise: -LEVEL_ORDER.index(exercise.level))
+
+
+def build_plan(
+    goal: Goal, level: Level, minutes: int, limits: set[Area], day: date
+) -> tuple[Category, list[Step]]:
+    category = category_for(goal, day)
+    work, rest = WORK_REST[level]
+    if category == "mobility":
+        work, rest = 45, 15
+
+    easy = len(WARM_UP) + len(COOL_DOWN)
+    slots = (minutes * 60 - easy * EASY_SECONDS) // (work + rest)
+    choices = suitable(category, level, limits)
+    circuit = choices[: min(5, len(choices))]
+    turn = day.toordinal() % len(circuit)
+    circuit = circuit[turn:] + circuit[:turn]
+
+    main = [circuit[i % len(circuit)] for i in range(slots)]
+    steps = [
+        *(Step(e.name, e.how, "warm-up", EASY_SECONDS, 0) for e in WARM_UP),
+        *(Step(e.name, e.how, "main", work, rest) for e in main),
+        *(Step(e.name, e.how, "cool-down", EASY_SECONDS, 0) for e in COOL_DOWN),
+    ]
+    return category, steps
+
+
+def summarise(steps: list[dict]) -> list[dict]:
+    """The plan as the dashboard shows it: each exercise once, with how many rounds."""
+    summary: dict[tuple[str, str], dict] = {}
+    for step in steps:
+        entry = summary.setdefault((step["part"], step["name"]), {**step, "rounds": 0})
+        entry["rounds"] += 1
+    return list(summary.values())
+
+
+def as_json(steps: list[Step]) -> list[dict]:
+    return [asdict(step) for step in steps]

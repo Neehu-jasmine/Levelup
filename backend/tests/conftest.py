@@ -1,11 +1,23 @@
+import os
+
+import psycopg
 import pytest
 from fastapi.testclient import TestClient
 
 from levelup import main
 from levelup.companion import Companion
+from levelup.db import get_pool
 from levelup.sarvam import SarvamError
+from levelup.settings import get_settings
 
-CALM = {"unwell": 0.05, "emergency": 0.01, "crisis": 0.01, "excuse": 0.05}
+CALM = {
+    "unwell": 0.05,
+    "emergency": 0.01,
+    "crisis": 0.01,
+    "excuse": 0.05,
+    "doubt": 0.02,
+    "win": 0.02,
+}
 
 
 class FakeSarvam:
@@ -14,7 +26,7 @@ class FakeSarvam:
     def __init__(self):
         self.heard = "I will start tomorrow"
         self.message_scores = {**CALM, "excuse": 0.95}
-        self.reply_scores = [{"attacks_person": 0.05, "crude": 0.02}]
+        self.reply_scores = [{"body": 0.05, "crude": 0.02}]
         self.lines = ["Tomorrow has resigned. Shoes on!"]
         self.broken: set[str] = set()
         self.prompts: list[str] = []
@@ -61,9 +73,46 @@ def companion(sarvam):
     return Companion(sarvam)
 
 
+@pytest.fixture(scope="session")
+def database():
+    """A throwaway database beside the development one, so tests never touch real data."""
+    home = os.environ.get("TEST_DATABASE_URL", get_settings().database_url)
+    with psycopg.connect(home, autocommit=True) as admin:
+        admin.execute("drop database if exists levelup_test with (force)")
+        admin.execute("create database levelup_test")
+        settings = get_settings()
+        settings.database_url = psycopg.conninfo.make_conninfo(home, dbname="levelup_test")
+        yield
+        get_pool().close()
+        admin.execute("drop database levelup_test with (force)")
+
+
 @pytest.fixture
-def client(companion):
+def client(database, companion):
     main.waiting_audio.clear()
     main.app.dependency_overrides[main.get_companion] = lambda: companion
-    yield TestClient(main.app)
+    with TestClient(main.app) as client:
+        with get_pool().connection() as connection:
+            connection.execute("truncate players cascade")
+        yield client
     main.app.dependency_overrides.clear()
+
+
+ASHA = {
+    "universe": "naruto",
+    "nickname": "Asha",
+    "language": "english",
+    "roast_level": 3,
+    "goal": "habit",
+    "fitness_level": "beginner",
+    "session_minutes": 10,
+    "age_band": "adult",
+    "limits": ["knee"],
+}
+
+
+@pytest.fixture
+def player(client):
+    """A client that is signed in as Asha."""
+    assert client.post("/api/v1/players", json=ASHA).status_code == 201
+    return client

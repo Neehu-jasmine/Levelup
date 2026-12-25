@@ -8,3 +8,6 @@ __pycache__/
 node_modules/
 .next/
 backend/voice_proof_output/
+frontend/out/
+*.tsbuildinfo
+next-env.d.ts

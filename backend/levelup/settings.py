@@ -10,6 +10,12 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", extra="ignore")
 
     sarvam_api_key: str = ""
+    database_url: str = "postgresql://levelup:levelup@localhost:5432/levelup"
+    secure_cookies: bool = False
+    """Set to true when the app is served over HTTPS."""
+    turns_per_player_per_day: int = 40
+    turns_per_day: int = 400
+    """Every player together. At about ₹0.75 a turn this caps a day near ₹300."""
 
 
 @lru_cache

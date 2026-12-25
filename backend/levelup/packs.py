@@ -1,6 +1,7 @@
 """Universe packs: the only place that knows a universe's names, mentor and voices."""
 
 from functools import lru_cache
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
@@ -33,10 +34,18 @@ class Mentor(Strict):
     examples: dict[LanguageCode, list[str]] = Field(min_length=4)
 
 
+class MissionStory(Strict):
+    title: str
+    briefing: str
+
+
 class Pack(Strict):
     slug: str
     universe: str
     student_title: str
+    ranks: list[str] = Field(min_length=5, max_length=5)
+    greeting: dict[LanguageCode, str] = Field(min_length=4)
+    missions: dict[Literal["strength", "stamina", "mobility"], MissionStory] = Field(min_length=3)
     mentor: Mentor
     voices: dict[LanguageCode, Voice] = Field(min_length=4)
     keyterms: list[str] = Field(max_length=50)

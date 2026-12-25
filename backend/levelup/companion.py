@@ -1,6 +1,7 @@
 """One turn of conversation: words in, a safe line in the mentor's voice out."""
 
 import logging
+import random
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -11,18 +12,11 @@ from levelup.packs import Pack, Voice
 from levelup.prompts import coach_prompt, support_prompt
 from levelup.safety import Mode, Reading
 from levelup.sarvam import Sarvam, SarvamError
+from levelup.student import Student
 
 log = logging.getLogger(__name__)
 
 WRITING_ATTEMPTS = 2
-
-
-@dataclass(frozen=True)
-class Student:
-    nickname: str
-    language: str
-    roast_level: int = 2
-    broken_promise: str | None = None
 
 
 @dataclass(frozen=True)
@@ -44,6 +38,8 @@ class Companion:
 
     def reply(self, text: str, student: Student, pack: Pack) -> Reply:
         reading = self.read(text)
+        if student.resting and reading.excuse:
+            reading = Reading(Mode.SUPPORT)
         voice = pack.voices[student.language]
         if reading.mode is not Mode.COACH:
             voice = voice.softened()
@@ -52,7 +48,7 @@ class Companion:
             spoken, stored = safety.FIXED_REPLIES[reading.mode][student.language], True
         else:
             line = self._write(text, student, pack, reading)
-            spoken, stored = line or safety.SAFE_LINES[reading.mode][student.language], line is None
+            spoken, stored = line or stored_line(student, pack, reading), line is None
 
         return Reply(
             mode=reading.mode,
@@ -87,14 +83,7 @@ class Companion:
         if reading.mode is Mode.SUPPORT:
             prompt = support_prompt(pack, student.language, student.nickname)
         else:
-            prompt = coach_prompt(
-                pack,
-                student.language,
-                student.nickname,
-                student.roast_level,
-                reading.excuse,
-                student.broken_promise,
-            )
+            prompt = coach_prompt(pack, student, reading)
         questions = safety.questions_for_reply(reading)
         try:
             for _ in range(WRITING_ATTEMPTS):
@@ -104,6 +93,13 @@ class Companion:
         except SarvamError:
             log.warning("Using a stored line because Sarvam failed")
         return None
+
+
+def stored_line(student: Student, pack: Pack, reading: Reading) -> str:
+    """A prewritten line. An excuse still gets a real roast, unless they chose gentle teasing."""
+    if reading.excuse and student.roast_level > 1:
+        return random.choice(pack.mentor.examples[student.language])
+    return safety.SAFE_LINES[reading.mode][student.language]
 
 
 def clean(line: str) -> str:

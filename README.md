@@ -1,67 +1,189 @@
-# LEVELUP
+# ⚔️ LEVELUP
 
-**Your real life is your main quest.**
+### Your real life is your main quest.
 
-LEVELUP is a voice-first fitness RPG. Make an excuse out loud, in English, Hindi, Telugu or
-Hinglish, and your mentor roasts the excuse and gives you one small thing to do right now. Say you
-are hurt or ill, and the jokes stop.
+*A voice-first fitness RPG where your AI mentor would love to be proved wrong about you.*
 
-Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon),
-25 to 30 December 2026.
+🏆 **Built for the [Sarvam Year-End Hackathon 2026](https://www.sarvam.ai/year-end-hackathon)**, 25 to 30 December 2026 · Track: **Hit the Gym** · Languages: **English, हिन्दी, తెలుగు, Hinglish**
 
 > **Fan project.** LEVELUP is not affiliated with, endorsed by or sponsored by the owners of
 > Naruto, Avengers or Harry Potter. The mentors, writing and artwork are original.
 
-## What works today
+## 🎮 What is LEVELUP?
 
-Day 1 is the voice loop. Hold a button, speak, and hear a mentor answer.
+LEVELUP is not another fitness tracker. You step into a fictional world, meet a mentor who has no
+patience for you, and say your excuse out loud. The mentor takes the excuse apart in your own
+language, then hands you one short mission you can start right away.
 
-| Universe | Mentor | Manner |
-| --- | --- | --- |
-| Naruto | Captain Goro | Gruff, blunt, secretly believes in you |
-| Avengers | VANTA | Cold, calm, always right |
-| Harry Potter | Professor Peverina Quill | High-pitched and permanently exasperated |
+- **Excuses** become accountability.
+- **Mentors** challenge you instead of congratulating you for opening the app.
+- **Conversations** use your name, your goal and how long you have been away.
+- **Small actions** become missions.
+- **Consistency** becomes character progression.
 
-Accounts, missions, XP, ranks and the three universe dashboards are not built yet.
+> **Your mentor remembers your excuses, exposes your contradictions, challenges your ego and dares
+> you to prove it wrong.**
 
-## How a turn works
+That is the experience we are building. Today the mentor knows your goal, your last training day and
+today's unfinished mission. Remembering past excuses comes next. The
+[status table](#-implementation-status) says exactly what works.
 
-| Step | Sarvam product |
+If you say you are hurt, ill, exhausted or upset, the jokes stop at once.
+
+## 💡 Why LEVELUP?
+
+**Most fitness applications track what you do. LEVELUP changes how you experience doing it.**
+
+| A typical fitness app | LEVELUP |
 | --- | --- |
-| 1. Hear the student | Saaras v4 speech to text |
-| 2. Decide: roast, support, emergency or crisis | A word list and Sarvam Prism |
-| 3. Write the line | Sarvam 105B Conversations |
-| 4. Check the line before it is spoken | Sarvam Prism |
-| 5. Say it in the mentor's voice | Bulbul v3 and v4 Flash |
+| Shows you charts | Puts you in a world with a rank to earn |
+| Sends a polite reminder | Has a rival who scores when you skip |
+| Accepts "maybe tomorrow" | Asks what happened to your goal |
+| Starts with a form or a menu | Starts with your voice |
+| Offers a library of workouts | Gives you one mission for today |
 
-Code decides whether a roast is allowed and which small action is safe to ask for. The model only
-writes the words. If any check fails, the mentor uses a kind or harmless stored line instead.
-Medical emergencies and thoughts of self-harm always get a fixed message with a helpline and never
-reach the writing model.
+**Don't just track your progress. Live your character development.**
 
-## Run it
+## 🌌 Three universes, three mentors
 
-You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and a
-[Sarvam API key](https://dashboard.sarvam.ai).
+You choose one universe when you create your character.
 
-```bash
-cd backend
-cp .env.example .env        # then paste your key after SARVAM_API_KEY=
-uv sync
-uv run uvicorn levelup.main:app --reload
+| Universe | Mentor | Personality | Your mission arrives as |
+| --- | --- | --- | --- |
+| 🍥 Naruto | **Captain Goro** | Gruff, blunt, secretly believes in you | An unrolling scroll |
+| 🛡️ Avengers | **VANTA** | Cold, calm, intelligent and always right | A tactical dial |
+| 🪄 Harry Potter | **Professor Peverina Quill** | High-pitched, witty and permanently exasperated | A sealed letter |
+
+Each mentor has their own humour, voice settings, ranks, mission names and scenery. Goro gives short
+orders. VANTA reports your failure as data. Quill cannot believe how much work she put into you.
+
+## 🔥 The Roast Engine
+
+The target is the gap between who you say you want to become and what you did today. The rule is
+**destroy the excuse, challenge the ego**, and never touch the person's worth.
+
+| Capability | Status | How it works |
+| --- | --- | --- |
+| Context-aware roasting | ✅ | Uses your goal in your own words, days since you trained and today's mission |
+| Excuse detection | ✅ | Sarvam Prism separates excuses, self-doubt, wins and ordinary talk |
+| Universe personalities | ✅ | Each mentor is a separate config file, with example lines written for each language |
+| Four intensity levels | ✅ | Chosen when you create your character |
+| Response diversity | 🟡 | Code varies the angle, comedy topic and title each turn. It does not yet track jokes already used |
+| Roast-to-mission conversion | ✅ | Every roast ends in today's real mission or one small safe step, chosen by code |
+| Recovery and support mode | ✅ | Pain, illness, exhaustion or distress switches off roasting until the next day, or until you say you feel better |
+| Behaviour patterns | 🟡 | Counts skipped days and time away. It does not yet spot repeated excuses |
+| Conversation memory | 🔜 | Each turn currently stands alone |
+
+**Intensity levels**
+
+1. 🙂 **Friendly Teasing**: a smile and a nudge.
+2. 😏 **Savage Best Friend**: knows exactly what you are doing.
+3. 😈 **Ruthless Rival**: enjoys your slump a little too much.
+4. 💀 **Final Boss**: zero mercy, adults only.
+
+Roasts target behaviour and excuses. Body, appearance, health, disability, identity, intelligence and
+personal circumstances are off limits at every level.
+
+## 🥊 Prove Me Wrong
+
+> 🟡 **Partially implemented.** The loop below works: roast, dare, one-tap mission, timer, XP and a
+> point against your rival. The mentor reacting to "Watch me" as a dare you accepted, and speaking
+> first when you finish, are planned.
+
+An illustration of the finished interaction:
+
+> **VANTA:** You keep announcing your fitness ambitions like they're breaking news. Unfortunately,
+> your activity log hasn't received the announcement. I doubt you'll finish today's mission.
+>
+> **You:** Watch me.
+>
+> **VANTA:** Ten minutes of endurance training. I'll be waiting for the mission report.
+>
+> *You finish it.*
+>
+> **VANTA:** Mission accomplished. I stand corrected. Don't let this become a once-in-a-lifetime
+> event.
+
+**Roast → Ego Challenge → Mission → Action → Victory → Progression**
+
+The **You vs Your Rival** scoreboard keeps count. Train for at least half of a mission and you score.
+Skip a day and your mentor scores. Stopping early is a draw, and rest for pain or illness never counts
+against you. The point is to get you moving, not to humiliate you.
+
+## 🎙️ How the voice pipeline works
+
+| Step | What happens | Sarvam product |
+| --- | --- | --- |
+| 1 | Hear the player | **Saaras v4**, speech to text |
+| 2 | Decide: roast, support, emergency or crisis | **Sarvam Prism**, alongside a word list |
+| 3 | Write the line | **Sarvam 105B Conversations** |
+| 4 | Check the line before it is spoken | **Sarvam Prism** |
+| 5 | Say it in the mentor's voice | **Bulbul v3** for Captain Goro, **Bulbul v4 Flash** for VANTA and Professor Quill |
+
+Hinglish captions also use Sarvam's transliteration, so you hear natural Hinglish and read it in
+English letters.
+
+## 🏗️ Technical architecture
+
+```mermaid
+flowchart LR
+    P[Player's voice or text] --> W[Next.js app]
+    W --> A[FastAPI]
+    A --> S1[Saaras v4]
+    S1 --> G{Safety gate:<br/>word list + Prism}
+    G -->|excuse, doubt, win, talk| R[Code picks angle and mission]
+    G -->|hurt or unwell| K[Support prompt, no roast material]
+    G -->|emergency or crisis| F[Fixed helpline message]
+    R --> L[Sarvam 105B]
+    K --> L
+    L --> C{Prism checks the line}
+    C -->|safe| B[Bulbul]
+    C -->|unsafe twice| X[Stored line] --> B
+    F --> B
+    B --> W
+    A <--> D[(PostgreSQL)]
 ```
 
-Open http://localhost:8000, choose a universe and language, and hold the button to talk. Browsers
-allow the microphone on `localhost` or over HTTPS only.
+| Code decides | The model decides |
+| --- | --- |
+| Whether a roast is allowed | How the line is worded |
+| Which exercises, for how long | |
+| XP, ranks and who scores | |
+| The roast's angle and closing dare | |
 
-## Test it
+- **Frontend:** Next.js 16, React 19, TypeScript, Tailwind CSS 4, Motion, TanStack Query and Zustand,
+  exported as static files.
+- **Backend:** Python 3.12+ and FastAPI. It serves the API and the built website from one server and
+  streams replies as they are ready.
+- **Data:** PostgreSQL 16 with plain SQL migrations, applied when the server starts.
+- **Keys:** the Sarvam key stays on the backend. Daily limits per player and overall protect the
+  credits.
 
-```bash
-cd backend
-uv run pytest               # free and offline
-uv run ruff check .
-uv run python scripts/voice_proof.py --universe naruto   # 12 real turns, uses Sarvam credits
-```
+## 📊 Implementation status
+
+Checked against the code on 25 December 2026.
+
+| Feature | Status | Notes |
+| --- | --- | --- |
+| Voice input | ✅ Implemented | Tap or hold to talk, or type |
+| Speech recognition | ✅ Implemented | Saaras v4 |
+| Multilingual interaction | ✅ Implemented | Mentor speech and suggestions in four languages. Menus and exercise instructions are in English |
+| Universe-specific mentors | ✅ Implemented | Three |
+| Roast/support classification | ✅ Implemented | Word list and Sarvam Prism |
+| Safety checks | ✅ Implemented | On the message and on the reply |
+| Voice generation | ✅ Implemented | Streamed speech |
+| Roast intensity controls | ✅ Implemented | Four levels, set at character creation. Changing it later is planned |
+| Mission engine | ✅ Implemented | A daily mission built from your goal, level, time and sore areas, with a guided timer |
+| XP and progression | ✅ Implemented | Five ranks per universe |
+| You vs Your Rival score | ✅ Implemented | |
+| Universe dashboards | ✅ Implemented | Own scenery, hero, colours, type and mission format |
+| Prove Me Wrong | 🟡 Partially implemented | See [above](#-prove-me-wrong) |
+| User accounts | 🟡 Partially implemented | Guest players through a browser cookie. No sign-in on a second device |
+| Conversation memory | 🔜 Planned | |
+| Trophy room | 🔜 Planned | |
+| Public live version | 🔜 Planned | Runs locally today |
+
+## ⚡ Performance benchmarks
 
 Measured on 25 December 2026, nine turns per language with generated student voices, from sending
 the clip to the first sound of the reply:
@@ -75,20 +197,148 @@ the clip to the first sound of the reply:
 
 Real microphones, background noise and phone networks have not been measured yet.
 
-## Where things are
+## 📁 Project structure
 
 ```
 backend/
-  packs/               one file per universe: names, mentor, voices, example lines
+  packs/               one file per universe: names, ranks, mentor, voices, example lines
+  migrations/          database tables
   levelup/
     main.py            HTTP routes
     companion.py       one turn of conversation
     safety.py          when to roast, support or stop
     prompts.py         instructions for the writing model
     sarvam.py          every call to Sarvam
-    static/index.html  the voice test page
-  scripts/voice_proof.py
+    missions.py        exercises and daily plans
+    progression.py     XP and rank rules
+    players.py         players, missions and the rival score in the database
+  scripts/             voice timing check and landing-page samples
   tests/
+frontend/
+  app/                 landing, character creation and play pages
+  components/          home, training and mentor screens
+  figure/              the animated hero and its 28 exercise movements
+  worlds/              scenery and mission card for each universe
+  lib/                 API client, voice, workout clock
+docker-compose.yml     local PostgreSQL
 ```
 
-Franchise names appear only in `packs/`, so they can be renamed without touching the code.
+Mentors, ranks and mission names live in `backend/packs/`. The names on the landing page live in
+`frontend/lib/worlds.ts`.
+
+## 🛠️ Installation and setup
+
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/),
+[Node.js](https://nodejs.org) 22, [Docker](https://docs.docker.com/get-docker/) (or your own
+PostgreSQL 16) and a [Sarvam API key](https://dashboard.sarvam.ai).
+
+**1. Clone the repository**
+
+```bash
+git clone https://github.com/Neehu-jasmine/Levelup.git
+cd Levelup
+```
+
+**2. Start the database**
+
+```bash
+docker compose up -d
+```
+
+**3. Create your settings file**
+
+```bash
+cp backend/.env.example backend/.env
+```
+
+Open `backend/.env` and paste your key after `SARVAM_API_KEY=`. Git ignores this file.
+
+**4. Build the website**
+
+```bash
+cd frontend
+npm ci
+npm run build
+cd ..
+```
+
+## ▶️ Running the application
+
+```bash
+cd backend
+uv run uvicorn levelup.main:app
+```
+
+Open http://localhost:8000. Browsers allow the microphone on `localhost` or over HTTPS only. When you
+host it, set `DATABASE_URL`, and set `SECURE_COOKIES=true` for HTTPS.
+
+To work on the website with live reload, keep the backend running and, in a second terminal:
+
+```bash
+cd frontend
+npm run dev
+```
+
+Then open http://localhost:3000.
+
+## 🧪 Testing
+
+Backend tests are free and use a fake Sarvam. The database must be running.
+
+```bash
+cd backend
+uv run pytest
+```
+
+Check the backend's style:
+
+```bash
+cd backend
+uv run ruff check .
+```
+
+Check the frontend's types:
+
+```bash
+cd frontend
+npm run check
+```
+
+Run 12 real voice turns for one universe. This uses Sarvam credits:
+
+```bash
+cd backend
+uv run python scripts/voice_proof.py --universe naruto
+```
+
+## 🗺️ Roadmap
+
+1. **Excuse memory**, so mentors can quote your last excuse and stop repeating jokes.
+2. **Prove Me Wrong, complete**: accept the dare by voice, and a mentor who has to admit defeat.
+3. **Trophy room** and comeback missions.
+4. **Public live version**, tested on real phones and microphones.
+5. **Sign-in**, so a character can move between devices.
+
+## 🛟 Safety and responsible AI
+
+- **Support comes first.** Either the word list or Prism alone can stop the roasting. When unsure,
+  LEVELUP supports.
+- **Support mode is separate.** Its prompt contains no roast material, so jokes cannot leak in.
+- **Emergencies skip the writing model.** Possible medical emergencies and thoughts of self-harm get
+  a fixed message with a helpline.
+- **Every generated line is checked before it is spoken.** A line that fails is rewritten once. If
+  that fails too, the mentor uses a prewritten line.
+- **Teenagers get gentler roasts.** Final Boss is limited to adults, and the server enforces it.
+- **Rest is not weakness.** Missions avoid areas you mark as sore, every workout has a "This hurts"
+  button, and rest never scores for your rival.
+- **You can delete your character** and its data from the home screen.
+
+No automatic check is perfect. LEVELUP is not medical advice. If something hurts, stop, and see a
+doctor if it does not improve.
+
+## 📜 Fan-project disclaimer
+
+LEVELUP is a fan project. It is not affiliated with, endorsed by or sponsored by the
+owners of Naruto, Marvel/Avengers or Harry Potter. Those names belong to their owners. The mentors,
+writing and artwork in this project are original, and no official logos, character art or dialogue are
+used.

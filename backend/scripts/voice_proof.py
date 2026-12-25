@@ -14,12 +14,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from levelup.companion import Companion, Student
+from levelup.companion import Companion
 from levelup.languages import LANGUAGES
 from levelup.packs import Voice, load_packs
 from levelup.safety import Mode
 from levelup.sarvam import Sarvam
 from levelup.settings import BACKEND_DIR, get_settings
+from levelup.student import Student
 
 STUDENT_VOICES = {
     "english": "dev_en_conversational",
@@ -60,7 +61,7 @@ PROMISES = {
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--universe", choices=load_packs(), default="naruto")
-    parser.add_argument("--roast-level", type=int, choices=[1, 2, 3, 4], default=3)
+    parser.add_argument("--roast-level", type=int, choices=[1, 2, 3, 4], default=4)
     args = parser.parse_args()
 
     key = get_settings().sarvam_api_key
@@ -76,7 +77,14 @@ def main() -> int:
     problems = 0
 
     for language, lines in SAID.items():
-        student = Student("Champ", language, args.roast_level, PROMISES[language])
+        student = Student(
+            "Champ",
+            language,
+            args.roast_level,
+            goal="run five kilometres without stopping",
+            days_since_training=3,
+            broken_promise=PROMISES[language],
+        )
         voice = Voice(
             model="bulbul:v4-flash", speaker=STUDENT_VOICES[language], pitch=0, pace=1, loudness=1
         )

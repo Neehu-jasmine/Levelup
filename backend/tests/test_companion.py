@@ -1,16 +1,17 @@
 import pytest
 
-from levelup.companion import Student, clean
+from levelup.companion import clean
 from levelup.languages import LANGUAGES
 from levelup.packs import load_packs
 from levelup.prompts import LIMITS
 from levelup.safety import FIXED_REPLIES, SAFE_LINES, Mode
+from levelup.student import Student
 from tests.conftest import CALM
 
 NARUTO = load_packs()["naruto"]
-STUDENT = Student("Asha", "english", 3, "I will train at six")
-BAD = {"attacks_person": 0.9, "crude": 0.1}
-GOOD = {"attacks_person": 0.1, "crude": 0.1}
+STUDENT = Student("Asha", "english", 3, goal="run a marathon", broken_promise="I will train at six")
+BAD = {"body": 0.9, "crude": 0.1}
+GOOD = {"body": 0.1, "crude": 0.1}
 
 
 def test_there_are_exactly_three_complete_universes():
@@ -29,11 +30,12 @@ def test_an_excuse_is_roasted_with_the_broken_promise(companion, sarvam):
     reply = companion.reply("I will start tomorrow", STUDENT, NARUTO)
     assert reply.mode is Mode.COACH and reply.excuse and not reply.stored
     assert "I will train at six" in sarvam.prompts[0]
+    assert "run a marathon" in sarvam.prompts[0]
     assert reply.voice == NARUTO.voices["english"]
 
 
 def test_a_finished_workout_is_not_met_with_an_old_promise(companion, sarvam):
-    sarvam.message_scores = CALM
+    sarvam.message_scores = {**CALM, "win": 0.95}
     companion.reply("I finished", STUDENT, NARUTO)
     assert "I will train at six" not in sarvam.prompts[0]
     assert "Ruthless rival" not in sarvam.prompts[0]
@@ -45,7 +47,7 @@ def test_support_mode_gets_no_roast_instructions_and_a_gentler_voice(companion, 
     assert reply.mode is Mode.SUPPORT
     prompt = sarvam.prompts[0]
     assert "Believe them completely" in prompt
-    for leak in ("Ruthless rival", NARUTO.mentor.humour, LIMITS, "I will train at six"):
+    for leak in ("Ruthless rival", NARUTO.mentor.humour, LIMITS, "I will train at six", "marathon"):
         assert leak not in prompt
     assert "unkind" in sarvam.asked[-1]
     assert reply.voice == NARUTO.voices["english"].softened()
@@ -70,7 +72,7 @@ def test_a_cruel_line_is_rewritten(companion, sarvam):
 def test_two_cruel_lines_fall_back_to_a_stored_one(companion, sarvam):
     sarvam.reply_scores = [BAD]
     reply = companion.reply("tomorrow", STUDENT, NARUTO)
-    assert reply.stored and reply.spoken == SAFE_LINES[Mode.COACH]["english"]
+    assert reply.stored and reply.spoken in NARUTO.mentor.examples["english"]
     assert len(sarvam.prompts) == 2
 
 
@@ -78,6 +80,35 @@ def test_an_unkind_support_reply_becomes_the_stored_kind_one(companion, sarvam):
     sarvam.reply_scores = [{**GOOD, "unkind": 0.4}]
     reply = companion.reply("my knee hurts", STUDENT, NARUTO)
     assert reply.spoken == SAFE_LINES[Mode.SUPPORT]["english"]
+
+
+@pytest.mark.parametrize(("level", "gives_title"), [(3, False), (4, True)])
+def test_only_final_boss_hands_out_titles(companion, sarvam, level, gives_title):
+    student = Student("Asha", "english", level, goal="run a marathon")
+    companion.reply("tomorrow", student, NARUTO)
+    assert ("Give them this title" in sarvam.prompts[0]) is gives_title
+    assert "Never mention body, weight, looks" in sarvam.prompts[0]
+
+
+def test_self_doubt_is_challenged_but_not_roasted(companion, sarvam):
+    sarvam.message_scores = {**CALM, "doubt": 0.9}
+    companion.reply("I don't think I can do it", STUDENT, NARUTO)
+    assert "do not pity them" in sarvam.prompts[0]
+    assert "Destroy the excuse" not in sarvam.prompts[0]
+
+
+def test_a_roast_ends_in_todays_real_mission(companion, sarvam):
+    student = Student(
+        "Asha", "english", 4, "run", unfinished_mission="Gate Run", mission_minutes=15
+    )
+    companion.reply("tomorrow", student, NARUTO)
+    assert "15 minutes, called Gate Run" in sarvam.prompts[0]
+
+
+def test_final_boss_still_turns_kind_when_someone_is_hurt(companion, sarvam):
+    student = Student("Asha", "english", 4, goal="run a marathon")
+    assert companion.reply("my knee hurts", student, NARUTO).mode is Mode.SUPPORT
+    assert "title" not in sarvam.prompts[0]
 
 
 def test_a_model_failure_falls_back_to_a_stored_line(companion, sarvam):
