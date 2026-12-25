@@ -16,8 +16,9 @@ nobody is playing, so the first visit can take about a minute.
 <img width="1241" height="691" alt="image" src="https://github.com/user-attachments/assets/5a3c70b8-aaf8-4456-ab7f-f6797a73f021" />
 
 > **Fan project.** LEVELUP is not affiliated with, endorsed by or sponsored by the owners of
-> Naruto, Avengers or Harry Potter. The mentors, writing and artwork are original. The two player
-> avatars and the four training characters come from character sheets supplied by Roshini.
+> Naruto, Avengers or Harry Potter. The mentors, writing and artwork were made for this project. The two player
+> avatars and the four training characters come from character sheets
+> Roshini made with ChatGPT.
 
 ## ⏱️ See it in two minutes
 
