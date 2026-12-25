@@ -4,84 +4,95 @@
 """
 
 import json
+import math
 import sys
 from pathlib import Path
 
-import flat
+from PIL import Image
+
 import landing
+import logo
 import mentors
+import sky
 import studio
 import worlds
 
-OUT = Path(__file__).resolve().parent.parent / "frontend" / "public" / "art"
+FRONT = Path(__file__).resolve().parent.parent / "frontend"
+OUT = FRONT / "public" / "art"
+LIFT = 9
 
 
-def save(name, picture, colors=0):
-    if colors:
-        picture = picture.quantize(colors, dither=0)
-    picture.save(OUT / f"{name}.png")
-    print(name, picture.size, flush=True)
-
-
-def voxels(scene, wide, colors=100, lift=13, outline="#14123a"):
-    """One cube scene on its own, cropped to its edges, `wide` pixels across."""
+def world(scene, wide, *, air=None, samples=64, warm=4.6, tone="#6f9bea"):
+    """One floating island, cropped to its edges, and where its waterfalls start as parts of the picture."""
     studio.clear()
     studio.cubes(scene)
-    studio.moonlight()
+    studio.daybreak(warm=warm, tone=tone)
     low, high = min(z for _, _, z in scene.cubes), max(z for _, _, z in scene.cubes)
     across = max(abs(x - y) for x, y, _ in scene.cubes) * 1.42 + 6
-    tall = round(wide * (high - low + across * 0.3) / across)
-    shot = studio.shoot(wide, tall, (0, 0, (low + high) / 2), across, lift)
-    return trim(studio.pixels(shot, colors, outline))
+    tall = round(wide * (high - low + across * 0.2) / across)
+    shot = studio.shoot(wide, tall, (0, 0, (low + high) / 2), across, LIFT, samples)
+    box = shot.getbbox()
+    falls = []
+    for x, y, z in scene.falls:
+        tilt = math.radians(LIFT)
+        right = (x - y) / math.sqrt(2)
+        up = (z - (low + high) / 2) * math.cos(tilt) - (x + y) / math.sqrt(2) * math.sin(tilt)
+        u, v = wide / 2 + right / across * wide, tall / 2 - up / across * wide
+        falls.append([round((u - box[0]) / (box[2] - box[0]) * 100, 1), round((v - box[1]) / (box[3] - box[1]) * 100, 1)])
+    picture = shot.crop(box)
+    return (sky.haze(picture, *air) if air else picture), {"falls": falls}
 
 
-def trim(picture):
-    return picture.crop(picture.getbbox())
-
-
-def scene(draw, width, height, middle, wide, colors=120):
+def scene(draw, width, height, middle, wide, **how):
     studio.clear()
     draw()
-    studio.moonlight()
-    return trim(studio.pixels(studio.shoot(width, height, middle, wide), colors))
+    studio.daybreak()
+    shot = studio.shoot(width, height, middle, wide, **how)
+    return shot.crop(shot.getbbox()), {}
 
 
+AIR = "#a9cfe6"
+NIGHT = [(0, "#0f2d6b"), (0.3, "#1f5da6"), (0.6, "#58a5d2"), (0.8, "#a9d6e2"), (1, "#f6e9c8")]
 PICTURES = {
-    "ledge": lambda: scene(landing.ledge, 640, 224, (-14.6, 0, 0.2), 640 / 12, 160),
-    "tree": lambda: scene(landing.gulmohar, 230, 300, (4.2, 0, 7.5), 230 / 11, 110),
-    "naruto": lambda: voxels(worlds.village(), 220),
-    "avengers": lambda: voxels(worlds.city(), 220),
-    "harry_potter": lambda: voxels(worlds.castle(), 220),
-    "naruto-far": lambda: voxels(worlds.village(), 136),
-    "avengers-far": lambda: voxels(worlds.city(), 150),
-    "harry_potter-far": lambda: voxels(worlds.castle(), 140),
-    "goro": lambda: scene(mentors.goro, 150, 170, (0, 0, 2.6), 8.6),
-    "vanta": lambda: scene(mentors.vanta, 150, 150, (0, 0, 0.4), 7.6),
-    "quill": lambda: scene(mentors.quill, 150, 180, (0, 0, 2.9), 8.4),
-    "cloud-1": lambda: voxels(worlds.cloud(4, 46), 180, 40, 8, None),
-    "cloud-2": lambda: voxels(worlds.cloud(8, 30), 120, 40, 8, None),
-    "cloud-3": lambda: voxels(worlds.cloud(13, 62), 230, 40, 8, None),
-    "logo": flat.logo,
-    "moon": flat.moon,
-    "sea": flat.sea,
-    "glitter": flat.glitter,
-    "fall": flat.waterfall,
-    "birds": flat.birds,
-    "stars": flat.stars,
-    "edge": lambda: flat.edge("#fff3d6"),
-    "sky": lambda: flat.sky(["#12306e", "#163b7e", "#1b4a90", "#235f9f", "#3078ab", "#4a94b2", "#74afb4", "#a3c8b4", "#cfdcb4"]),
-    "sky-naruto": lambda: flat.sky(["#4a2350", "#6d2f55", "#963f54", "#bd5349", "#dd6f42", "#ef9148"]),
-    "sky-avengers": lambda: flat.sky(["#0b1626", "#102137", "#172d47", "#1f3c58", "#2b506c", "#3b6883"]),
-    "sky-harry_potter": lambda: flat.sky(["#1a1942", "#242455", "#303267", "#404878", "#546387", "#6f7f97"]),
+    "ledge": lambda: scene(landing.ledge, 2600, 900, (-14.6, 0, 0.3), 54, samples=80),
+    "tree": lambda: scene(landing.gulmohar, 1000, 1200, (4.2, 0, 7.5), 22, samples=64),
+    "naruto": lambda: world(worlds.village(), 1100),
+    "avengers": lambda: world(worlds.headquarters(), 1100, tone="#8fb4f2"),
+    "harry_potter": lambda: world(worlds.castle(), 1300),
+    "islet-1": lambda: world(worlds.drifter(31, 24, "blossom"), 460, air=(AIR, 0.16, 0.2)),
+    "islet-2": lambda: world(worlds.drifter(12, 20, "arch"), 380, air=(AIR, 0.3, 0.2)),
+    "islet-3": lambda: world(worlds.drifter(47, 18, "trees"), 340, air=(AIR, 0.42, 0.2)),
+    "islet-4": lambda: world(worlds.drifter(5, 13), 240, air=(AIR, 0.5, 0.2)),
+    "cloud-1": lambda: world(worlds.cloud(4, 150, 26), 1200, samples=48),
+    "cloud-2": lambda: world(worlds.cloud(8, 90, 20), 800, samples=48),
+    "cloud-3": lambda: world(worlds.cloud(13, 60, 15), 560, samples=48),
+    "goro": lambda: scene(mentors.goro, 860, 980, (0, 0, 2.6), 8.6),
+    "vanta": lambda: scene(mentors.vanta, 860, 860, (0, 0, 0.4), 7.6),
+    "quill": lambda: scene(mentors.quill, 860, 1030, (0, 0, 2.9), 8.4),
+    "logo": lambda: scene(logo.logo, 1500, 460, (20.6, 0, 4.7), 45, lift=12),
+    "sun": lambda: (sky.daystar(), {}),
+    "sea": lambda: (sky.sea(), {}),
+    "mist": lambda: (sky.mist(), {}),
+    "fall": lambda: (sky.waterfall(), {}),
+    "spray": lambda: (sky.spray(), {}),
+    "sky": lambda: (sky.heaven(NIGHT), {}),
+    "sky-naruto": lambda: (sky.heaven([(0, "#3a1f52"), (0.35, "#8a3a5c"), (0.65, "#e06a4c"), (0.85, "#f9a45c"), (1, "#ffd08a")], seed=21, tint="#ffd9b0"), {}),
+    "sky-avengers": lambda: (sky.heaven([(0, "#071a3a"), (0.4, "#0f3d72"), (0.75, "#2a7fb4"), (1, "#8fd6ee")], seed=22, tint="#bfe9ff"), {}),
+    "sky-harry_potter": lambda: (sky.heaven([(0, "#15123f"), (0.4, "#332a72"), (0.75, "#7359a8"), (1, "#e0a5bd")], seed=23, tint="#e6ccff", stars=190), {}),
 }
+HALVES = {"ledge", "tree", "naruto", "avengers", "harry_potter", "cloud-1", "logo"}  # also saved small, for phones
 
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    sizes_file = OUT.parent.parent / "components" / "art.json"
-    sizes = json.loads(sizes_file.read_text()) if sizes_file.exists() else {}
+    notes = FRONT / "components" / "art.json"
+    known = json.loads(notes.read_text()) if notes.exists() else {}
     for name in sys.argv[1:] or PICTURES:
-        picture = PICTURES[name]()
-        save(name, picture, 200)
-        sizes[name] = picture.size
-    sizes_file.write_text(json.dumps(dict(sorted(sizes.items())), indent=2) + "\n")
+        picture, extra = PICTURES[name]()
+        picture.save(OUT / f"{name}.webp", quality=84, method=6)
+        if name in HALVES:
+            half = picture.resize((picture.width // 2, picture.height // 2), Image.Resampling.LANCZOS)
+            half.save(OUT / f"{name}-half.webp", quality=84, method=6)
+        known[name] = {"size": picture.size, "half": name in HALVES, **extra}
+        print(name, picture.size, (OUT / f"{name}.webp").stat().st_size // 1024, "KB", flush=True)
+    notes.write_text(json.dumps(dict(sorted(known.items())), indent=1) + "\n")

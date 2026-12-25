@@ -3,17 +3,12 @@
 import math
 
 from boy import boy, dog
-from studio import bricks, group, scatter, slab, tube
-from voxel import mix, rgb
+from studio import Sculpt, bricks, group, mix, rgb, scatter, shade
 
 GRASS = ["#b8dc3c", "#94c832", "#6fae2c", "#4c8f2f", "#2f7038"]
 STONE = ["#5d6fa3", "#48588c", "#3a4878", "#8a6a5f", "#a97855", "#2e3a68"]
 
 LEAN = 0.5  # how far the ground turns its right side towards us
-
-
-def shade(color, amount):
-    return tuple(c * amount for c in (rgb(color) if isinstance(color, str) else color))
 
 
 def ground(height, left, right, near, far, deep, seed, size=1.5):
@@ -51,13 +46,45 @@ def ground(height, left, right, near, far, deep, seed, size=1.5):
                         across = (a - 1) * bit
                         spot = (x + across, y - size / 2 - bit * 0.3) if along == 0 else (x + size / 2 + bit * 0.3, y + across)
                         turf.append(((*spot, top * size - bit * (n + 0.6)), (bit * 0.96, bit * 0.7, bit) if along == 0 else (bit * 0.7, bit * 0.96, bit), color))
-    bricks(stones, round_=0.07, lean=LEAN)
+    bricks(stones, lean=LEAN, bevel=0.09)
     bricks(turf, lean=LEAN)
+
+
+def leaves(at, radii, size, colors, pick, taken, low=-1.0):
+    """A leafy ball: a closed shell of cubes, lighter towards the top, with a few loose ones outside it."""
+    boxes = []
+    thick = 2.2 * size / min(radii)
+    span = [range(math.floor((c - r) / size) - 1, math.ceil((c + r) / size) + 2) for c, r in zip(at, radii)]
+    for spot in ((i, j, k) for i in span[0] for j in span[1] for k in span[2]):
+        way = [(n * size - c) / r for n, c, r in zip(spot, at, radii)]
+        far = math.sqrt(sum(w * w for w in way))
+        if spot in taken or not 1 - thick < far < pick.uniform(0.92, 1.1) or way[2] < low:
+            continue
+        taken.add(spot)
+        tone = (0.5 - way[2] / max(far, 0.01) * 0.5) * (len(colors) - 1) + pick.uniform(-0.7, 0.7)
+        color = colors[min(len(colors) - 1, max(0, round(tone)))]
+        boxes.append((tuple(n * size for n in spot), size, shade(color, pick.uniform(0.94, 1.06)), "leaf"))
+    return boxes
+
+
+def clump(x, y, z, pick, kind):
+    """A tuft of tall grass, a leafy bush or a patch of small wild flowers."""
+    boxes = []
+    if kind == "bush":
+        size = pick.uniform(0.7, 1.15)
+        boxes = leaves((x, y, z + size * 0.2), (size, size, size * 0.85), 0.17, GRASS, pick, set(), -0.5)
+    else:
+        for _ in range(16 if kind == "grass" else 9):
+            a, b, tall = x + pick.uniform(-0.7, 0.7), y + pick.uniform(-0.5, 0.5), pick.uniform(0.35, 1.0)
+            boxes.append(((a, b, z + tall / 2), (0.1, 0.1, tall), GRASS[pick.randrange(1, 4)], "leaf"))
+            if kind != "grass":
+                boxes += [((a + c * 0.13, b, z + tall + d * 0.13), 0.13, "#ffc62e" if c == d == 0 else kind) for c, d in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))]
+    bricks(boxes)
 
 
 def marigold(x, y, z, pick, color):
     stem = pick.uniform(0.8, 1.5)
-    tube([(x, y, z), (x + 0.1, y, z + stem)], [0.09, 0.08], "#3f8a3a")
+    bricks([((x + 0.1, y, z + stem / 2), (0.12, 0.12, stem), "#3f8a3a"), ((x + 0.25, y, z + stem * 0.45), (0.3, 0.12, 0.12), "#4f9a3a")])
     petals = [((x + 0.1 + a * 0.24, y + b * 0.24, z + stem + 0.12 + (a == b == 0) * 0.16), 0.25, color) for a in (-1, 0, 1) for b in (-1, 0, 1) if abs(a) + abs(b) < 2]
     bricks(petals)
 
@@ -74,18 +101,27 @@ def ledge():
         return 0
 
     ground(height, -48, 6, -4, 6, 13, 3)
-    slab((-37.5, 9, -10), (90, 1, 18), "#1b2350")  # no sky between the stones
+    bricks([((-37.5, 9, -10), (90, 1, 18), "#1b2350")])  # no sky between the stones
     boy((-0.2, 1.6, -0.15), -38)
     dog((5.6, 2.6, -0.1), -28, 0.98)
     pick = scatter(4)
     for x, y, z in ((-4.6, 0.3, -0.4), (-6.2, 1.2, -0.4), (-9.5, 0.6, -0.4), (-5.2, -2.2, -1.9), (-1.4, -2.3, -1.9), (-14, 0.5, -0.4), (-18.5, -2, -1.9), (-11, -4.4, -3.4), (-23, 0.6, -0.4), (6.4, 0.6, -0.4), (-29, -2, -1.9), (-34, 0.7, -0.4), (-8, 3.5, -0.4), (-16, 3.8, -0.4)):
         marigold(x, y, z, pick, pick.choice(["#ffb21f", "#ff7a1f", "#ffd84a"]))
+    levels = [(0.3, 0), (3.6, 0), (-2.4, -1.5), (-4.6, -3)]
+    for n in range(74):
+        y, z = levels[n % 4]
+        x = pick.uniform(-41, -4.5 if n % 4 != 3 else -9)
+        clump(x + y * LEAN, y + pick.uniform(-0.6, 0.6), z, pick, pick.choice(["grass", "grass", "grass", "bush", "#ffffff", "#8fc4ff", "#ff9ac4"]))
+    for x, y, kind in ((8.6, 1.0, "#ffffff"), (8.8, 3.6, "bush"), (3.6, 0.4, "grass"), (-3.6, 4.2, "#8fc4ff"), (9.2, 0.2, "grass"), (1.2, 0.2, "#ff9ac4")):
+        clump(x, y, 0, pick, kind)
     # A dumbbell and a glass of tea on the grass.
+    s = Sculpt()
     kit = group((-5.4, 0.6, 0.75), 20)
-    tube([(-0.8, 0, 0), (0.8, 0, 0)], [0.13, 0.13], "#d5dcf2", kit)
+    s.tube([(-0.8, 0, 0), (0.8, 0, 0)], [0.13, 0.13], "#d5dcf2", kit)
     for side in (-1, 1):
-        tube([(side * 0.7, 0, 0), (side * 1.05, 0, 0)], [0.55, 0.55], "#2b3568", kit)
-        tube([(side * 1.05, 0, 0), (side * 1.3, 0, 0)], [0.4, 0.4], "#ff5148", kit)
+        s.tube([(side * 0.7, 0, 0), (side * 1.05, 0, 0)], [0.55, 0.55], "#2b3568", kit)
+        s.tube([(side * 1.05, 0, 0), (side * 1.3, 0, 0)], [0.4, 0.4], "#ff5148", kit)
+    s.carve(0.12, turn=20)
 
 
 def gulmohar():
@@ -113,18 +149,14 @@ def gulmohar():
                     trunk.append((tuple(s + o for s, o in zip(spot, off)), thick * pick.uniform(0.7, 1), shade(pick.choice(["#6b4a52", "#8a5c4d", "#4d3850"]), pick.uniform(0.85, 1.15))))
     for a in range(7):
         trunk.append(((4.5 + math.cos(a) * 1.4, 2 + math.sin(a) * 1.4, 0.3), pick.uniform(0.7, 1.1), "#6b4a52"))
-    bricks(trunk, round_=0.05)
+    bricks(trunk)
+    for x, y, kind in ((-2, 0, "#ffffff"), (0.5, 3, "bush"), (8, 0.5, "grass"), (1.8, -0.4, "grass"), (10, 2, "bush"), (-3, 2.6, "#8fc4ff")):
+        clump(x, y, 0, pick, kind)
     reds = ["#ffb072", "#ff8a4f", "#ff6a3f", "#ee4a38", "#c93345"]
-    flowers = []
+    flowers, taken = [], set()
     for cx, cy, cz, r in ((2, 2, 14.5, 3.6), (6.5, 2, 16, 4.0), (-2.2, 2, 13.6, 2.9), (-5, 1.5, 12.2, 2.0), (10, 2, 14.5, 3.6), (4.2, 0.6, 18.2, 3.2), (8.6, 1, 11.8, 2.6), (0.2, 0.8, 16.6, 2.4)):
-        for _ in range(int(r * r * 34)):
-            a, up = pick.uniform(0, 6.28), pick.uniform(-0.75, 1)
-            flat = math.sqrt(1 - up * up)
-            far = r * pick.uniform(0.82, 1.03)
-            spot = tuple(round(v / 0.62) * 0.62 for v in (cx + math.cos(a) * flat * far, cy + math.sin(a) * flat * far * 0.8, cz + up * far * 0.72))
-            tone = min(4, max(0, round(1.6 - up * 1.6 + pick.uniform(-0.8, 0.8))))
-            color = "#5da23a" if pick.random() < 0.07 else reds[tone]
-            flowers.append((spot, 0.66 * pick.uniform(0.85, 1.12), shade(color, pick.uniform(0.94, 1.06))))
-    for _ in range(26):  # fallen petals
-        flowers.append(((pick.uniform(-3, 12), pick.uniform(-1, 4), 0.12), 0.26, pick.choice(reds[:4])))
+        for spot, size, color, kind in leaves((cx, cy, cz), (r, r * 0.8, r * 0.72), 0.36, reds, pick, taken):
+            flowers.append((spot, size, shade("#5da23a", pick.uniform(0.8, 1.1)) if pick.random() < 0.05 else color, kind))
+    for _ in range(60):  # fallen petals
+        flowers.append(((pick.uniform(-3, 12), pick.uniform(-1, 4), 0.12), 0.2, pick.choice(reds[:4])))
     bricks(flowers)

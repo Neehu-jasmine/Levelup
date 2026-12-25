@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CharacterForm } from "@/components/CharacterForm";
 import { Portrait } from "@/components/Portrait";
 import { createPlayer, type NewPlayer } from "@/lib/api";
@@ -15,6 +15,13 @@ export default function Start() {
   const [world, setWorld] = useState<WorldCard | null>(null);
   const router = useRouter();
   const queries = useQueryClient();
+
+  // A link from the landing page can arrive with the universe already chosen.
+  useEffect(() => {
+    const slug = new URLSearchParams(window.location.search).get("world");
+    const chosen = WORLDS.find((option) => option.slug === slug);
+    if (chosen) setWorld(chosen);
+  }, []);
 
   async function create(answers: Omit<NewPlayer, "universe">) {
     const dashboard = await createPlayer({ ...answers, universe: world!.slug });

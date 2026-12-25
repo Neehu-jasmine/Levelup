@@ -1,106 +1,221 @@
 {
-  "avengers": [
-    204,
-    405
+ "avengers": {
+  "size": [
+   999,
+   1492
   ],
-  "avengers-far": [
-    140,
-    277
-  ],
-  "birds": [
-    76,
-    34
-  ],
-  "cloud-1": [
-    139,
-    25
-  ],
-  "cloud-2": [
-    96,
-    23
-  ],
-  "cloud-3": [
-    173,
-    33
-  ],
-  "edge": [
-    96,
-    6
-  ],
-  "fall": [
-    12,
-    64
-  ],
-  "glitter": [
-    260,
-    130
-  ],
-  "goro": [
-    135,
-    167
-  ],
-  "harry_potter": [
-    194,
-    332
-  ],
-  "harry_potter-far": [
-    125,
-    212
-  ],
-  "ledge": [
-    640,
-    224
-  ],
-  "logo": [
-    170,
-    56
-  ],
-  "moon": [
-    436,
-    436
-  ],
-  "naruto": [
-    201,
-    260
-  ],
-  "naruto-far": [
-    124,
-    161
-  ],
-  "quill": [
-    110,
-    176
-  ],
-  "sea": [
-    480,
-    130
-  ],
-  "sky": [
-    4,
-    400
-  ],
-  "sky-avengers": [
-    4,
-    400
-  ],
-  "sky-harry_potter": [
-    4,
-    400
-  ],
-  "sky-naruto": [
-    4,
-    400
-  ],
-  "stars": [
-    240,
-    200
-  ],
-  "tree": [
-    230,
-    300
-  ],
-  "vanta": [
-    142,
-    121
+  "half": true,
+  "falls": [
+   [
+    44.6,
+    72.4
+   ]
   ]
+ },
+ "cloud-1": {
+  "size": [
+   1148,
+   239
+  ],
+  "half": true,
+  "falls": []
+ },
+ "cloud-2": {
+  "size": [
+   757,
+   203
+  ],
+  "half": false,
+  "falls": []
+ },
+ "cloud-3": {
+  "size": [
+   513,
+   156
+  ],
+  "half": false,
+  "falls": []
+ },
+ "fall": {
+  "size": [
+   48,
+   512
+  ],
+  "half": false
+ },
+ "goro": {
+  "size": [
+   768,
+   949
+  ],
+  "half": false
+ },
+ "harry_potter": {
+  "size": [
+   1182,
+   1830
+  ],
+  "half": true,
+  "falls": [
+   [
+    43.7,
+    68.5
+   ],
+   [
+    2.5,
+    65.8
+   ]
+  ]
+ },
+ "islet-1": {
+  "size": [
+   418,
+   562
+  ],
+  "half": false,
+  "falls": [
+   [
+    20.7,
+    53.0
+   ]
+  ]
+ },
+ "islet-2": {
+  "size": [
+   330,
+   426
+  ],
+  "half": false,
+  "falls": [
+   [
+    20.0,
+    45.8
+   ]
+  ]
+ },
+ "islet-3": {
+  "size": [
+   303,
+   445
+  ],
+  "half": false,
+  "falls": [
+   [
+    26.6,
+    40.8
+   ]
+  ]
+ },
+ "islet-4": {
+  "size": [
+   202,
+   205
+  ],
+  "half": false,
+  "falls": []
+ },
+ "ledge": {
+  "size": [
+   2543,
+   867
+  ],
+  "half": true
+ },
+ "logo": {
+  "size": [
+   1417,
+   357
+  ],
+  "half": true
+ },
+ "mist": {
+  "size": [
+   1400,
+   360
+  ],
+  "half": false
+ },
+ "naruto": {
+  "size": [
+   1037,
+   1235
+  ],
+  "half": true,
+  "falls": [
+   [
+    13.0,
+    61.2
+   ]
+  ]
+ },
+ "quill": {
+  "size": [
+   634,
+   1002
+  ],
+  "half": false
+ },
+ "sea": {
+  "size": [
+   1600,
+   420
+  ],
+  "half": false
+ },
+ "sky": {
+  "size": [
+   1600,
+   1100
+  ],
+  "half": false
+ },
+ "sky-avengers": {
+  "size": [
+   1600,
+   1100
+  ],
+  "half": false
+ },
+ "sky-harry_potter": {
+  "size": [
+   1600,
+   1100
+  ],
+  "half": false
+ },
+ "sky-naruto": {
+  "size": [
+   1600,
+   1100
+  ],
+  "half": false
+ },
+ "spray": {
+  "size": [
+   320,
+   320
+  ],
+  "half": false
+ },
+ "sun": {
+  "size": [
+   900,
+   900
+  ],
+  "half": false
+ },
+ "tree": {
+  "size": [
+   1000,
+   1200
+  ],
+  "half": true
+ },
+ "vanta": {
+  "size": [
+   818,
+   701
+  ],
+  "half": false
+ }
 }
