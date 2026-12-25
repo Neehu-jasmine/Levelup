@@ -349,3 +349,5 @@ LEVELUP is a fan project. It is not affiliated with, endorsed by or sponsored by
 owners of Naruto, Marvel/Avengers or Harry Potter. Those names belong to their owners. The mentors,
 writing and artwork in this project are original, and no official logos, character art or dialogue are
 used.
+
+Created by Neeha for the Sarvam Year-End Hackathon 2026.
