@@ -1,6 +1,7 @@
 """The only file that talks to Sarvam. Everything else works with plain text and bytes."""
 
 import logging
+import re
 import time
 from collections.abc import Callable, Iterator, Sequence
 
@@ -16,6 +17,7 @@ log = logging.getLogger(__name__)
 HEAR_MODEL = "saaras:v4"
 JUDGE_MODEL = "sarvam-prism"
 TALK_MODEL = "sarvam-105b-conversations"
+SENTENCE_END = re.compile(r"(?<=[.!?।])\s+")
 RETRY_WAITS = (0.4, 1.2)
 BUSY = {429, 500, 502, 503, 504}
 
@@ -100,6 +102,10 @@ class Sarvam:
 
     def speak(self, text: str, language: Language, voice: Voice) -> Iterator[bytes]:
         """Stream MP3. The first chunk is fetched here, so a failure raises before any playback."""
+
+        if voice.model == "bulbul:v3":
+            # Bulbul v3 sometimes stops before the last sentence. On its own line, each is spoken.
+            text = SENTENCE_END.sub("\n", text)
 
         def start() -> tuple[bytes, Iterator[bytes]]:
             stream = self._client.text_to_speech.convert_stream(
