@@ -221,6 +221,8 @@ frontend/
   worlds/              scenery and mission card for each universe
   lib/                 API client, voice, workout clock
 docker-compose.yml     local PostgreSQL
+Dockerfile             the website and backend in one image
+render.yaml            free hosting setup
 ```
 
 Mentors, ranks and mission names live in `backend/packs/`. The names on the landing page live in
@@ -271,6 +273,11 @@ uv run uvicorn levelup.main:app
 
 Open http://localhost:8000. Browsers allow the microphone on `localhost` or over HTTPS only. When you
 host it, set `DATABASE_URL`, and set `SECURE_COOKIES=true` for HTTPS.
+
+**Host it:** `render.yaml` and the `Dockerfile` set up one free web server and one free database on
+[Render](https://render.com). Render asks for your Sarvam key while deploying.
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Neehu-jasmine/Levelup)
 
 To work on the website with live reload, keep the backend running and, in a second terminal:
 
