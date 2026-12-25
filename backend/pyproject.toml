@@ -1,0 +1,32 @@
+[project]
+name = "levelup-backend"
+version = "0.1.0"
+description = "LEVELUP: voice mentors and game rules"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115",
+  "pydantic-settings>=2.4",
+  "python-multipart>=0.0.12",
+  "pyyaml>=6.0",
+  "sarvamai>=0.1.52",
+  "uvicorn[standard]>=0.30",
+]
+
+[dependency-groups]
+dev = ["httpx>=0.27", "pytest>=8", "ruff>=0.6"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"levelup/safety.py" = ["E501"] # Indic lines measure wider than they are
