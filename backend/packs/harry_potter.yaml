@@ -64,6 +64,9 @@ badges:
   workouts_10:
     name: "Tenth Lesson Ribbon"
     story: "Ten lessons attended. Quill has had to sit down."
+  steps:
+    name: "Boots of Seven Corridors"
+    story: "Seven days of reaching your step goal. Even the moving staircases kept up."
   five_days:
     name: "Five Candle Stand"
     story: "Five planned days, five candles, and none of them blown out."

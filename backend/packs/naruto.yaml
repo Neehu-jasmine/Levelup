@@ -65,6 +65,9 @@ badges:
   workouts_10:
     name: "Ten Ropes Knot"
     story: "One knot for each workout. The rope is getting hard to argue with."
+  steps:
+    name: "Thousand Dust Sandals"
+    story: "Seven days of reaching your step goal. The village road knows your feet by now."
   five_days:
     name: "Five Torches Token"
     story: "Five planned days in a row, and not one torch went out."

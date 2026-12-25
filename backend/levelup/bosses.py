@@ -15,7 +15,15 @@ HEALTH_PER_DAY = 100
 MOST_DAYS = 5
 MOST_PER_DAY = 200
 """Skipping all week and rescuing it on Sunday does not work."""
-HITS = {"mission": 100, "part": 40, "workout": 100, "visit": 30, "record": 30}
+HITS = {
+    "mission": 100,
+    "part": 40,
+    "workout": 100,
+    "visit": 30,
+    "record": 30,
+    "steps": 40,
+    "walk": 20,
+}
 XP = 100
 BOARD_SIZE = 10
 
@@ -73,6 +81,10 @@ def fight(connection: Connection, player, joined: date, monday: date) -> Fight:
         select substr(reason, 8, 10)::date, created_at, 'record' from bonus_xp
           where player_id = %(id)s and reason ~ '^record-\\d{4}-\\d\\d-\\d\\d-'
             and substr(reason, 8, 10)::date between %(monday)s and %(sunday)s
+        union all
+        select right(reason, 10)::date, created_at, split_part(reason, '-', 1) from bonus_xp
+          where player_id = %(id)s and reason ~ '^(steps|walk)-\\d{4}-\\d\\d-\\d\\d$'
+            and right(reason, 10)::date between %(monday)s and %(sunday)s
         order by day, at, kind
         """,
         about,

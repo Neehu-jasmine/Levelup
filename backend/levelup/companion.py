@@ -170,8 +170,9 @@ class Companion:
         )
 
     def on_the_gym(self, student: Student, pack: Pack, mood: str, facts: str) -> Reply:
-        """The mentor on the gym plan or this week's boss. Raises without a safe line."""
-        topic = "the boss" if mood.startswith("boss") else "my gym plan"
+        """The mentor on the gym plan, the week's boss or the steps. Raises without a safe line."""
+        topics = {"boss": "the boss", "steps": "my steps today"}
+        topic = topics.get(mood.split("_")[0], "my gym plan")
         facts = gym_facts(student, mood, facts)
         draft = self._write(
             gym_prompt(pack, student, mood, facts),

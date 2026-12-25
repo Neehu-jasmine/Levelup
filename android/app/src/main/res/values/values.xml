@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="night">#251640</color>
+    <color name="gold">#FFC53D</color>
+    <style name="LevelUp" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/night</item>
+        <item name="android:colorAccent">@color/gold</item>
+        <item name="android:statusBarColor">@color/night</item>
+        <item name="android:navigationBarColor">@color/night</item>
+    </style>
+    <string name="app">LEVELUP Steps</string>
+    <string name="why">This app reads one thing: how many steps your phone counted in the last seven days. It sends those numbers to your LEVELUP character. It never sees your location, your heart rate or anything else.</string>
+    <string name="linkHint">Code from LEVELUP</string>
+    <string name="howLink">Open LEVELUP, go to Steps, tap “Get my code” and type it here.</string>
+    <string name="link">Link this phone</string>
+    <string name="send">Send my steps now</string>
+    <string name="open">Open LEVELUP</string>
+    <string name="unlink">Unlink this phone</string>
+    <string name="update">Get Health Connect</string>
+    <string name="linking">Linking. The server may need a minute to wake up.</string>
+    <string name="sending">Sending your steps. The server may need a minute to wake up.</string>
+    <string name="needAllow">This phone is linked. Now let the app read your steps.</string>
+    <string name="refused">Health Connect did not give permission. If no question appears, open Health Connect in your phone’s settings, then App permissions, LEVELUP Steps, and turn on Steps.</string>
+    <string name="unavailable">This phone has no Health Connect, so the app can’t read steps here. Use the walk counter on the website.</string>
+    <string name="needUpdate">Health Connect is missing or needs an update.</string>
+    <string name="unlinked">This phone is no longer linked. Get a new code in LEVELUP.</string>
+    <string name="offline">LEVELUP can’t be reached. Check your connection and try again.</string>
+    <string name="failed">That didn’t work. Try again in a minute.</string>
+    <string name="none">No steps yet. Carry your phone for a while. On Android 13 or older, Health Connect also needs a step app, such as Google Fit or Samsung Health.</string>
+    <string name="sent">%1$d of %2$d steps today. Your mentor has been told.</string>
+    <string name="done">%1$d steps today. Goal reached, and your mentor is upset about it.</string>
+    <string name="noGoal">%1$d steps today. Pick a goal in LEVELUP to earn XP for them.</string>
+    <string name="background">Your steps are also sent about once an hour.</string>
+    <string name="openOnly">Your steps are sent each time you open this app.</string>
+    <string name="fan">A fan project, not affiliated with any franchise.</string>
+</resources>

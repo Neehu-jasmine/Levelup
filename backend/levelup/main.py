@@ -22,6 +22,7 @@ from fastapi import (
 )
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from psycopg import Connection
 from pydantic import BaseModel, Field, ValidationError
@@ -39,6 +40,7 @@ from levelup import (
     players,
     promises,
     stats,
+    steps,
     training,
     visits,
 )
@@ -206,6 +208,7 @@ def dashboard(player: PlayerDep, connection: ConnectionDep) -> dict:
         "journey": journey.overview(connection, player.id, today, player.training_days),
         "gym": training.brief(connection, player),
         "visit": visits.brief(connection, player, players.now()),
+        "steps": steps.brief(connection, player),
         "comeback": returning and {**returning, "title": pack.comeback.title},
         "boss": bosses.overview(connection, player, player.joined(), today, pack.boss),
         "challenges": players.current_challenges(connection, player),
@@ -492,6 +495,93 @@ def forget_visit_photos(player: PlayerDep, connection: ConnectionDep) -> dict:
 def forget_gym_place(player: PlayerDep, connection: ConnectionDep) -> dict:
     visits.forget_gym(connection, player.id)
     return visits.overview(connection, player, players.now())
+
+
+@app.get("/api/v1/steps")
+def step_overview(player: PlayerDep, connection: ConnectionDep) -> dict:
+    return steps.overview(connection, player)
+
+
+@app.put("/api/v1/steps/goal")
+def set_step_goal(new: steps.NewGoal, player: PlayerDep, connection: ConnectionDep) -> dict:
+    steps.set_goal(connection, player, new.goal)
+    return pay_for_steps(connection, player)
+
+
+@app.put("/api/v1/steps/typed")
+def type_steps(new: steps.Count, player: PlayerDep, connection: ConnectionDep) -> dict:
+    try:
+        steps.type_in(connection, player, new.count, players.now())
+    except steps.Refused as reason:
+        raise HTTPException(422, str(reason)) from reason
+    return steps.overview(connection, player)
+
+
+@app.post("/api/v1/steps/walk", status_code=201)
+def start_walk(player: PlayerDep, connection: ConnectionDep) -> dict:
+    return {"id": steps.start_walk(connection, player, players.now())}
+
+
+@app.post("/api/v1/steps/walk/{walk_id}")
+def end_walk(walk_id: UUID, new: steps.Count, player: PlayerDep, connection: ConnectionDep) -> dict:
+    try:
+        steps.end_walk(connection, player, walk_id, new.count, players.now())
+    except steps.Refused as reason:
+        raise HTTPException(409, str(reason)) from reason
+    return pay_for_steps(connection, player)
+
+
+@app.delete("/api/v1/steps")
+def forget_steps(player: PlayerDep, connection: ConnectionDep) -> dict:
+    steps.forget(connection, player.id)
+    return steps.overview(connection, player)
+
+
+def pay_for_steps(connection: Connection, player: Player) -> dict:
+    steps.reward(connection, player)
+    players.settle(connection, player)
+    return steps.overview(connection, player)
+
+
+@app.post("/api/v1/steps/code", status_code=201)
+def phone_code(player: PlayerDep, connection: ConnectionDep) -> dict:
+    """A short code that links the Android app to this player."""
+    return {"code": steps.new_code(connection, player.id, players.now())}
+
+
+@app.delete("/api/v1/steps/phone")
+def unlink_phone(player: PlayerDep, connection: ConnectionDep) -> dict:
+    steps.unlink(connection, player.id)
+    return steps.overview(connection, player)
+
+
+class PhoneCode(BaseModel):
+    code: str = Field(min_length=8, max_length=12)
+
+
+@app.post("/api/v1/phone/link")
+def link_phone(new: PhoneCode, connection: ConnectionDep) -> dict:
+    """For the Android app: swaps the code for a token that can only send steps."""
+    try:
+        return {"token": steps.use_code(connection, new.code, players.now())}
+    except steps.Refused as reason:
+        raise HTTPException(404, str(reason)) from reason
+
+
+@app.post("/api/v1/phone/steps")
+def sync_steps(
+    new: steps.Sync,
+    key: Annotated[HTTPAuthorizationCredentials, Depends(HTTPBearer())],
+    connection: ConnectionDep,
+) -> dict:
+    """For the Android app: the steps of the last days."""
+    player_id = steps.owner(connection, key.credentials)
+    player = player_id and players.by_id(connection, player_id)
+    if not player:
+        raise HTTPException(401, "This phone is no longer linked. Get a new code in LEVELUP.")
+    refused = steps.sync(connection, player, new, players.now())
+    seen = pay_for_steps(connection, player)
+    return {key: seen[key] for key in ("count", "goal", "met", "streak")} | {"refused": refused}
 
 
 @app.get("/api/v1/stats")
@@ -828,6 +918,20 @@ def companion_boss(player: PlayerDep, companion: CompanionDep) -> StreamingRespo
         student = players.as_student(connection, player)
         boss = pack_of(player).boss
         verdict = bosses.opinion(connection, player, player.joined(), player.today(), boss)
+    return stream(gym_talk(companion, player, student, training.Verdict(*verdict)))
+
+
+@app.post("/api/v1/companion/steps", dependencies=[Depends(spend_turn)])
+def companion_steps(player: PlayerDep, companion: CompanionDep) -> StreamingResponse:
+    """The mentor's opinion of today's steps."""
+    with get_pool().connection() as connection:
+        if training.resting(connection, player):
+            raise HTTPException(409, training.RESTING)
+        student = players.as_student(connection, player)
+        try:
+            verdict = steps.opinion(connection, player, players.now())
+        except steps.Refused as reason:
+            raise HTTPException(409, str(reason)) from reason
     return stream(gym_talk(companion, player, student, training.Verdict(*verdict)))
 
 

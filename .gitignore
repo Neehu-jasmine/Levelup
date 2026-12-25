@@ -11,3 +11,7 @@ backend/voice_proof_output/
 frontend/out/
 *.tsbuildinfo
 next-env.d.ts
+
+android/.gradle/
+android/**/build/
+android/local.properties
