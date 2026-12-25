@@ -53,11 +53,11 @@ def current(connection: Connection, player, names: list[str]) -> dict:
             + (select coalesce(sum(amount), 0) from journey_rewards where player_id = %(id)s)
             + (select coalesce(sum(amount), 0) from bonus_xp where player_id = %(id)s)
             as xp,
-          (select count(*) from missions where player_id = %(id)s and completed_at is not null)
+          (select count(*) from training where player_id = %(id)s)
             as missions_completed,
           (select count(*) from (
-            select 1 from missions where player_id = %(id)s and earned_point
-            group by date_trunc('week', for_date) having count(*) >= %(days)s
+            select 1 from training where player_id = %(id)s and earned_point
+            group by date_trunc('week', for_date) having count(distinct for_date) >= %(days)s
           ) as steady) as steady_weeks
         """,
         # Someone who planned two days a week is steady when they train on both.

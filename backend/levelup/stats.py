@@ -11,8 +11,8 @@ WEEKS = 8
 
 def overview(connection: Connection, player, joined: date, today: date) -> dict:
     done = connection.execute(
-        "select for_date, category, active_seconds, effort, earned_point, plan from missions "
-        "where player_id = %s and completed_at is not null order by for_date",
+        "select for_date, category, active_seconds, effort, earned_point from training "
+        "where player_id = %s order by completed_at",
         [player.id],
     ).fetchall()
     rested = {
@@ -38,9 +38,9 @@ def overview(connection: Connection, player, joined: date, today: date) -> dict:
         )
     }
     dares_kept = connection.execute(
-        "select count(distinct for_date) as n from missions join talks "
-        "on talks.player_id = missions.player_id and day = for_date and intent = 'accept' "
-        "where missions.player_id = %s and earned_point",
+        "select count(distinct for_date) as n from training join talks "
+        "on talks.player_id = training.player_id and day = for_date and intent = 'accept' "
+        "where training.player_id = %s and earned_point",
         [player.id],
     ).fetchone()["n"]
     return {
@@ -52,7 +52,7 @@ def overview(connection: Connection, player, joined: date, today: date) -> dict:
         "weeks": weeks,
         "kinds": {
             kind: minutes([row for row in done if row["category"] == kind])
-            for kind in ("strength", "stamina", "mobility")
+            for kind in ("strength", "stamina", "mobility", "gym")
         },
         "efforts": [
             {"date": row["for_date"].isoformat(), "effort": row["effort"]} for row in done[-10:]

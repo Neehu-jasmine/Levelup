@@ -14,7 +14,7 @@ BONUS_XP = 60
 def begin_if_due(connection: Connection, player_id, joined: date, today: date) -> None:
     """Starts a comeback when nothing was finished in the last four days."""
     last = connection.execute(
-        "select max(for_date) as day from missions where player_id = %s and earned_point",
+        "select max(for_date) as day from training where player_id = %s and earned_point",
         [player_id],
     ).fetchone()["day"]
     if (today - (last or joined)).days < DAYS_AWAY:

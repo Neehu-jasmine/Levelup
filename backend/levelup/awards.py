@@ -44,10 +44,10 @@ def settle(connection: Connection, player, joined: date, today: date, pack: Pack
         select
           count(*) filter (where earned_point) as finished,
           count(*) filter (where earned_point and exists (
-            select 1 from talks where talks.player_id = missions.player_id
+            select 1 from talks where talks.player_id = training.player_id
               and day = for_date and intent = 'accept'
           )) as dared
-        from missions where player_id = %s
+        from training where player_id = %s
         """,
         [player.id],
     ).fetchone()

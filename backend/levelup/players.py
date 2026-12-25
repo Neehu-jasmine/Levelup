@@ -22,6 +22,7 @@ from levelup import (
     missions,
     progression,
     promises,
+    training,
 )
 from levelup.languages import LanguageCode
 from levelup.missions import FEWEST_TRAINING_DAYS, Weekday
@@ -132,8 +133,7 @@ def as_student(connection: Connection, player: Player) -> Student:
     row = connection.execute(
         """
         select
-          (select max(for_date) from missions
-            where player_id = %(id)s and completed_at is not null) as last_trained,
+          (select max(for_date) from training where player_id = %(id)s) as last_trained,
           exists (select 1 from rest_days
             where player_id = %(id)s and day = %(today)s) as resting
         """,
@@ -171,6 +171,7 @@ def report(connection: Connection, player: Player, mission: dict) -> str:
     ]
     if record["next_rank"]:
         facts.append(f"The next rank is {record['next_rank']['name']}.")
+    facts += training.facts(connection, player)
     return " ".join(facts)
 
 
@@ -235,6 +236,11 @@ def change_training_days(connection: Connection, player: Player, days: set[int])
         "update players set training_days = %s where id = %s", [sorted(days), player.id]
     )
     return player.model_copy(update={"training_days": days})
+
+
+def change_limits(connection: Connection, player: Player, limits: set[missions.Area]) -> Player:
+    set_limits(connection, player.id, limits)
+    return player.model_copy(update={"limits": limits})
 
 
 def change_avatar(connection: Connection, player: Player, avatar: Avatar) -> Player:
@@ -435,8 +441,8 @@ def scoreboard(connection: Connection, player: Player) -> dict:
     trained = {
         row["for_date"]: row["earned_point"]
         for row in connection.execute(
-            "select for_date, earned_point from missions "
-            "where player_id = %s and completed_at is not null",
+            "select for_date, bool_or(earned_point) as earned_point from training "
+            "where player_id = %s group by for_date",
             [player.id],
         )
     }

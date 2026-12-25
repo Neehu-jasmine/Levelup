@@ -57,8 +57,8 @@ def current(connection: Connection, player, joined: date, today: date) -> list[C
 
     trained = connection.execute(
         "select for_date, category, active_seconds, exists (select 1 from talks "
-        "where talks.player_id = missions.player_id and day = for_date and intent = 'accept') "
-        "as dared from missions where player_id = %s and earned_point and for_date >= %s",
+        "where talks.player_id = training.player_id and day = for_date and intent = 'accept') "
+        "as dared from training where player_id = %s and earned_point and for_date >= %s",
         [player.id, min(monday, month[0])],
     ).fetchall()
     rested = {
@@ -90,7 +90,7 @@ def current(connection: Connection, player, joined: date, today: date) -> list[C
         ),
         "dare": (
             "Tell your mentor “watch me”, then finish that day’s mission",
-            sum(row["dared"] for row in this_week),
+            len({row["for_date"] for row in this_week if row["dared"]}),
             1,
         ),
     }
@@ -99,7 +99,7 @@ def current(connection: Connection, player, joined: date, today: date) -> list[C
     return [
         Challenge(
             f"{weekly}-days", "week_days", "week", f"Train on {plural(week_days, 'day')} this week",
-            len(this_week), week_days, week_days * XP_PER_DAY, week[1],
+            days_in(this_week), week_days, week_days * XP_PER_DAY, week[1],
         ),
         Challenge(
             f"{weekly}-{extra}", f"week_{extra}", "week", text, done, target, WEEKLY_EXTRA_XP,
@@ -108,7 +108,7 @@ def current(connection: Connection, player, joined: date, today: date) -> list[C
         Challenge(
             f"{monthly}-days", "month_days", "month",
             f"Train on {plural(month_days, 'day')} this month",
-            len(this_month), month_days, month_days * XP_PER_DAY, month[1],
+            days_in(this_month), month_days, month_days * XP_PER_DAY, month[1],
         ),
         Challenge(
             f"{monthly}-minutes", "month_minutes", "month",
@@ -116,6 +116,10 @@ def current(connection: Connection, player, joined: date, today: date) -> list[C
             total_minutes(this_month), month_minutes, MONTHLY_EXTRA_XP, month[1],
         ),
     ]  # fmt: skip
+
+
+def days_in(rows: list[dict]) -> int:
+    return len({row["for_date"] for row in rows})
 
 
 def total_minutes(rows: list[dict]) -> int:
