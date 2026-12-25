@@ -50,7 +50,7 @@
 .with-back .beside-back { margin-left: 4.25rem; }
 /* A training ground fills its box, and whoever stands on it keeps the same size beside it. */
 .stage { container-type: size; }
-.stage-ground, .on-ground, .avatar, .mentor, .gate { --w: max(100cqw, 186cqh); }
+.stage-ground, .on-ground, .avatar, .mentor, .gate, .boss { --w: max(100cqw, 186cqh); }
 .stage-ground { width: var(--w); }
 .on-ground { position: absolute; left: 50%; bottom: calc(var(--w) * .103); height: calc(var(--w) * .355); width: auto; translate: -50% 0; }
 .mentor { position: absolute; left: 50%; bottom: calc(var(--w) * .062); height: calc(var(--w) * .37); transform: translateX(-50%); transform-origin: 50% 100%; }
@@ -88,6 +88,14 @@
 .gate-open .gate-leaf + .gate-leaf { transform: translateX(88%) scaleX(-1); }
 .gate-open::after { content: ""; position: absolute; inset: 21% 0 0; background: radial-gradient(closest-side, #fff8d8, transparent); animation: gate-glow 1.6s ease-out both; }
 @keyframes gate-glow { 0% { opacity: 0; } 40% { opacity: 1; } 100% { opacity: .35; } }
+/* The weekly boss. It breathes, and slumps over grey once it is beaten. */
+.boss { position: absolute; left: 50%; bottom: calc(var(--w) * .085); height: calc(var(--w) * .37); width: auto; max-width: none; transform-origin: 50% 100%; translate: -50% 0; animation: boss-breath 2.8s ease-in-out infinite; }
+.boss-down { filter: grayscale(.9) brightness(.65); animation: none; transform: rotate(-16deg) scale(.86); }
+@keyframes boss-breath { 50% { transform: scale(1.025, .975); } }
+.boss-falls { animation: boss-falls 1.4s cubic-bezier(.4, 0, .7, 1) both; transform-origin: 50% 100%; }
+@keyframes boss-falls { 0%, 30% { transform: none; filter: none; } 8%, 20% { transform: translateX(-10px); filter: brightness(2.2); } 14%, 26% { transform: translateX(10px); } 100% { transform: rotate(-12deg) translateY(12%) scale(.9); filter: grayscale(.8) brightness(.7); } }
+.burst { position: absolute; z-index: -1; left: 50%; top: 9rem; width: 44rem; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: repeating-conic-gradient(#ffd23f33 0 9deg, transparent 9deg 18deg); mask-image: radial-gradient(closest-side, #000 25%, transparent); animation: rays 30s linear infinite; pointer-events: none; }
+.celebration { min-height: 0; }
 .viewfinder { box-shadow: 0 0 0 4px #ffc53d, 0 0 0 8px #3a1a02; }
 .mentor-avengers { bottom: calc(var(--w) * .15); height: calc(var(--w) * .28); }
 .mentor-talking { animation: speak .5s ease-in-out infinite; }

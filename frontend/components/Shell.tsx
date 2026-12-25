@@ -8,7 +8,7 @@ import { Corners } from "./Journey";
 import { Stage } from "./Stage";
 import { t } from "@/lib/text";
 
-export type Tab = "home" | "promise" | "dreams" | "journey" | "train" | "gym" | "mentor" | "you";
+export type Tab = "home" | "promise" | "dreams" | "boss" | "journey" | "train" | "gym" | "mentor" | "you";
 const TABS: { tab: Tab; icon: IconName; label: string }[] = [
   { tab: "home", icon: "home", label: "Home" },
   { tab: "journey", icon: "journey", label: "Journey" },
@@ -18,7 +18,7 @@ const TABS: { tab: Tab; icon: IconName; label: string }[] = [
 ];
 
 /** Screens without a tab of their own. */
-const OPENED_FROM: Partial<Record<Tab, Tab>> = { promise: "home", dreams: "home", gym: "train" };
+const OPENED_FROM: Partial<Record<Tab, Tab>> = { promise: "home", dreams: "home", boss: "home", gym: "train" };
 
 /** The training ground and one panel: stacked on a phone, side by side on a wide screen. */
 export function Shell({ data, tab, onTab, onBack, stage, children, bar = true }: {
@@ -32,7 +32,7 @@ export function Shell({ data, tab, onTab, onBack, stage, children, bar = true }:
 }) {
   return (
     <main data-world={data.player.universe} className="lg:grid lg:h-dvh lg:grid-cols-[1.1fr_1fr] lg:overflow-hidden">
-      <div className={`relative ${tab === "home" || tab === "dreams" ? "h-[52dvh]" : "h-[37dvh]"} min-h-72 overflow-hidden lg:h-dvh ${onBack ? "with-back" : ""}`}>
+      <div className={`relative ${tab === "home" || tab === "dreams" || tab === "boss" ? "h-[52dvh]" : "h-[37dvh]"} min-h-72 overflow-hidden lg:h-dvh ${onBack ? "with-back" : ""}`}>
         <Stage slug={data.player.universe}>{stage}</Stage>
         {onBack && <BackButton onClick={onBack} className="absolute top-4 left-4 z-10 lg:top-8 lg:left-8" />}
       </div>

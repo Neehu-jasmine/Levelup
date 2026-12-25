@@ -479,7 +479,7 @@ GYM_MOODS = {
     ],
     "boss_beaten": [
         "They beat the enemy. You had bet on the enemy, out loud. Admit it, pay up, and describe "
-        "the enemy's embarrassing exit in one line.",
+        "the enemy's embarrassing exit in one line. They won, so blame only yourself and the enemy.",
         "End by warning them that it comes back on Monday.",
     ],
 }

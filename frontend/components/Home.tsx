@@ -9,6 +9,7 @@ import { LetterMission } from "@/worlds/harry-potter/Mission";
 import { ScrollMission } from "@/worlds/naruto/Mission";
 import { AvatarFace, AvatarFigure } from "./Avatar";
 import { BadgeArt, wornBadge } from "./Badge";
+import { BossStrip } from "./Boss";
 import { VisitStrip } from "./CheckIn";
 import { ChallengeStrip } from "./Challenges";
 import { DotNumber } from "./DotTimer";
@@ -39,7 +40,7 @@ export function HomeStage({ data }: { data: Dashboard }) {
           {player.nickname}
         </h1>
         <div className="grid justify-items-end gap-2">
-          <p className="plate font-pixel font-semibold">{progress.rank}</p>
+          <p className="plate font-pixel font-semibold">{t("Level {n}", { n: progress.level })}, {progress.rank}</p>
           {badge && <BadgeArt slug={player.universe} badge={badge} className="size-20 sm:size-28" />}
         </div>
       </header>
@@ -47,7 +48,7 @@ export function HomeStage({ data }: { data: Dashboard }) {
   );
 }
 
-export function Home({ data, onStart, onGym, onVisit, onPromise, onDreams, onJourney, onChallenges }: MissionProps & { onGym: () => void; onVisit: () => void; onPromise: () => void; onDreams: () => void; onJourney: () => void; onChallenges: () => void }) {
+export function Home({ data, onStart, onGym, onVisit, onBoss, onPromise, onDreams, onJourney, onChallenges }: MissionProps & { onGym: () => void; onVisit: () => void; onBoss: () => void; onPromise: () => void; onDreams: () => void; onJourney: () => void; onChallenges: () => void }) {
   const Mission = MISSIONS[data.player.universe];
   return (
     <div className="relative z-10 -mt-3 grid gap-7 lg:mt-0">
@@ -55,6 +56,7 @@ export function Home({ data, onStart, onGym, onVisit, onPromise, onDreams, onJou
       <PromiseStrip data={data} onOpen={onPromise} />
       <DreamStrip dreams={data.dreams} onOpen={onDreams} />
       <Scoreboard data={data} />
+      <BossStrip data={data} onOpen={onBoss} />
       <JourneyStrip journey={data.journey} onOpen={onJourney} />
       <TwistNote mission={data.mission} className="-mb-2" />
       {/* A new plan starts the card afresh, because it may have fewer exercises to point at. */}
@@ -135,7 +137,7 @@ function verdict({ score, mission }: Dashboard) {
 }
 
 function Progress({ data }: { data: Dashboard }) {
-  const { xp, next_rank, steady_weeks, missions_completed } = data.progress;
+  const { xp, level, level_from, level_to, next_rank, steady_weeks, missions_completed } = data.progress;
   return (
     <section aria-label={t("Your rank")} className="slate flex items-center gap-4 p-5">
       <AvatarFace avatar={data.player.avatar} mood={moodOf(data)} className="size-16" />
@@ -143,20 +145,16 @@ function Progress({ data }: { data: Dashboard }) {
         <p className="font-bold tabular-nums">
           {plural(missions_completed, "{xp} XP from {n} mission", "{xp} XP from {n} missions", { xp })}
         </p>
-        {next_rank ? (
-          <>
-            <div className="h-4 bg-[#0007] p-[3px] shadow-[0_0_0_2px_#0009]">
-              <div className="h-full bg-[var(--accent)] shadow-[inset_0_3px_0_#fff6]" style={{ width: `${Math.min(100, (xp / next_rank.xp) * 100)}%` }} />
-            </div>
-            <p className="text-sm leading-snug text-[var(--soft)]">
-              {next_rank.steady_weeks > 0
-                ? t("{name} at {xp} XP and {weeks} steady weeks (you have {have})", { name: next_rank.name, xp: next_rank.xp, weeks: next_rank.steady_weeks, have: steady_weeks })
-                : t("{name} at {xp} XP", { name: next_rank.name, xp: next_rank.xp })}
-            </p>
-          </>
-        ) : (
-          <p className="text-sm">{t("You’ve reached the highest rank.")}</p>
-        )}
+        <div className="flex items-center gap-3">
+          <span className="font-pixel text-lg leading-none font-bold">{t("Level {n}", { n: level })}</span>
+          <span className="h-4 grow bg-[#0007] p-[3px] shadow-[0_0_0_2px_#0009]"><span className="block h-full bg-[var(--accent)] shadow-[inset_0_3px_0_#fff6] transition-[width] duration-1000" style={{ width: `${((xp - level_from) / (level_to - level_from)) * 100}%` }} /></span>
+        </div>
+        <p className="text-sm leading-snug text-[var(--soft)]">
+          {!next_rank ? t("You’ve reached the highest rank.")
+            : next_rank.steady_weeks > 0
+              ? t("{name} at {xp} XP and {weeks} steady weeks (you have {have})", { name: next_rank.name, xp: next_rank.xp, weeks: next_rank.steady_weeks, have: steady_weeks })
+              : t("{name} at {xp} XP", { name: next_rank.name, xp: next_rank.xp })}
+        </p>
       </div>
     </section>
   );

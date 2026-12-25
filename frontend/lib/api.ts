@@ -31,7 +31,7 @@ export type Journey = {
 };
 
 export type Rarity = "common" | "uncommon" | "rare" | "epic" | "legendary";
-export type BadgeKey = "first" | "dare" | "journey" | "comeback" | "week" | "month" | "rank_2" | "rank_3" | "rank_4" | "rank_5";
+export type BadgeKey = "first" | "gym_first" | "record" | "five_days" | "workouts_10" | "boss" | "dare" | "journey" | "comeback" | "week" | "month" | "rank_2" | "rank_3" | "rank_4" | "rank_5";
 export type Badge = { key: BadgeKey; name: string; story: string; rarity: Rarity; condition: string; earned_on: string | null };
 export type Challenge = {
   key: string;
@@ -98,6 +98,10 @@ export type Dashboard = {
   };
   progress: {
     xp: number;
+    level: number;
+    /** The XP where this level began and where the next one does. */
+    level_from: number;
+    level_to: number;
     missions_completed: number;
     steady_weeks: number;
     tier: number;
@@ -113,6 +117,18 @@ export type Dashboard = {
   gym: { name: string; minutes: number; exercises: number; under_way: string | null; done_today: string | null } | null;
   visit: { since: string | null; done_today: boolean };
   comeback: { title: string; done: number; of: number; after_rest: boolean } | null;
+  boss: {
+    name: string;
+    story: string;
+    health: number;
+    left: number;
+    beaten: boolean;
+    hits: { day: string; kind: "mission" | "part" | "workout" | "visit" | "record"; damage: number }[];
+    days_left: number;
+    xp: number;
+    last_week: "beaten" | "escaped" | null;
+    wins: number;
+  };
   challenges: Challenge[];
   badges: Badge[];
   ranks: string[];
@@ -129,6 +145,9 @@ export type Dashboard = {
     xp_earned: number | null;
   };
 };
+
+export type BoardRow = { callsign: string; damage: number; avatar: AvatarSlug; place: number; you: boolean };
+export type Board = { callsign: string | null; top: BoardRow[]; you: BoardRow | null };
 
 /** What one Sarvam model did for a reply. */
 export type ModelStep = {
@@ -226,6 +245,10 @@ export async function pinDream({ words, why, picture }: { words: string; why: st
 }
 export const takeDreamDown = async (id: string): Promise<Dashboard> => (await call(`/dreams/${id}`, { method: "DELETE" })).json();
 export const hearAboutGym = () => call("/companion/gym", { method: "POST" });
+export const hearAboutBoss = () => call("/companion/boss", { method: "POST" });
+export const getBoard = async (): Promise<Board> => (await call("/board")).json();
+export const joinBoard = async (): Promise<Board> => (await call("/board", { method: "PUT" })).json();
+export const leaveBoard = async (): Promise<Board> => (await call("/board", { method: "DELETE" })).json();
 export const hearReport = () => call("/promise/report", { method: "POST" });
 export const deletePlayer = () => call("/players/me", { method: "DELETE" });
 /** Someone trying a mentor from the front page, before they have a character. */

@@ -60,7 +60,7 @@ badges:
     story: "The archive has been renamed after your training log."
   gym_first:
     name: "Access Granted"
-    story: "Door sensor, camera and clock agree: you were there."
+    story: "Door sensor, camera and clock agree: this visit was real."
   workouts_10:
     name: "Tenth Deployment"
     story: "Ten workouts logged. VANTA has stopped calling them a coincidence."
@@ -72,7 +72,7 @@ badges:
     story: "The old limit has been filed under fiction."
   boss:
     name: "Last Alarm Core"
-    story: "Taken from SNOOZE-9 after its final five more minutes."
+    story: "Taken from SNOOZE-9 on the morning it finally went quiet."
 # The weekly boss. Its picture is drawn by art/bosses.py.
 boss:
   name: "SNOOZE-9"

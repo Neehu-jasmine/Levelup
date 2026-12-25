@@ -92,6 +92,15 @@ FORMAL = {
 
 # What the English alone does not tell a translator.
 NOTES = {
+    "Mission partly done": "a hit on the weekly boss: part of a mission was finished",
+    "Attack with a mission": "button: do a mission, which hurts the weekly boss",
+    "Attack at the gym": "button: do a gym workout, which hurts the weekly boss",
+    "Hits this week": "heading: attacks that landed on the boss",
+    "Strongest hitters this week": "heading of the leaderboard: players by damage to the boss",
+    "{name} is down": "the boss {name} has been beaten",
+    "Last week: it got away.": "the boss was not beaten last week",
+    "Beaten. It crawls back on Monday.": "the boss was beaten this week",
+    "{n} days left. {xp} XP if you win.": "the fight against the boss",
     "You do": "answer to 'Your excuses get no mercy': you, the person, do get mercy",
     "Main": "name of the main menu",
     "Home": "tab: the first screen",

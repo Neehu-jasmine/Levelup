@@ -16,7 +16,7 @@ BADGES: dict[str, tuple[str, str]] = {
     "gym_first": ("common", "Check in and out of a gym"),
     "record": ("uncommon", "Beat your own best at any gym exercise"),
     "five_days": ("rare", "Train on five planned days in a row"),
-    "workouts_10": ("rare", "Finish at least half of ten missions or workouts"),
+    "workouts_10": ("rare", "Finish ten missions or workouts, each at least halfway"),
     "boss": ("epic", "Beat a weekly boss"),
     "week": ("rare", "Complete a weekly training challenge of two days or more"),
     "month": ("epic", "Complete a monthly training challenge of six days or more"),

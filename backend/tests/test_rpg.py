@@ -2,7 +2,7 @@
 
 from datetime import timedelta
 
-from levelup import accounts
+from levelup import accounts, awards
 from levelup.db import get_pool
 from levelup.packs import load_packs
 from tests.conftest import ASHA, CALM, MONDAY
@@ -136,7 +136,7 @@ def test_a_dare_that_was_not_kept_is_remembered(asha, sarvam, clock):
 def test_every_universe_has_its_own_badges_and_challenges():
     packs = load_packs().values()
     names = [badge.name for pack in packs for badge in pack.badges.values()]
-    assert len(names) == len(set(names)) == 30
+    assert len(names) == len(set(names)) == 3 * len(awards.BADGES)
     titles = [title for pack in packs for title in pack.challenges.values()]
     assert len(titles) == len(set(titles)) == 18
 
