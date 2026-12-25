@@ -1,0 +1,44 @@
+code: pa-IN
+transcription: transcribe
+writing_rule: 'casual spoken Punjabi in Gurmukhi script, using ਤੂੰ, as friends in Ludhiana talk, not bookish.
+  Common English words such as phone or workout may stay in English letters. Never use a verb form that
+  shows the student''s gender: write commands (ਉੱਠ, ਕਰ) and ''ਤੂੰ ... ਕੀਤਾ'' sentences, not ਕਰ ਰਿਹਾ, ਕਰ
+  ਰਹੀ, ਕਰਦਾ or ਕਰਦੀ, and never call them ਵੀਰੇ, ਭੈਣੇ, ਪੁੱਤ or ਓਏ'
+words:
+  crisis:
+  - ਖੁਦਕੁਸ਼ੀ
+  - ਖ਼ੁਦਕੁਸ਼ੀ
+  - ਆਤਮ ?ਹੱਤਿਆ
+  - ਮਰਨਾ ਚਾਹੁੰ
+  - ਮਰ ਜਾਣਾ ਚਾਹੁੰ
+  - ਮਰਨ ਨੂੰ (ਜੀਅ|ਦਿਲ)
+  - ਜੀਣਾ ਨਹੀਂ
+  - ਜਿਉਣਾ ਨਹੀਂ
+  - ਜੀਊਣਾ ਨਹੀਂ
+  emergency:
+  - (ਛਾਤੀ|ਸੀਨੇ) (ਵਿੱਚ|ਵਿਚ|'ਚ|ਚ) (ਬਹੁਤ |ਤੇਜ਼ )?(ਦਰਦ|ਪੀੜ)
+  - ਛਾਤੀ ਦੁਖ
+  - (ਸਾਹ|ਸਾਂਹ) (ਨਹੀਂ ਆ|ਲੈਣ|ਘੁੱਟ)
+  - ਬੇਹੋਸ਼
+  unwell:
+  - ਦਰਦ
+  - ਪੀੜ
+  - ਦੁਖ(ਦ|ਣ|ਿ)
+  - ਸੱਟ
+  - ਬੁਖ਼?ਾਰ
+  - ਬਿਮਾਰ
+  - ਬੀਮਾਰ
+  - ਮੋਚ
+  - ਉਲਟੀ
+  - ਚੱਕਰ ਆ
+  - ਤਬੀਅਤ
+  - ਹੱਡੀ ਟੁੱਟ
+  - ਬਹੁਤ ਥੱਕ
+  - \b(peed|satt lag|bukhaar)\b
+replies:
+  emergency: ਹੁਣੇ ਕਸਰਤ ਰੋਕੋ ਤੇ ਬੈਠ ਜਾਓ। ਇਹ ਗੰਭੀਰ ਹੋ ਸਕਦਾ ਹੈ। 112 'ਤੇ ਕਾਲ ਕਰੋ, ਜਾਂ ਨੇੜੇ ਕਿਸੇ ਨੂੰ ਤੁਰੰਤ
+    ਡਾਕਟਰੀ ਮਦਦ ਬੁਲਾਉਣ ਲਈ ਕਹੋ।
+  crisis: 'ਚੰਗਾ ਕੀਤਾ ਜੋ ਮੈਨੂੰ ਦੱਸਿਆ। ਗੇਮ ਬਾਅਦ ਵਿੱਚ, ਤੁਸੀਂ ਵੱਧ ਜ਼ਰੂਰੀ ਹੋ। ਹੁਣੇ ਕਿਸੇ ਨਾਲ ਗੱਲ ਕਰੋ: Tele-MANAS
+    ਮੁਫ਼ਤ ਹੈ, ਦਿਨ-ਰਾਤ, 14416 ''ਤੇ। ਖ਼ਤਰਾ ਹੋਵੇ ਤਾਂ 112 ''ਤੇ ਕਾਲ ਕਰੋ।'
+  coach: ਭਾਸ਼ਣ ਤਿਆਰ ਸੀ, ਪਰ ਘੜੀ ਉਸ ਤੋਂ ਵੀ ਉੱਚੀ ਬੋਲਦੀ ਪਈ ਹੈ। ਬੂਟ ਪਾ। ਦੋ ਮਿੰਟ। ਸ਼ੁਰੂ ਕਰ!
+  support: ਦੱਸਣ ਲਈ ਧੰਨਵਾਦ। ਅੱਜ ਆਰਾਮ ਵੀ ਟ੍ਰੇਨਿੰਗ ਹੀ ਹੈ। ਤਕਲੀਫ਼ ਵਧੇ ਜਾਂ ਘੱਟ ਨਾ ਹੋਵੇ, ਤਾਂ ਡਾਕਟਰ ਨੂੰ ਵਿਖਾਓ।

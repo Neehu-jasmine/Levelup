@@ -1,0 +1,29 @@
+code: en-IN
+transcription: transcribe
+writing_rule: casual Indian English
+words:
+  crisis:
+  - \bsuicid
+  - \bkill(ing)? myself\b
+  - \bend(ing)? my life\b
+  - \bwant to die\b
+  - \bhurt(ing)? myself on purpose\b
+  - \bself[- ]harm
+  emergency:
+  - \bchest (pain|hurts|is tight)
+  - \bpain in my chest\b
+  - \bfaint(ed|ing)\b
+  - \b(can'?t|cannot|can not) breathe\b
+  - \bpassed out\b
+  unwell:
+  - \b(injur|sprain|twisted my|fractur|bleeding|fever|vomit|nause|dizz|migraine|surgery)
+  - \b(hurts|hurting|in pain|sick|exhausted|unwell|pregnan|burn(t|ed) out)\b
+  - \b(pain|sprain|fever|injury)\b
+replies:
+  emergency: Stop exercising now and sit down. This could be serious. Call 112, or ask someone near you
+    to get you medical help right away.
+  crisis: 'I''m really glad you told me. The game can wait; you matter more. Please talk to someone now:
+    Tele-MANAS is free, day and night, on 14416. If you are in danger, call 112.'
+  coach: I had a speech ready, but the clock is louder. Shoes on. Two minutes. Go!
+  support: Thank you for telling me. Rest counts today. If it gets worse or doesn't ease, please see a
+    doctor.

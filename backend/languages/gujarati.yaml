@@ -1,0 +1,44 @@
+code: gu-IN
+transcription: transcribe
+writing_rule: 'casual spoken Gujarati in Gujarati script, using તું, as friends in Ahmedabad talk, not
+  bookish. Common English words such as phone or workout may stay in English letters. Never use a form
+  that shows the student''s gender: write commands (ઊભા થાઓ, કર) and ''તેં ... કર્યું'' sentences, not
+  ગયો, ગઈ, થાક્યો or થાકી, and never call them ભાઈ, બેન or બકા'
+words:
+  crisis:
+  - આત્મહત્યા
+  - આપઘાત
+  - મરી જવું
+  - મરવું છે
+  - મરવાનું મન
+  - જીવવું નથી
+  - જીવવાનું મન નથી
+  emergency:
+  - છાતીમાં (બહુ |ખૂબ |સખત )?(દુ|દર્દ|દબાણ)
+  - છાતી દુ
+  - શ્વાસ (નથી લેવા|લેવામાં|લેવાતો|નથી)
+  - બેભાન
+  unwell:
+  - દુ[ઃ:]?ખ(ે|ા|વ|ત)
+  - દર્દ
+  - તાવ
+  - ઈજા
+  - ઇજા
+  - વાગ્યું
+  - મચકોડ
+  - ઊલટી
+  - ઉલટી
+  - ચક્કર
+  - બીમાર
+  - તબિયત
+  - ફ્રેક્ચર
+  - બહુ થાક
+  - ખૂબ થાક
+  - \b(dukhe|dukhay|tav aav)
+replies:
+  emergency: હમણાં જ કસરત બંધ કરીને બેસી જાઓ. આ ગંભીર હોઈ શકે છે. 112 પર ફોન કરો, અથવા પાસે કોઈ હોય તેને
+    તરત તબીબી મદદ બોલાવવા કહો.
+  crisis: 'મને કહ્યું એ બહુ સારું કર્યું. ગેમ પછી, તમે વધારે મહત્ત્વના છો. હમણાં જ કોઈની સાથે વાત કરો:
+    Tele-MANAS મફત છે, દિવસ-રાત, 14416 પર. જોખમ હોય તો 112 પર ફોન કરો.'
+  coach: ભાષણ તૈયાર હતું, પણ ઘડિયાળ એનાથીય જોરથી બોલે છે. શૂઝ પહેર. બે મિનિટ. ચાલુ કર!
+  support: કહેવા બદલ આભાર. આજે આરામ પણ ટ્રેનિંગ જ છે. તકલીફ વધે કે ઓછી ન થાય, તો ડૉક્ટરને બતાવજો.
