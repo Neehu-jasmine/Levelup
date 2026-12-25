@@ -12,6 +12,8 @@ export const WIDTH = 150;
 export const HEIGHT = 150;
 const PIXEL = 2.6; // pose units in one pixel
 const FLOOR = 374;
+const BENCH = 74; // how high it is
+const BAR = 108; // the pull-up bar, from the top of the picture
 const SIZE = { torso: 78, upperArm: 41, foreArm: 40, thigh: 58, shin: 58 };
 
 type Point = [x: number, y: number];
@@ -79,7 +81,7 @@ const reach = ([x, y]: Point, angle: number, length: number): Point => {
 };
 
 /** Works out where every joint is, then rests the lowest one on the floor. */
-function joints(pose: Pose, front: boolean) {
+function joints(pose: Pose, front: boolean, prop: Move["prop"]) {
   const across = pose.torso - 90;
   const neck = reach([0, 0], pose.torso, SIZE.torso);
   const limb = (gap: number, root: Point, [upper, lower]: [number, number], a: number, b: number): Point[] => {
@@ -95,7 +97,8 @@ function joints(pose: Pose, front: boolean) {
   const lean = pose.torso - 180;
   const nod = 180 + (front ? lean * 1.2 : lean < -30 ? -28 : lean > 45 ? 42 : lean * 0.8);
   const lowest = Math.max(12, ...legs.flat().map(([, y]) => y), ...(front ? [] : arms.map((arm) => arm[2][1])), neck[1] + 6);
-  return { neck, arms, legs, nod, drop: FLOOR - 12 - lowest };
+  const drop = prop === "rig" ? BAR - arms[0][2][1] : prop === "bench" ? FLOOR - BENCH - 20 : FLOOR - 12 - lowest - (pose.rise ?? 0);
+  return { neck, arms, legs, nod, drop };
 }
 
 class Sheet {
@@ -314,6 +317,63 @@ function head(sheet: Sheet, buddy: Buddy, neck: Point, nod: number, behind: bool
   sheet.lay();
 }
 
+const IRON = ramp("#2f3a5c", "#56648f", "#93a4d6");
+const PLATE = ramp("#8c2f1c", "#d9512c", "#ff8b4d");
+
+/** A straight bar, band or cable, with no round ends to it. */
+const rod = (sheet: Sheet, a: Point, b: Point, wide: number, colors: Ramp) => limb(sheet, a, b, () => wide, colors);
+
+function dumbbell(sheet: Sheet, at: Point, angle: number, far: boolean) {
+  const [iron, plate] = far ? [further(IRON), further(PLATE)] : [IRON, PLATE];
+  rod(sheet, reach(at, angle, -13), reach(at, angle, 13), 3.4, iron);
+  sheet.ink();
+  for (const side of [-15, 15]) {
+    rod(sheet, reach(at, angle, side - 3), reach(at, angle, side + 3), 10, plate);
+    sheet.ink();
+  }
+}
+
+/** Everything in their hands. The far hand's dumbbell is drawn earlier, behind the body. */
+function gear(sheet: Sheet, { hold, line }: Move, hands: Point[], angles: number[], front: boolean, feet: Point[]) {
+  const middle: Point = [(hands[0][0] + hands[1][0]) / 2, (hands[0][1] + hands[1][1]) / 2];
+  if (line) {
+    const from = hold === "pole" && front ? [middle] : front ? hands : [hands[1]];
+    from.forEach((hand, i) => {
+      const side = i ? 1 : -1;
+      const to: Point = line === "up" ? [front ? hand[0] : hand[0] + 24, hand[1] - 400]
+        : line === "front" ? [hand[0] + 400, hand[1] + 30]
+          : line === "sides" ? [hand[0] + side * 260, hand[1] - 130] : feet[i];
+      rod(sheet, hand, to, line === "feet" ? 3 : 1.7, line === "feet" ? LIME : IRON);
+      sheet.ink();
+    });
+  }
+  if (hold === "one") dumbbell(sheet, middle, 0, false);
+  if (hold === "dumbbells" || hold === "near") (front ? [0, 1] : [1]).forEach((i) => dumbbell(sheet, hands[i], angles[i] + 90, false));
+  if (hold === "band") {
+    rod(sheet, hands[0], hands[1], 3, LIME);
+    sheet.ink();
+  }
+  if (hold === "barbell" || hold === "pole") {
+    const plates = hold === "barbell";
+    if (!front) {
+      if (plates) sheet.fill(hands[1], 30, (x, y) => {
+        const far = Math.hypot(x, y);
+        return far > 27 ? undefined : far < 5 ? IRON[3] : Math.abs(far - 17) < 1.5 ? PLATE[1] : PLATE[tone(far / 27, [x / (far || 1), y / (far || 1)])];
+      });
+      else sheet.fill(hands[1], 6, (x, y) => (Math.hypot(x, y) < 5 ? IRON[3] : undefined));
+      sheet.ink();
+      return;
+    }
+    const wide = Math.max(plates ? 92 : 70, hands[1][0] - middle[0] + 22);
+    rod(sheet, [middle[0] - wide, middle[1]], [middle[0] + wide, middle[1]], 3.4, IRON);
+    sheet.ink();
+    if (plates) for (const side of [-1, 1]) {
+      rod(sheet, [middle[0] + side * (wide - 14), middle[1] - 21], [middle[0] + side * (wide - 14), middle[1] + 21], 6, PLATE);
+      sheet.ink();
+    }
+  }
+}
+
 function props(sheet: Sheet, prop: Move["prop"], front: boolean) {
   const wood = ramp("#7a4425", "#b16c38", "#dd9a57");
   const stone = ramp("#5c6593", "#8a94c0", "#b7c0e2");
@@ -325,6 +385,16 @@ function props(sheet: Sheet, prop: Move["prop"], front: boolean) {
       return stone[line ? 1 : x < -8 ? 3 : 2];
     });
     sheet.ink(stone[0]);
+  }
+  if (prop === "bench") {
+    for (const x of [-78, 30]) sheet.fill([x, FLOOR - 32], 50, (dx, dy) => (Math.abs(dx) < 5 && Math.abs(dy) < 32 ? IRON[dx < 0 ? 2 : 1] : undefined));
+    sheet.fill([-26, FLOOR - BENCH + 8], 120, (x, y) => (Math.abs(x) < 104 && Math.abs(y) < 9 ? wood[y < -4 ? 3 : 2] : undefined));
+    sheet.ink(wood[0]);
+  }
+  if (prop === "rig") {
+    for (const x of [-150, 150]) sheet.fill([x, FLOOR - 160], 170, (dx, dy) => (Math.abs(dx) < 6 && Math.abs(dy) < 160 ? IRON[dx < 0 ? 2 : 1] : undefined));
+    rod(sheet, [-150, BAR - 4], [150, BAR - 4], 5, IRON);
+    sheet.ink(IRON[0]);
   }
   if (prop === "stool") {
     // Facing us, the chair is wide enough to show on both sides, with its back behind them.
@@ -346,23 +416,37 @@ export function sprite(buddy: Buddy, move: Move, t: number, clock: number): Uint
   const sheet = new Sheet();
   const front = move.view === "front";
   const pose = between(move, t);
-  const body = joints(pose, front);
+  const body = joints(pose, front, move.prop);
   const lying = Math.abs(pose.torso - 180) > 45;
   sheet.shift(lying ? (pose.torso > 180 ? 34 : -34) : front ? 0 : -8, body.drop);
   const floor = FLOOR + 2 - body.drop;
   const onBack = pose.torso > 225;
   const chin = reach(body.neck, pose.torso, 3);
-  if (onBack) chin[1] = FLOOR - body.drop - LIFT[buddy];
+  const bench = move.prop === "bench";
+  if (onBack) chin[1] = (bench ? 20 : FLOOR - body.drop) - LIFT[buddy];
   const blink = clock % 3.4 < 0.14;
   head(sheet, buddy, chin, body.nod, true, false, floor);
   const reachArm = (i: number) => arm(sheet, buddy, body.arms[i], pose.arms[i][1], !front && i === 0);
   if (!front) reachArm(0);
+  const angles = pose.arms.map(([, lower]) => lower);
+  const hands = body.arms.map(([, , hand], i) => reach(hand, angles[i], 5));
+  if (!front && move.hold === "dumbbells") dumbbell(sheet, hands[0], angles[0] + 90, true);
   body.legs.forEach((points, i) => leg(sheet, buddy, points, pose.legs[i][1], front, i));
   torso(sheet, buddy, pose.torso, front);
   const raised = (i: number) => body.arms[i][2][1] < body.arms[i][0][1]; // a raised arm passes in front of the hair
   if (front) [0, 1].forEach((i) => raised(i) || reachArm(i));
   head(sheet, buddy, chin, body.nod, false, blink, floor);
   if (front) [0, 1].forEach((i) => raised(i) && reachArm(i));
+  if (move.hold === "hips") dumbbell(sheet, reach([0, 0], pose.torso - 90, onBack ? 24 : -24), 0, false);
+  if (move.hold || move.line) gear(sheet, move, hands, angles, front, body.legs.map((points) => points[2]));
+  if (move.prop === "sled") {
+    const [, , foot] = body.legs[1];
+    const lean = pose.legs[1][1];
+    const at = reach(foot, lean, 16);
+    rod(sheet, reach(at, lean + 90, -34), reach(at, lean + 90, 34), 5, IRON);
+    sheet.ink();
+  }
+  // Hands close round what they hold.
   if (!front) reachArm(1);
   sheet.sticker(PAPER);
 
@@ -373,7 +457,7 @@ export function sprite(buddy: Buddy, move: Move, t: number, clock: number): Uint
   behind.fill([0, FLOOR], 160, (x, y) => ((x / wide) ** 2 + (y / 11) ** 2 < 1 && (Math.round(x / PIXEL) + Math.round(y / PIXEL)) % 2 === 0 ? shadow : undefined));
   behind.lay();
   props(behind, move.prop, front);
-  if (onBack) {
+  if (onBack && !bench) {
     // A pillow, so the head has somewhere to rest.
     behind.fill([body.neck[0] + 34 - 58, FLOOR - 8], 60, (x, y) => ((x / 50) ** 4 + (y / 13) ** 4 < 1 ? LIME[y < -5 ? 3 : y > 4 ? 1 : 2] : undefined));
     behind.ink();

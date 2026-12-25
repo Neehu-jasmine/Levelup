@@ -79,7 +79,7 @@ export type Stats = {
   best_streak: number;
   longest: number;
   weeks: { start: string; minutes: number }[];
-  kinds: Record<"strength" | "stamina" | "mobility", number>;
+  kinds: Record<"strength" | "stamina" | "mobility" | "gym", number>;
   efforts: { date: string; effort: number }[];
   excuses: Record<"later" | "no_mood" | "other" | TwistKind, number>;
   dares: { accepted: number; kept: number };
@@ -110,6 +110,7 @@ export type Dashboard = {
   journey: Journey;
   promise: Promised | null;
   dreams: Dream[];
+  gym: { name: string; minutes: number; exercises: number; under_way: string | null; done_today: string | null } | null;
   comeback: { title: string; done: number; of: number; after_rest: boolean } | null;
   challenges: Challenge[];
   badges: Badge[];
@@ -222,6 +223,7 @@ export async function pinDream({ words, why, picture }: { words: string; why: st
   return (await call("/dreams", { method: "POST", body })).json();
 }
 export const takeDreamDown = async (id: string): Promise<Dashboard> => (await call(`/dreams/${id}`, { method: "DELETE" })).json();
+export const hearAboutGym = () => call("/companion/gym", { method: "POST" });
 export const hearReport = () => call("/promise/report", { method: "POST" });
 export const deletePlayer = () => call("/players/me", { method: "DELETE" });
 /** Someone trying a mentor from the front page, before they have a character. */

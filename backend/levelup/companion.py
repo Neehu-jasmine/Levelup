@@ -18,6 +18,8 @@ from levelup.packs import Pack, Voice
 from levelup.prompts import (
     card_prompt,
     coach_prompt,
+    gym_facts,
+    gym_prompt,
     pick_angle,
     report_prompt,
     support_prompt,
@@ -164,6 +166,28 @@ class Companion:
             voice=pack.voices[student.language],
             stored=draft.line is None,
             intent=won.intent,
+            steps=draft.steps(),
+        )
+
+    def on_the_gym(self, student: Student, pack: Pack, mood: str, facts: str) -> Reply:
+        """The mentor's opinion of the gym plan. Raises when no safe line could be written."""
+        facts = gym_facts(student, mood, facts)
+        draft = self._write(
+            gym_prompt(pack, student, mood, facts),
+            "So, what do you say about my gym plan?",
+            (),
+            safety.REPLY_QUESTIONS,
+            student.language,
+            fits=lambda line: promises.only_true_numbers(line, facts),
+        )
+        if draft.line is None:
+            raise SarvamError("write about the gym")
+        return Reply(
+            mode=Mode.COACH,
+            excuse=False,
+            spoken=draft.line,
+            voice=pack.voices[student.language],
+            stored=False,
             steps=draft.steps(),
         )
 

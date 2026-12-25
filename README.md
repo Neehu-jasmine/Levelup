@@ -159,6 +159,22 @@ from the excuse alone, so your goal, promise and dreams never appear on it. The 
 device, you see it first, and nothing is sent until you share it. Excuses that mention illness, family trouble,
 money trouble or someone's name never become a card. Visitors can make one from "Roast me now" too.
 
+## 🏋️ Your gym plan and workout log
+
+Answer four short pages about your goal, level, equipment, days and sore places, and you get a weekly plan with sets,
+repetitions and starting weights. Every exercise is shown by your training character.
+
+![The gym interview, the plan, the mentor's verdict and the log, with a sample player](docs/gym.webp)
+
+- **Log each set** with its weight and repetitions, with a rest timer between sets.
+- **The plan adapts** to what you logged and how hard it felt. Miss a day and it waits for you. You can swap
+  exercises or edit the plan yourself.
+- **Records, strength charts and muscle balance** come only from sets you really logged.
+- **Your mentor reads the log.** Skip a gym day or leave sets behind and you hear about it. Finish everything and
+  the mentor has to admit defeat. Stop because something hurts, and there are no jokes and the day becomes a rest day.
+
+Fixed rules in code build the plans, not a model. They are general fitness guidance, not medical advice.
+
 ## 🥊 Prove Me Wrong
 
 Your mentor doubts you out loud. Say **"Watch me"**, or anything that means it, in any of the 12
@@ -321,8 +337,11 @@ Checked against the code on 25 December 2026.
 | You vs Your Rival score | ✅ Implemented | |
 | Player avatars | ✅ Implemented | Two to choose from, four expressions each, and you can swap later |
 | Universe dashboards | ✅ Implemented | Own training ground, colours and mission format |
-| Training characters | ✅ Implemented | Four to choose from, each animated for all 30 exercises |
+| Training characters | ✅ Implemented | Four to choose from, each animated for 30 home and 40 gym exercises |
 | Back button | ✅ Implemented | Returns to the previous screen, on screen or with the phone's own button, and asks before leaving a workout |
+| Personal gym plan | ✅ Implemented | Built by rules from your answers, adapts to your log, and can be edited |
+| Workout log | ✅ Implemented | Sets, weights, rest timer, records, strength and muscle charts |
+| Gym roasts | ✅ Implemented | About skipped days and unfinished sets, from your real log. Never about pain |
 | Prove Me Wrong | ✅ Implemented | Accept by voice or text, and the mentor speaks first when you finish |
 | Conversation memory | ✅ Implemented | 30 days of excuses, promises and dares. You can clear it in Settings |
 | New Year promise | ✅ Implemented | Spoken or written, thrown back at excuses, with a spoken weekly report |
@@ -385,6 +404,8 @@ backend/
     neutral.py         finds wording that guesses the player's gender
     sarvam.py          every call to Sarvam
     missions.py        exercises and daily plans
+    gym.py             gym exercises and the rules that build a plan
+    training.py        gym plans, the workout log and records
     journey.py         the four-day Workout Journey
     memory.py          excuses, promises and dares the mentor remembers
     promises.py        the New Year promise and its weekly report

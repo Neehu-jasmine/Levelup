@@ -415,6 +415,91 @@ def spoken_day(day: date) -> str:
     return f"{day.day} {day:%B}"
 
 
+GYM_MOODS = {
+    "won": [
+        "They finished every set. Admit defeat in plain words: you, the mentor, bet against them "
+        "and you were wrong. Give full credit, impressed and annoyed about it. If there is a "
+        "personal record, make that the centre of it. End by saying you expect to lose "
+        "again next time.",
+    ],
+    "short": [
+        "They trained, and then left sets undone. Give them one short sentence of credit for "
+        "showing up. Then roast the sets they left behind: abandoned, waiting, asking where "
+        "everybody went. End by daring them to finish every set next time.",
+    ],
+    "tough": [
+        "It was too hard today and they stopped. That was a good decision, so never say 'only'. "
+        "Do not roast, tease or blame them. Give real credit for showing up and stopping in time. "
+        "End by saying the "
+        "next plan will be lighter and that you will be waiting.",
+    ],
+    "skipped": [
+        "They made a gym plan and are not following it. Roast the skipping without mercy: the "
+        "plan they made themselves, the machines that have forgotten them, the days that passed.",
+        "End by daring them to do that workout today, by its name. Add no other exercise.",
+    ],
+    "ready": [
+        "Today is a gym day and the workout is waiting. They have not failed at anything yet, so "
+        "roast only your own low expectations: openly bet that they will find an excuse.",
+        "End by daring them to do that workout today, by its name. Add no other exercise.",
+    ],
+    "day_off": [
+        "Today is their planned day off. Do not roast them for resting and do not tell them to "
+        "train. Say, with some bite, that rest is part of the plan, and warn them that you will "
+        "be watching on the next training day.",
+    ],
+}
+
+
+def gym_facts(student: Student, mood: str, facts: str) -> str:
+    """Skipping also gets their own goal, promise or last excuse thrown back."""
+    if mood != "skipped":
+        return facts
+    thrown = what_to_throw(student)
+    if thrown == PROMISE:
+        facts += " " + the_promise(student.promise)
+    elif thrown == DREAM:
+        facts += " " + the_dream(student.dream)
+    else:
+        facts += f" They told you who they want to become: «{student.goal}»."
+    if student.memory.last_excuse:
+        facts += f" Their last excuse was «{student.memory.last_excuse}»."
+    return facts
+
+
+def gym_prompt(pack: Pack, student: Student, mood: str, facts: str) -> str:
+    """The mentor on the gym plan: what was done, what was left and what was skipped."""
+    mentor = pack.mentor
+    lines = [
+        f"You are {mentor.name}, mentor and rival to {student.nickname}, a {pack.student_title}. "
+        + mentor.character,
+        f"Your world: {mentor.setting}. Use at most one detail from it.",
+    ]
+    if mood in ("short", "skipped", "ready"):
+        lines += [
+            f"Your humour: {mentor.humour}",
+            ROAST_LEVELS[student.roast_level],
+            DESI,
+        ]
+    if mood in ("short", "skipped"):
+        lines.append(f"Your angle this time. {random.choice(TECHNIQUES)}")
+    lines += [
+        f"Use these facts and no others, and no number that is not in them: {facts}",
+        "If they name no excuse, do not say that there was one.",
+        *GYM_MOODS[mood],
+        "Never joke about how much weight they lift, how strong they are or how they look. You "
+        "did not watch, so never describe or fault how they did it.",
+        "Names of exercises and workouts stay as they are.",
+        f"{student.nickname} is standing in front of you. Every sentence speaks straight to them "
+        "as 'you', never about someone else.",
+        NO_SCORES,
+        LIMITS,
+        f"Reply in {LANGUAGES[student.language].writing_rule}.",
+        FORMAT,
+    ]
+    return "\n".join(lines)
+
+
 def report_prompt(pack: Pack, student: Student, facts: str) -> str:
     """The promise report: what they promised beside what they did, as code counted it."""
     mentor = pack.mentor

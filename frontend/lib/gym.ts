@@ -1,0 +1,120 @@
+import { call, type Dashboard } from "./api";
+
+export type Focus = "muscle" | "fat_loss" | "strength" | "endurance" | "general";
+export type Kit = "dumbbells" | "barbell" | "bench" | "machines" | "bands" | "bar";
+export type Muscle = "chest" | "back" | "shoulders" | "arms" | "legs" | "glutes" | "core";
+export type Split = "auto" | "full_body" | "upper_lower" | "push_pull_legs";
+
+/** The answers of the fitness interview. */
+export type Profile = {
+  age: number;
+  weight_kg: number | null;
+  focus: Focus;
+  lifted: "never" | "some" | "years";
+  place: "gym" | "home";
+  equipment: Kit[];
+  targets: Muscle[];
+  split: Split;
+  minutes: number;
+};
+export type Answers = Profile & { training_days: number[]; limits: string[] };
+
+/** `low` to `high` is the range of repetitions, or of seconds for an exercise that is held. */
+export type Planned = { name: string; sets: number; low: number; high: number; rest: number };
+export type PlanDay = { key: string; name: string; exercises: Planned[] };
+export type Why = "first" | "up" | "same" | "down" | "back" | "recover";
+export type Lift = Planned & {
+  how: string;
+  /** Its name in the coach's recordings. */
+  line: string;
+  muscle: Muscle;
+  kit: Kit[];
+  held: boolean;
+  step: number;
+};
+export type ReadyLift = Lift & { weight: number; why: Why };
+export type ReadyDay = { key: string; name: string; minutes: number; exercises: ReadyLift[] };
+
+export type LoggedSet = { exercise: string; number: number; reps: number; weight_kg: number };
+export type OpenWorkout = { id: string; name: string; started_at: string; exercises: ReadyLift[]; sets: LoggedSet[] };
+
+type Reps = [reps: number, weight: number];
+export type LiftPoint = { date: string; reps: number; weight: number; strength: number };
+export type GymLog = {
+  workouts: {
+    id: string;
+    date: string;
+    name: string;
+    minutes: number;
+    effort: number;
+    xp: number;
+    records: string[];
+    volume: number;
+    sets: { name: string; done: Reps[] }[];
+  }[];
+  total: number;
+  weeks: { start: string; volume: number; sets: number; days: number }[];
+  muscles: { muscle: Muscle; sets: number; last: string | null }[];
+  records: (LiftPoint & { name: string })[];
+  lifts: { name: string; held: boolean; points: LiftPoint[] }[];
+};
+
+export type Gym =
+  | { profile: null }
+  | {
+      profile: Profile;
+      days: ReadyDay[];
+      plan: PlanDay[];
+      edited: boolean;
+      next: number;
+      open: OpenWorkout | null;
+      done_today: string | null;
+      resting: boolean;
+      log: GymLog;
+    };
+export type PlannedGym = Extract<Gym, { profile: Profile }>;
+
+export type Summary = {
+  name: string;
+  minutes: number;
+  sets: number;
+  planned_sets: number;
+  volume: number;
+  records: string[];
+  xp: number;
+  too_fast: boolean;
+  already_paid: boolean;
+};
+
+const send = (method: string, body?: unknown): RequestInit => ({
+  method,
+  ...(body !== undefined && { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
+});
+const ask = async <T>(path: string, init?: RequestInit): Promise<T> => (await call(path, init)).json();
+const setPath = (workout: string, exercise: string, number: number) => `/workouts/${workout}/sets/${encodeURIComponent(exercise)}/${number}`;
+
+export const getGym = () => ask<Gym>("/gym");
+export const saveAnswers = (answers: Answers) => ask<PlannedGym>("/gym/profile", send("PUT", answers));
+export const savePlan = (days: PlanDay[]) => ask<PlannedGym>("/gym/plan", send("PUT", { days }));
+export const resetPlan = () => ask<PlannedGym>("/gym/plan", send("DELETE"));
+/** What can stand in for an exercise, or everything that suits the player. */
+export const getOthers = (insteadOf: string) => ask<Lift[]>(`/gym/exercises?instead_of=${encodeURIComponent(insteadOf)}`);
+export const startWorkout = (day: string) => ask<PlannedGym>("/workouts", send("POST", { day }));
+export const swapLift = (workout: string, old: string, next: string) => ask<PlannedGym>(`/workouts/${workout}/swap`, send("POST", { old, new: next }));
+export const logSet = (workout: string, { exercise, number, reps, weight_kg }: LoggedSet) =>
+  call(setPath(workout, exercise, number), send("PUT", { reps, weight: weight_kg }));
+export const dropSet = (workout: string, exercise: string, number: number) => call(setPath(workout, exercise, number), send("DELETE"));
+export const finishWorkout = (workout: string, result: { effort: number; hurt?: boolean }) =>
+  ask<{ summary: Summary | null; dashboard: Dashboard }>(`/workouts/${workout}/finish`, send("POST", result));
+export const dropWorkout = (workout: string) => call(`/workouts/${workout}`, send("DELETE"));
+
+export const MUSCLES: { value: Muscle; label: string }[] = [
+  { value: "chest", label: "Chest" },
+  { value: "back", label: "Back" },
+  { value: "shoulders", label: "Shoulders" },
+  { value: "arms", label: "Arms" },
+  { value: "legs", label: "Legs" },
+  { value: "glutes", label: "Glutes" },
+  { value: "core", label: "Core" },
+];
+export const muscleName = (muscle: Muscle) => MUSCLES.find(({ value }) => value === muscle)!.label;

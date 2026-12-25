@@ -10,13 +10,17 @@ from functools import lru_cache
 import yaml
 from psycopg import Connection
 
+from levelup.gym import LIFTS
 from levelup.languages import LANGUAGES, Strict
 from levelup.missions import COOL_DOWN, EXERCISES, WARM_UP
 from levelup.packs import Pack
 from levelup.sarvam import Sarvam
 from levelup.settings import BACKEND_DIR
 
-ALL_EXERCISES = [*WARM_UP, *EXERCISES, *COOL_DOWN]
+_missions = [*WARM_UP, *EXERCISES, *COOL_DOWN]
+_known = {exercise.name for exercise in _missions}
+# Some gym exercises are in the missions too.
+ALL_EXERCISES = [*_missions, *(lift for lift in LIFTS if lift.name not in _known)]
 MENTOR_LINES = ("halfway", "last")
 
 

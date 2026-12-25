@@ -200,10 +200,10 @@ class Days:
     def __init__(self, connection: Connection, player):
         self._planned = player.training_days
         self._minutes = {
-            row["for_date"]: row["active_seconds"] / 60
+            row["for_date"]: row["seconds"] / 60
             for row in connection.execute(
-                "select for_date, active_seconds from missions "
-                "where player_id = %s and earned_point",
+                "select for_date, sum(active_seconds) as seconds from training "
+                "where player_id = %s and earned_point group by for_date",
                 [player.id],
             )
         }

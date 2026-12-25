@@ -13,6 +13,7 @@ import { AvatarFace, AvatarFigure } from "./Avatar";
 import { BadgeArt } from "./Badge";
 import { Buddies } from "./Buddies";
 import { DotTimer } from "./DotTimer";
+import { GymStrip } from "./Gym";
 import { Icon, type IconName } from "./Icon";
 import { Portrait } from "./Portrait";
 import { Shell, type Tab } from "./Shell";
@@ -20,7 +21,7 @@ import { plural, t } from "@/lib/text";
 
 type Stage = "ready" | "working" | "rate" | "stopped";
 
-export function Train({ data, onTab, onBack, onLeave, guard, onTrophies }: {
+export function Train({ data, onTab, onBack, onLeave, guard, onTrophies, onGym }: {
   data: Dashboard;
   onTab: (tab: Tab) => void;
   onBack: () => void;
@@ -29,6 +30,7 @@ export function Train({ data, onTab, onBack, onLeave, guard, onTrophies }: {
   /** Holds what to do instead of going back while a workout is under way. */
   guard: RefObject<(() => void) | null>;
   onTrophies: () => void;
+  onGym: () => void;
 }) {
   const { mission, player } = data;
   const queries = useQueryClient();
@@ -103,6 +105,7 @@ export function Train({ data, onTab, onBack, onLeave, guard, onTrophies }: {
           <>
             <Centered face={<AvatarFace avatar={player.avatar} mood={moodOf(data)} className="size-24" />} title={t("Mission done")} text={data.score.won_today ? t("You earned {xp} XP and today’s point. The next mission arrives tomorrow.", { xp: mission.xp_earned }) : t("You earned {xp} XP. The next mission arrives tomorrow.", { xp: mission.xp_earned })} />
             {before && <Won data={data} before={before} onTrophies={onTrophies} />}
+            <div className="mt-8 grid"><GymStrip data={data} onOpen={onGym} /></div>
           </>
         ) : (
           <>
@@ -167,6 +170,7 @@ export function Train({ data, onTab, onBack, onLeave, guard, onTrophies }: {
         <p role="alert" className="font-bold">{begin.error?.message}</p>
         {!started && <Buddies value={player.buddy} />}
       </div>
+      {!started && <div className="mt-9 grid"><GymStrip data={data} onOpen={onGym} /></div>}
       <LeaveDialog dialog={leaving} onLeave={onLeave} />
       <HurtDialog
         dialog={hurt}
@@ -183,7 +187,7 @@ export function Train({ data, onTab, onBack, onLeave, guard, onTrophies }: {
 }
 
 /** Straight after a mission: the mentor has to react, and new badges and challenges drop in. */
-function Won({ data, before, onTrophies }: { data: Dashboard; before: Dashboard; onTrophies: () => void }) {
+export function Won({ data, before, onTrophies }: { data: Dashboard; before: Dashboard; onTrophies: () => void }) {
   const { state, reply, problem } = useVoice();
   const had = new Set(before.badges.flatMap((badge) => (badge.earned_on ? [badge.key] : [])));
   const badges = data.badges.filter((badge) => badge.earned_on && !had.has(badge.key));
@@ -218,7 +222,7 @@ function Won({ data, before, onTrophies }: { data: Dashboard; before: Dashboard;
   );
 }
 
-const Centered = ({ face, title, text }: { face: ReactNode; title: string; text: string }) => (
+export const Centered = ({ face, title, text }: { face: ReactNode; title: string; text: string }) => (
   <div className="grid justify-items-center gap-3 py-5 text-center">
     {face}
     <h1 className="font-pixel text-3xl leading-tight font-bold">{title}</h1>

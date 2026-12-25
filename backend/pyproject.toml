@@ -32,3 +32,4 @@ select = ["E", "F", "I", "B", "UP"]
 
 [tool.ruff.lint.per-file-ignores]
 "levelup/safety.py" = ["E501"] # Indic lines measure wider than they are
+"levelup/gym.py" = ["E501"] # a table of exercises, one instruction on each line

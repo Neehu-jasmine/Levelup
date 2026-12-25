@@ -1,6 +1,7 @@
-"""Translate the spoken workout instructions with Sarvam. Only needed when an instruction changes.
+"""Translate the spoken workout instructions with Sarvam.
 
-It replaces coach.yaml, which has some lines corrected by hand. Compare the two afterwards.
+Only lines missing from coach.yaml are translated, so corrections made by hand stay. When an
+instruction changes, delete its old lines there first.
 
 uv run python scripts/translate_coach.py
 """
@@ -43,6 +44,8 @@ MENTORS = {
 
 if __name__ == "__main__":
     sarvam = Sarvam(get_settings().sarvam_api_key)
+    path = BACKEND_DIR / "coach.yaml"
+    kept = yaml.safe_load(path.read_text(encoding="utf-8"))
     english = {
         "how": {key(exercise.name): exercise.how for exercise in ALL_EXERCISES},
         "mentors": MENTORS,
@@ -66,10 +69,24 @@ if __name__ == "__main__":
                 return translated
 
     others = [name for name in LANGUAGES if name != "english"]
+    done = {}
+    for language in others:
+        old = kept.get(language, {"how": {}, "mentors": {}})
+        for name, text in english["how"].items():
+            if name in old["how"]:
+                done[language, text] = old["how"][name]
+        for slug, said in MENTORS.items():
+            for name, text in said.items():
+                if name in old["mentors"].get(slug, {}):
+                    done[language, text] = old["mentors"][slug][name]
     lines = [*english["how"].values(), *(line for m in MENTORS.values() for line in m.values())]
-    jobs = [(language, batch) for language in others for batch in batched(lines, 8)]
+    jobs = [
+        (language, batch)
+        for language in others
+        for batch in batched([line for line in lines if (language, line) not in done], 8)
+    ]
     with ThreadPoolExecutor(2) as workers:
-        done = {
+        done |= {
             (language, line): translated
             for (language, batch), answer in zip(jobs, workers.map(translate, jobs), strict=True)
             for line, translated in zip(batch, answer, strict=True)
@@ -83,6 +100,6 @@ if __name__ == "__main__":
                 for slug, said in MENTORS.items()
             },
         }
-    (BACKEND_DIR / "coach.yaml").write_text(
+    path.write_text(
         yaml.safe_dump(result, allow_unicode=True, sort_keys=False, width=100), encoding="utf-8"
     )

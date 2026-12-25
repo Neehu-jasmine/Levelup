@@ -8,7 +8,17 @@ from functools import lru_cache
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import Cookie, Depends, FastAPI, Form, HTTPException, Request, Response, UploadFile
+from fastapi import (
+    Cookie,
+    Depends,
+    FastAPI,
+    Form,
+    HTTPException,
+    Path,
+    Request,
+    Response,
+    UploadFile,
+)
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -27,6 +37,7 @@ from levelup import (
     players,
     promises,
     stats,
+    training,
 )
 from levelup.accounts import Login, TooManyTries
 from levelup.companion import Companion, Reply, step
@@ -190,6 +201,7 @@ def dashboard(player: PlayerDep, connection: ConnectionDep) -> dict:
         "dreams": dreams.wall(connection, player),
         "mission": mission,
         "journey": journey.overview(connection, player.id, today, player.training_days),
+        "gym": training.brief(connection, player),
         "comeback": returning and {**returning, "title": pack.comeback.title},
         "challenges": players.current_challenges(connection, player),
         "badges": awards.trophy_room(connection, player.id, pack),
@@ -239,6 +251,135 @@ def review_journey(player: PlayerDep, connection: ConnectionDep) -> dict:
 def feel_better(player: PlayerDep, connection: ConnectionDep) -> dict:
     players.feel_better(connection, player)
     return dashboard(player, connection)
+
+
+@app.get("/api/v1/gym")
+def gym_overview(player: PlayerDep, connection: ConnectionDep) -> dict:
+    return training.overview(connection, player)
+
+
+@app.put("/api/v1/gym/profile")
+def save_fitness_profile(
+    new: training.Profile, player: PlayerDep, connection: ConnectionDep
+) -> dict:
+    """Saves the interview and builds a new plan from it."""
+    try:
+        training.save_profile(connection, player, new)
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+    changed = players.change_training_days(connection, player, new.training_days)
+    changed = players.change_limits(connection, changed, new.limits)
+    training.rebuild_plan(connection, changed)
+    return training.overview(connection, changed)
+
+
+def with_a_plan(player: PlayerDep, connection: ConnectionDep) -> Player:
+    if training.find_plan(connection, player) is None:
+        raise HTTPException(409, "Answer the fitness questions first.")
+    return player
+
+
+LifterDep = Annotated[Player, Depends(with_a_plan)]
+
+
+@app.put("/api/v1/gym/plan")
+def change_plan(new: training.NewPlan, player: LifterDep, connection: ConnectionDep) -> dict:
+    try:
+        training.change_plan(connection, player, new)
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+    return training.overview(connection, player)
+
+
+@app.delete("/api/v1/gym/plan")
+def reset_plan(player: LifterDep, connection: ConnectionDep) -> dict:
+    """Back to the plan the answers give."""
+    training.rebuild_plan(connection, player)
+    return training.overview(connection, player)
+
+
+@app.get("/api/v1/gym/exercises")
+def other_exercises(player: LifterDep, connection: ConnectionDep, instead_of: str = "") -> list:
+    return training.swaps(connection, player, instead_of)
+
+
+class NewWorkout(BaseModel):
+    day: str = Field(max_length=20)
+
+
+@app.post("/api/v1/workouts")
+def start_workout(new: NewWorkout, player: LifterDep, connection: ConnectionDep) -> dict:
+    if refused := training.start(connection, player, new.day, players.now()):
+        raise HTTPException(409, refused)
+    return training.overview(connection, player)
+
+
+NOT_OPEN = "That workout isn’t open any more."
+SetNumber = Annotated[int, Path(ge=1, le=12)]
+
+
+@app.put("/api/v1/workouts/{workout_id}/sets/{exercise}/{number}", status_code=204)
+def log_set(
+    workout_id: UUID,
+    exercise: str,
+    number: SetNumber,
+    done: training.LoggedSet,
+    player: PlayerDep,
+    connection: ConnectionDep,
+) -> None:
+    if not training.log_set(connection, player, workout_id, exercise, number, done, players.now()):
+        raise HTTPException(409, NOT_OPEN)
+
+
+@app.delete("/api/v1/workouts/{workout_id}/sets/{exercise}/{number}", status_code=204)
+def drop_set(
+    workout_id: UUID, exercise: str, number: SetNumber, player: PlayerDep, connection: ConnectionDep
+) -> None:
+    training.drop_set(connection, player, workout_id, exercise, number)
+
+
+class Swap(BaseModel):
+    old: str
+    new: str
+
+
+@app.post("/api/v1/workouts/{workout_id}/swap")
+def swap_exercise(
+    workout_id: UUID, change: Swap, player: LifterDep, connection: ConnectionDep
+) -> dict:
+    try:
+        swapped = training.swap(connection, player, workout_id, change.old, change.new)
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+    if not swapped:
+        raise HTTPException(409, NOT_OPEN)
+    return training.overview(connection, player)
+
+
+class WorkoutEnd(BaseModel):
+    effort: training.Effort
+    hurt: bool = False
+    """They stopped because something hurts, so today becomes a rest day."""
+
+
+@app.post("/api/v1/workouts/{workout_id}/finish")
+def finish_workout(
+    workout_id: UUID, end: WorkoutEnd, player: PlayerDep, connection: ConnectionDep
+) -> dict:
+    summary = training.finish(connection, player, workout_id, end.effort, players.now())
+    if summary is None:
+        if not end.hurt:
+            raise HTTPException(409, training.NO_SETS)
+        training.abandon(connection, player, workout_id)
+    if end.hurt:
+        players.rest_today(connection, player)
+    players.settle(connection, player)
+    return {"summary": summary, "dashboard": dashboard(player, connection)}
+
+
+@app.delete("/api/v1/workouts/{workout_id}", status_code=204)
+def abandon_workout(workout_id: UUID, player: PlayerDep, connection: ConnectionDep) -> None:
+    training.abandon(connection, player, workout_id)
 
 
 @app.get("/api/v1/stats")
@@ -544,6 +685,17 @@ def companion_victory(player: PlayerDep, companion: CompanionDep) -> StreamingRe
     return stream(victory(companion, player, student, mission))
 
 
+@app.post("/api/v1/companion/gym", dependencies=[Depends(spend_turn)])
+def companion_gym(player: LifterDep, companion: CompanionDep) -> StreamingResponse:
+    """The mentor's opinion of what the player did, left out or skipped at the gym."""
+    with get_pool().connection() as connection:
+        verdict = training.verdict(connection, player)
+        if verdict is None:
+            raise HTTPException(409, training.RESTING)
+        student = players.as_student(connection, player)
+    return stream(gym_talk(companion, player, student, verdict))
+
+
 @app.get("/api/v1/companion/audio/{audio_id}")
 def companion_audio(audio_id: str, companion: CompanionDep) -> StreamingResponse:
     """Each id works once, so a link cannot be replayed to spend credits."""
@@ -638,6 +790,17 @@ def report(
     if not written:
         with get_pool().connection() as connection:
             promises.keep_report(connection, player, facts, reply.spoken)
+    yield from deliver(companion, player.language, reply)
+
+
+def gym_talk(
+    companion: Companion, player: Player, student: Student, verdict: training.Verdict
+) -> Iterator[Event]:
+    try:
+        reply = companion.on_the_gym(student, pack_of(player), verdict.mood, verdict.facts)
+    except SarvamError as error:
+        yield "error", {"message": problem(error, "Your mentor is lost for words. Try again.")}
+        return
     yield from deliver(companion, player.language, reply)
 
 

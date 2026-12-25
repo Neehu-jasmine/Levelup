@@ -96,7 +96,7 @@ def recall(connection: Connection, player_id, today: date) -> Memory:
     trained = {
         row["for_date"]
         for row in connection.execute(
-            "select for_date from missions where player_id = %s and earned_point", [player_id]
+            "select for_date from training where player_id = %s and earned_point", [player_id]
         )
     }
     rested = {
