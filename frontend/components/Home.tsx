@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
 import type { ComponentType } from "react";
 import { type Dashboard, feelBetter, type Slug } from "@/lib/api";
 import { moodOf } from "@/lib/avatar";
@@ -16,6 +17,7 @@ import { DotNumber } from "./DotTimer";
 import { DreamStrip } from "./Dreams";
 import { FanNote } from "./FanNote";
 import { GymStrip } from "./Gym";
+import { Icon } from "./Icon";
 import { JourneyStrip } from "./Journey";
 
 import { Portrait } from "./Portrait";
@@ -31,16 +33,19 @@ const MISSIONS: Record<Slug, ComponentType<MissionProps>> = {
   harry_potter: LetterMission,
 };
 
-export function HomeStage({ data }: { data: Dashboard }) {
+export function HomeStage({ data, exit = false }: { data: Dashboard; exit?: boolean }) {
   const { player, progress } = data;
   const badge = wornBadge(data.badges);
   return (
     <>
       <AvatarFigure avatar={player.avatar} tier={progress.tier} gear={progress.gear} />
       <header className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-4 lg:p-8">
-        <h1 className="beside-back font-pixel text-3xl leading-tight font-bold text-white [text-shadow:0_3px_0_#0b1238] sm:text-4xl">
-          {player.nickname}
-        </h1>
+        <div className="grid justify-items-start gap-3">
+          <h1 className="beside-back font-pixel text-3xl leading-tight font-bold text-white [text-shadow:0_3px_0_#0b1238] sm:text-4xl">
+            {player.nickname}
+          </h1>
+          {exit && <Link href="/" className="plate flex min-h-11 items-center gap-2 font-pixel font-semibold"><Icon name="left" className="size-5" /> {t("Main page")}</Link>}
+        </div>
         <div className="grid justify-items-end gap-2">
           <p className="plate font-pixel font-semibold">{t("Level {n}", { n: progress.level })}, {progress.rank}</p>
           {badge && <BadgeArt slug={player.universe} badge={badge} className="size-20 sm:size-28" />}
