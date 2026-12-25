@@ -355,6 +355,29 @@ def try_voice(
     )
 
 
+@app.post("/api/v1/card", dependencies=[Depends(spend_turn)])
+def roast_card(turn: TextTurn, player: PlayerDep, companion: CompanionDep) -> dict:
+    """The words for a picture the player may share. Nothing is saved or posted here."""
+    return card(companion, turn.text, player.language, pack_of(player))
+
+
+@app.post("/api/v1/try/card", dependencies=[Depends(spend_guest_turn)])
+def try_card(turn: GuestTurn, companion: CompanionDep) -> dict:
+    return card(companion, turn.text, turn.language, load_packs()[turn.universe])
+
+
+def card(companion: Companion, excuse: str, language: str, pack: Pack) -> dict:
+    try:
+        line = companion.card(excuse, language, pack)
+    except SarvamError as error:
+        raise HTTPException(
+            502, problem(error, "Your mentor couldn't fit that on a card. Try again.")
+        ) from error
+    if line is None:
+        raise HTTPException(422, "That one stays between you and your mentor.")
+    return {"line": line}
+
+
 @app.post("/api/v1/promise/voice", dependencies=[Depends(spend_turn)])
 def hear_promise(clip: UploadFile, player: PlayerDep, companion: CompanionDep) -> dict:
     """What the player said, tidied up for them to confirm. Nothing is saved yet."""

@@ -6,6 +6,7 @@ import { Face, Pill } from "@/components/Choices";
 import { Icon } from "@/components/Icon";
 import { Mic, TypeInstead } from "@/components/Mentor";
 import { Portrait } from "@/components/Portrait";
+import { RoastCard } from "@/components/RoastCard";
 import { SarvamSteps } from "@/components/SarvamSteps";
 import type { Slug } from "@/lib/api";
 import { LANGUAGES, type Language, languageOf } from "@/lib/languages";
@@ -16,7 +17,7 @@ import { WORLDS } from "@/lib/worlds";
 export function TryIt() {
   const [universe, setUniverse] = useState<Slug>("naruto");
   const [language, setLanguage] = useState<Language>("english");
-  const { state, heard, reply, english, mode, problem, steps, type, hush } = useVoice();
+  const { state, heard, reply, english, mode, intent, problem, steps, type, hush } = useVoice();
   const mentor = WORLDS.find((world) => world.slug === universe)!.mentor;
   const busy = state === "thinking" || state === "recording";
 
@@ -79,6 +80,7 @@ export function TryIt() {
             {english && <p className="text-[var(--soft)]">In English: {english}</p>}
             {!heard && !reply && !problem && state !== "thinking" && <p className="text-xl leading-snug font-medium">{mentor} is waiting. Tap the microphone, say why you’re not training today, then tap again.</p>}
             {problem && <p className="font-bold">{problem}</p>}
+            {reply && mode === "coach" && intent === "excuse" && <RoastCard key={heard} universe={universe} mentor={mentor} excuse={heard} />}
           </div>
           {reply && mode === "coach" && (
             <Link href={`/start?world=${universe}&language=${language}`} className="gold-key">

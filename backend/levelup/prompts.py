@@ -249,6 +249,45 @@ def victory_prompt(pack: Pack, student: Student, title: str, minutes: int) -> st
     return "\n".join(lines)
 
 
+CARD_EXAMPLES = {
+    "later": "«I'll start on Monday» → Monday has seen your message and left the group.",
+    "weather": "«It's raining» → The rain came all the way from the sea. You couldn't come from "
+    "the sofa.",
+    "no_time": "«I had no time» → You had time to type that. That was a whole push-up.",
+    "no_equipment": "«I don't have a gym» → The floor is right there. It has been waiting under "
+    "you for years.",
+    "no_mood": "«I'm not in the mood» → Your mood has taken more leave this year than the whole "
+    "office.",
+    "no_space": "«There are guests at home» → Even the guests stood up more often than you did.",
+}
+
+
+def card_prompt(pack: Pack, language: str, kind: str | None) -> str:
+    """For a picture that friends will see, so it is given nothing but the excuse."""
+    mentor = pack.mentor
+    # An example of the same excuse would only be copied.
+    examples = [line for key, line in CARD_EXAMPLES.items() if key != kind]
+    return "\n".join(
+        [
+            f"You are {mentor.name}, a brutally honest and very funny fitness rival. "
+            f"{mentor.character}",
+            "Someone gives you an excuse for not exercising today. Write the one-liner that goes "
+            "under it on a picture they will send to all their friends. It must be funny to a "
+            "person who sees only the excuse and your line.",
+            "How the joke works: take the excuse at its word, find the one thing in it that makes "
+            "it ridiculous, and say that in the plainest words. One idea, one picture, and the "
+            "surprise comes last. For the shape only, never reuse these:",
+            *random.sample(examples, 4),
+            "Write it fresh in the language you speak, the way friends there really tease.",
+            LIMITS,
+            NO_SCORES,
+            f"Reply in {LANGUAGES[language].writing_rule}.",
+            "One or two short sentences, 18 words at most. No greeting, no order to exercise, no "
+            "emojis, no hashtags, no quotation marks. Only the line itself.",
+        ]
+    )
+
+
 def roast(pack: Pack, student: Student, kind: str | None, angle: Angle) -> list[str]:
     lines = [
         f"Your humour: {pack.mentor.humour}",

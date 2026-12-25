@@ -221,6 +221,9 @@ export const hearReport = () => call("/promise/report", { method: "POST" });
 export const deletePlayer = () => call("/players/me", { method: "DELETE" });
 /** Someone trying a mentor from the front page, before they have a character. */
 export type Guest = { universe: Slug; language: Language };
+/** The words for a roast card, from the excuse alone. */
+export const getCardLine = async (text: string, guest: Guest | null): Promise<string> =>
+  (await (await call(guest ? "/try/card" : "/card", json({ text, ...guest }))).json()).line;
 export const sayText = (text: string, guest: Guest | null) =>
   guest ? call("/try/text", json({ text, ...guest })) : call("/companion/text", json({ text }));
 export function sayClip(clip: Blob, guest: Guest | null) {

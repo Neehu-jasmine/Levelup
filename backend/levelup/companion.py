@@ -10,12 +10,13 @@ from datetime import date
 
 from psycopg import Connection
 
-from levelup import coach, dreams, neutral, promises, safety
+from levelup import cards, coach, dreams, neutral, promises, safety
 from levelup.languages import LANGUAGES, well_formed
 from levelup.memory import DREAM, Dream
 from levelup.missions import SHORT_MINUTES, TWISTS
 from levelup.packs import Pack, Voice
 from levelup.prompts import (
+    card_prompt,
     coach_prompt,
     pick_angle,
     report_prompt,
@@ -210,6 +211,18 @@ class Companion:
             stored=False,
             steps=steps,
         )
+
+    def card(self, excuse: str, language: str, pack: Pack) -> str | None:
+        """A roast short enough for a picture, or None if this excuse should stay private."""
+        scores = self._sarvam.judge(excuse, {**safety.MESSAGE_QUESTIONS, **cards.PERSONAL})
+        reading = safety.combine(safety.read_words(excuse), scores)
+        if not cards.can_be_posted(reading, scores):
+            return None
+        prompt = card_prompt(pack, language, reading.excuse_kind)
+        draft = self._write(prompt, excuse, (), safety.REPLY_QUESTIONS, language, fits=cards.fits)
+        if draft.line is None:
+            raise SarvamError("write the card")
+        return draft.line
 
     def coach(self, connection: Connection, pack: Pack, language: str, text: str) -> bytes:
         return coach.recording(connection, self._sarvam, pack, language, text)

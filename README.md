@@ -151,6 +151,13 @@ The excuse changes the mission, so it stops being an excuse:
 Rules in code pick the new exercises, never a model, and they still leave out your sore places. One tap
 brings the full mission back. "My knee hurts" and "I'm exhausted" are not excuses: those switch to support mode.
 
+### 🃏 Roast cards
+
+After a roast, turn your excuse into a picture for WhatsApp or Instagram. The mentor writes a new one-liner
+from the excuse alone, so your goal, promise and dreams never appear on it. The picture is drawn on your own
+device, you see it first, and nothing is sent until you share it. Excuses that mention illness, family trouble,
+money trouble or someone's name never become a card. Visitors can make one from "Roast me now" too.
+
 ## 🥊 Prove Me Wrong
 
 Your mentor doubts you out loud. Say **"Watch me"**, or anything that means it, in any of the 12
@@ -311,6 +318,7 @@ Checked against the code on 25 December 2026.
 | Photograph your resolutions | ✅ Implemented | Read an English and a Hindi sample page on the live app. Not yet tried on real handwriting |
 | Dream Wall | ✅ Implemented | Up to three private pictures. The mentor knows the dream, never the picture or your reason |
 | Excuse-proof workouts | ✅ Implemented | Checked with 45 sentences in 7 languages |
+| Roast cards | ✅ Implemented | Saving tested in Chromium. The phone share sheet is not tested yet |
 | Avatar gear | ✅ Implemented | Five pieces, earned with XP |
 | Trophy Room | ✅ Implemented | Ten badges per universe |
 | Weekly and monthly challenges | ✅ Implemented | Two of each at a time |
@@ -370,6 +378,7 @@ backend/
     memory.py          excuses, promises and dares the mentor remembers
     promises.py        the New Year promise and its weekly report
     dreams.py          the Dream Wall
+    cards.py           what may go on a roast card
     challenges.py      weekly and monthly challenges
     comeback.py        short missions after time away
     awards.py          badges and the Trophy Room

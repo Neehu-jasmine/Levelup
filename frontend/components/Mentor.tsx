@@ -9,6 +9,7 @@ import { DreamQuote } from "./Dreams";
 import { Icon } from "./Icon";
 import { Art } from "./Art";
 import { MENTOR_ART } from "./Portrait";
+import { RoastCard } from "./RoastCard";
 import { SarvamSteps } from "./SarvamSteps";
 import { TwistNote } from "./Twist";
 
@@ -33,6 +34,7 @@ export function Mentor({ data, onTrain }: { data: Dashboard; onTrain: () => void
   const { player, mentor, mission } = data;
   const { state, heard, reply, english, mode, intent, twist, dream, problem, steps, type } = useVoice();
   const { dare, ask, chips } = languageOf(player.language);
+  const { universe } = player;
   const accepted = intent === "accept";
   const queries = useQueryClient();
   const thrown = data.dreams.find(({ id }) => id === dream);
@@ -65,6 +67,7 @@ export function Mentor({ data, onTrain }: { data: Dashboard; onTrain: () => void
             )}
           </div>
         )}
+        {reply && mode === "coach" && intent === "excuse" && <RoastCard key={heard} universe={universe} mentor={mentor.name} excuse={heard} />}
       </div>
 
       <SarvamSteps steps={steps} />
