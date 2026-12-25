@@ -7,7 +7,8 @@
 🏆 **Built for the [Sarvam Year-End Hackathon 2026](https://www.sarvam.ai/year-end-hackathon)**, 25 to 30 December 2026 · Track: **Hit the Gym** · Languages: **English, हिन्दी, తెలుగు, Hinglish**
 
 > **Fan project.** LEVELUP is not affiliated with, endorsed by or sponsored by the owners of
-> Naruto, Avengers or Harry Potter. The mentors, writing and artwork are original.
+> Naruto, Avengers or Harry Potter. The mentors, writing and artwork are original. The two player
+> avatars come from character sheets supplied by Roshini.
 
 ## 🎮 What is LEVELUP?
 
@@ -46,7 +47,9 @@ If you say you are hurt, ill, exhausted or upset, the jokes stop at once.
 
 ## 🌌 Three universes, three mentors
 
-You choose one universe when you create your character.
+You choose one universe when you create your character, and one of two avatars to be you. Your avatar's
+face follows the game: happy after a mission, fired up when your rival is ahead, calm on a rest day.
+Each universe has its own pixel fighter who shows you every exercise.
 
 | Universe | Mentor | Personality | Your mission arrives as |
 | --- | --- | --- | --- |
@@ -194,6 +197,7 @@ Checked against the code on 25 December 2026.
 | Workout Journey | ✅ Implemented | Day 0 to Day 3, with missions and XP from your real record |
 | XP and progression | ✅ Implemented | Five ranks per universe |
 | You vs Your Rival score | ✅ Implemented | |
+| Player avatars | ✅ Implemented | Two to choose from, four expressions each, and you can swap later |
 | Universe dashboards | ✅ Implemented | Own training ground, fighter, colours and mission format |
 | Prove Me Wrong | 🟡 Partially implemented | See [above](#-prove-me-wrong) |
 | User accounts | 🟡 Partially implemented | Guest players through a browser cookie. No sign-in on a second device |

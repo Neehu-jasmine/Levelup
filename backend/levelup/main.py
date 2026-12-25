@@ -19,7 +19,7 @@ from levelup import journey, players
 from levelup.companion import Companion, Reply
 from levelup.db import get_pool, migrate
 from levelup.packs import Pack, load_packs
-from levelup.players import NewPlayer, Player
+from levelup.players import Avatar, NewPlayer, Player
 from levelup.safety import Mode
 from levelup.sarvam import Sarvam, SarvamError
 from levelup.settings import BACKEND_DIR, get_settings
@@ -122,7 +122,7 @@ def dashboard(player: PlayerDep, connection: ConnectionDep) -> dict:
     mission = players.todays_mission(connection, player)
     return {
         "player": player.model_dump(
-            include={"nickname", "universe", "language", "roast_level"}, mode="json"
+            include={"nickname", "avatar", "universe", "language", "roast_level"}, mode="json"
         ),
         "progress": players.progress(connection, player),
         "score": players.scoreboard(connection, player),
@@ -170,6 +170,15 @@ def review_journey(player: PlayerDep, connection: ConnectionDep) -> dict:
 def feel_better(player: PlayerDep, connection: ConnectionDep) -> dict:
     players.feel_better(connection, player)
     return dashboard(player, connection)
+
+
+class NewAvatar(BaseModel):
+    avatar: Avatar
+
+
+@app.put("/api/v1/players/me/avatar")
+def change_avatar(new: NewAvatar, player: PlayerDep, connection: ConnectionDep) -> dict:
+    return dashboard(players.change_avatar(connection, player, new.avatar), connection)
 
 
 @app.delete("/api/v1/players/me", status_code=204)

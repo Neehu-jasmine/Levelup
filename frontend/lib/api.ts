@@ -1,3 +1,5 @@
+import type { AvatarSlug } from "./avatar";
+
 export type Slug = "naruto" | "avengers" | "harry_potter";
 export type Language = "english" | "hindi" | "telugu" | "hinglish";
 
@@ -25,7 +27,7 @@ export type Journey = {
 };
 
 export type Dashboard = {
-  player: { nickname: string; universe: Slug; language: Language; roast_level: number };
+  player: { nickname: string; avatar: AvatarSlug; universe: Slug; language: Language; roast_level: number };
   progress: {
     xp: number;
     missions_completed: number;
@@ -52,6 +54,7 @@ export type Dashboard = {
 
 export type NewPlayer = {
   universe: Slug;
+  avatar: AvatarSlug;
   nickname: string;
   language: Language;
   roast_level: number;
@@ -103,6 +106,8 @@ export const reviewJourney = async (): Promise<Dashboard> =>
   (await call("/journey/review", { method: "POST" })).json();
 export const feelBetter = async (): Promise<Dashboard> =>
   (await call("/rest", { method: "DELETE" })).json();
+export const changeAvatar = async (avatar: AvatarSlug): Promise<Dashboard> =>
+  (await call("/players/me/avatar", { ...json({ avatar }), method: "PUT" })).json();
 export const deletePlayer = () => call("/players/me", { method: "DELETE" });
 export const sayText = (text: string) => call("/companion/text", json({ text }));
 export function sayClip(clip: Blob) {

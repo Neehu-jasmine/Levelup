@@ -6,13 +6,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Art } from "@/components/Art";
+import { AvatarFigure } from "@/components/Avatar";
 import { CharacterForm } from "@/components/CharacterForm";
 import { Island } from "@/components/landing/Island";
 import { Particles } from "@/components/landing/Particles";
 import { Portrait } from "@/components/Portrait";
 import { Stage } from "@/components/Stage";
-import { Figure } from "@/figure/Figure";
 import { createPlayer, type NewPlayer, type Slug } from "@/lib/api";
+import type { AvatarSlug } from "@/lib/avatar";
 import { WORLDS, type WorldCard } from "@/lib/worlds";
 
 const SIZES: Record<Slug, string> = {
@@ -23,6 +24,7 @@ const SIZES: Record<Slug, string> = {
 
 export default function Start() {
   const [world, setWorld] = useState<WorldCard | null>(null);
+  const [avatar, setAvatar] = useState<AvatarSlug>("headband");
   const router = useRouter();
   const queries = useQueryClient();
 
@@ -50,8 +52,8 @@ export default function Start() {
             data-world={world.slug}
             className="grid min-h-dvh content-start md:grid-cols-[1fr_1.1fr] md:content-stretch"
           >
-            <WorldBanner world={world} />
-            <CharacterForm world={world} onBack={() => setWorld(null)} onCreate={create} />
+            <WorldBanner world={world} avatar={avatar} />
+            <CharacterForm world={world} avatar={avatar} onAvatar={setAvatar} onBack={() => setWorld(null)} onCreate={create} />
           </motion.div>
         ) : (
           <motion.div key="choose" exit={{ opacity: 0 }} className="relative min-h-dvh overflow-hidden bg-[url(/art/sky.webp)] bg-cover bg-bottom text-white">
@@ -96,12 +98,12 @@ export default function Start() {
   );
 }
 
-/** The training ground with the fighter the player is about to become, and the mentor waiting for them. */
-function WorldBanner({ world }: { world: WorldCard }) {
+/** The training ground with the avatar the player has picked, and the mentor waiting for them. */
+function WorldBanner({ world, avatar }: { world: WorldCard; avatar: AvatarSlug }) {
   return (
     <div className="relative h-80 overflow-hidden text-white md:sticky md:top-0 md:h-dvh">
       <Stage slug={world.slug}>
-        <Figure slug={world.slug} className="on-ground" />
+        <AvatarFigure avatar={avatar} />
       </Stage>
       <div className="plate absolute bottom-3 left-3 flex max-w-[calc(100%-1.500rem)] items-center gap-4 md:top-6 md:bottom-auto md:left-6 md:max-w-sm">
         <Portrait slug={world.slug} className="my-1.5 size-13 shrink-0 md:size-20" />
