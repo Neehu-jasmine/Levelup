@@ -1,15 +1,10 @@
-"""A tiny voxel renderer. Scenes are dictionaries of coloured cubes, drawn as pixel art.
+"""Scenes made of coloured cubes, kept in a dictionary. `studio.py` lights and draws them.
 
-x runs to the lower right, y to the lower left and z up. Light comes from the left.
+Seen corner on, x runs to the lower right, y to the lower left and z up.
 """
 
 import math
 import random
-
-import numpy as np
-from PIL import Image, ImageFilter
-
-RISE = 3  # screen pixels between one cube and the cube on top of it
 
 
 def rgb(value: str) -> tuple[int, int, int]:
@@ -60,65 +55,6 @@ class Scene:
         for (x, y, z), cube in other.cubes.items():
             self.cubes[(x + dx, y + dy, z + dz)] = cube
 
-    def _lit(self, x, y, z) -> bool:
-        return not any((x, y + k, z + k) in self.cubes for k in range(1, 16))
-
-    def draw(self, tint="#2a2f7a", glow="#ffb84d", margin=6) -> Image.Image:
-        """Shadows lean towards `tint`; glowing cubes spill `glow` on what is around them."""
-        cubes = self.cubes
-        left = min((x - y) * 2 for x, y, _ in cubes) - margin
-        right = max((x - y) * 2 for x, y, _ in cubes) + 4 + margin
-        top = min(x + y - z * RISE for x, y, z in cubes) - margin
-        bottom = max(x + y - z * RISE for x, y, z in cubes) + 6 + margin
-        picture = np.zeros((bottom - top, right - left, 4), np.uint8)
-        lights = np.zeros(picture.shape[:2], np.float32)
-        shadow = rgb(tint)
-
-        def shown(color):
-            return (*(max(0, min(255, round(c))) for c in color), 255)
-
-        for x, y, z in sorted(cubes, key=lambda p: (p[0] + p[1] + p[2], p[2])):
-            up, front_left, front_right = (
-                (x, y, z + 1) in cubes, (x, y + 1, z) in cubes, (x + 1, y, z) in cubes
-            )
-            if up and front_left and front_right:
-                continue
-            color, glows = cubes[(x, y, z)]
-            u, v = (x - y) * 2 - left, x + y - z * RISE - top
-            if glows:
-                faces = [mix(color, (255, 255, 255), 0.25), color, mix(color, (0, 0, 0), 0.08)]
-                lights[v : v + 6, u : u + 4] = 1
-            else:
-                crowded = sum(
-                    p in cubes for p in ((x - 1, y, z + 1), (x, y - 1, z + 1), (x + 1, y, z + 1), (x, y + 1, z + 1))
-                )
-                sun = 1.0 if self._lit(x, y, z + 1) else 0.62
-                roof = mix(shadow, tuple(c * 1.12 for c in color), max(0.35, sun - crowded * 0.09))
-                side = 0.80 if self._lit(x, y + 1, z) else 0.55
-                faces = [roof, mix(shadow, color, side), mix(tuple(c * 0.6 for c in shadow), color, 0.42)]
-                lights[v : v + 6, u : u + 4] = 0
-            t, l, r = map(shown, faces)
-            picture[v, u + 1 : u + 3] = t
-            picture[v + 1, u : u + 4] = t
-            picture[v + 2 : v + 2 + RISE, u : u + 2] = l
-            picture[v + 2 : v + 2 + RISE, u + 2 : u + 4] = r
-            picture[v + 2 + RISE, u + 1] = l
-            picture[v + 2 + RISE, u + 2] = r
-        return self._bloom(picture, lights, rgb(glow))
-
-    @staticmethod
-    def _bloom(picture, lights, color):
-        if not lights.any():
-            return Image.fromarray(picture)
-        soft = Image.fromarray((lights * 255).astype(np.uint8))
-        spread = np.asarray(soft.filter(ImageFilter.GaussianBlur(5)), np.float32) / 255
-        # Stepped, so the light keeps hard pixel edges.
-        steps = np.floor(np.clip(spread * 2.4, 0, 1) * 5) / 5 * 0.55 * (1 - lights)
-        body = picture[..., :3].astype(np.float32)
-        lit = body + (np.array(color, np.float32) - body * 0.35) * steps[..., None]
-        picture[..., :3] = np.clip(lit, 0, 255).astype(np.uint8)
-        return Image.fromarray(picture)
-
 
 def island(scene: Scene, radius, depth, grass, soil, rock, vines=0.5, squash=1.0):
     """Floating land with its surface at z = 0."""
@@ -133,7 +69,7 @@ def island(scene: Scene, radius, depth, grass, soil, rock, vines=0.5, squash=1.0
             far = math.hypot(i, j * squash) / edge
             if far > 1:
                 continue
-            spike = drops.setdefault((i // 4, j // 4), pick.uniform(0.55, 1.15))
+            spike = drops.setdefault((i // 4, j // 4), pick.uniform(0.45, 1.25))
             deep = 3 + int((1 - far) ** 0.75 * depth * spike)
             for k in range(deep):
                 if k == 0:
