@@ -11,7 +11,7 @@ FRONTEND = BACKEND.parent / "frontend"
 TEXT = FRONTEND / "public" / "text"
 sys.path.insert(0, str(BACKEND))
 
-from levelup import awards, dreams, journey, players, promises  # noqa: E402
+from levelup import awards, dreams, gym, journey, players, promises, training  # noqa: E402
 from levelup.coach import ALL_EXERCISES  # noqa: E402
 from levelup.packs import load_packs  # noqa: E402
 from levelup.progression import GEAR  # noqa: E402
@@ -23,7 +23,7 @@ CALLS = [
 ]
 FIELDS = re.compile(rf"\b(?:label|note|text|pitch|manner|enter): {LITERAL}")
 LISTS = re.compile(
-    r"^(?:export )?const (?:STATUS|SIGNS|EXCUSES|KINDS|CHANGES|EFFORTS)\b.*?[}\]];",
+    r"^(?:export )?const (?:STATUS|SIGNS|EXCUSES|KINDS|CHANGES|EFFORTS|REASONS)\b.*?[}\]];",
     re.S | re.M,
 )
 # These hold other languages, or names that stay as they are.
@@ -73,13 +73,20 @@ def from_the_server() -> list[str]:
         promises.UNSAFE,
         dreams.UNSAFE,
         players.ADULTS_ONLY,
+        training.NOT_A_LIFT,
+        training.STRAINS,
+        training.RESTING,
+        training.FAT_LOSS_ADULTS,
+        training.WRONG_AGE,
+        training.NO_SETS,
+        *(day[1] for split in gym.SPLITS.values() for day in split),
     ]
 
 
 def problems() -> list[str]:
     """What the server says when something can't be done."""
     found = []
-    for name in ("main", "accounts", "players"):
+    for name in ("main", "accounts", "players", "training"):
         tree = ast.parse((BACKEND / "levelup" / f"{name}.py").read_text(encoding="utf-8"))
         for node in ast.walk(tree):
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):

@@ -8,7 +8,7 @@ import { Corners } from "./Journey";
 import { Stage } from "./Stage";
 import { t } from "@/lib/text";
 
-export type Tab = "home" | "promise" | "dreams" | "journey" | "train" | "mentor" | "you";
+export type Tab = "home" | "promise" | "dreams" | "journey" | "train" | "gym" | "mentor" | "you";
 const TABS: { tab: Tab; icon: IconName; label: string }[] = [
   { tab: "home", icon: "home", label: "Home" },
   { tab: "journey", icon: "journey", label: "Journey" },
@@ -16,6 +16,9 @@ const TABS: { tab: Tab; icon: IconName; label: string }[] = [
   { tab: "mentor", icon: "mentor", label: "Mentor" },
   { tab: "you", icon: "you", label: "You" },
 ];
+
+/** Screens without a tab of their own. */
+const OPENED_FROM: Partial<Record<Tab, Tab>> = { promise: "home", dreams: "home", gym: "train" };
 
 /** The training ground and one panel: stacked on a phone, side by side on a wide screen. */
 export function Shell({ data, tab, onTab, onBack, stage, children, bar = true }: {
@@ -73,7 +76,7 @@ function TabBar({ tab, onTab, className = "" }: { tab: Tab; onTab: (tab: Tab) =>
         <button
           key={item.tab}
           type="button"
-          aria-current={item.tab === (tab === "promise" || tab === "dreams" ? "home" : tab) ? "page" : undefined}
+          aria-current={item.tab === (OPENED_FROM[tab] ?? tab) ? "page" : undefined}
           onClick={() => onTab(item.tab)}
           className="tab grid min-h-13 w-[clamp(3.500rem,17.500vw,4.750rem)] content-center justify-items-center gap-0.5 font-pixel text-sm font-semibold sm:w-22"
         >

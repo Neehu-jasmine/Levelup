@@ -423,3 +423,64 @@ def test_progress_is_counted_from_logged_sets(asha, clock):
     assert found["weeks"][-1]["days"] == 2 and found["weeks"][-1]["volume"] > 0
     assert next(m for m in found["muscles"] if m["muscle"] == "chest")["sets"] > 0
     assert players.now().date().isoformat() == found["records"][0]["date"]
+
+
+# What the mentor says about it
+
+
+def talk(client):
+    return dict(events(client.post("/api/v1/companion/gym")))
+
+
+def test_the_mentor_admits_defeat_after_every_set(asha, clock, sarvam):
+    interview(asha)
+    lift(asha, clock, MONDAY)
+    assert talk(asha)["reply"]["text"]
+    assert "Admit defeat" in sarvam.prompts[-1]
+
+
+def test_the_mentor_roasts_the_sets_left_behind(asha, clock, sarvam):
+    interview(asha)
+    lift(asha, clock, MONDAY, share=0.6)
+    talk(asha)
+    assert "roast the sets they left behind" in sarvam.prompts[-1]
+    assert "Never joke about how much weight" in sarvam.prompts[-1]
+
+
+def test_stopping_because_it_was_too_hard_is_never_roasted(asha, clock, sarvam):
+    interview(asha)
+    lift(asha, clock, MONDAY, share=0.6, effort=5)
+    talk(asha)
+    assert "Do not roast" in sarvam.prompts[-1] and "without mercy" not in sarvam.prompts[-1]
+
+
+def test_skipped_gym_days_are_counted_and_roasted(asha, clock, sarvam):
+    interview(asha)
+    clock(MONDAY + timedelta(days=3))
+    talk(asha)
+    assert "They skipped 3 planned training days" in sarvam.prompts[-1]
+
+
+def test_a_new_plan_and_a_day_off_are_not_skipping(asha, clock, sarvam):
+    interview(asha)
+    talk(asha)
+    assert "have not failed at anything yet" in sarvam.prompts[-1]
+    interview(asha, training_days=[1, 3])
+    talk(asha)
+    assert "rest is part of the plan" in sarvam.prompts[-1]
+
+
+def test_stopping_because_of_pain_means_rest_and_no_jokes(asha, clock):
+    interview(asha)
+    workout = begin(asha)
+    clock(MONDAY + timedelta(minutes=5))
+    path = f"/api/v1/workouts/{workout['id']}/finish"
+    body = asha.post(path, json={"effort": 5, "hurt": True}).json()
+    assert body["summary"] is None and body["dashboard"]["score"]["resting_today"]
+    assert asha.post("/api/v1/companion/gym").status_code == 409
+
+
+def test_a_line_with_an_invented_number_is_not_spoken(asha, sarvam):
+    interview(asha)
+    sarvam.lines = ["You skipped 97 sets."]
+    assert "error" in talk(asha)

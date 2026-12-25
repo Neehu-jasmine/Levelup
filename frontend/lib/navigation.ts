@@ -1,18 +1,26 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Tab } from "@/components/Shell";
-import type { Page } from "@/components/You";
+import type { Page as YourPage } from "@/components/You";
+
+export type GymPage = "plan" | "log" | "answers" | "edit";
+type Page = YourPage | GymPage;
 
 export type View = { tab: Tab; page: Page };
-const HOME: View = { tab: "home", page: "trophies" };
-const TABS: Tab[] = ["home", "promise", "dreams", "journey", "train", "mentor", "you"];
-const PAGES: Page[] = ["trophies", "challenges", "stats", "settings"];
+const TABS: Tab[] = ["home", "promise", "dreams", "journey", "train", "gym", "mentor", "you"];
+/** Tabs with pages of their own. The first one opens when none is named. */
+const PAGES: Partial<Record<Tab, Page[]>> = {
+  you: ["trophies", "challenges", "stats", "settings"],
+  gym: ["plan", "log", "answers", "edit"],
+};
+const first = (tab: Tab): Page => PAGES[tab]?.[0] ?? "trophies";
 
 /** The address ends in #train, or #you/stats, so a reload stays on the same screen. */
 function read(): View {
-  const [tab, page] = window.location.hash.slice(1).split("/");
-  return { tab: TABS.find((item) => item === tab) ?? HOME.tab, page: PAGES.find((item) => item === page) ?? HOME.page };
+  const [name, page] = window.location.hash.slice(1).split("/");
+  const tab = TABS.find((item) => item === name) ?? "home";
+  return { tab, page: PAGES[tab]?.find((item) => item === page) ?? first(tab) };
 }
-const same = (a: View, b: View) => a.tab === b.tab && (a.tab !== "you" || a.page === b.page);
+const same = (a: View, b: View) => a.tab === b.tab && (!PAGES[a.tab] || a.page === b.page);
 /** How many screens of the game are behind this one. */
 const depth = (): number => window.history.state?.levelup ?? 0;
 
@@ -31,10 +39,10 @@ export function useView() {
     setView(next);
   }, []);
 
-  const go = useCallback((tab: Tab, page: Page = HOME.page) => {
+  const go = useCallback((tab: Tab, page: Page = first(tab)) => {
     const next = { tab, page };
     if (same(next, now.current.view)) return;
-    window.history.pushState({ levelup: depth() + 1 }, "", `#${tab}${tab === "you" ? `/${page}` : ""}`);
+    window.history.pushState({ levelup: depth() + 1 }, "", `#${tab}${PAGES[tab] ? `/${page}` : ""}`);
     show(next);
   }, [show]);
 

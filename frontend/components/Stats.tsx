@@ -9,7 +9,7 @@ import { DotNumber } from "./DotTimer";
 import { plural, t } from "@/lib/text";
 
 const EXCUSES = { later: "“I’ll do it later”", no_time: "“I had no time”", no_mood: "“Not in the mood”", weather: "“The weather”", no_equipment: "“I have no equipment”", no_space: "“There’s no space”", other: "Something more creative" };
-const KINDS = { strength: "Strength", stamina: "Stamina", mobility: "Mobility" };
+const KINDS = { strength: "Strength", stamina: "Stamina", mobility: "Mobility", gym: "Gym" };
 
 export function Stats({ data }: { data: Dashboard }) {
   const { data: stats, error, refetch } = useQuery({ queryKey: ["stats", data.progress], queryFn: getStats });
@@ -42,7 +42,7 @@ export function Stats({ data }: { data: Dashboard }) {
           </div>
         ))}
       </div>
-      <Panel title={t("Minutes each week")} className="lg:col-span-2"><Weeks weeks={stats.weeks} /></Panel>
+      <Panel title={t("Minutes each week")} className="lg:col-span-2"><Weeks weeks={stats.weeks.map(({ start, minutes }) => ({ start, value: minutes }))} spoken={(n) => t("{n} min", { n })} /></Panel>
       <Panel title={t("What you trained")}><Bars unit="min" rows={Object.entries(KINDS).map(([key, label]) => [t(label), stats.kinds[key as keyof Numbers["kinds"]]])} /></Panel>
       <Panel title={t("How hard it felt")}><Efforts efforts={stats.efforts} /></Panel>
       <Panel title={t("Your favourite excuses")}>
@@ -68,24 +68,31 @@ export function Stats({ data }: { data: Dashboard }) {
 
 const days = (n: number) => plural(n, "{n} day", "{n} days");
 
-const Panel = ({ title, className = "", children }: { title: string; className?: string; children: ReactNode }) => (
+const UNITS = {
+  min: (n: number) => t("{n} min", { n }),
+  days,
+  sets: (n: number) => plural(n, "{n} set", "{n} sets"),
+};
+
+export const Panel = ({ title, className = "", children }: { title: string; className?: string; children: ReactNode }) => (
   <section className={`slate p-6 ${className}`}>
     <h2 className="mb-5 font-pixel text-xl font-bold">{title}</h2>
     {children}
   </section>
 );
 
-function Weeks({ weeks }: { weeks: Numbers["weeks"] }) {
-  const most = Math.max(...weeks.map((week) => week.minutes), 1);
+/** One bar for each of the last eight weeks. */
+export function Weeks({ weeks, spoken }: { weeks: { start: string; value: number }[]; spoken: (value: number) => string }) {
+  const most = Math.max(...weeks.map((week) => week.value), 1);
   return (
     <ol className="grid h-56 grid-cols-[repeat(8,minmax(0,1fr))] gap-1.5 sm:gap-4">
       {weeks.map((week, n) => (
         <li key={week.start} className="grid grid-rows-[1fr_auto] gap-2 text-center">
           <span className="flex flex-col justify-end border-b-2 border-[var(--soft)]/50">
-            <span className="mb-1 font-bold tabular-nums"><span aria-hidden>{week.minutes || ""}</span><span className="sr-only">{t("{n} min", { n: week.minutes })}</span></span>
-            <span className="mx-auto w-full max-w-10 bg-[var(--accent)]" style={{ height: `${(week.minutes / most) * 80}%` }} />
+            <span className="mb-1 font-bold tabular-nums"><span aria-hidden>{week.value || ""}</span><span className="sr-only">{spoken(week.value)}</span></span>
+            <span className="mx-auto w-full max-w-10 bg-[var(--accent)]" style={{ height: `${(week.value / most) * 80}%` }} />
           </span>
-          <span className="text-xs leading-tight text-[var(--soft)] sm:text-sm">
+          <span className="min-h-8 text-xs leading-tight text-[var(--soft)] sm:text-sm">
             {n === weeks.length - 1 ? t("This week") : shortDay(week.start)}
           </span>
         </li>
@@ -94,13 +101,13 @@ function Weeks({ weeks }: { weeks: Numbers["weeks"] }) {
   );
 }
 
-function Bars({ rows, unit }: { rows: [string, number][]; unit: "min" | "days" }) {
+export function Bars({ rows, unit }: { rows: [string, number][]; unit: keyof typeof UNITS }) {
   const most = Math.max(...rows.map(([, value]) => value), 1);
   return (
     <ul className="grid gap-4">
       {rows.map(([label, value]) => (
         <li key={label} className="grid gap-1.5">
-          <span className="flex justify-between gap-4 leading-tight"><span className="font-bold">{label}</span><span className="shrink-0 tabular-nums">{unit === "days" ? days(value) : t("{n} min", { n: value })}</span></span>
+          <span className="flex justify-between gap-4 leading-tight"><span className="font-bold">{label}</span><span className="shrink-0 tabular-nums">{UNITS[unit](value)}</span></span>
           <span className="block h-3 bg-[#0005]"><span className="block h-full bg-[var(--accent)]" style={{ width: `${(value / most) * 100}%` }} /></span>
         </li>
       ))}

@@ -10,7 +10,9 @@ create table fitness_profiles (
   equipment text[] not null default '{}',
   targets text[] not null default '{}',
   split text not null check (split in ('auto', 'full_body', 'upper_lower', 'push_pull_legs')),
-  minutes smallint not null
+  minutes smallint not null,
+  -- When the first plan was made, so days before it are never counted as skipped.
+  made_on date not null
 );
 
 -- The days of the plan, in the order they are trained.

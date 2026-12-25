@@ -201,6 +201,7 @@ def dashboard(player: PlayerDep, connection: ConnectionDep) -> dict:
         "dreams": dreams.wall(connection, player),
         "mission": mission,
         "journey": journey.overview(connection, player.id, today, player.training_days),
+        "gym": training.brief(connection, player),
         "comeback": returning and {**returning, "title": pack.comeback.title},
         "challenges": players.current_challenges(connection, player),
         "badges": awards.trophy_room(connection, player.id, pack),
@@ -357,6 +358,8 @@ def swap_exercise(
 
 class WorkoutEnd(BaseModel):
     effort: training.Effort
+    hurt: bool = False
+    """They stopped because something hurts, so today becomes a rest day."""
 
 
 @app.post("/api/v1/workouts/{workout_id}/finish")
@@ -365,7 +368,11 @@ def finish_workout(
 ) -> dict:
     summary = training.finish(connection, player, workout_id, end.effort, players.now())
     if summary is None:
-        raise HTTPException(409, training.NO_SETS)
+        if not end.hurt:
+            raise HTTPException(409, training.NO_SETS)
+        training.abandon(connection, player, workout_id)
+    if end.hurt:
+        players.rest_today(connection, player)
     players.settle(connection, player)
     return {"summary": summary, "dashboard": dashboard(player, connection)}
 
@@ -678,6 +685,17 @@ def companion_victory(player: PlayerDep, companion: CompanionDep) -> StreamingRe
     return stream(victory(companion, player, student, mission))
 
 
+@app.post("/api/v1/companion/gym", dependencies=[Depends(spend_turn)])
+def companion_gym(player: LifterDep, companion: CompanionDep) -> StreamingResponse:
+    """The mentor's opinion of what the player did, left out or skipped at the gym."""
+    with get_pool().connection() as connection:
+        verdict = training.verdict(connection, player)
+        if verdict is None:
+            raise HTTPException(409, training.RESTING)
+        student = players.as_student(connection, player)
+    return stream(gym_talk(companion, player, student, verdict))
+
+
 @app.get("/api/v1/companion/audio/{audio_id}")
 def companion_audio(audio_id: str, companion: CompanionDep) -> StreamingResponse:
     """Each id works once, so a link cannot be replayed to spend credits."""
@@ -772,6 +790,17 @@ def report(
     if not written:
         with get_pool().connection() as connection:
             promises.keep_report(connection, player, facts, reply.spoken)
+    yield from deliver(companion, player.language, reply)
+
+
+def gym_talk(
+    companion: Companion, player: Player, student: Student, verdict: training.Verdict
+) -> Iterator[Event]:
+    try:
+        reply = companion.on_the_gym(student, pack_of(player), verdict.mood, verdict.facts)
+    except SarvamError as error:
+        yield "error", {"message": problem(error, "Your mentor is lost for words. Try again.")}
+        return
     yield from deliver(companion, player.language, reply)
 
 

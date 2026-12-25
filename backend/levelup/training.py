@@ -1,6 +1,7 @@
 """Fitness profiles, gym plans, the workout log and the records in it."""
 
 from collections import defaultdict
+from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from typing import Annotated, Literal
 from uuid import UUID
@@ -105,6 +106,14 @@ class LoggedSet(BaseModel):
     weight: float = Field(default=0, ge=0, le=500)
 
 
+@dataclass(frozen=True)
+class Verdict:
+    """What the mentor has to say about the gym right now. Code picks the mood, never the model."""
+
+    mood: Literal["won", "short", "tough", "skipped", "ready", "day_off"]
+    facts: str
+
+
 Effort = Annotated[int, Field(ge=1, le=5)]
 
 
@@ -117,7 +126,7 @@ def find_profile(connection: Connection, player) -> dict | None:
     ).fetchone()
     if row is None:
         return None
-    del row["player_id"]
+    del row["player_id"], row["made_on"]
     row["weight_kg"] = row["weight_kg"] and float(row["weight_kg"])
     return row
 
@@ -130,10 +139,12 @@ def save_profile(connection: Connection, player, new: Profile) -> None:
         "equipment": sorted(new.equipment),
         "targets": sorted(new.targets),
         "player_id": player.id,
+        "made_on": player.today(),
     }
     columns = ", ".join(fields)
     values = ", ".join(f"%({name})s" for name in fields)
-    changes = ", ".join(f"{name} = excluded.{name}" for name in fields)
+    kept = {"player_id", "made_on"}
+    changes = ", ".join(f"{name} = excluded.{name}" for name in fields if name not in kept)
     connection.execute(
         f"insert into fitness_profiles ({columns}) values ({values}) "
         f"on conflict (player_id) do update set {changes}",
@@ -286,6 +297,27 @@ def overview(connection: Connection, player) -> dict:
         "done_today": next((s["name"] for s in past if s["for_date"] == today), None),
         "resting": resting(connection, player),
         "log": log(past, today),
+    }
+
+
+def brief(connection: Connection, player) -> dict | None:
+    """The gym on the home screen. None before the interview."""
+    plan = find_plan(connection, player)
+    if plan is None:
+        return None
+    past = sessions(connection, player)
+    day = plan["days"][next_day(plan["days"], past)]
+    today = player.today()
+    under_way = connection.execute(
+        "select name from workouts where player_id = %s and for_date = %s and finished_at is null",
+        [player.id, today],
+    ).fetchone()
+    return {
+        "name": day["name"],
+        "minutes": gym.minutes(day["exercises"]),
+        "exercises": len(day["exercises"]),
+        "under_way": under_way["name"] if under_way else None,
+        "done_today": next((s["name"] for s in past if s["for_date"] == today), None),
     }
 
 
@@ -575,6 +607,67 @@ def log(past: list[dict], today: date) -> dict:
             for name, points in sorted(lifts.items(), key=lambda item: -len(item[1]))
         ],
     }
+
+
+def missed_days(connection: Connection, player, past: list[dict]) -> int:
+    """Planned training days since the last gym workout with no training and no rest."""
+    today = player.today()
+    if past:
+        since = past[0]["for_date"]
+    else:
+        since = connection.execute(
+            "select made_on from fitness_profiles where player_id = %s", [player.id]
+        ).fetchone()["made_on"] - timedelta(days=1)
+    excused = {
+        row["day"]
+        for row in connection.execute(
+            "select for_date as day from training where player_id = %(id)s "
+            "union select day from rest_days where player_id = %(id)s",
+            {"id": player.id},
+        )
+    }
+    days = [since + timedelta(days=n) for n in range(1, (today - since).days)]
+    return sum(day.weekday() in player.training_days and day not in excused for day in days)
+
+
+def verdict(connection: Connection, player) -> Verdict | None:
+    """None when there is no plan yet, or the player is resting and must not be roasted."""
+    plan = find_plan(connection, player)
+    if plan is None or resting(connection, player):
+        return None
+    past, today = sessions(connection, player), player.today()
+    if past and past[0]["for_date"] == today:
+        return on_todays(past[0], player)
+    coming = plan["days"][next_day(plan["days"], past)]
+    lines = [f"Their next gym workout is {coming['name']}. They have not done it."]
+    missed = missed_days(connection, player, past)
+    if today.weekday() not in player.training_days:
+        return Verdict("day_off", " ".join([*lines, "Today is a planned day off."]))
+    if not past:
+        lines.append("They have never done one gym workout from this plan.")
+    if not missed and past:
+        lines.append("They have skipped nothing so far.")
+    else:
+        if past:
+            lines.append(
+                f"Their last gym workout was {(today - past[0]['for_date']).days} days ago."
+            )
+        lines.append(f"They skipped {missed} planned training day{'s' if missed > 1 else ''}.")
+    return Verdict("skipped" if missed else "ready", " ".join(lines))
+
+
+def on_todays(session: dict, player) -> Verdict:
+    planned = sum(exercise["sets"] for exercise in session["exercises"])
+    done = sum(len(sets) for sets in session["sets"].values())
+    lines = [f"Today they did the gym workout {session['name']}: {done} of {planned} planned sets."]
+    if session["records"]:
+        lines.append(f"New personal records: {', '.join(session['records'])}.")
+    if done >= planned:
+        return Verdict("won", " ".join(lines))
+    # Too hard is not an excuse. Somebody who stopped there did the right thing.
+    if session["effort"] == 5:
+        return Verdict("tough", " ".join([*lines, "It was too hard today, so they stopped."]))
+    return Verdict("short", " ".join([*lines, f"They left {planned - done} sets undone."]))
 
 
 def facts(connection: Connection, player) -> list[str]:

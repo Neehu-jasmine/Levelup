@@ -51,7 +51,7 @@ export function Choices<T extends string | number>({ legend, name, options, valu
 }
 
 /** Any number of small answers that can be on or off. */
-function Ticks<T extends string | number>({ options, value, onChange, className }: {
+export function Ticks<T extends string | number>({ options, value, onChange, className }: {
   options: { value: T; label: string }[];
   value: T[];
   onChange: (value: T[]) => void;

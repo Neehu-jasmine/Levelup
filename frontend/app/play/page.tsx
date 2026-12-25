@@ -4,15 +4,16 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useEffect } from "react";
 import { Dreams } from "@/components/Dreams";
+import { Gym } from "@/components/Gym";
 import { Home, HomeStage } from "@/components/Home";
 import { JourneyBoard } from "@/components/Journey";
 import { Mentor, MentorStage } from "@/components/Mentor";
 import { Promises } from "@/components/Promise";
 import { PaperShell, Shell, WideShell } from "@/components/Shell";
 import { Train } from "@/components/Train";
-import { You } from "@/components/You";
+import { type Page, You } from "@/components/You";
 import { ApiError, type Dashboard, getDashboard } from "@/lib/api";
-import { useView } from "@/lib/navigation";
+import { type GymPage, useView } from "@/lib/navigation";
 import { useVoice } from "@/lib/voice";
 import { setLanguage, t, useLanguage } from "@/lib/text";
 
@@ -55,7 +56,8 @@ function Game({ data }: { data: Dashboard }) {
     return hush;
   }, [tab, hush]);
 
-  if (tab === "train") return <Train key={data.mission.id} data={data} onTab={go} onBack={back} onLeave={leave} guard={guard} onTrophies={() => go("you", "trophies")} />;
+  if (tab === "train") return <Train key={data.mission.id} data={data} onTab={go} onBack={back} onLeave={leave} guard={guard} onTrophies={() => go("you", "trophies")} onGym={() => go("gym")} />;
+  if (tab === "gym") return <Gym data={data} page={page as GymPage} onPage={(next) => go("gym", next)} onTab={go} onBack={back} onLeave={leave} guard={guard} onTrophies={() => go("you", "trophies")} />;
   if (tab === "journey") {
     return (
       <PaperShell data={data} tab={tab} onTab={go} onBack={back}>
@@ -66,7 +68,7 @@ function Game({ data }: { data: Dashboard }) {
   if (tab === "you") {
     return (
       <WideShell data={data} tab={tab} onTab={go} onBack={back}>
-        <You data={data} page={page} onPage={(page) => go("you", page)} />
+        <You data={data} page={page as Page} onPage={(page) => go("you", page)} />
       </WideShell>
     );
   }
@@ -93,7 +95,7 @@ function Game({ data }: { data: Dashboard }) {
   }
   return (
     <Shell data={data} tab={tab} onTab={go} stage={<HomeStage data={data} />}>
-      <Home data={data} onStart={() => go("train")} onPromise={() => go("promise")} onDreams={() => go("dreams")} onJourney={() => go("journey")} onChallenges={() => go("you", "challenges")} />
+      <Home data={data} onStart={() => go("train")} onGym={() => go("gym")} onPromise={() => go("promise")} onDreams={() => go("dreams")} onJourney={() => go("journey")} onChallenges={() => go("you", "challenges")} />
     </Shell>
   );
 }
