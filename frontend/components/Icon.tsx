@@ -14,6 +14,8 @@ const PATHS = {
   back: "M19 5L9 12l10 7zM5 5v14",
   sound: "M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11",
   muted: "M4 9v6h4l5 4V5L8 9zM17 9.500l5 5M22 9.500l-5 5",
+  camera: "M4 8h4l2-3h4l2 3h4v11H4zM12 10.500a3 3 0 1 0 0 6 3 3 0 0 0 0-6",
+  pen: "M4 20l1-5L16 4l4 4L9 19z",
   send: "M5 12h14M13 6l6 6-6 6",
 };
 export type IconName = keyof typeof PATHS;

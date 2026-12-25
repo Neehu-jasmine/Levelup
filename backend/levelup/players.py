@@ -1,7 +1,7 @@
 """Players, their settings, missions and the score against their rival."""
 
 from datetime import UTC, date, datetime, timedelta
-from typing import Annotated, Literal
+from typing import Literal
 from uuid import UUID
 from zoneinfo import ZoneInfo, available_timezones
 
@@ -19,16 +19,16 @@ from levelup import (
     memory,
     missions,
     progression,
+    promises,
 )
 from levelup.languages import LanguageCode
+from levelup.missions import FEWEST_TRAINING_DAYS, Weekday
 from levelup.packs import load_packs
-from levelup.student import FINAL_BOSS, Student
+from levelup.student import FINAL_BOSS, Student, one_plain_line
 
 ADULTS_ONLY = "Final Boss roasts are for players aged 18 and over."
 UniverseSlug = Literal["naruto", "avengers", "harry_potter"]
 Avatar = Literal["headband", "headphones"]
-Weekday = Annotated[int, Field(ge=0, le=6)]
-FEWEST_TRAINING_DAYS = 2
 BORED_AFTER = 3
 """The rival stops scoring after this many missed days in a row, so a return is never hopeless."""
 
@@ -52,8 +52,8 @@ class Preferences(BaseModel):
 
     @field_validator("dream")
     @classmethod
-    def one_plain_line(cls, dream: str) -> str:
-        return " ".join(dream.replace("«", " ").replace("»", " ").split())
+    def plain_dream(cls, dream: str) -> str:
+        return one_plain_line(dream)
 
 
 class NewPlayer(Preferences):
@@ -145,6 +145,7 @@ def as_student(connection: Connection, player: Player) -> Student:
         resting=row["resting"],
         memory=memory.recall(connection, player.id, today),
         report=report(connection, player, mission),
+        promise=promises.find(connection, player),
     )
 
 
@@ -217,6 +218,13 @@ def change_preferences(connection: Connection, player: Player, new: Preferences)
         [player.id, player.today()],
     )
     return player.model_copy(update=new.model_dump())
+
+
+def change_training_days(connection: Connection, player: Player, days: set[int]) -> Player:
+    connection.execute(
+        "update players set training_days = %s where id = %s", [sorted(days), player.id]
+    )
+    return player.model_copy(update={"training_days": days})
 
 
 def change_avatar(connection: Connection, player: Player, avatar: Avatar) -> Player:

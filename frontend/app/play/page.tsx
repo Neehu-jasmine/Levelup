@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Home, HomeStage } from "@/components/Home";
 import { JourneyBoard } from "@/components/Journey";
 import { Mentor, MentorStage } from "@/components/Mentor";
+import { Promises } from "@/components/Promise";
 import { PaperShell, Shell, type Tab, WideShell } from "@/components/Shell";
 import { Train } from "@/components/Train";
 import { type Page, You } from "@/components/You";
@@ -77,9 +78,16 @@ function Game({ data }: { data: Dashboard }) {
       </Shell>
     );
   }
+  if (tab === "promise") {
+    return (
+      <Shell data={data} tab={tab} onTab={setTab} stage={<MentorStage data={data} />}>
+        <Promises data={data} onTrain={() => setTab("train")} />
+      </Shell>
+    );
+  }
   return (
     <Shell data={data} tab={tab} onTab={setTab} stage={<HomeStage data={data} />}>
-      <Home data={data} onStart={() => setTab("train")} onJourney={() => setTab("journey")} onChallenges={() => open("challenges")} />
+      <Home data={data} onStart={() => setTab("train")} onPromise={() => setTab("promise")} onJourney={() => setTab("journey")} onChallenges={() => open("challenges")} />
     </Shell>
   );
 }

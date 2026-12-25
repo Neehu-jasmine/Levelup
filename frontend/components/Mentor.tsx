@@ -78,7 +78,7 @@ export function Mentor({ data, onTrain }: { data: Dashboard; onTrain: () => void
 }
 
 /** Tap to start and tap to send, or hold it down and let go. */
-export function Mic() {
+export function Mic({ onClip }: { onClip?: (clip: Blob) => Promise<void> }) {
   const { state, listen, send } = useVoice();
   const [pressedAt, setPressedAt] = useState(0);
   const live = state === "recording" || state === "speaking";
@@ -86,7 +86,7 @@ export function Mic() {
   function press() {
     if (state === "recording") return send();
     setPressedAt(Date.now());
-    void listen();
+    void listen(onClip);
   }
   function letGo() {
     if (pressedAt && Date.now() - pressedAt > 600) send();

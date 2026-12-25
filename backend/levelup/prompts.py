@@ -2,8 +2,10 @@
 
 import random
 from dataclasses import dataclass
+from datetime import date
 
 from levelup.languages import LANGUAGES
+from levelup.memory import Promise
 from levelup.packs import Pack
 from levelup.safety import Reading
 from levelup.student import FINAL_BOSS, Student
@@ -169,6 +171,11 @@ def coach_prompt(pack: Pack, student: Student, reading: Reading, angle: Angle) -
             "what they said, in character, with some bite. If they ask about today's mission, "
             f"their progress or the score, answer from these facts and no others: {student.report}"
         )
+        if student.promise and not student.promise.private:
+            lines.append(
+                f"If they ask what they promised: on {spoken_day(student.promise.made_on)} it was "
+                f"«{student.promise.words}»."
+            )
     if reading.intent != "talk":
         lines.append(NO_SCORES)
     lines += [LIMITS, f"Reply in {LANGUAGES[student.language].writing_rule}.", FORMAT]
@@ -212,6 +219,11 @@ def victory_prompt(pack: Pack, student: Student, title: str, minutes: int) -> st
         lines.append(
             f"Earlier today {name} said «{memory.excuse_today}», and trained anyway. Say that "
             "beating that excuse is the best part."
+        )
+    if student.promise and not student.promise.private:
+        lines.append(
+            f"On {spoken_day(student.promise.made_on)} {name} promised «{student.promise.words}». "
+            "Today moved that promise forward. Admit that too, briefly."
         )
     lines.append(f"Every sentence speaks straight to {name} as 'you', never about someone else.")
     lines += [NO_SCORES, LIMITS, f"Reply in {LANGUAGES[student.language].writing_rule}.", FORMAT]
@@ -257,7 +269,10 @@ def the_order(student: Student) -> str:
 
 def what_we_know(student: Student, kind: str | None) -> list[str]:
     """True facts to throw back at them. The model is told to use nothing it was not given."""
-    facts = [f"They told you who they want to become: «{student.goal}»."]
+    if throws_promise(student):
+        facts = [the_promise(student.promise)]
+    else:
+        facts = [f"They told you who they want to become: «{student.goal}»."]
     if student.days_since_training:
         days = student.days_since_training
         facts.append(f"They last trained {days} day{'s' if days > 1 else ''} ago.")
@@ -290,4 +305,54 @@ def remembered(student: Student, kind: str | None) -> list[str]:
         found.append(f"Their last excuse was «{memory.last_excuse}», and now there is a new one.")
     if memory.dare_today:
         found.append("Earlier today they told you to watch them. You are still watching.")
-    return found[:2]
+    return found[: 1 if throws_promise(student) else 2]
+
+
+def throws_promise(student: Student) -> bool:
+    """Every second roast at most, or the promise stops stinging."""
+    return student.promise is not None and not student.memory.promise_just_used
+
+
+def the_promise(promise: Promise) -> str:
+    """The New Year promise with the day it was made, counted by code."""
+    when = {0: "today", 1: "yesterday"}.get(promise.day, f"{promise.day} days ago")
+    made = f"On {spoken_day(promise.made_on)}, {when}, they made you a New Year promise"
+    if promise.private:
+        made += ". Say 'your promise' and its date, and do not guess what it was."
+    else:
+        made += f": «{promise.words}». Start with it: say what they promised and on which date."
+    if promise.missed:
+        days = f"{promise.missed} planned day{'s' if promise.missed > 1 else ''}"
+        made += f" They have skipped {days} since then."
+    return made
+
+
+def spoken_day(day: date) -> str:
+    return f"{day.day} {day:%B}"
+
+
+def report_prompt(pack: Pack, student: Student, facts: str) -> str:
+    """The promise report: what they promised beside what they did, as code counted it."""
+    mentor = pack.mentor
+    return "\n".join(
+        [
+            f"You are {mentor.name}, mentor and rival to {student.nickname}, a "
+            f"{pack.student_title}. {mentor.character}",
+            f"Your humour: {mentor.humour}",
+            ROAST_LEVELS[student.roast_level],
+            "Read out their promise report. Use these facts and no others, and no number that is "
+            f"not in them: {facts}",
+            "Say it in this order: 1. the promise and its date. 2. what they really did, with the "
+            "numbers. 3. If they skipped days, one joke about the skipping or their favourite "
+            "excuse. If they skipped none, admit out loud that they are keeping their word. If "
+            "there is nothing to count yet, openly doubt that it will last the week. "
+            "4. One order: keep the promise this week, on the days they planned. Give no other "
+            "exercise or target.",
+            NO_SCORES,
+            LIMITS,
+            f"Reply in {LANGUAGES[student.language].writing_rule}.",
+            "Four or five short sentences, 70 words at most, easy to say aloud. Say the days and "
+            "dates in the language you speak. Only the spoken words: no emoji, stage directions, "
+            "quotation marks, numbered points or formatting.",
+        ]
+    )

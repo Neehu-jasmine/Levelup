@@ -112,6 +112,21 @@ The target is the gap between who you say you want to become and what you did to
 Roasts target behaviour and excuses. Body, appearance, health, disability, identity, intelligence and
 personal circumstances are off limits at every level.
 
+## 🎆 Your 2027 promise
+
+Most New Year resolutions fade because nobody remembers them. Your mentor does.
+
+1. **Say it, write it or photograph your list.** Sarvam Dictate drops the ums and changes of mind, so
+   "three days, no no, four days a week" becomes four days. You check the words before anything is saved.
+2. **Pick your training days.** They become your plan, and the only days your rival can score on.
+3. **Make an excuse and hear your own words back**, with the date you said them and the days you have
+   skipped since. The mentor does this at most every second roast.
+4. **Hear your promise report**: what you promised beside what you did in the last seven days. Code counts
+   the days, and a report with a number that isn't in the facts is thrown away.
+
+A resolution about weight or looks can be saved, but the mentor is never told what it says. One about pain,
+illness or a hard time, or one that could hurt you, is not saved at all, and the app says why.
+
 ## 🥊 Prove Me Wrong
 
 Your mentor doubts you out loud. Say **"Watch me"**, or anything that means it, in any of the 12
@@ -175,6 +190,14 @@ along.
 | 3 | Write the line | **Sarvam 105B Conversations** |
 | 4 | Check the line before it is spoken | **Sarvam Prism** |
 | 5 | Say it in the mentor's voice | **Bulbul v3** for Captain Goro, **Bulbul v4 Flash** for VANTA and Professor Quill |
+
+The New Year promise adds three more:
+
+| What happens | Sarvam product |
+| --- | --- |
+| Turn a spoken resolution into clean words, days a week and a deadline | **Dictate** |
+| Read a photographed resolution list | **Document AI**, Extract |
+| Write the weekly promise report | **Gemma 4 on Token Factory**, checked by **Sarvam Prism** |
 
 The app shows these steps, with their real times, under every reply. A reply in another language also
 gets an English version from **Sarvam 105B**.
@@ -260,6 +283,8 @@ Checked against the code on 25 December 2026.
 | Universe dashboards | ✅ Implemented | Own training ground, fighter, colours and mission format |
 | Prove Me Wrong | ✅ Implemented | Accept by voice or text, and the mentor speaks first when you finish |
 | Conversation memory | ✅ Implemented | 30 days of excuses, promises and dares. You can clear it in Settings |
+| New Year promise | ✅ Implemented | Spoken or written, thrown back at excuses, with a spoken weekly report |
+| Photograph your resolutions | 🚧 Built, not proven | The code is finished, but it has not yet read a real picture through Sarvam |
 | Trophy Room | ✅ Implemented | Ten badges per universe |
 | Weekly and monthly challenges | ✅ Implemented | Two of each at a time |
 | Comeback missions | ✅ Implemented | After four days away |
@@ -316,6 +341,7 @@ backend/
     missions.py        exercises and daily plans
     journey.py         the four-day Workout Journey
     memory.py          excuses, promises and dares the mentor remembers
+    promises.py        the New Year promise and its weekly report
     challenges.py      weekly and monthly challenges
     comeback.py        short missions after time away
     awards.py          badges and the Trophy Room
@@ -455,6 +481,8 @@ uv run python scripts/voice_proof.py --universe naruto
 - **Rest is not weakness.** Missions avoid areas you mark as sore, every workout has a "This hurts"
   button, and rest never scores for your rival.
 - **Hard days stay private.** What you say about pain, illness or distress is never saved.
+- **Your photo is not kept.** The browser shrinks it and removes its location, the server passes it to
+  Sarvam to be read, and LEVELUP saves only the promise you confirm.
 - **Your data is yours.** Settings can clear your mentor's memory or delete your character and its data.
 
 No automatic check is perfect. LEVELUP is not medical advice. If something hurts, stop, and see a

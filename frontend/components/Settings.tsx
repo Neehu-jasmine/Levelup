@@ -62,7 +62,7 @@ export function Settings({ data }: { data: Dashboard }) {
       <div className="grid gap-7">
         <Account data={data} />
         <Card title="What your mentor remembers">
-          <p className="leading-snug">Your mentor remembers excuses, promises and dares for 30 days. If you mention pain, illness or a hard time, those words are never saved.</p>
+          <p className="leading-snug">Your mentor remembers excuses, promises and dares for 30 days. If you mention pain, illness or a hard time, those words are never saved. Your New Year promise stays until you change it.</p>
           <Forget />
         </Card>
         <Card title="Your character">
@@ -84,7 +84,8 @@ const Card = ({ title, children }: { title: string; children: ReactNode }) => (
 );
 
 function Forget() {
-  const forget = useMutation({ mutationFn: forgetTalks });
+  const queries = useQueryClient();
+  const forget = useMutation({ mutationFn: forgetTalks, onSuccess: () => queries.invalidateQueries({ queryKey: ["dashboard"] }) });
   return (
     <>
       <button type="button" disabled={forget.isPending || forget.isSuccess} onClick={() => forget.mutate()} className="stone-key mx-1 mb-2 justify-self-start">

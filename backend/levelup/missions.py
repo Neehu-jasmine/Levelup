@@ -2,11 +2,16 @@
 
 from dataclasses import asdict, dataclass
 from datetime import date
-from typing import Literal
+from typing import Annotated, Literal
+
+from pydantic import Field
 
 Goal = Literal["strength", "stamina", "flexibility", "habit"]
 Level = Literal["beginner", "regular", "advanced"]
 Area = Literal["knee", "ankle", "back", "shoulder", "wrist", "jump"]
+Weekday = Annotated[int, Field(ge=0, le=6)]
+"""Monday is 0."""
+FEWEST_TRAINING_DAYS = 2
 """Sore places to leave out, and "jump" for anyone who has to keep the floor quiet."""
 Category = Literal["strength", "stamina", "mobility"]
 

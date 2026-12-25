@@ -1,37 +1,19 @@
 """Memory, dares, badges, challenges, comebacks, statistics, settings and signing in."""
 
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 
-import pytest
-
-from levelup import accounts, players
+from levelup import accounts
 from levelup.db import get_pool
 from levelup.packs import load_packs
-from tests.conftest import ASHA, CALM
+from tests.conftest import ASHA, CALM, MONDAY
 from tests.test_api import events
 from tests.test_journey import board, train
 
 TEXT = "/api/v1/companion/text"
 VICTORY = "/api/v1/companion/victory"
-MONDAY = datetime(2026, 12, 7, 6, tzinfo=UTC)
 SETTINGS = {
     key: value for key, value in ASHA.items() if key not in ("universe", "nickname", "age_band")
 }
-
-
-@pytest.fixture
-def clock(monkeypatch):
-    def move(moment):
-        monkeypatch.setattr(players, "now", lambda: moment)
-
-    move(MONDAY)
-    return move
-
-
-@pytest.fixture
-def asha(clock, player):
-    """Asha, who joined on a Monday."""
-    return player
 
 
 def say(player, sarvam, text, **scores):

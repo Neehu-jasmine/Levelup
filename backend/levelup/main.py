@@ -15,15 +15,26 @@ from fastapi.staticfiles import StaticFiles
 from psycopg import Connection
 from pydantic import BaseModel, Field
 
-from levelup import accounts, awards, coach, comeback, guests, journey, memory, players, stats
+from levelup import (
+    accounts,
+    awards,
+    coach,
+    comeback,
+    guests,
+    journey,
+    memory,
+    players,
+    promises,
+    stats,
+)
 from levelup.accounts import Login, TooManyTries
 from levelup.companion import Companion, Reply, step
 from levelup.db import get_pool, migrate
 from levelup.languages import LanguageCode
 from levelup.packs import Pack, load_packs
 from levelup.players import Avatar, NewPlayer, Player, Preferences, UniverseSlug
-from levelup.safety import Mode
-from levelup.sarvam import HEAR_MODEL, Sarvam, SarvamError
+from levelup.safety import FIXED_MODES, Mode, stored_reply
+from levelup.sarvam import DICTATE, HEAR_MODEL, READ_PAGES, Sarvam, SarvamError
 from levelup.settings import BACKEND_DIR, get_settings
 from levelup.student import Student
 
@@ -33,6 +44,8 @@ SESSION_COOKIE = "levelup_session"
 SESSION_SECONDS = 60 * 60 * 24 * 90
 AUDIO_TYPES = {"audio/webm", "audio/mp4", "audio/ogg", "audio/wav", "audio/mpeg"}
 MAX_AUDIO_BYTES = 2_000_000
+PICTURE_TYPES = {"image/jpeg", "image/png"}
+MAX_PICTURE_BYTES = 4_000_000
 AUDIO_LIFETIME_SECONDS = 120
 WEBSITE = BACKEND_DIR.parent / "frontend" / "out"
 
@@ -152,6 +165,7 @@ def dashboard(player: PlayerDep, connection: ConnectionDep) -> dict:
     mission = players.todays_mission(connection, player)
     today = player.today()
     returning = comeback.overview(connection, player.id, today)
+    promise = promises.find(connection, player)
     greeting = pack.greeting
     if returning and returning["done"] == 0 and not returning["after_rest"]:
         greeting = pack.comeback.greeting
@@ -171,6 +185,7 @@ def dashboard(player: PlayerDep, connection: ConnectionDep) -> dict:
             "name": pack.mentor.name,
             "greeting": greeting[player.language].format(name=player.nickname),
         },
+        "promise": promise and promises.as_json(promise),
         "mission": mission,
         "journey": journey.overview(connection, player.id, today, player.training_days),
         "comeback": returning and {**returning, "title": pack.comeback.title},
@@ -234,6 +249,7 @@ def change_preferences(new: Preferences, player: PlayerDep, connection: Connecti
 @app.delete("/api/v1/memory", status_code=204)
 def forget_everything(player: PlayerDep, connection: ConnectionDep) -> None:
     memory.forget(connection, player.id)
+    promises.forget(connection, player.id)
 
 
 @app.put("/api/v1/login")
@@ -327,6 +343,89 @@ def try_voice(
             lambda text, heard: answer_guest(companion, guest, text, heard),
         )
     )
+
+
+@app.post("/api/v1/promise/voice", dependencies=[Depends(spend_turn)])
+def hear_promise(clip: UploadFile, player: PlayerDep, companion: CompanionDep) -> dict:
+    """What the player said, tidied up for them to confirm. Nothing is saved yet."""
+    audio, mime = recording(clip)
+    began = time.perf_counter()
+    try:
+        idea = companion.listen_for_promise(audio, mime, player.language, player.today())
+    except SarvamError as error:
+        raise HTTPException(
+            502, problem(error, "I couldn't hear that. Try again, or type it.")
+        ) from error
+    if idea is None:
+        raise HTTPException(422, "I didn't catch any words. Try again, or type it.")
+    return ideas([idea], step("dictated", DICTATE, time.perf_counter() - began))
+
+
+@app.post("/api/v1/promise/photo", dependencies=[Depends(spend_turn)])
+def read_promise(picture: UploadFile, player: PlayerDep, companion: CompanionDep) -> dict:
+    """The resolutions on a photographed page. The picture is only held while it is being read."""
+    if picture.content_type not in PICTURE_TYPES:
+        raise HTTPException(415, "Send a JPEG or PNG picture.")
+    page = picture.file.read(MAX_PICTURE_BYTES + 1)
+    if len(page) > MAX_PICTURE_BYTES:
+        raise HTTPException(413, "That picture is too big. Keep it under 4 MB.")
+    began = time.perf_counter()
+    try:
+        found = companion.read_promises(page, picture.content_type, player.today())
+    except SarvamError as error:
+        raise HTTPException(
+            502, problem(error, "I couldn't read that picture. Try again, or type it.")
+        ) from error
+    if not found:
+        raise HTTPException(422, "I couldn't find a resolution in that picture. Try a closer one.")
+    return ideas(found, step("read", READ_PAGES, time.perf_counter() - began))
+
+
+def ideas(found: list[promises.Idea], work: dict) -> dict:
+    return {"ideas": [idea.model_dump(mode="json") for idea in found], "steps": [work]}
+
+
+@app.put("/api/v1/promise")
+def make_promise(
+    new: promises.NewPromise, player: PlayerDep, companion: CompanionDep, connection: ConnectionDep
+) -> dict:
+    if new.by and not player.today() < new.by <= player.today() + promises.FURTHEST:
+        raise HTTPException(422, "Pick a date in the next twelve months.")
+    try:
+        reading, scores = companion.check_promise(new.words)
+    except SarvamError as error:
+        raise HTTPException(
+            502, problem(error, "Your mentor couldn't check that promise. Try again.")
+        ) from error
+    if reading.mode in FIXED_MODES:
+        raise HTTPException(422, stored_reply(reading.mode, player.language))
+    if refused := promises.refusal(reading, scores):
+        raise HTTPException(422, refused)
+    private = scores["about_body"] >= promises.PRIVATE_THRESHOLD
+    promises.save(connection, player, new, private)
+    return dashboard(
+        players.change_training_days(connection, player, new.training_days), connection
+    )
+
+
+@app.delete("/api/v1/promise")
+def drop_promise(player: PlayerDep, connection: ConnectionDep) -> dict:
+    promises.forget(connection, player.id)
+    return dashboard(player, connection)
+
+
+@app.post("/api/v1/promise/report", dependencies=[Depends(spend_turn)])
+def promise_report(player: PlayerDep, companion: CompanionDep) -> StreamingResponse:
+    """The last seven days beside the promise, in the mentor's voice."""
+    with get_pool().connection() as connection:
+        student = players.as_student(connection, player)
+        if student.promise is None:
+            raise HTTPException(409, "Make a promise first.")
+        if student.resting:
+            raise HTTPException(409, "You're resting today. The report can wait.")
+        facts = promises.facts(connection, player, student.promise)
+        written = promises.written(connection, player, facts)
+    return stream(report(companion, player, student, facts, written))
 
 
 @app.get("/api/v1/coach/{line}")
@@ -433,6 +532,20 @@ def victory(
     companion: Companion, player: Player, student: Student, mission: dict
 ) -> Iterator[Event]:
     reply = companion.celebrate(student, pack_of(player), mission["title"], mission["minutes"])
+    yield from deliver(companion, player.language, reply)
+
+
+def report(
+    companion: Companion, player: Player, student: Student, facts: str, written: str | None
+) -> Iterator[Event]:
+    try:
+        reply = companion.report(student, pack_of(player), facts, written)
+    except SarvamError as error:
+        yield "error", {"message": problem(error, "The report couldn't be written. Try again.")}
+        return
+    if not written:
+        with get_pool().connection() as connection:
+            promises.keep_report(connection, player, facts, reply.spoken)
     yield from deliver(companion, player.language, reply)
 
 

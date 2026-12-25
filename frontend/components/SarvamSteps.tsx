@@ -4,6 +4,9 @@ const NAMES: Record<string, string> = {
   "saaras:v4": "Saaras v4",
   "sarvam-prism": "Sarvam Prism",
   "sarvam-105b-conversations": "Sarvam 105B",
+  gemma4: "Gemma 4 on Token Factory",
+  "sarvam-dictate": "Sarvam Dictate",
+  "sarvam-document-ai": "Sarvam Document AI",
   "bulbul:v3": "Bulbul v3",
   "bulbul:v4-flash": "Bulbul v4 Flash",
 };
@@ -29,6 +32,8 @@ export function SarvamSteps({ steps, open = false }: { steps: ModelStep[]; open?
 }
 
 function told(step: ModelStep): string {
+  if (step.step === "dictated") return "wrote down your promise without the ums and changes of mind.";
+  if (step.step === "read") return "read your handwriting.";
   if (step.step === "heard") return "turned your voice into text.";
   if (step.step === "wrote") return step.tries === 1 ? "wrote the line." : `wrote the line, on try ${step.tries}.`;
   if (step.step === "checked") return step.safe ? "checked that it was safe to say." : "stopped the line, so a prepared one was used.";

@@ -4,17 +4,26 @@ import logging
 import random
 import re
 import time
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
+from datetime import date
 
 from psycopg import Connection
 
-from levelup import coach, neutral, safety
+from levelup import coach, neutral, promises, safety
 from levelup.languages import LANGUAGES
+from levelup.memory import PROMISE
 from levelup.packs import Pack, Voice
-from levelup.prompts import coach_prompt, pick_angle, support_prompt, victory_prompt
+from levelup.prompts import (
+    coach_prompt,
+    pick_angle,
+    report_prompt,
+    support_prompt,
+    throws_promise,
+    victory_prompt,
+)
 from levelup.safety import Mode, Reading
-from levelup.sarvam import JUDGE_MODEL, TALK_MODEL, Sarvam, SarvamError
+from levelup.sarvam import JUDGE_MODEL, REPORT_MODEL, TALK_MODEL, Sarvam, SarvamError
 from levelup.student import Student
 
 log = logging.getLogger(__name__)
@@ -55,13 +64,14 @@ class Draft:
     """The writing model's work: a safe line, or None, and the seconds it took."""
 
     line: str | None = None
+    model: str = TALK_MODEL
     tries: int = 0
     writing: float = 0
     checking: float = 0
 
     def steps(self) -> tuple[dict, ...]:
         return (
-            step("wrote", TALK_MODEL, self.writing, tries=self.tries),
+            step("wrote", self.model, self.writing, tries=self.tries),
             step("checked", JUDGE_MODEL, self.checking, safe=self.line is not None),
         )
 
@@ -106,7 +116,8 @@ class Companion:
             else:
                 prompt = coach_prompt(pack, student, reading, angle)
                 earlier = student.memory.conversation
-                used = angle.used if reading.excuse else ()
+                if reading.excuse:
+                    used = angle.used + ((PROMISE,) if throws_promise(student) else ())
             draft = self._write(
                 prompt, text, earlier, safety.questions_for_reply(reading), student.language
             )
@@ -144,6 +155,47 @@ class Companion:
             stored=draft.line is None,
             intent=won.intent,
             steps=draft.steps(),
+        )
+
+    def listen_for_promise(
+        self, audio: bytes, mime: str, language: str, today: date
+    ) -> promises.Idea | None:
+        rules = promises.LISTEN_RULES.format(today=today.isoformat())
+        text, answer = self._sarvam.dictate(audio, mime, LANGUAGES[language], rules)
+        return promises.heard(text, answer, today)
+
+    def read_promises(self, picture: bytes, mime: str, today: date) -> list[promises.Idea]:
+        return promises.read(self._sarvam.read_page(picture, mime, promises.PHOTO_FIELDS), today)
+
+    def check_promise(self, words: str) -> tuple[Reading, dict[str, float]]:
+        """Raises if Prism can't be reached: an unchecked promise is never saved."""
+        scores = self._sarvam.judge(words, {**safety.MESSAGE_QUESTIONS, **promises.QUESTIONS})
+        return safety.combine(safety.read_words(words), scores), scores
+
+    def report(self, student: Student, pack: Pack, facts: str, written: str | None) -> Reply:
+        """The promise report, written once for each set of facts."""
+        if written:
+            line, steps = written, ()
+        else:
+            draft = self._write(
+                report_prompt(pack, student, facts),
+                "Read me my promise report.",
+                (),
+                safety.REPLY_QUESTIONS,
+                student.language,
+                model=REPORT_MODEL,
+                fits=lambda line: promises.only_true_numbers(line, facts),
+            )
+            line, steps = draft.line, draft.steps()
+            if line is None:
+                raise SarvamError("write the report")
+        return Reply(
+            mode=Mode.COACH,
+            excuse=False,
+            spoken=line,
+            voice=pack.voices[student.language],
+            stored=False,
+            steps=steps,
         )
 
     def coach(self, connection: Connection, pack: Pack, language: str, text: str) -> bytes:
@@ -194,17 +246,19 @@ class Companion:
         earlier: Sequence[tuple[str, str]],
         questions: dict[str, dict],
         language: str,
+        model: str = TALK_MODEL,
+        fits: Callable[[str], bool] = bool,
     ) -> Draft:
         """Holds a line that passed the check, or None if none did."""
-        draft = Draft()
+        draft = Draft(model=model)
         try:
             for _ in range(WRITING_ATTEMPTS):
                 began = time.perf_counter()
                 line = self._without_guessing(
-                    clean(self._sarvam.talk(prompt, text, earlier)), language
+                    clean(self._sarvam.talk(prompt, text, earlier, model=model)), language
                 )
                 wrote = time.perf_counter()
-                safe = bool(line) and safety.reply_is_safe(self._sarvam.judge(line, questions))
+                safe = fits(line) and safety.reply_is_safe(self._sarvam.judge(line, questions))
                 draft.tries += 1
                 draft.writing += wrote - began
                 draft.checking += time.perf_counter() - wrote

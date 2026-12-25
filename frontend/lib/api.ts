@@ -44,6 +44,12 @@ export type Challenge = {
   complete: boolean;
 };
 
+/** The one New Year promise, and the real days since it was made. */
+export type Promised = { words: string; by: string | null; made_on: string; day: number; trained: number; missed: number };
+/** A resolution that was heard or read, for the player to correct and confirm. */
+export type Idea = { words: string; days_per_week: number | null; by: string | null; exercise: boolean };
+export type Ideas = { ideas: Idea[]; steps: ModelStep[] };
+
 /** What a player can change at any time in Settings. */
 export type Preferences = {
   language: Language;
@@ -90,6 +96,7 @@ export type Dashboard = {
   score: { you: number; rival: number; won_today: boolean; resting_today: boolean; training_day: boolean };
   mentor: { name: string; greeting: string };
   journey: Journey;
+  promise: Promised | null;
   comeback: { title: string; done: number; of: number; after_rest: boolean } | null;
   challenges: Challenge[];
   badges: Badge[];
@@ -109,7 +116,7 @@ export type Dashboard = {
 
 /** What one Sarvam model did for a reply. */
 export type ModelStep = {
-  step: "heard" | "decided" | "wrote" | "checked" | "spoke";
+  step: "dictated" | "read" | "heard" | "decided" | "wrote" | "checked" | "spoke";
   model: string;
   seconds: number;
   mode?: string;
@@ -179,6 +186,17 @@ export const signIn = (login: Login) => call("/session", json(login));
 export const signOut = () => call("/session", { method: "DELETE" });
 export const forgetTalks = () => call("/memory", { method: "DELETE" });
 export const hearVictory = () => call("/companion/victory", { method: "POST" });
+const upload = (path: string, name: string, file: Blob) => {
+  const body = new FormData();
+  body.append(name, file, name);
+  return call(path, { method: "POST", body });
+};
+export const hearPromise = async (clip: Blob): Promise<Ideas> => (await upload("/promise/voice", "clip", clip)).json();
+export const readPromise = async (picture: Blob): Promise<Ideas> => (await upload("/promise/photo", "picture", picture)).json();
+export const makePromise = async (promise: { words: string; by: string | null; training_days: number[] }): Promise<Dashboard> =>
+  (await call("/promise", { ...json(promise), method: "PUT" })).json();
+export const dropPromise = async (): Promise<Dashboard> => (await call("/promise", { method: "DELETE" })).json();
+export const hearReport = () => call("/promise/report", { method: "POST" });
 export const deletePlayer = () => call("/players/me", { method: "DELETE" });
 /** Someone trying a mentor from the front page, before they have a character. */
 export type Guest = { universe: Slug; language: Language };

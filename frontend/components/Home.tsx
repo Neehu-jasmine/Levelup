@@ -14,6 +14,7 @@ import { DotNumber } from "./DotTimer";
 import { FanNote } from "./FanNote";
 import { JourneyStrip } from "./Journey";
 import { Portrait } from "./Portrait";
+import { PromiseStrip } from "./Promise";
 
 export type MissionProps = { data: Dashboard; onStart: () => void };
 const MISSIONS: Record<Slug, ComponentType<MissionProps>> = {
@@ -41,11 +42,12 @@ export function HomeStage({ data }: { data: Dashboard }) {
   );
 }
 
-export function Home({ data, onStart, onJourney, onChallenges }: MissionProps & { onJourney: () => void; onChallenges: () => void }) {
+export function Home({ data, onStart, onPromise, onJourney, onChallenges }: MissionProps & { onPromise: () => void; onJourney: () => void; onChallenges: () => void }) {
   const Mission = MISSIONS[data.player.universe];
   return (
     <div className="relative z-10 -mt-3 grid gap-7 lg:mt-0">
       {data.comeback && <Comeback data={data} />}
+      <PromiseStrip data={data} onOpen={onPromise} />
       <Scoreboard data={data} />
       <JourneyStrip journey={data.journey} onOpen={onJourney} />
       <Mission data={data} onStart={onStart} />

@@ -1,7 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import { ApiError, type Guest, hearVictory, sayClip, sayText, type ModelStep } from "./api";
+import { ApiError, type Guest, hearReport, hearVictory, sayClip, sayText, type ModelStep } from "./api";
 
 export type VoiceState = "idle" | "recording" | "thinking" | "speaking";
 type Mode = "coach" | "support" | "emergency" | "crisis";
@@ -20,13 +20,16 @@ type Voice = {
   steps: ModelStep[];
   /** Set on the front page, where nobody has a character yet. */
   guest: Guest | null;
-  listen: () => Promise<void>;
+  /** Records until `send`. The mentor answers, unless `then` wants the recording for itself. */
+  listen: (then?: (clip: Blob) => Promise<void>) => Promise<void>;
   send: () => void;
   type: (text: string) => Promise<void>;
   /** Lets sound play later without another tap. Call it inside a tap. */
   wake: () => void;
   /** The mentor reacts to a mission that was just finished. */
   celebrate: () => Promise<void>;
+  /** The mentor reads out how the promise is going. */
+  report: () => Promise<void>;
   hush: () => void;
 };
 
@@ -92,7 +95,7 @@ export const useVoice = create<Voice>((set, get) => {
     ...quiet,
     guest: null,
 
-    async listen() {
+    async listen(then) {
       if (recorder || get().state === "thinking") return;
       wanted = true;
       wakePlayer();
@@ -123,7 +126,10 @@ export const useVoice = create<Voice>((set, get) => {
           set({ state: "idle", problem: "That was too short. Tap, speak, then tap again." });
           return;
         }
-        void converse(() => sayClip(new Blob(chunks, { type: current.mimeType }), get().guest));
+        const clip = new Blob(chunks, { type: current.mimeType });
+        if (!then) return void converse(() => sayClip(clip, get().guest));
+        set({ state: "thinking" });
+        void then(clip).finally(() => set({ state: "idle" }));
       };
       current.start();
       set({ state: "recording", problem: "" });
@@ -142,6 +148,10 @@ export const useVoice = create<Voice>((set, get) => {
 
     wake: wakePlayer,
     celebrate: () => converse(hearVictory),
+    async report() {
+      wakePlayer();
+      await converse(hearReport);
+    },
 
     hush() {
       wanted = false;

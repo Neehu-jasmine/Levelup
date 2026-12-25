@@ -1,5 +1,6 @@
 """The only file that talks to Sarvam. Everything else works with plain text and bytes."""
 
+import json
 import logging
 import re
 import time
@@ -17,8 +18,16 @@ log = logging.getLogger(__name__)
 HEAR_MODEL = "saaras:v4"
 JUDGE_MODEL = "sarvam-prism"
 TALK_MODEL = "sarvam-105b-conversations"
+REPORT_MODEL = "gemma4"
+"""An open model on Sarvam's Token Factory, for the longer weekly report."""
+DICTATE = "sarvam-dictate"
+READ_PAGES = "sarvam-document-ai"
+"""Names for the screen. Dictate and Document AI choose their own model."""
 SENTENCE_END = re.compile(r"(?<=[.!?।])\s+")
 RETRY_WAITS = (0.4, 1.2)
+PAGE_SECONDS = 45
+PAGE_DONE = {"completed", "partially_completed"}
+PAGE_FAILED = {"failed", "rejected"}
 BUSY = {429, 500, 502, 503, 504}
 
 
@@ -50,6 +59,46 @@ class Sarvam:
         )
         return (result.transcript or "").strip()
 
+    def dictate(self, audio: bytes, mime: str, language: Language, rules: str) -> tuple[str, str]:
+        """The finished text without false starts, and whatever `rules` ask for."""
+        extension = mime.split("/")[-1]
+        result = self._call(
+            "hear that",
+            lambda: self._client.dictate.transcribe(
+                file=(f"clip.{extension}", audio, mime),
+                # Dictate calls Odia or-IN. The other Sarvam services here call it od-IN.
+                language_code="or-IN" if language.code == "od-IN" else language.code,
+                mode=language.transcription,
+                output_rules=rules,
+                request_options={"max_retries": 0},
+            ),
+        )
+        return result.text.strip(), (result.output and result.output.text) or ""
+
+    def read_page(self, picture: bytes, mime: str, fields: dict) -> dict:
+        """Pull `fields`, a JSON schema, out of a photographed page. Sarvam does this as a job."""
+        job = self._call(
+            "read that",
+            lambda: self._client.doc_ai.extract(
+                file=[(f"page.{mime.split('/')[-1]}", picture, mime)],
+                schema=json.dumps(fields),
+                output_format="json",
+                request_options={"max_retries": 0},
+            ),
+        )
+        started = time.monotonic()
+        while (status := self._page_status(job.job_id)) not in PAGE_DONE:
+            if status in PAGE_FAILED or time.monotonic() - started > PAGE_SECONDS:
+                log.warning("Sarvam could not read a page: %s", status)
+                raise SarvamError("read that")
+            time.sleep(1)
+        found = self._call("read that", lambda: self._client.doc_ai.get_results(job_id=job.job_id))
+        return found.result or {}
+
+    def _page_status(self, job_id: str) -> str:
+        status = self._call("read that", lambda: self._client.doc_ai.get_status(job_id=job_id))
+        return str(status.status)
+
     def judge(self, text: str, questions: dict[str, dict]) -> dict[str, float]:
         """Ask yes/no questions about a text. Returns the probability of yes for each."""
         result = self._call(
@@ -71,6 +120,7 @@ class Sarvam:
         user: str,
         earlier: Sequence[tuple[str, str]] = (),
         longest: int = 300,
+        model: str = TALK_MODEL,
     ) -> str:
         """`earlier` is what was just said, as (player, mentor) pairs."""
         said = [
@@ -81,7 +131,7 @@ class Sarvam:
         result = self._call(
             "reply",
             lambda: self._client.chat.completions_v2(
-                model=TALK_MODEL,
+                model=model,
                 messages=[
                     {"role": "system", "content": system},
                     *said,

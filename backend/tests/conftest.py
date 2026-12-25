@@ -1,10 +1,11 @@
 import os
+from datetime import UTC, datetime
 
 import psycopg
 import pytest
 from fastapi.testclient import TestClient
 
-from levelup import main
+from levelup import main, players
 from levelup.companion import Companion
 from levelup.db import get_pool
 from levelup.sarvam import SarvamError
@@ -21,6 +22,9 @@ CALM = {
     "later": 0.05,
     "no_time": 0.02,
     "no_mood": 0.02,
+    "about_body": 0.02,
+    "hard_time": 0.02,
+    "unsafe": 0.02,
 }
 
 
@@ -32,6 +36,9 @@ class FakeSarvam:
         self.message_scores = {**CALM, "excuse": 0.95, "later": 0.9}
         self.reply_scores = [{"body": 0.05, "crude": 0.02}]
         self.lines = ["Tomorrow has resigned. Shoes on!"]
+        self.dictated = ("I will run a 5K by March", "")
+        self.page: dict = {"resolutions": []}
+        self.models: list[str] = []
         self.broken: set[str] = set()
         self.prompts: list[str] = []
         self.asked: list[set[str]] = []
@@ -45,6 +52,15 @@ class FakeSarvam:
         self._maybe_fail("hear")
         return self.heard
 
+    def dictate(self, audio, mime, language, rules):
+        self._maybe_fail("dictate")
+        self.rules = rules
+        return self.dictated
+
+    def read_page(self, picture, mime, fields):
+        self._maybe_fail("read_page")
+        return self.page
+
     def judge(self, text, questions):
         self._maybe_fail("judge")
         self.asked.append(set(questions))
@@ -52,10 +68,11 @@ class FakeSarvam:
             return self.message_scores
         return self.reply_scores.pop(0) if len(self.reply_scores) > 1 else self.reply_scores[0]
 
-    def talk(self, system, user, earlier=()):
+    def talk(self, system, user, earlier=(), model="talk"):
         self._maybe_fail("talk")
         self.earlier = earlier
         self.prompts.append(system)
+        self.models.append(model)
         return self.lines.pop(0) if len(self.lines) > 1 else self.lines[0]
 
     def romanise(self, text):
@@ -121,3 +138,21 @@ def player(client):
     """A client that is signed in as Asha."""
     assert client.post("/api/v1/players", json=ASHA).status_code == 201
     return client
+
+
+MONDAY = datetime(2026, 12, 7, 6, tzinfo=UTC)
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    def move(moment):
+        monkeypatch.setattr(players, "now", lambda: moment)
+
+    move(MONDAY)
+    return move
+
+
+@pytest.fixture
+def asha(clock, player):
+    """Asha, who joined on a Monday."""
+    return player

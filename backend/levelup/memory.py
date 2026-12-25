@@ -9,6 +9,24 @@ REMEMBERED_DAYS = 30
 CONVERSATION_MINUTES = 20
 CONVERSATION_TURNS = 3
 TOPICS_TO_AVOID = 6
+PROMISE = "their New Year promise"
+"""Kept with a roast's topics when it threw the promise back, so the next one takes a turn off."""
+
+
+@dataclass(frozen=True)
+class Promise:
+    """The one New Year promise a player made to their mentor."""
+
+    words: str
+    private: bool
+    """About weight or looks. The mentor may know there is one, never what it says."""
+    by: date | None
+    made_on: date
+    day: int
+    """How many days ago it was made."""
+    trained: int
+    missed: int
+    """Planned days since then with no mission and no rest. The day it was made is never one."""
 
 
 @dataclass(frozen=True)
@@ -25,6 +43,8 @@ class Memory:
     excuse_today: str | None = None
     used: frozenset[str] = frozenset()
     """Comedy topics and titles from the last few roasts."""
+    promise_just_used: bool = False
+    """The last roast already threw their New Year promise at them."""
     conversation: tuple[tuple[str, str], ...] = ()
     """What was just said, oldest first: (player, mentor)."""
 
@@ -91,6 +111,7 @@ def recall(connection: Connection, player_id, today: date) -> Memory:
 
     dare = next((t for t in reversed(earlier) if t["intent"] == "accept"), None)
     now = [talk for talk in talks if talk["day"] == today]
+    roasts = [talk["used"] for talk in talks if talk["used"]]
     return Memory(
         excuses={kind: len(found) for kind, found in days.items()},
         last_excuse=excuses[-1]["said"] if excuses else None,
@@ -99,11 +120,8 @@ def recall(connection: Connection, player_id, today: date) -> Memory:
         failed_dare=dare is not None and not kept(dare["day"]),
         dare_today=any(talk["intent"] == "accept" for talk in now),
         excuse_today=next((t["said"] for t in reversed(now) if t["intent"] == "excuse"), None),
-        used=frozenset(
-            used
-            for talk in [t for t in talks if t["used"]][-TOPICS_TO_AVOID:]
-            for used in talk["used"]
-        ),
+        used=frozenset(used for roast in roasts[-TOPICS_TO_AVOID:] for used in roast),
+        promise_just_used=bool(roasts) and PROMISE in roasts[-1],
         conversation=tuple((talk["said"], talk["reply"]) for talk in talks if talk["just_now"])[
             -CONVERSATION_TURNS:
         ],

@@ -1,0 +1,232 @@
+"use client";
+
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { type ReactNode, useState } from "react";
+import { type Dashboard, dropPromise, hearPromise, type Idea, type Ideas, makePromise, type Promised, readPromise } from "@/lib/api";
+import { longDay } from "@/lib/dates";
+import { shrink } from "@/lib/picture";
+import { useVoice } from "@/lib/voice";
+import { Choices, TrainingDays } from "./Choices";
+import { Icon } from "./Icon";
+import { Mic } from "./Mentor";
+import { SarvamSteps } from "./SarvamSteps";
+
+const LONGEST = 160;
+/** Evenly spread days for "four days a week", as weekdays where Monday is 0. */
+const SPREAD: Record<number, number[]> = { 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 5], 5: [0, 1, 2, 3, 4], 6: [0, 1, 2, 3, 4, 5], 7: [0, 1, 2, 3, 4, 5, 6] };
+const BLANK: Idea = { words: "", days_per_week: null, by: null, exercise: true };
+
+/** On the home screen: the promise and how it is going, or the invitation to make one. */
+export function PromiseStrip({ data: { promise, mentor }, onOpen }: { data: Dashboard; onOpen: () => void }) {
+  return (
+    <button type="button" onClick={onOpen} className="slate group grid gap-2.5 p-5 text-left">
+      <span className="flex items-center justify-between gap-4">
+        <span className="font-pixel text-xl leading-tight font-bold">{promise ? "Your 2027 promise" : "What’s your 2027 resolution?"}</span>
+        <Icon name="send" className="size-5 shrink-0 transition-transform group-hover:translate-x-1" />
+      </span>
+      {promise ? (
+        <>
+          <span className="text-lg leading-snug font-medium break-words">{promise.words}</span>
+          <span className="leading-snug text-[var(--soft)]">{tally(promise)}</span>
+        </>
+      ) : (
+        <span className="leading-snug">Say it, write it or photograph your list. {mentor.name} will hold you to it.</span>
+      )}
+    </button>
+  );
+}
+
+const days = (count: number) => `${count} ${count === 1 ? "day" : "days"}`;
+function tally({ day, trained, missed }: Promised) {
+  if (day === 0 && trained === 0) return "Promised today. The count starts now.";
+  return `Day ${day + 1}. Trained ${days(trained)}, skipped ${days(missed)}.`;
+}
+
+export function Promises({ data, onTrain }: { data: Dashboard; onTrain: () => void }) {
+  const [changing, setChanging] = useState(false);
+  if (data.promise && !changing) return <Kept data={data} promise={data.promise} onTrain={onTrain} onChange={() => setChanging(true)} />;
+  return <Make data={data} onDone={() => setChanging(false)} />;
+}
+
+const Panel = ({ children }: { children: ReactNode }) => <div className="slate relative z-10 -mt-10 grid w-full gap-4 p-6 lg:mt-0">{children}</div>;
+
+/** The promise that was made, and the mentor's report on it. */
+function Kept({ data, promise, onTrain, onChange }: { data: Dashboard; promise: Promised; onTrain: () => void; onChange: () => void }) {
+  const { state, reply, english, problem, steps, report, hush } = useVoice();
+  const queries = useQueryClient();
+  const drop = useMutation({ mutationFn: dropPromise, onSuccess: (fresh) => queries.setQueryData(["dashboard"], fresh) });
+  const resting = data.score.resting_today;
+  return (
+    <div className="grid gap-6">
+      <Panel>
+        <h2 className="font-pixel text-xl font-bold">Your 2027 promise</h2>
+        <p className="text-2xl leading-snug font-bold break-words">{promise.words}</p>
+        <p className="leading-snug text-[var(--soft)]">
+          Promised to {data.mentor.name} on {longDay(promise.made_on)}.{promise.by && ` Due by ${longDay(promise.by)}.`}
+        </p>
+        <dl className="grid grid-cols-3 gap-3">
+          <Count label="Day" value={promise.day + 1} />
+          <Count label="Trained" value={promise.trained} />
+          <Count label="Skipped" value={promise.missed} />
+        </dl>
+        <p className="text-sm leading-snug text-[var(--soft)]">Days off and rest for pain or illness never count as skipped.</p>
+      </Panel>
+
+      <section aria-live="polite" className="slate grid gap-4 p-6">
+        <h2 className="font-pixel text-xl font-bold">Promise report</h2>
+        {state === "thinking" ? (
+          <p className="text-lg">{data.mentor.name} is going through your week.</p>
+        ) : reply ? (
+          <>
+            <p className="text-lg leading-snug font-medium">{reply}</p>
+            {english && <p className="text-[var(--soft)]">In English: {english}</p>}
+          </>
+        ) : (
+          <p className="leading-snug">{resting ? "You’re resting today. The report can wait." : `What you promised beside what you did in the last seven days, read out by ${data.mentor.name}.`}</p>
+        )}
+        {problem && <p role="alert" className="font-bold">{problem}</p>}
+        <div className="mx-1 mb-2 flex flex-wrap gap-x-6 gap-y-5">
+          <button type="button" disabled={resting || state === "thinking"} onClick={report} className={`${reply ? "stone-key" : "gold-key gold-key-small"} grow disabled:opacity-60`}>
+            <Icon name="sound" className="size-5" /> {reply ? "Hear it again" : "Hear my report"}
+          </button>
+          {reply && !data.mission.completed && (
+            <button type="button" onClick={onTrain} className="gold-key gold-key-small grow">
+              <Icon name="play" className="size-5" /> Keep it. {data.mission.minutes} minutes
+            </button>
+          )}
+        </div>
+      </section>
+      <SarvamSteps steps={steps} />
+
+      <div className="mx-1 mb-2 flex flex-wrap gap-x-6 gap-y-5">
+        <button type="button" onClick={() => { hush(); onChange(); }} className="stone-key">Change my promise</button>
+        <button type="button" disabled={drop.isPending} onClick={() => { hush(); drop.mutate(); }} className="stone-key">Delete it</button>
+      </div>
+      <p role="alert" className="font-bold empty:hidden">{drop.error?.message}</p>
+    </div>
+  );
+}
+
+const Count = ({ label, value }: { label: string; value: number }) => (
+  <div className="plate grid justify-items-center">
+    <dt className="order-2 text-sm">{label}</dt>
+    <dd className="font-pixel text-3xl leading-none font-bold tabular-nums">{value}</dd>
+  </div>
+);
+
+/** Say it, photograph it or write it. Whichever way, the player confirms the words first. */
+function Make({ data, onDone }: { data: Dashboard; onDone: () => void }) {
+  const [found, setFound] = useState<Ideas | null>(null);
+  const [chosen, setChosen] = useState<Idea | null>(null);
+  const { state, problem: micProblem } = useVoice();
+  const spoken = useMutation({ mutationFn: hearPromise, onSuccess: take });
+  const photo = useMutation({ mutationFn: async (file: File) => readPromise(await shrink(file)), onSuccess: take });
+  const busy = state !== "idle" || photo.isPending;
+  const problem = micProblem || spoken.error?.message || photo.error?.message;
+
+  function take(ideas: Ideas) {
+    setFound(ideas);
+    setChosen(ideas.ideas.length === 1 ? ideas.ideas[0] : null);
+  }
+  function again() {
+    setFound(null);
+    setChosen(null);
+    spoken.reset();
+    photo.reset();
+  }
+
+  if (chosen) return <Confirm key={chosen.words} data={data} idea={chosen} steps={found?.steps ?? []} onBack={again} onDone={onDone} />;
+  if (found) {
+    return (
+      <div className="grid gap-6">
+        <Panel>
+          <Choices
+            legend="Which one do you promise?"
+            name="idea"
+            options={found.ideas.map((idea, n) => ({ value: n, label: idea.words }))}
+            value={null}
+            onChange={(n) => setChosen(found.ideas[n])}
+          />
+          <p className="leading-snug text-[var(--soft)]">Pick one. {data.mentor.name} can only count training days, so a promise about exercise works best.</p>
+        </Panel>
+        <SarvamSteps steps={found.steps} />
+        <button type="button" onClick={again} className="stone-key mx-1 mb-2 justify-self-start">Start again</button>
+      </div>
+    );
+  }
+  return (
+    <div className="grid grid-cols-[100%] justify-items-center gap-6">
+      <Panel>
+        <h2 className="font-pixel text-2xl leading-tight font-bold">What’s your 2027 resolution?</h2>
+        <p className="text-lg leading-snug">Say it out loud. {data.mentor.name} will keep it, with today’s date, and bring it up the next time you make an excuse.</p>
+        <p className="leading-snug text-[var(--soft)]">Try “I’ll exercise four days a week and run a 5K by March.”</p>
+        {photo.isPending && <p className="font-bold" role="status">Reading your handwriting. This can take half a minute.</p>}
+        <p role="alert" className="font-bold empty:hidden">{!busy && problem}</p>
+      </Panel>
+      {!photo.isPending && <Mic onClip={async (clip) => void (await spoken.mutateAsync(clip).catch(() => null))} />}
+      <div className="flex w-full flex-wrap justify-center gap-x-6 gap-y-5">
+        <label className={`stone-key focus-within:outline-3 focus-within:outline-offset-4 ${busy ? "opacity-60" : ""}`}>
+          <Icon name="camera" className="size-5" /> Photograph my list
+          <input
+            type="file"
+            accept="image/jpeg,image/png"
+            disabled={busy}
+            className="sr-only"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (file) photo.mutate(file);
+            }}
+          />
+        </label>
+        <button type="button" disabled={busy} onClick={() => setChosen(BLANK)} className="stone-key disabled:opacity-60">
+          <Icon name="pen" className="size-5" /> Write it
+        </button>
+      </div>
+      <p className="max-w-md text-center text-sm leading-snug text-[var(--soft)]">Your picture is sent to Sarvam to be read. LEVELUP never saves it.</p>
+      {data.promise && <button type="button" onClick={onDone} className="min-h-11 font-bold underline underline-offset-4">Keep my current promise</button>}
+    </div>
+  );
+}
+
+function Confirm({ data, idea, steps, onBack, onDone }: { data: Dashboard; idea: Idea; steps: Ideas["steps"]; onBack: () => void; onDone: () => void }) {
+  const queries = useQueryClient();
+  const [words, setWords] = useState(idea.words);
+  const [by, setBy] = useState(idea.by ?? "");
+  const [training, setTraining] = useState(idea.days_per_week ? SPREAD[idea.days_per_week] : data.player.training_days);
+  const save = useMutation({
+    mutationFn: makePromise,
+    onSuccess: (fresh) => {
+      queries.setQueryData(["dashboard"], fresh);
+      onDone();
+    },
+  });
+  const ready = words.trim().length >= 3 && training.length >= 2;
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (ready) save.mutate({ words: words.trim(), by: by || null, training_days: training });
+      }}
+      className="grid gap-7"
+    >
+      <Panel>
+        <label className="grid gap-2 text-lg font-bold">
+          I promise {data.mentor.name}
+          <textarea value={words} onChange={(event) => setWords(event.target.value.replace(/\n/g, " "))} maxLength={LONGEST} rows={3} autoFocus={!idea.words} placeholder="I will exercise four days a week" className="field resize-none py-3 leading-snug" />
+        </label>
+        <label className="grid gap-2 text-lg font-bold">
+          By when, if there’s a date
+          <input type="date" value={by} onChange={(event) => setBy(event.target.value)} className="field" />
+        </label>
+      </Panel>
+      <TrainingDays value={training} onChange={setTraining} />
+      <p role="alert" className="font-bold text-[#ffb3a3] empty:hidden">{save.error?.message}</p>
+      <div className="mx-1 mb-2 flex flex-wrap gap-x-6 gap-y-5">
+        <button disabled={!ready || save.isPending} className="gold-key grow disabled:opacity-60">{save.isPending ? "Checking it" : "I promise"}</button>
+        <button type="button" onClick={onBack} className="stone-key">Start again</button>
+      </div>
+      <SarvamSteps steps={steps} />
+    </form>
+  );
+}

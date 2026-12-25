@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 
-from levelup.memory import Memory
+from levelup.memory import Memory, Promise
 
 FINAL_BOSS = 4
 
@@ -21,3 +21,10 @@ class Student:
     memory: Memory = field(default_factory=Memory)
     report: str = ""
     """Today's plan and their record, for when they ask."""
+    promise: Promise | None = None
+    """Their New Year promise."""
+
+
+def one_plain_line(words: str) -> str:
+    """A player's own words, unable to pass for another line or quotation in an instruction."""
+    return " ".join(words.replace("«", " ").replace("»", " ").split())
