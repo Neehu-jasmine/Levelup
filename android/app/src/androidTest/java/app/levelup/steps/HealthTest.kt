@@ -42,7 +42,7 @@ class HealthTest {
         )
         val days = health.days().associateBy { it.date }
         assertEquals(Day(yesterday.toString(), 2000, 300), days[yesterday.toString()])
-        assertEquals(4000, days[yesterday.minusDays(1).toString()]?.count)
+        assertEquals(4000L, days[yesterday.minusDays(1).toString()]?.count)
         assertTrue(yesterday.minusDays(9).toString() !in days)
     }
 
