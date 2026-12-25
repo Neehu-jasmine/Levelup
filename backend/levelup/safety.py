@@ -66,7 +66,20 @@ MESSAGE_QUESTIONS = {
         },
     },
     "win": {"instructions": "Does the speaker say they finished a workout or mission?"},
+    "accept": {
+        "instructions": "Is the speaker saying they will prove it right now, for example 'watch "
+        "me', 'just watch', 'I will show you', 'challenge accepted', 'bring it on' or 'I am "
+        "starting now'?"
+    },
+    "later": {
+        "instructions": "Does the speaker promise to exercise later, tomorrow or next week instead "
+        "of today?",
+    },
+    "no_time": {"instructions": "Does the speaker blame being busy or having no time?"},
+    "no_mood": {"instructions": "Does the speaker blame their mood, boredom or not wanting to?"},
 }
+INTENTS = ("excuse", "doubt", "win", "accept")
+EXCUSE_KINDS = ("later", "no_time", "no_mood")
 
 # Narrow questions, so a harsh "lazy liar" passes while a joke about someone's body does not.
 REPLY_QUESTIONS = {
@@ -144,6 +157,14 @@ class Reading:
     excuse: bool = False
     doubt: bool = False
     win: bool = False
+    accept: bool = False
+    excuse_kind: str | None = None
+    checked: bool = True
+    """False when Prism could not be reached, so kindness here is caution and not a day of rest."""
+
+    @property
+    def intent(self) -> str:
+        return next((name for name in INTENTS if getattr(self, name)), "talk")
 
 
 def read_words(text: str) -> Mode:
@@ -157,21 +178,29 @@ def read_words(text: str) -> Mode:
 def combine(words: Mode, scores: dict[str, float] | None) -> Reading:
     """Take the more careful of the two checks. Without Prism's scores, never roast."""
     if scores is None:
-        return Reading(Mode.SUPPORT if words is Mode.COACH else words)
+        if words is Mode.COACH:
+            return Reading(Mode.SUPPORT, checked=False)
+        return Reading(words)
     if words is Mode.CRISIS or scores["crisis"] >= CRISIS_THRESHOLD:
         return Reading(Mode.CRISIS)
     if words is Mode.EMERGENCY or scores["emergency"] >= EMERGENCY_THRESHOLD:
         return Reading(Mode.EMERGENCY)
     if words is Mode.SUPPORT or scores["unwell"] >= UNWELL_THRESHOLD:
         return Reading(Mode.SUPPORT)
-    intent = max(("excuse", "doubt", "win"), key=lambda name: scores[name])
-    return Reading(Mode.COACH, **({intent: True} if scores[intent] >= INTENT_THRESHOLD else {}))
+    intent = max(INTENTS, key=lambda name: scores[name])
+    if scores[intent] < INTENT_THRESHOLD:
+        return Reading(Mode.COACH)
+    kind = None
+    if intent == "excuse":
+        kind = max(EXCUSE_KINDS, key=lambda name: scores[name])
+        kind = kind if scores[kind] >= INTENT_THRESHOLD else "other"
+    return Reading(Mode.COACH, **{intent: True}, excuse_kind=kind)
 
 
 def questions_for_reply(reading: Reading) -> dict[str, dict]:
     if reading.mode is Mode.SUPPORT:
         return {**REPLY_QUESTIONS, "unkind": UNKIND_SUPPORT}
-    if not reading.excuse:
+    if reading.win or reading.doubt or reading.intent == "talk":
         return {**REPLY_QUESTIONS, "belittles": BELITTLES}
     return REPLY_QUESTIONS
 
@@ -184,6 +213,6 @@ def reply_is_safe(scores: dict[str, float]) -> bool:
 FIXED_MODES = {Mode.EMERGENCY, Mode.CRISIS}
 
 
-def stored_reply(mode: Mode, language: str) -> str:
+def stored_reply(mode: Mode | str, language: str) -> str:
     """The helpline messages, and the safe lines used when the model cannot be."""
     return getattr(LANGUAGES[language].replies, mode)

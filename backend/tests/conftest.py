@@ -17,6 +17,10 @@ CALM = {
     "excuse": 0.05,
     "doubt": 0.02,
     "win": 0.02,
+    "accept": 0.02,
+    "later": 0.05,
+    "no_time": 0.02,
+    "no_mood": 0.02,
 }
 
 
@@ -25,7 +29,7 @@ class FakeSarvam:
 
     def __init__(self):
         self.heard = "I will start tomorrow"
-        self.message_scores = {**CALM, "excuse": 0.95}
+        self.message_scores = {**CALM, "excuse": 0.95, "later": 0.9}
         self.reply_scores = [{"body": 0.05, "crude": 0.02}]
         self.lines = ["Tomorrow has resigned. Shoes on!"]
         self.broken: set[str] = set()
@@ -48,8 +52,9 @@ class FakeSarvam:
             return self.message_scores
         return self.reply_scores.pop(0) if len(self.reply_scores) > 1 else self.reply_scores[0]
 
-    def talk(self, system, user):
+    def talk(self, system, user, earlier=()):
         self._maybe_fail("talk")
+        self.earlier = earlier
         self.prompts.append(system)
         return self.lines.pop(0) if len(self.lines) > 1 else self.lines[0]
 

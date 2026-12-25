@@ -27,6 +27,60 @@ missions:
   mobility:
     title: "Silent Step Practice"
     briefing: "Stiff ninja make noise. Loosen every joint, slow your breath, and leave the ground quieter than you found it."
+# The keys come from levelup/awards.py and levelup/challenges.py, which decide when they are earned.
+badges:
+  first:
+    name: "Academy Badge"
+    story: "For passing through the gate and staying long enough to sweat."
+  dare:
+    name: "Seal of the Kept Word"
+    story: "You said “watch me”. Captain Goro watched, and had nothing to add."
+  journey:
+    name: "Four Dawns Scroll"
+    story: "Four days, four missions, one scroll with your name on the outside."
+  comeback:
+    name: "Returning Leaf"
+    story: "The path does not ask how long you were away. It only notes that you came back."
+  week:
+    name: "Moonlit Week Token"
+    story: "A full week kept, whatever the weather or the mood."
+  month:
+    name: "Mountain Path Seal"
+    story: "Given to those still climbing when the month turns."
+  rank_2:
+    name: "Genin Medal"
+    story: "The first medal that Goro hands over without sighing."
+  rank_3:
+    name: "Chunin Medal"
+    story: "Others now copy how you warm up."
+  rank_4:
+    name: "Jonin Crest"
+    story: "Worn by those who train when nobody is counting."
+  rank_5:
+    name: "Hokage Achievement Emblem"
+    story: "The village lights a lantern for this one. Goro lights it himself and denies it."
+challenges:
+  week_days: "The Weekly Patrol"
+  week_minutes: "Chakra Reserve"
+  week_mix: "Two Scrolls, One Shinobi"
+  week_dare: "Duel of Words"
+  month_days: "Chunin Examination"
+  month_minutes: "The Long Mountain Road"
+comeback:
+  title: "Return to the Training Ground"
+  greeting:
+    english: "Where have you been, {name}? Weeds are using your training ground. One short mission today. I can manage that much hope."
+    hinglish: "कहाँ थे, {name}? Training ground पर घास उग आई है। आज बस एक छोटा mission। चलो।"
+    hindi: "कहाँ थे, {name}? मैदान पर घास उग आई है। आज बस एक छोटा mission। चलो।"
+    telugu: "ఎక్కడికి వెళ్ళావ్, {name}? ట్రైనింగ్ గ్రౌండ్‌లో గడ్డి మొలిచింది. ఈరోజు ఒక్క చిన్న మిషన్. పద."
+    tamil: "எங்க போன, {name}? டிரெய்னிங் மைதானத்துல புல் முளைச்சிடுச்சு. இன்னைக்கு ஒரே ஒரு சின்ன மிஷன். வா."
+    kannada: "ಎಲ್ಲಿಗೆ ಹೋಗಿದ್ದೆ, {name}? ಮೈದಾನದಲ್ಲಿ ಹುಲ್ಲು ಬೆಳೆದಿದೆ. ಇವತ್ತು ಒಂದೇ ಒಂದು ಚಿಕ್ಕ ಮಿಷನ್. ಬಾ."
+    malayalam: "എവിടെയായിരുന്നു, {name}? പരിശീലന മൈതാനത്ത് പുല്ല് മുളച്ചു. ഇന്ന് ഒരു ചെറിയ മിഷൻ മാത്രം. വാ."
+    marathi: "{name}, इतके दिवस कुठे? मैदानावर गवत उगवलंय. आज फक्त एक छोटं मिशन. चल."
+    bengali: "কোথায় ছিলে, {name}? ট্রেনিংয়ের মাঠে ঘাস গজিয়ে গেছে। আজ শুধু একটা ছোট মিশন। চলো।"
+    gujarati: "આટલા દિવસ ક્યાં, {name}? મેદાનમાં ઘાસ ઊગી ગયું છે. આજે બસ એક નાનું મિશન. ચાલ."
+    punjabi: "ਐਨੇ ਦਿਨ ਕਿੱਥੇ, {name}? ਮੈਦਾਨ ਵਿੱਚ ਘਾਹ ਉੱਗ ਆਇਆ ਹੈ। ਅੱਜ ਬੱਸ ਇੱਕ ਛੋਟਾ ਮਿਸ਼ਨ। ਚੱਲ।"
+    odia: "ଏତେ ଦିନ କେଉଁଠି, {name}? ପଡ଼ିଆରେ ଘାସ ଉଠିଗଲାଣି। ଆଜି ଖାଲି ଗୋଟିଏ ଛୋଟ ମିଶନ। ଚାଲ।"
 mentor:
   name: Captain Goro
   character: >-

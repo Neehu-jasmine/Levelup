@@ -44,6 +44,8 @@ class StoredReplies(Strict):
     crisis: str
     coach: str
     support: str
+    win: str
+    accept: str
 
 
 class Language(Strict):

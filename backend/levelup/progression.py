@@ -1,5 +1,7 @@
 """XP and ranks. Fixed rules: the mentor can talk about them but never change them."""
 
+from psycopg import Connection
+
 BASE_XP = 40
 XP_PER_MINUTE = 2
 DAYS_IN_A_STEADY_WEEK = 3
@@ -25,3 +27,24 @@ def rank(xp: int, steady_weeks: int, names: list[str]) -> dict:
         need_xp, need_weeks = RANKS[tier + 1]
         following = {"name": names[tier + 1], "xp": need_xp, "steady_weeks": need_weeks}
     return {"tier": tier + 1, "rank": names[tier], "next_rank": following}
+
+
+def current(connection: Connection, player, names: list[str]) -> dict:
+    row = connection.execute(
+        """
+        select
+          (select coalesce(sum(amount), 0) from xp_ledger where player_id = %(id)s)
+            + (select coalesce(sum(amount), 0) from journey_rewards where player_id = %(id)s)
+            + (select coalesce(sum(amount), 0) from bonus_xp where player_id = %(id)s)
+            as xp,
+          (select count(*) from missions where player_id = %(id)s and completed_at is not null)
+            as missions_completed,
+          (select count(*) from (
+            select 1 from missions where player_id = %(id)s and earned_point
+            group by date_trunc('week', for_date) having count(*) >= %(days)s
+          ) as steady) as steady_weeks
+        """,
+        # Someone who planned two days a week is steady when they train on both.
+        {"id": player.id, "days": min(DAYS_IN_A_STEADY_WEEK, len(player.training_days))},
+    ).fetchone()
+    return row | rank(row["xp"], row["steady_weeks"], names)

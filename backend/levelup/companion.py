@@ -3,13 +3,13 @@
 import logging
 import random
 import re
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 
 from levelup import safety
 from levelup.languages import LANGUAGES
 from levelup.packs import Pack, Voice
-from levelup.prompts import coach_prompt, support_prompt
+from levelup.prompts import coach_prompt, pick_angle, support_prompt, victory_prompt
 from levelup.safety import Mode, Reading
 from levelup.sarvam import Sarvam, SarvamError
 from levelup.student import Student
@@ -27,6 +27,11 @@ class Reply:
     voice: Voice
     stored: bool
     """True when this is a prewritten line rather than one the model wrote."""
+    intent: str = "talk"
+    excuse_kind: str | None = None
+    checked: bool = True
+    used: tuple[str, ...] = ()
+    """The comedy topic and title, remembered so they are not used again soon."""
 
 
 class Companion:
@@ -44,10 +49,18 @@ class Companion:
         if reading.mode is not Mode.COACH:
             voice = voice.softened()
 
+        used: tuple[str, ...] = ()
         if reading.mode in safety.FIXED_MODES:
             spoken, stored = safety.stored_reply(reading.mode, student.language), True
         else:
-            line = self._write(text, student, pack, reading)
+            angle = pick_angle(student.memory.used)
+            if reading.mode is Mode.SUPPORT:
+                prompt, earlier = support_prompt(pack, student.language, student.nickname), ()
+            else:
+                prompt = coach_prompt(pack, student, reading, angle)
+                earlier = student.memory.conversation
+                used = angle.used if reading.excuse else ()
+            line = self._write(prompt, text, earlier, safety.questions_for_reply(reading))
             spoken, stored = line or stored_line(student, pack, reading), line is None
 
         return Reply(
@@ -56,6 +69,28 @@ class Companion:
             spoken=spoken,
             voice=voice,
             stored=stored,
+            intent=reading.intent,
+            excuse_kind=reading.excuse_kind,
+            checked=reading.checked,
+            used=used,
+        )
+
+    def celebrate(self, student: Student, pack: Pack, title: str, minutes: int) -> Reply:
+        """The mentor reacting to a mission that was really finished."""
+        won = Reading(Mode.COACH, win=True)
+        line = self._write(
+            victory_prompt(pack, student, title, minutes),
+            "Mission finished.",
+            (),
+            safety.questions_for_reply(won),
+        )
+        return Reply(
+            mode=Mode.COACH,
+            excuse=False,
+            spoken=line or safety.stored_reply("win", student.language),
+            voice=pack.voices[student.language],
+            stored=line is None,
+            intent=won.intent,
         )
 
     def speak(self, reply: Reply, language: str) -> Iterator[bytes]:
@@ -78,16 +113,13 @@ class Companion:
         except SarvamError:
             return spoken
 
-    def _write(self, text: str, student: Student, pack: Pack, reading: Reading) -> str | None:
+    def _write(
+        self, prompt: str, text: str, earlier: Sequence[tuple[str, str]], questions: dict[str, dict]
+    ) -> str | None:
         """A line that passed the check, or None if none did."""
-        if reading.mode is Mode.SUPPORT:
-            prompt = support_prompt(pack, student.language, student.nickname)
-        else:
-            prompt = coach_prompt(pack, student, reading)
-        questions = safety.questions_for_reply(reading)
         try:
             for _ in range(WRITING_ATTEMPTS):
-                line = clean(self._sarvam.talk(prompt, text))
+                line = clean(self._sarvam.talk(prompt, text, earlier))
                 if line and safety.reply_is_safe(self._sarvam.judge(line, questions)):
                     return line
         except SarvamError:
@@ -99,6 +131,8 @@ def stored_line(student: Student, pack: Pack, reading: Reading) -> str:
     """A prewritten line. An excuse still gets a real roast, unless they chose gentle teasing."""
     if reading.excuse and student.roast_level > 1:
         return random.choice(pack.mentor.examples[student.language])
+    if reading.intent in ("win", "accept"):
+        return safety.stored_reply(reading.intent, student.language)
     return safety.stored_reply(reading.mode, student.language)
 
 

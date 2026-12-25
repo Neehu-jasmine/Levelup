@@ -6,7 +6,8 @@ from typing import Literal
 
 Goal = Literal["strength", "stamina", "flexibility", "habit"]
 Level = Literal["beginner", "regular", "advanced"]
-Area = Literal["knee", "ankle", "back", "shoulder", "wrist"]
+Area = Literal["knee", "ankle", "back", "shoulder", "wrist", "jump"]
+"""Sore places to leave out, and "jump" for anyone who has to keep the floor quiet."""
 Category = Literal["strength", "stamina", "mobility"]
 
 SESSION_MINUTES = (10, 15, 20, 30)
@@ -36,7 +37,7 @@ class Exercise:
     category: Category
     level: Level = "beginner"
     loads: tuple[Area, ...] = ()
-    """Body areas this puts weight or strain on."""
+    """Body areas this puts weight or strain on, and whether it involves jumping."""
 
 
 EXERCISES = [
@@ -73,11 +74,11 @@ EXERCISES = [
     Exercise("Side steps", "Step side to side with soft knees and swinging arms.",
              "stamina", loads=("knee", "ankle")),
     Exercise("Jumping jacks", "Jump feet out as arms go up. Step instead of jumping if you prefer.",
-             "stamina", "regular", ("knee", "ankle", "shoulder")),
+             "stamina", "regular", ("knee", "ankle", "shoulder", "jump")),
     Exercise("High knees", "Jog on the spot, bringing your knees up.",
-             "stamina", "regular", ("knee", "ankle")),
+             "stamina", "regular", ("knee", "ankle", "jump")),
     Exercise("Fast feet", "Quick, tiny steps on the spot. Stay light.",
-             "stamina", "advanced", ("knee", "ankle")),
+             "stamina", "advanced", ("knee", "ankle", "jump")),
     Exercise("Seated side bends", "Sit tall. Reach one arm over and lean gently. Swap sides.",
              "mobility"),
     Exercise("Chest opener", "Clasp your hands behind you, or hold a towel, and open your chest.",

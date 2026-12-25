@@ -26,6 +26,60 @@ missions:
   mobility:
     title: "System Calibration"
     briefing: "Objective: restore full range of motion. Even the best equipment is serviced between missions."
+# The keys come from levelup/awards.py and levelup/challenges.py, which decide when they are earned.
+badges:
+  first:
+    name: "SHIELD Recruit Badge"
+    story: "Issued once a recruit produces actual data."
+  dare:
+    name: "Prediction Error Medal"
+    story: "VANTA forecast that you would not finish. The forecast has been withdrawn."
+  journey:
+    name: "Initiation Core"
+    story: "Four days of initial trials, complete and verified."
+  comeback:
+    name: "Reactivation Cell"
+    story: "Offline is a status. It was never your specification."
+  week:
+    name: "Weekly Uptime Plate"
+    story: "Seven days monitored. Commitment held."
+  month:
+    name: "Endurance Reactor"
+    story: "A month of steady output. Engineers have questions."
+  rank_2:
+    name: "Super Soldier Medal"
+    story: "No serum was involved. The lab checked twice."
+  rank_3:
+    name: "Avenger Initiate Medal"
+    story: "You are now on the list of people the team would call."
+  rank_4:
+    name: "Earth's Defender Medal"
+    story: "For guarding a routine against every excuse on the planet."
+  rank_5:
+    name: "Legendary Hero Medal"
+    story: "The archive has been renamed after your training log."
+challenges:
+  week_days: "Shield Initiative"
+  week_minutes: "Power Cell Charge"
+  week_mix: "Cross-Training Protocol"
+  week_dare: "Disprove the Forecast"
+  month_days: "Avengers Assembly"
+  month_minutes: "Earth's Mightiest Challenge"
+comeback:
+  title: "Reactivation Protocol"
+  greeting:
+    english: "Recruit {name} has returned. The gap is logged, not judged. A shorter protocol is ready. Reactivation begins now."
+    hinglish: "Recruit {name} वापस online। Gap log हो गया, judge नहीं हुआ। छोटा protocol ready है। Reactivation start।"
+    hindi: "रंगरूट {name} की वापसी दर्ज। देरी लिखी गई है, फ़ैसला नहीं सुनाया गया। छोटा कार्यक्रम तैयार है। शुरू करते हैं।"
+    telugu: "రిక్రూట్ {name} తిరిగి వచ్చారు. గ్యాప్ నమోదైంది, తీర్పు లేదు. చిన్న ప్రోటోకాల్ సిద్ధంగా ఉంది. మొదలుపెడదాం."
+    tamil: "ரெக்ரூட் {name} திரும்பி வந்தாச்சு. இடைவெளி பதிவாகியிருக்கு, தீர்ப்பு இல்லை. சின்ன ப்ரோட்டோகால் ரெடி. ஆரம்பிக்கலாம்."
+    kannada: "ರಿಕ್ರೂಟ್ {name} ವಾಪಸ್ ಬಂದಾಯ್ತು. ಗ್ಯಾಪ್ ದಾಖಲಾಗಿದೆ, ತೀರ್ಪು ಇಲ್ಲ. ಚಿಕ್ಕ ಪ್ರೋಟೋಕಾಲ್ ರೆಡಿ ಇದೆ. ಶುರು ಮಾಡೋಣ."
+    malayalam: "റിക്രൂട്ട് {name} തിരിച്ചെത്തി. ഇടവേള രേഖപ്പെടുത്തി, വിധിയില്ല. ചെറിയ പ്രോട്ടോക്കോൾ റെഡിയാണ്. തുടങ്ങാം."
+    marathi: "रिक्रूट {name} परत ऑनलाइन. गॅप नोंदवली आहे, निकाल दिलेला नाही. छोटा प्रोटोकॉल तयार आहे. सुरू करू."
+    bengali: "রিক্রুট {name} ফিরে এসেছে। বিরতি নথিভুক্ত, বিচার নয়। ছোট একটা প্রোটোকল তৈরি। শুরু করা যাক।"
+    gujarati: "રિક્રૂટ {name} પાછા ઑનલાઇન. ગેપ નોંધાયો છે, ચુકાદો નહીં. નાનો પ્રોટોકોલ તૈયાર છે. શરૂ કરીએ."
+    punjabi: "ਰਿਕਰੂਟ {name} ਵਾਪਸ ਔਨਲਾਈਨ। ਗੈਪ ਦਰਜ ਹੈ, ਫ਼ੈਸਲਾ ਨਹੀਂ। ਛੋਟਾ ਪ੍ਰੋਟੋਕੋਲ ਤਿਆਰ ਹੈ। ਸ਼ੁਰੂ ਕਰੀਏ।"
+    odia: "ରିକ୍ରୁଟ {name} ଫେରି ଆସିଲେ। ବ୍ୟବଧାନ ଲେଖାଗଲା, ବିଚାର ନୁହେଁ। ଛୋଟ ପ୍ରୋଟୋକଲ ପ୍ରସ୍ତୁତ। ଆରମ୍ଭ କରିବା।"
 mentor:
   name: VANTA
   character: >-

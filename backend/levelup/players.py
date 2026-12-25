@@ -1,9 +1,7 @@
-"""Guest players. A random session token lives in a cookie; the database keeps only its hash."""
+"""Players, their settings, missions and the score against their rival."""
 
-import hashlib
-import secrets
-from datetime import UTC, date, datetime
-from typing import Literal
+from datetime import UTC, date, datetime, timedelta
+from typing import Annotated, Literal
 from uuid import UUID
 from zoneinfo import ZoneInfo, available_timezones
 
@@ -11,21 +9,25 @@ from psycopg import Connection
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from levelup import journey, missions, progression
+from levelup import accounts, awards, challenges, comeback, journey, memory, missions, progression
 from levelup.languages import LanguageCode
 from levelup.packs import load_packs
-from levelup.student import Student
+from levelup.student import FINAL_BOSS, Student
 
+ADULTS_ONLY = "Final Boss roasts are for players aged 18 and over."
 UniverseSlug = Literal["naruto", "avengers", "harry_potter"]
 Avatar = Literal["headband", "headphones"]
+Weekday = Annotated[int, Field(ge=0, le=6)]
+FEWEST_TRAINING_DAYS = 2
+BORED_AFTER = 3
+"""The rival stops scoring after this many missed days in a row, so a return is never hopeless."""
 
 
-class NewPlayer(BaseModel):
+class Preferences(BaseModel):
+    """What a player can change at any time."""
+
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
-    universe: UniverseSlug
-    avatar: Avatar = "headband"
-    nickname: str = Field(min_length=1, max_length=20)
     language: LanguageCode
     roast_level: int = Field(ge=1, le=4)
     goal: missions.Goal
@@ -33,8 +35,22 @@ class NewPlayer(BaseModel):
     """The goal in the player's own words. The mentor quotes it back at them."""
     fitness_level: missions.Level
     session_minutes: Literal[10, 15, 20, 30]
-    age_band: Literal["teen", "adult"]
+    training_days: set[Weekday] = Field(
+        default=set(range(7)), min_length=FEWEST_TRAINING_DAYS, validate_default=True
+    )
     limits: set[missions.Area] = set()
+
+    @field_validator("dream")
+    @classmethod
+    def one_plain_line(cls, dream: str) -> str:
+        return " ".join(dream.replace("«", " ").replace("»", " ").split())
+
+
+class NewPlayer(Preferences):
+    universe: UniverseSlug
+    avatar: Avatar = "headband"
+    nickname: str = Field(min_length=1, max_length=20)
+    age_band: Literal["teen", "adult"]
     timezone: str = "Asia/Kolkata"
 
     @field_validator("nickname")
@@ -46,11 +62,6 @@ class NewPlayer(BaseModel):
             raise ValueError("Use only letters and numbers in your nickname.")
         return name
 
-    @field_validator("dream")
-    @classmethod
-    def one_plain_line(cls, dream: str) -> str:
-        return " ".join(dream.replace("«", " ").replace("»", " ").split())
-
     @field_validator("timezone")
     @classmethod
     def known_timezone(cls, name: str) -> str:
@@ -58,8 +69,8 @@ class NewPlayer(BaseModel):
 
     @model_validator(mode="after")
     def gentler_for_teens(self) -> "NewPlayer":
-        if self.age_band == "teen" and self.roast_level == 4:
-            raise ValueError("Final Boss roasts are for players aged 18 and over.")
+        if self.age_band == "teen" and self.roast_level == FINAL_BOSS:
+            raise ValueError(ADULTS_ONLY)
         return self
 
 
@@ -76,10 +87,19 @@ class Player(BaseModel):
     session_minutes: int
     age_band: str
     timezone: str
+    training_days: set[int]
     limits: set[missions.Area]
+    created_at: datetime
 
     def today(self) -> date:
-        return now().astimezone(ZoneInfo(self.timezone)).date()
+        return self.day_of(now())
+
+    def joined(self) -> date:
+        return self.day_of(self.created_at)
+
+    def day_of(self, moment: datetime) -> date:
+        # Worked out here because databases do not know every browser's zone names.
+        return moment.astimezone(ZoneInfo(self.timezone)).date()
 
 
 GOALS = {
@@ -92,13 +112,12 @@ GOALS = {
 
 def as_student(connection: Connection, player: Player) -> Student:
     today = player.today()
+    mission = todays_mission(connection, player)
     row = connection.execute(
         """
         select
           (select max(for_date) from missions
             where player_id = %(id)s and completed_at is not null) as last_trained,
-          (select title from missions
-            where player_id = %(id)s and for_date = %(today)s and completed_at is null) as waiting,
           exists (select 1 from rest_days
             where player_id = %(id)s and day = %(today)s) as resting
         """,
@@ -111,43 +130,83 @@ def as_student(connection: Connection, player: Player) -> Student:
         roast_level=player.roast_level,
         goal=player.dream or GOALS[player.goal],
         days_since_training=(today - since).days if since else 0,
-        unfinished_mission=row["waiting"],
-        mission_minutes=player.session_minutes,
+        unfinished_mission=None if mission["completed"] else mission["title"],
+        mission_minutes=mission["minutes"],
         resting=row["resting"],
+        memory=memory.recall(connection, player.id, today),
+        report=report(connection, player, mission),
     )
+
+
+def report(connection: Connection, player: Player, mission: dict) -> str:
+    """Today's plan and the player's record in words, for when they ask their mentor about it."""
+    exercises = ", ".join(step["name"] for step in mission["steps"] if step["part"] == "main")
+    state = "finished" if mission["completed"] else "not done yet"
+    record = progress(connection, player)
+    score = scoreboard(connection, player)
+    facts = [
+        f"Today's mission is {mission['title']}, {mission['minutes']} minutes, {state}. "
+        f"Its exercises are {exercises}.",
+        f"They have finished {record['missions_completed']} missions and hold the rank "
+        f"{record['rank']}. In days won they have {score['you']} and you, their rival, have "
+        f"{score['rival']}.",
+    ]
+    if record["next_rank"]:
+        facts.append(f"The next rank is {record['next_rank']['name']}.")
+    return " ".join(facts)
 
 
 def now() -> datetime:
     return datetime.now(UTC)
 
 
-def hash_token(token: str) -> str:
-    return hashlib.sha256(token.encode()).hexdigest()
-
-
 def create(connection: Connection, new: NewPlayer) -> tuple[Player, str]:
-    token = secrets.token_urlsafe(32)
-    fields = new.model_dump(exclude={"limits"})
+    fields = new.model_dump(exclude={"limits"}) | {
+        "training_days": sorted(new.training_days),
+        "created_at": now(),
+    }
     columns = ", ".join(fields)
     values = ", ".join(f"%({name})s" for name in fields)
     row = connection.execute(
-        f"insert into players (session_hash, {columns}) values (%(hash)s, {values}) returning id",
-        {**fields, "hash": hash_token(token)},
+        f"insert into players ({columns}) values ({values}) returning id", fields
     ).fetchone()
-    for area in sorted(new.limits):
-        connection.execute("insert into player_limits values (%s, %s)", [row["id"], area])
-    return Player(id=row["id"], **new.model_dump()), token
+    set_limits(connection, row["id"], new.limits)
+    player = Player(id=row["id"], created_at=fields["created_at"], **new.model_dump())
+    return player, accounts.open_session(connection, player.id)
+
+
+def set_limits(connection: Connection, player_id: UUID, limits: set[missions.Area]) -> None:
+    connection.execute("delete from player_limits where player_id = %s", [player_id])
+    for area in sorted(limits):
+        connection.execute("insert into player_limits values (%s, %s)", [player_id, area])
 
 
 def find(connection: Connection, token: str) -> Player | None:
     row = connection.execute(
         """
         select players.*, array(select area from player_limits where player_id = players.id) limits
-        from players where session_hash = %s
+        from players join sessions on sessions.player_id = players.id where token_hash = %s
         """,
-        [hash_token(token)],
+        [accounts.hash_token(token)],
     ).fetchone()
     return Player.model_validate(row) if row else None
+
+
+def change_preferences(connection: Connection, player: Player, new: Preferences) -> Player:
+    if player.age_band == "teen" and new.roast_level == FINAL_BOSS:
+        raise ValueError(ADULTS_ONLY)
+    fields = new.model_dump(exclude={"limits"}) | {"training_days": sorted(new.training_days)}
+    changes = ", ".join(f"{name} = %({name})s" for name in fields)
+    connection.execute(
+        f"update players set {changes} where id = %(id)s", fields | {"id": player.id}
+    )
+    set_limits(connection, player.id, new.limits)
+    # A mission nobody has started yet is built again from the new answers.
+    connection.execute(
+        "delete from missions where player_id = %s and for_date = %s and started_at is null",
+        [player.id, player.today()],
+    )
+    return player.model_copy(update=new.model_dump())
 
 
 def change_avatar(connection: Connection, player: Player, avatar: Avatar) -> Player:
@@ -162,31 +221,11 @@ def delete(connection: Connection, player: Player) -> None:
 def todays_mission(connection: Connection, player: Player) -> dict:
     """Today's mission, created the first time anyone asks for it."""
     today = player.today()
-    stage = journey.next_day(connection, player.id)
-    if stage is None:
-        category, steps = missions.build_plan(
-            player.goal, player.fitness_level, player.session_minutes, player.limits, today
-        )
-    else:
-        category, steps = journey.build_plan(
-            stage, player.fitness_level, player.session_minutes, player.limits
-        )
-    story = load_packs()[player.universe].missions[category]
-    connection.execute(
-        """
-        insert into missions (player_id, for_date, category, title, briefing, plan, journey_day)
-        values (%s, %s, %s, %s, %s, %s, %s) on conflict (player_id, for_date) do nothing
-        """,
-        [
-            player.id,
-            today,
-            category,
-            story.title,
-            story.briefing,
-            Jsonb(missions.as_json(steps)),
-            stage,
-        ],
-    )
+    exists = connection.execute(
+        "select 1 from missions where player_id = %s and for_date = %s", [player.id, today]
+    ).fetchone()
+    if not exists:
+        plan_mission(connection, player, today)
     row = connection.execute(
         """
         select missions.id, category, title, briefing, plan, completed_at, amount
@@ -206,6 +245,37 @@ def todays_mission(connection: Connection, player: Player) -> dict:
         "completed": row["completed_at"] is not None,
         "xp_earned": row["amount"],
     }
+
+
+def plan_mission(connection: Connection, player: Player, today: date) -> None:
+    level, minutes = player.fitness_level, player.session_minutes
+    comeback.begin_if_due(connection, player.id, player.joined(), today)
+    returning = comeback.active(connection, player.id)
+    if returning:
+        level, minutes = comeback.easier(returning["done"], level, minutes)
+    stage = journey.next_day(connection, player.id)
+    if stage is None:
+        category, steps = missions.build_plan(player.goal, level, minutes, player.limits, today)
+    else:
+        category, steps = journey.build_plan(stage, level, minutes, player.limits)
+    story = load_packs()[player.universe].missions[category]
+    connection.execute(
+        """
+        insert into missions
+          (player_id, for_date, category, title, briefing, plan, journey_day, comeback_on)
+        values (%s, %s, %s, %s, %s, %s, %s, %s) on conflict (player_id, for_date) do nothing
+        """,
+        [
+            player.id,
+            today,
+            category,
+            story.title,
+            story.briefing,
+            Jsonb(missions.as_json(steps)),
+            stage,
+            returning and returning["started_on"],
+        ],
+    )
 
 
 def start_mission(connection: Connection, player: Player, mission_id: UUID) -> bool:
@@ -254,28 +324,33 @@ def complete_mission(
     if mission["journey_day"] is not None:
         blocks = journey.finished_blocks(mission["plan"], finished_steps, active)
         journey.reward(connection, player.id, mission["journey_day"], blocks)
+    settle(connection, player)
     return True
 
 
-def progress(connection: Connection, player: Player) -> dict:
+def settle(connection: Connection, player: Player) -> None:
+    pack = load_packs()[player.universe]
+    awards.settle(connection, player, player.joined(), player.today(), pack)
+
+
+def celebrate(connection: Connection, player: Player) -> bool:
+    """True once for each finished mission, when the mentor should react to it."""
     row = connection.execute(
-        """
-        select
-          (select coalesce(sum(amount), 0) from xp_ledger where player_id = %(id)s)
-            + (select coalesce(sum(amount), 0) from journey_rewards where player_id = %(id)s)
-            as xp,
-          (select count(*) from missions where player_id = %(id)s and completed_at is not null)
-            as missions_completed,
-          (select count(*) from (
-            select 1 from missions where player_id = %(id)s and earned_point
-            group by date_trunc('week', for_date) having count(*) >= %(days)s
-          ) as steady) as steady_weeks
-        """,
-        {"id": player.id, "days": progression.DAYS_IN_A_STEADY_WEEK},
+        "update missions set celebrated_at = %s where player_id = %s and for_date = %s "
+        "and earned_point and celebrated_at is null returning id",
+        [now(), player.id, player.today()],
     ).fetchone()
-    return row | progression.rank(
-        row["xp"], row["steady_weeks"], load_packs()[player.universe].ranks
-    )
+    return row is not None
+
+
+def current_challenges(connection: Connection, player: Player) -> list[dict]:
+    titles = load_packs()[player.universe].challenges
+    found = challenges.current(connection, player, player.joined(), player.today())
+    return [item.as_json() | {"title": titles[item.kind]} for item in found]
+
+
+def progress(connection: Connection, player: Player) -> dict:
+    return progression.current(connection, player, load_packs()[player.universe].ranks)
 
 
 def rest_today(connection: Connection, player: Player) -> None:
@@ -291,43 +366,37 @@ def feel_better(connection: Connection, player: Player) -> None:
 
 
 def scoreboard(connection: Connection, player: Player) -> dict:
-    """Finished missions score for the player. Earlier days with no mission and no rest score for
-    the rival. Stopping early is a draw. Today is still open, so it only scores for the player."""
-    # The first day is worked out here because databases do not know every browser's zone names.
-    joined = connection.execute(
-        "select created_at from players where id = %s", [player.id]
-    ).fetchone()["created_at"]
-    row = connection.execute(
-        """
-        with days as (
-          select day::date from generate_series(
-            %(first)s::date,
-            %(today)s::date, interval '1 day'
-          ) as day
-        ), judged as (
-          select day,
-            exists (select 1 from missions where player_id = %(id)s and for_date = day
-              and completed_at is not null) as done,
-            exists (select 1 from missions where player_id = %(id)s and for_date = day
-              and earned_point) as won,
-            exists (select 1 from rest_days r where r.player_id = %(id)s and r.day = days.day)
-              as rested
-          from days
+    """Finished missions score for the player. A planned day with no mission and no rest scores for
+    the rival, up to three in a row. Stopping early is a draw. Today can only help the player."""
+    today = player.today()
+    trained = {
+        row["for_date"]: row["earned_point"]
+        for row in connection.execute(
+            "select for_date, earned_point from missions "
+            "where player_id = %s and completed_at is not null",
+            [player.id],
         )
-        select
-          count(*) filter (where won) as you,
-          count(*) filter (where not done and not rested and day < %(today)s) as rival,
-          coalesce(bool_or(won) filter (where day = %(today)s), false) as won_today,
-          coalesce(bool_or(rested) filter (where day = %(today)s), false) as resting_today
-        from judged
-        """,
-        {
-            "id": player.id,
-            "first": joined.astimezone(ZoneInfo(player.timezone)).date(),
-            "today": player.today(),
-        },
-    ).fetchone()
-    return dict(row)
+    }
+    rested = {
+        row["day"]
+        for row in connection.execute("select day from rest_days where player_id = %s", [player.id])
+    }
+    rival = missed = 0
+    day = player.joined()
+    while day < today:
+        if day in trained:
+            missed = 0
+        elif day not in rested and day.weekday() in player.training_days:
+            missed += 1
+            rival += missed <= BORED_AFTER
+        day += timedelta(days=1)
+    return {
+        "you": sum(trained.values()),
+        "rival": rival,
+        "won_today": trained.get(today, False),
+        "resting_today": today in rested,
+        "training_day": today.weekday() in player.training_days,
+    }
 
 
 def take_turn(connection: Connection, player: Player, per_player: int, everyone: int) -> bool:

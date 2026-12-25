@@ -1,4 +1,6 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+
+from levelup.memory import Memory
 
 FINAL_BOSS = 4
 
@@ -14,6 +16,8 @@ class Student:
     days_since_training: int = 0
     unfinished_mission: str | None = None
     mission_minutes: int = 0
-    broken_promise: str | None = None
     resting: bool = False
     """Told us today that they are hurt, ill or worn out. No excuse is roasted until tomorrow."""
+    memory: Memory = field(default_factory=Memory)
+    report: str = ""
+    """Today's plan and their record, for when they ask."""

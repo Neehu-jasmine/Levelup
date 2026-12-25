@@ -168,7 +168,7 @@ def review(connection: Connection, player_id) -> bool:
     return True
 
 
-def overview(connection: Connection, player_id, today) -> dict:
+def overview(connection: Connection, player_id, today, training_days) -> dict:
     finished = finished_dates(connection, player_id)
     paid = {
         (row["day"], row["mission"])
@@ -182,7 +182,14 @@ def overview(connection: Connection, player_id, today) -> dict:
         [player_id, today],
     ).fetchone()
     current = waiting["journey_day"] if waiting else None
-    days, upcoming = [], today + timedelta(days=1)
+
+    def next_planned(day):
+        day += timedelta(days=1)
+        while day.weekday() not in training_days:
+            day += timedelta(days=1)
+        return day
+
+    days, upcoming = [], next_planned(today)
     for n, day in enumerate(DAYS):
         if n in finished:
             state, when = "done", finished[n]["for_date"]
@@ -190,7 +197,7 @@ def overview(connection: Connection, player_id, today) -> dict:
             state, when = "today", today
         else:
             state, when = "ahead", upcoming
-            upcoming += timedelta(days=1)
+            upcoming = next_planned(upcoming)
         days.append(
             {
                 "day": n,

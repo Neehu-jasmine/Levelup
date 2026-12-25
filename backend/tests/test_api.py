@@ -55,8 +55,8 @@ def test_old_zone_names_from_indian_browsers_work(client):
 def test_the_database_never_holds_the_session_itself(player):
     token = player.cookies[main.SESSION_COOKIE]
     with get_pool().connection() as connection:
-        assert connection.execute("select session_hash from players").fetchone() != {
-            "session_hash": token
+        assert connection.execute("select token_hash from sessions").fetchone() != {
+            "token_hash": token
         }
 
 
@@ -199,6 +199,9 @@ def test_deleting_a_player_removes_everything(player):
             "xp_ledger",
             "rest_days",
             "daily_turns",
+            "talks",
+            "badges",
+            "sessions",
         ):
             assert connection.execute(f"select count(*) n from {table}").fetchone()["n"] == 0
 

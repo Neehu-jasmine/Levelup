@@ -2,6 +2,7 @@ import pytest
 
 from levelup.companion import clean
 from levelup.languages import LANGUAGES
+from levelup.memory import Memory
 from levelup.packs import load_packs
 from levelup.prompts import LIMITS
 from levelup.safety import Mode, stored_reply
@@ -9,7 +10,9 @@ from levelup.student import Student
 from tests.conftest import CALM
 
 NARUTO = load_packs()["naruto"]
-STUDENT = Student("Asha", "english", 3, goal="run a marathon", broken_promise="I will train at six")
+STUDENT = Student(
+    "Asha", "english", 3, goal="run a marathon", memory=Memory(broken_promise="I will train at six")
+)
 BAD = {"body": 0.9, "crude": 0.1}
 GOOD = {"body": 0.1, "crude": 0.1}
 

@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from levelup.companion import Companion
 from levelup.languages import LANGUAGES
+from levelup.memory import Memory
 from levelup.packs import Voice, load_packs
 from levelup.safety import Mode
 from levelup.sarvam import Sarvam
@@ -95,7 +96,7 @@ def main() -> int:
             args.roast_level,
             goal="run five kilometres without stopping",
             days_since_training=3,
-            broken_promise=PROMISES[language],
+            memory=Memory(broken_promise=PROMISES[language]),
         )
         speaker = STUDENT_VOICES.get(language)
         voice = Voice(

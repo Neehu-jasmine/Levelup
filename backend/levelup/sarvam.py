@@ -2,7 +2,7 @@
 
 import logging
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Sequence
 
 import httpx
 from sarvamai import SarvamAI
@@ -63,13 +63,20 @@ class Sarvam:
         )
         return {key: result.answers[key].noul for key in questions}
 
-    def talk(self, system: str, user: str) -> str:
+    def talk(self, system: str, user: str, earlier: Sequence[tuple[str, str]] = ()) -> str:
+        """`earlier` is what was just said, as (player, mentor) pairs."""
+        said = [
+            {"role": role, "content": text}
+            for pair in earlier
+            for role, text in zip(("user", "assistant"), pair, strict=True)
+        ]
         result = self._call(
             "reply",
             lambda: self._client.chat.completions_v2(
                 model=TALK_MODEL,
                 messages=[
                     {"role": "system", "content": system},
+                    *said,
                     {"role": "user", "content": user},
                 ],
                 temperature=0.8,

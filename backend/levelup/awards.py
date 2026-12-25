@@ -1,0 +1,95 @@
+"""Badges and bonus XP. Everything here follows from missions a player really finished."""
+
+from datetime import date
+
+from psycopg import Connection
+
+from levelup import challenges, comeback, journey, progression
+from levelup.packs import Pack
+
+# Every universe gives these its own name, story and artwork. The order is the Trophy Room's.
+BADGES: dict[str, tuple[str, str]] = {
+    "first": ("common", "Finish at least half of your first mission"),
+    "dare": ("uncommon", "Accept your mentor’s dare, then finish that day’s mission"),
+    "journey": ("uncommon", "Finish all four days of the Workout Journey"),
+    "comeback": ("uncommon", "Finish the three-day comeback after time away"),
+    "week": ("rare", "Complete a weekly training challenge of two days or more"),
+    "month": ("epic", "Complete a monthly training challenge of six days or more"),
+    "rank_2": ("uncommon", "Reach the second rank"),
+    "rank_3": ("rare", "Reach the third rank"),
+    "rank_4": ("epic", "Reach the fourth rank"),
+    "rank_5": ("legendary", "Reach the highest rank"),
+}
+MEANINGFUL_WEEK = 2
+MEANINGFUL_MONTH = 6
+
+
+def settle(connection: Connection, player, joined: date, today: date, pack: Pack) -> None:
+    """Pays every challenge and gives every badge that has been earned. Safe to repeat."""
+    earned: set[str] = set()
+    for challenge in challenges.current(connection, player, joined, today):
+        if not challenge.complete:
+            continue
+        pay(connection, player.id, challenge.key, challenge.xp)
+        if challenge.kind == "week_days" and challenge.target >= MEANINGFUL_WEEK:
+            earned.add("week")
+        if challenge.kind == "month_days" and challenge.target >= MEANINGFUL_MONTH:
+            earned.add("month")
+    if comeback.finish_if_done(connection, player.id, today):
+        pay(connection, player.id, f"comeback-{today}", comeback.BONUS_XP)
+        earned.add("comeback")
+
+    facts = connection.execute(
+        """
+        select
+          count(*) filter (where earned_point) as finished,
+          count(*) filter (where earned_point and exists (
+            select 1 from talks where talks.player_id = missions.player_id
+              and day = for_date and intent = 'accept'
+          )) as dared
+        from missions where player_id = %s
+        """,
+        [player.id],
+    ).fetchone()
+    if facts["finished"]:
+        earned.add("first")
+    if facts["dared"]:
+        earned.add("dare")
+    if journey.next_day(connection, player.id) is None:
+        earned.add("journey")
+    tier = progression.current(connection, player, pack.ranks)["tier"]
+    earned |= {f"rank_{n}" for n in range(2, tier + 1)}
+
+    for badge in earned:
+        connection.execute(
+            "insert into badges values (%s, %s, %s) on conflict do nothing",
+            [player.id, badge, today],
+        )
+
+
+def pay(connection: Connection, player_id, reason: str, amount: int) -> None:
+    connection.execute(
+        "insert into bonus_xp (player_id, reason, amount) values (%s, %s, %s) "
+        "on conflict do nothing",
+        [player_id, reason, amount],
+    )
+
+
+def trophy_room(connection: Connection, player_id, pack: Pack) -> list[dict]:
+    earned = {
+        row["badge"]: row["earned_on"].isoformat()
+        for row in connection.execute(
+            "select badge, earned_on from badges where player_id = %s", [player_id]
+        )
+    }
+    return [
+        {
+            "key": key,
+            "name": pack.badges[key].name,
+            "story": pack.badges[key].story,
+            "rarity": rarity,
+            "condition": condition,
+            "earned_on": earned.get(key),
+        }
+        for key, (rarity, condition) in BADGES.items()
+    ]

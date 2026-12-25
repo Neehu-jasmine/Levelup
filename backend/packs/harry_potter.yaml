@@ -26,6 +26,60 @@ missions:
   mobility:
     title: "The Unknotting Lesson"
     briefing: "You have been folded over a desk like an old letter. Unfold slowly, breathe properly, and do not rush the ending."
+# The keys come from levelup/awards.py and levelup/challenges.py, which decide when they are earned.
+badges:
+  first:
+    name: "Hogwarts Initiate Badge"
+    story: "You arrived, you exercised, and only one candle fell over."
+  dare:
+    name: "The Eaten Hat"
+    story: "Professor Quill promised to eat her hat if you finished. It was a small hat."
+  journey:
+    name: "Four Candles Certificate"
+    story: "One candle for each of your first four days, all still burning."
+  comeback:
+    name: "The Mended Quill"
+    story: "Broken for a while, sharpened again, and writing better than before."
+  week:
+    name: "Hourglass of the Week"
+    story: "Every grain is a session you turned up for."
+  month:
+    name: "Full Moon Medallion"
+    story: "A whole month of effort, recorded in silver ink."
+  rank_2:
+    name: "House Points Jewel"
+    story: "Points awarded for turning up when the common room was warmer."
+  rank_3:
+    name: "Quidditch Medal"
+    story: "For stamina that would outlast any match on record."
+  rank_4:
+    name: "Prefect Badge"
+    story: "The younger students have started asking you for advice."
+  rank_5:
+    name: "Hogwarts Champion Trophy"
+    story: "It took years to polish and it was always going to be yours."
+challenges:
+  week_days: "House Championship"
+  week_minutes: "Filling the Hourglass"
+  week_mix: "Two Subjects Required"
+  week_dare: "A Wager with the Professor"
+  month_days: "Triwizard Fitness Trial"
+  month_minutes: "Headmaster's Challenge"
+comeback:
+  title: "The Late Return Assignment"
+  greeting:
+    english: "{name}! There you are! An extended holiday, apparently! I kept your seat warm and your chai went cold. One tiny assignment. Tiny!"
+    hinglish: "{name}! आखिर आ गए! इतनी लंबी holiday! Seat संभाल के रखी, चाय ठंडी हो गई! बस एक छोटा assignment। छोटा सा!"
+    hindi: "{name}! आखिर दर्शन हुए! इतनी लंबी छुट्टी! जगह संभालकर रखी, चाय ठंडी हो गई! बस एक छोटा काम। छोटा सा!"
+    telugu: "{name}! ఎట్టకేలకు వచ్చావా! ఎంత పెద్ద సెలవు! నీ సీటు కాపాడాను, చాయ్ చల్లారిపోయింది! ఒక్క చిన్న అసైన్‌మెంట్. చిన్నదే!"
+    tamil: "{name}! ஒரு வழியா வந்துட்ட! எவ்ளோ பெரிய லீவு! உன் சீட்டை பார்த்துக்கிட்டேன், டீ ஆறிப்போச்சு! ஒரு சின்ன அசைன்மென்ட். சின்னது தான்!"
+    kannada: "{name}! ಅಂತೂ ಬಂದೆ! ಎಷ್ಟು ದೊಡ್ಡ ರಜೆ! ನಿನ್ನ ಸೀಟು ಕಾಯ್ದಿಟ್ಟೆ, ಚಹಾ ತಣ್ಣಗಾಯ್ತು! ಒಂದೇ ಒಂದು ಚಿಕ್ಕ ಅಸೈನ್‌ಮೆಂಟ್. ಚಿಕ್ಕದು!"
+    malayalam: "{name}! ഒടുവിൽ വന്നല്ലോ! എന്തൊരു നീണ്ട അവധി! നിന്റെ സീറ്റ് ഞാൻ സൂക്ഷിച്ചു, ചായ തണുത്തുപോയി! ഒരു കുഞ്ഞ് അസൈൻമെന്റ്. കുഞ്ഞ്!"
+    marathi: "{name}! अखेर दर्शन झालं! केवढी मोठी सुट्टी! जागा राखून ठेवली, चहा थंड झाला! फक्त एक छोटं काम. छोटंसं!"
+    bengali: "{name}! শেষমেশ এলে! কত লম্বা ছুটি! তোমার জায়গা আগলে রেখেছি, চা ঠান্ডা হয়ে গেল! একটা ছোট্ট কাজ। ছোট্ট!"
+    gujarati: "{name}! આખરે દર્શન થયાં! કેટલી લાંબી રજા! તારી જગ્યા સાચવી રાખી, ચા ઠંડી થઈ ગઈ! બસ એક નાનકડું કામ. નાનકડું!"
+    punjabi: "{name}! ਆਖ਼ਰ ਦਰਸ਼ਨ ਹੋਏ! ਐਨੀ ਲੰਬੀ ਛੁੱਟੀ! ਤੇਰੀ ਸੀਟ ਸਾਂਭ ਕੇ ਰੱਖੀ, ਚਾਹ ਠੰਢੀ ਹੋ ਗਈ! ਬੱਸ ਇੱਕ ਛੋਟਾ ਜਿਹਾ ਕੰਮ। ਛੋਟਾ ਜਿਹਾ!"
+    odia: "{name}! ଶେଷରେ ଆସିଲ! କେତେ ଲମ୍ବା ଛୁଟି! ତୁମ ସିଟ୍ ସାଇତି ରଖିଥିଲି, ଚା ଥଣ୍ଡା ହୋଇଗଲା! ଖାଲି ଗୋଟିଏ ଛୋଟ କାମ। ଛୋଟ!"
 mentor:
   name: Professor Peverina Quill
   character: >-

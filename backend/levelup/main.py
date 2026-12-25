@@ -15,14 +15,16 @@ from fastapi.staticfiles import StaticFiles
 from psycopg import Connection
 from pydantic import BaseModel, Field
 
-from levelup import journey, players
+from levelup import accounts, awards, comeback, journey, memory, players, stats
+from levelup.accounts import Login, TooManyTries
 from levelup.companion import Companion, Reply
 from levelup.db import get_pool, migrate
 from levelup.packs import Pack, load_packs
-from levelup.players import Avatar, NewPlayer, Player
+from levelup.players import Avatar, NewPlayer, Player, Preferences
 from levelup.safety import Mode
 from levelup.sarvam import Sarvam, SarvamError
 from levelup.settings import BACKEND_DIR, get_settings
+from levelup.student import Student
 
 log = logging.getLogger(__name__)
 
@@ -76,6 +78,17 @@ def current_player(
 PlayerDep = Annotated[Player, Depends(current_player)]
 
 
+def remember_session(response: Response, token: str) -> None:
+    response.set_cookie(
+        SESSION_COOKIE,
+        token,
+        max_age=SESSION_SECONDS,
+        httponly=True,
+        samesite="lax",
+        secure=get_settings().secure_cookies,
+    )
+
+
 @lru_cache
 def get_companion() -> Companion:
     key = get_settings().sarvam_api_key
@@ -105,14 +118,7 @@ def health() -> dict[str, str]:
 @app.post("/api/v1/players", status_code=201)
 def create_player(new: NewPlayer, response: Response, connection: ConnectionDep) -> dict:
     player, token = players.create(connection, new)
-    response.set_cookie(
-        SESSION_COOKIE,
-        token,
-        max_age=SESSION_SECONDS,
-        httponly=True,
-        samesite="lax",
-        secure=get_settings().secure_cookies,
-    )
+    remember_session(response, token)
     return dashboard(player, connection)
 
 
@@ -120,18 +126,33 @@ def create_player(new: NewPlayer, response: Response, connection: ConnectionDep)
 def dashboard(player: PlayerDep, connection: ConnectionDep) -> dict:
     pack = load_packs()[player.universe]
     mission = players.todays_mission(connection, player)
+    today = player.today()
+    returning = comeback.overview(connection, player.id, today)
+    greeting = pack.greeting
+    if returning and returning["done"] == 0 and not returning["after_rest"]:
+        greeting = pack.comeback.greeting
     return {
         "player": player.model_dump(
-            include={"nickname", "avatar", "universe", "language", "roast_level"}, mode="json"
-        ),
+            exclude={"id", "timezone", "created_at", "training_days", "limits"}, mode="json"
+        )
+        | {
+            "training_days": sorted(player.training_days),
+            "limits": sorted(player.limits),
+            "login": accounts.login_name(connection, player.id),
+            "joined": player.joined().isoformat(),
+        },
         "progress": players.progress(connection, player),
         "score": players.scoreboard(connection, player),
         "mentor": {
             "name": pack.mentor.name,
-            "greeting": pack.greeting[player.language].format(name=player.nickname),
+            "greeting": greeting[player.language].format(name=player.nickname),
         },
         "mission": mission,
-        "journey": journey.overview(connection, player.id, player.today()),
+        "journey": journey.overview(connection, player.id, today, player.training_days),
+        "comeback": returning and {**returning, "title": pack.comeback.title},
+        "challenges": players.current_challenges(connection, player),
+        "badges": awards.trophy_room(connection, player.id, pack),
+        "ranks": pack.ranks,
     }
 
 
@@ -172,6 +193,56 @@ def feel_better(player: PlayerDep, connection: ConnectionDep) -> dict:
     return dashboard(player, connection)
 
 
+@app.get("/api/v1/stats")
+def statistics(player: PlayerDep, connection: ConnectionDep) -> dict:
+    return stats.overview(connection, player, player.joined(), player.today())
+
+
+@app.put("/api/v1/players/me")
+def change_preferences(new: Preferences, player: PlayerDep, connection: ConnectionDep) -> dict:
+    try:
+        changed = players.change_preferences(connection, player, new)
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+    return dashboard(changed, connection)
+
+
+@app.delete("/api/v1/memory", status_code=204)
+def forget_everything(player: PlayerDep, connection: ConnectionDep) -> None:
+    memory.forget(connection, player.id)
+
+
+@app.put("/api/v1/login")
+def save_login(login: Login, player: PlayerDep, connection: ConnectionDep) -> dict:
+    if not accounts.save_login(connection, player.id, login):
+        raise HTTPException(409, "Someone already has that login name. Try another.")
+    return dashboard(player, connection)
+
+
+@app.post("/api/v1/session", status_code=204)
+def sign_in(login: Login, response: Response) -> None:
+    # Commits a wrong try before refusing it, so tries are really counted.
+    try:
+        with get_pool().connection() as connection:
+            token = accounts.sign_in(connection, login)
+    except TooManyTries:
+        raise HTTPException(429, "Too many wrong tries. Wait 15 minutes and try again.") from None
+    if token is None:
+        raise HTTPException(401, "That login name and password don't match.")
+    remember_session(response, token)
+
+
+@app.delete("/api/v1/session", status_code=204)
+def sign_out(
+    response: Response,
+    connection: ConnectionDep,
+    session: Annotated[str | None, Cookie(alias=SESSION_COOKIE)] = None,
+) -> None:
+    if session:
+        accounts.close_session(connection, session)
+    response.delete_cookie(SESSION_COOKIE)
+
+
 class NewAvatar(BaseModel):
     avatar: Avatar
 
@@ -209,6 +280,17 @@ def companion_voice(
     return stream(answer_voice(companion, player, audio, mime))
 
 
+@app.post("/api/v1/companion/victory", dependencies=[Depends(spend_turn)])
+def companion_victory(player: PlayerDep, companion: CompanionDep) -> StreamingResponse:
+    """The mentor speaks first, once, after a mission was really finished."""
+    with get_pool().connection() as connection:
+        if not players.celebrate(connection, player):
+            raise HTTPException(409, "There is no newly finished mission today.")
+        student = players.as_student(connection, player)
+        mission = players.todays_mission(connection, player)
+    return stream(victory(companion, player, student, mission))
+
+
 @app.get("/api/v1/companion/audio/{audio_id}")
 def companion_audio(audio_id: str, companion: CompanionDep) -> StreamingResponse:
     """Each id works once, so a link cannot be replayed to spend credits."""
@@ -244,19 +326,35 @@ def answer_voice(companion: Companion, player: Player, audio: bytes, mime: str) 
 def answer(companion: Companion, player: Player, text: str) -> Iterator[Event]:
     yield "transcript", {"text": text}
     with get_pool().connection() as connection:
+        # Also makes today's mission, so the talk has a day to count for.
         student = players.as_student(connection, player)
     reply = companion.reply(text, student, pack_of(player))
+    today = player.today()
     with get_pool().connection() as connection:
-        players.todays_mission(connection, player)  # so the talk has a day to count for
-        journey.talked(connection, player.id, player.today())
-        if reply.mode is not Mode.COACH:
+        journey.talked(connection, player.id, today)
+        if reply.mode is Mode.COACH:
+            memory.save(connection, player.id, today, text, reply)
+        elif reply.checked:
             players.rest_today(connection, player)
+        players.settle(connection, player)
+    yield from deliver(companion, player, reply)
+
+
+def victory(
+    companion: Companion, player: Player, student: Student, mission: dict
+) -> Iterator[Event]:
+    reply = companion.celebrate(student, pack_of(player), mission["title"], mission["minutes"])
+    yield from deliver(companion, player, reply)
+
+
+def deliver(companion: Companion, player: Player, reply: Reply) -> Iterator[Event]:
     # Audio goes out before the caption so the browser can start fetching speech straight away.
     yield "audio", {"url": f"/api/v1/companion/audio/{keep_for_playback(reply, player)}"}
     yield (
         "reply",
         {
             "mode": reply.mode,
+            "intent": reply.intent,
             "excuse": reply.excuse,
             "text": companion.caption(reply.spoken, player.language),
             "stored": reply.stored,
