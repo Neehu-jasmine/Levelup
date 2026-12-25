@@ -6,7 +6,10 @@
 
 ### ▶️ [Play it live](https://levelup-c8r2.onrender.com)
 
-The free server sleeps when nobody is playing, so the first visit can take about a minute.
+No sign-up and no download. A microphone is best, but you can also type. The free server sleeps when
+nobody is playing, so the first visit can take about a minute.
+
+![A Telugu excuse, the mentor's roast, "Watch me", the mission and a badge](docs/levelup.gif)
 
 🏆 **Built for the [Sarvam Year-End Hackathon 2026](https://www.sarvam.ai/year-end-hackathon)**, 25 to 30 December 2026 · Track: **Hit the Gym** · Languages: **English, Hinglish and ten Indian languages**
 
@@ -15,6 +18,22 @@ The free server sleeps when nobody is playing, so the first visit can take about
 > **Fan project.** LEVELUP is not affiliated with, endorsed by or sponsored by the owners of
 > Naruto, Avengers or Harry Potter. The mentors, writing and artwork are original. The two player
 > avatars come from character sheets supplied by Roshini.
+
+## ⏱️ See it in two minutes
+
+1. Open [the game](https://levelup-c8r2.onrender.com), pick a universe and create your character.
+2. Open **Mentor**, tap the microphone and say an excuse, such as "I'll start tomorrow". Use any of the
+   12 languages.
+3. Tap **Watch me** to accept the dare, then start the mission.
+4. Now say "my knee hurts". The jokes stop at once.
+
+| A spoken Telugu excuse gets roasted | A sore knee gets kindness |
+| --- | --- |
+| ![Captain Goro roasting an excuse in Telugu](docs/roast.webp) | ![Professor Quill telling a player to rest, in Hinglish](docs/support.webp) |
+| **Three voxel universes** | **A Trophy Room for each one** |
+| ![The three universes on the front page](docs/worlds.webp) | ![The Naruto Trophy Room with a sample player](docs/trophies.webp) |
+
+The mentor replies in these pictures are real. The Trophy Room belongs to a sample player.
 
 ## 🎮 What is LEVELUP?
 
@@ -241,7 +260,10 @@ Checked against the code on 25 December 2026.
 ## ⚡ Performance benchmarks
 
 Measured on 25 December 2026, nine turns per language with generated student voices, from sending
-the clip to the first sound of the reply:
+the clip to the first sound of the reply. **Medians are 2.4 to 2.9 seconds in every language.**
+
+<details>
+<summary>Median and slowest, for all 12 languages</summary>
 
 | Language | Median | Slowest |
 | --- | --- | --- |
@@ -258,9 +280,14 @@ the clip to the first sound of the reply:
 | Punjabi | 2.5 s | 3.2 s |
 | Odia | 2.5 s | 3.5 s |
 
+</details>
+
 Real microphones, background noise and phone networks have not been measured yet.
 
 ## 📁 Project structure
+
+<details>
+<summary>Every folder and what it does</summary>
 
 ```
 backend/
@@ -299,6 +326,8 @@ render.yaml            free hosting setup
 
 Mentors, ranks and mission names live in `backend/packs/`. The names on the landing page live in
 `frontend/lib/worlds.ts`.
+
+</details>
 
 ## 🛠️ Installation and setup
 
