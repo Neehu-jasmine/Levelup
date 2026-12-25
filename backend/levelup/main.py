@@ -13,13 +13,14 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from psycopg import Connection
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 from levelup import (
     accounts,
     awards,
     coach,
     comeback,
+    dreams,
     guests,
     journey,
     memory,
@@ -186,6 +187,7 @@ def dashboard(player: PlayerDep, connection: ConnectionDep) -> dict:
             "greeting": greeting[player.language].format(name=player.nickname),
         },
         "promise": promise and promises.as_json(promise),
+        "dreams": dreams.wall(connection, player),
         "mission": mission,
         "journey": journey.overview(connection, player.id, today, player.training_days),
         "comeback": returning and {**returning, "title": pack.comeback.title},
@@ -250,6 +252,7 @@ def change_preferences(new: Preferences, player: PlayerDep, connection: Connecti
 def forget_everything(player: PlayerDep, connection: ConnectionDep) -> None:
     memory.forget(connection, player.id)
     promises.forget(connection, player.id)
+    dreams.forget(connection, player.id)
 
 
 @app.put("/api/v1/login")
@@ -426,6 +429,54 @@ def promise_report(player: PlayerDep, companion: CompanionDep) -> StreamingRespo
         facts = promises.facts(connection, player, student.promise)
         written = promises.written(connection, player, facts)
     return stream(report(companion, player, student, facts, written))
+
+
+@app.post("/api/v1/dreams", status_code=201, dependencies=[Depends(spend_turn)])
+def pin_dream(
+    picture: UploadFile,
+    words: Annotated[str, Form()],
+    player: PlayerDep,
+    companion: CompanionDep,
+    connection: ConnectionDep,
+    why: Annotated[str, Form()] = "",
+) -> dict:
+    """Only the words are checked and remembered. No model is ever shown the picture."""
+    try:
+        new = dreams.NewDream(words=words, why=why)
+    except ValidationError as error:
+        raise HTTPException(422, "Name your dream in 3 to 80 letters.") from error
+    data = picture.file.read(dreams.MAX_PICTURE_BYTES + 1)
+    if len(data) > dreams.MAX_PICTURE_BYTES:
+        raise HTTPException(413, "That picture is too big.")
+    if not data.startswith(dreams.JPEG_START):
+        raise HTTPException(415, "Send a JPEG picture.")
+    try:
+        scores = companion.check_dream(new)
+    except SarvamError as error:
+        raise HTTPException(
+            502, problem(error, "Your mentor couldn't check those words. Try again.")
+        ) from error
+    if refused := dreams.refusal(new, scores, player.language):
+        raise HTTPException(422, refused)
+    if full := dreams.room(connection, player.id):
+        raise HTTPException(409, full)
+    dreams.pin(connection, player, new, data)
+    return dashboard(player, connection)
+
+
+@app.get("/api/v1/dreams/{dream_id}/picture")
+def dream_picture(dream_id: UUID, player: PlayerDep, connection: ConnectionDep) -> Response:
+    picture = dreams.picture(connection, player.id, dream_id)
+    if picture is None:
+        raise HTTPException(404, "That picture isn't yours.")
+    headers = {"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"}
+    return Response(picture, media_type="image/jpeg", headers=headers)
+
+
+@app.delete("/api/v1/dreams/{dream_id}")
+def take_dream_down(dream_id: UUID, player: PlayerDep, connection: ConnectionDep) -> dict:
+    dreams.take_down(connection, player.id, dream_id)
+    return dashboard(player, connection)
 
 
 @app.get("/api/v1/coach/{line}")

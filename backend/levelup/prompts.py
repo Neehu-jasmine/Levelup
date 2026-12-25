@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from levelup.languages import LANGUAGES
-from levelup.memory import Promise
+from levelup.memory import DREAM, PROMISE, Dream, Promise
 from levelup.packs import Pack
 from levelup.safety import Reading
 from levelup.student import FINAL_BOSS, Student
@@ -225,6 +225,10 @@ def victory_prompt(pack: Pack, student: Student, title: str, minutes: int) -> st
             f"On {spoken_day(student.promise.made_on)} {name} promised «{student.promise.words}». "
             "Today moved that promise forward. Admit that too, briefly."
         )
+    elif student.dream:
+        lines.append(
+            f"They dream of this: «{student.dream.words}». Say today was one real step towards it."
+        )
     lines.append(f"Every sentence speaks straight to {name} as 'you', never about someone else.")
     lines += [NO_SCORES, LIMITS, f"Reply in {LANGUAGES[student.language].writing_rule}.", FORMAT]
     return "\n".join(lines)
@@ -269,8 +273,11 @@ def the_order(student: Student) -> str:
 
 def what_we_know(student: Student, kind: str | None) -> list[str]:
     """True facts to throw back at them. The model is told to use nothing it was not given."""
-    if throws_promise(student):
+    thrown = what_to_throw(student)
+    if thrown == PROMISE:
         facts = [the_promise(student.promise)]
+    elif thrown == DREAM:
+        facts = [the_dream(student.dream)]
     else:
         facts = [f"They told you who they want to become: «{student.goal}»."]
     if student.days_since_training:
@@ -305,12 +312,29 @@ def remembered(student: Student, kind: str | None) -> list[str]:
         found.append(f"Their last excuse was «{memory.last_excuse}», and now there is a new one.")
     if memory.dare_today:
         found.append("Earlier today they told you to watch them. You are still watching.")
-    return found[: 1 if throws_promise(student) else 2]
+    return found[: 1 if what_to_throw(student) else 2]
 
 
-def throws_promise(student: Student) -> bool:
-    """Every second roast at most, or the promise stops stinging."""
-    return student.promise is not None and not student.memory.promise_just_used
+def what_to_throw(student: Student) -> str | None:
+    """Their promise, a dream or neither. Never the same one twice running, or it stops stinging."""
+    ready = [PROMISE] if student.promise else []
+    ready += [DREAM] if student.dream else []
+    return next((what for what in ready if what != student.memory.just_thrown), None)
+
+
+YOUR_WORDS = "They said it about themselves, so turn their 'I' and 'my' into 'you' and 'your'."
+
+
+def the_dream(dream: Dream) -> str:
+    """The player's own words about it. No model ever sees the picture."""
+    waiting = {0: "since today", 1: "for one day"}.get(dream.days, f"for {dream.days} days")
+    why = f" Their reason: «{dream.why}»." if dream.why else ""
+    return (
+        f"On their Dream Wall they pinned something they want to do: «{dream.words}».{why} It has "
+        f"been waiting {waiting}. Start with the dream, by name, and say how long it has waited. "
+        "The waiting is the joke, never the dream or anyone in it. You have not seen the picture, "
+        "so do not describe it. " + YOUR_WORDS
+    )
 
 
 def the_promise(promise: Promise) -> str:
@@ -320,7 +344,8 @@ def the_promise(promise: Promise) -> str:
     if promise.private:
         made += ". Say 'your promise' and its date, and do not guess what it was."
     else:
-        made += f": «{promise.words}». Start with it: say what they promised and on which date."
+        made += f": «{promise.words}». Start with it: say what they promised and on which date. "
+        made += YOUR_WORDS
     if promise.missed:
         days = f"{promise.missed} planned day{'s' if promise.missed > 1 else ''}"
         made += f" They have skipped {days} since then."

@@ -127,6 +127,15 @@ Most New Year resolutions fade because nobody remembers them. Your mentor does.
 A resolution about weight or looks can be saved, but the mentor is never told what it says. One about pain,
 illness or a hard time, or one that could hurt you, is not saved at all, and the app says why.
 
+### 🖼️ Dream Wall
+
+Pin a picture of something you want to **do**: a finish line, a mountain, a dance floor. Say why it matters.
+When you skip, your mentor brings your own words back, with the days the dream has been waiting.
+
+- Only you can open your pictures, no AI model is shown them, and you can take them down at any time.
+- It is for things you do, not how you look. Words about looks, weight, pain or grief are not saved.
+- Your avatar earns gear on the way: a shaker, a mat, a dumbbell, a watch and a backpack.
+
 ## 🥊 Prove Me Wrong
 
 Your mentor doubts you out loud. Say **"Watch me"**, or anything that means it, in any of the 12
@@ -285,6 +294,8 @@ Checked against the code on 25 December 2026.
 | Conversation memory | ✅ Implemented | 30 days of excuses, promises and dares. You can clear it in Settings |
 | New Year promise | ✅ Implemented | Spoken or written, thrown back at excuses, with a spoken weekly report |
 | Photograph your resolutions | 🚧 Built, not proven | The code is finished, but it has not yet read a real picture through Sarvam |
+| Dream Wall | ✅ Implemented | Up to three private pictures. The mentor knows your words, never the picture |
+| Avatar gear | ✅ Implemented | Five pieces, earned with XP |
 | Trophy Room | ✅ Implemented | Ten badges per universe |
 | Weekly and monthly challenges | ✅ Implemented | Two of each at a time |
 | Comeback missions | ✅ Implemented | After four days away |
@@ -342,6 +353,7 @@ backend/
     journey.py         the four-day Workout Journey
     memory.py          excuses, promises and dares the mentor remembers
     promises.py        the New Year promise and its weekly report
+    dreams.py          the Dream Wall
     challenges.py      weekly and monthly challenges
     comeback.py        short missions after time away
     awards.py          badges and the Trophy Room

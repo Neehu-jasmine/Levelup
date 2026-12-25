@@ -553,5 +553,40 @@
    701
   ],
   "half": false
+ },
+ "gear-shaker": {
+  "size": [
+   157,
+   240
+  ],
+  "half": false
+ },
+ "gear-mat": {
+  "size": [
+   240,
+   189
+  ],
+  "half": false
+ },
+ "gear-dumbbell": {
+  "size": [
+   240,
+   134
+  ],
+  "half": false
+ },
+ "gear-watch": {
+  "size": [
+   202,
+   240
+  ],
+  "half": false
+ },
+ "gear-pack": {
+  "size": [
+   240,
+   218
+  ],
+  "half": false
  }
 }

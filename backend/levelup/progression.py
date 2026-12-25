@@ -10,6 +10,22 @@ DAYS_IN_A_STEADY_WEEK = 3
 RANKS = [(0, 0), (300, 0), (1200, 3), (3500, 8), (8000, 16)]
 
 
+# What stands beside the player's avatar, and the XP that earns it. The first mission earns one.
+GEAR = [
+    ("shaker", "Shaker bottle", 50),
+    ("mat", "Exercise mat", 250),
+    ("dumbbell", "Dumbbell", 600),
+    ("watch", "Fitness watch", 1200),
+    ("pack", "Explorer's backpack", 2000),
+]
+
+
+def gear(xp: int) -> list[dict]:
+    return [
+        {"key": key, "name": name, "xp": need, "earned": xp >= need} for key, name, need in GEAR
+    ]
+
+
 def mission_xp(active_seconds: int, planned_seconds: int) -> int:
     """Finishing part of a mission earns that part of its XP."""
     full = BASE_XP + XP_PER_MINUTE * planned_seconds / 60
@@ -47,4 +63,4 @@ def current(connection: Connection, player, names: list[str]) -> dict:
         # Someone who planned two days a week is steady when they train on both.
         {"id": player.id, "days": min(DAYS_IN_A_STEADY_WEEK, len(player.training_days))},
     ).fetchone()
-    return row | rank(row["xp"], row["steady_weeks"], names)
+    return row | {"gear": gear(row["xp"])} | rank(row["xp"], row["steady_weeks"], names)

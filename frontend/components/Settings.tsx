@@ -62,7 +62,7 @@ export function Settings({ data }: { data: Dashboard }) {
       <div className="grid gap-7">
         <Account data={data} />
         <Card title="What your mentor remembers">
-          <p className="leading-snug">Your mentor remembers excuses, promises and dares for 30 days. If you mention pain, illness or a hard time, those words are never saved. Your New Year promise stays until you change it.</p>
+          <p className="leading-snug">Your mentor remembers excuses, promises and dares for 30 days. If you mention pain, illness or a hard time, those words are never saved. Your New Year promise and Dream Wall stay until you change them.</p>
           <Forget />
         </Card>
         <Card title="Your character">
@@ -89,7 +89,7 @@ function Forget() {
   return (
     <>
       <button type="button" disabled={forget.isPending || forget.isSuccess} onClick={() => forget.mutate()} className="stone-key mx-1 mb-2 justify-self-start">
-        {forget.isSuccess ? "Forgotten" : "Forget everything I said"}
+        {forget.isSuccess ? "Forgotten" : "Forget it all, my promise and dreams too"}
       </button>
       <p role="alert" className="font-bold empty:hidden">{forget.error?.message}</p>
     </>

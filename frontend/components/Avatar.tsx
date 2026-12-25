@@ -2,17 +2,18 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef } from "react";
-import { changeAvatar } from "@/lib/api";
+import { changeAvatar, type Gear } from "@/lib/api";
 import { AVATARS, type AvatarSlug, type Mood } from "@/lib/avatar";
 import { Art } from "./Art";
 
-/** The whole character, standing on a training ground. From the second rank on, an aura grows behind them. */
-export function AvatarFigure({ avatar, tier = 1 }: { avatar: AvatarSlug; tier?: number }) {
+/** The whole character, standing on a training ground. Earned gear stands beside them, and from the second rank on an aura grows behind. */
+export function AvatarFigure({ avatar, tier = 1, gear = [] }: { avatar: AvatarSlug; tier?: number; gear?: Gear[] }) {
   return (
     <div className="avatar">
       {tier > 1 && <span aria-hidden className={`aura aura-${tier}`} />}
       <span aria-hidden className="avatar-shadow" />
       <Art key={avatar} name={`avatar-${avatar}`} className="avatar-body relative h-full w-auto max-w-none" />
+      {gear.map(({ key, name, earned }) => earned && <Art key={key} name={`gear-${key}`} alt={name} className={`gear gear-${key}`} />)}
     </div>
   );
 }

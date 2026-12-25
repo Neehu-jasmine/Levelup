@@ -10,17 +10,16 @@ from datetime import date
 
 from psycopg import Connection
 
-from levelup import coach, neutral, promises, safety
+from levelup import coach, dreams, neutral, promises, safety
 from levelup.languages import LANGUAGES, well_formed
-from levelup.memory import PROMISE
 from levelup.packs import Pack, Voice
 from levelup.prompts import (
     coach_prompt,
     pick_angle,
     report_prompt,
     support_prompt,
-    throws_promise,
     victory_prompt,
+    what_to_throw,
 )
 from levelup.safety import Mode, Reading
 from levelup.sarvam import JUDGE_MODEL, REPORT_MODEL, TALK_MODEL, Sarvam, SarvamError
@@ -117,7 +116,8 @@ class Companion:
                 prompt = coach_prompt(pack, student, reading, angle)
                 earlier = student.memory.conversation
                 if reading.excuse:
-                    used = angle.used + ((PROMISE,) if throws_promise(student) else ())
+                    thrown = what_to_throw(student)
+                    used = angle.used + ((thrown,) if thrown else ())
             draft = self._write(
                 prompt, text, earlier, safety.questions_for_reply(reading), student.language
             )
@@ -171,6 +171,10 @@ class Companion:
         """Raises if Prism can't be reached: an unchecked promise is never saved."""
         scores = self._sarvam.judge(words, {**safety.MESSAGE_QUESTIONS, **promises.QUESTIONS})
         return safety.combine(safety.read_words(words), scores), scores
+
+    def check_dream(self, new: dreams.NewDream) -> dict[str, float]:
+        """Raises if Prism can't be reached: an unchecked dream is never saved."""
+        return self._sarvam.judge(f"My dream: {new.words}. {new.why}", dreams.QUESTIONS)
 
     def report(self, student: Student, pack: Pack, facts: str, written: str | None) -> Reply:
         """The promise report, written once for each set of facts."""

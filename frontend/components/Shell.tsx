@@ -6,7 +6,7 @@ import { Icon, type IconName } from "./Icon";
 import { Corners } from "./Journey";
 import { Stage } from "./Stage";
 
-export type Tab = "home" | "promise" | "journey" | "train" | "mentor" | "you";
+export type Tab = "home" | "promise" | "dreams" | "journey" | "train" | "mentor" | "you";
 const TABS: { tab: Tab; icon: IconName; label: string }[] = [
   { tab: "home", icon: "home", label: "Home" },
   { tab: "journey", icon: "journey", label: "Journey" },
@@ -26,7 +26,7 @@ export function Shell({ data, tab, onTab, stage, children, bar = true }: {
 }) {
   return (
     <main data-world={data.player.universe} className="lg:grid lg:h-dvh lg:grid-cols-[1.1fr_1fr] lg:overflow-hidden">
-      <div className={`relative ${tab === "home" ? "h-[52dvh]" : "h-[37dvh]"} min-h-72 overflow-hidden lg:h-dvh`}>
+      <div className={`relative ${tab === "home" || tab === "dreams" ? "h-[52dvh]" : "h-[37dvh]"} min-h-72 overflow-hidden lg:h-dvh`}>
         <Stage slug={data.player.universe}>{stage}</Stage>
       </div>
       <div className="relative lg:h-dvh lg:overflow-y-auto">
@@ -65,7 +65,7 @@ function TabBar({ tab, onTab, className = "" }: { tab: Tab; onTab: (tab: Tab) =>
         <button
           key={item.tab}
           type="button"
-          aria-current={item.tab === (tab === "promise" ? "home" : tab) ? "page" : undefined}
+          aria-current={item.tab === (tab === "promise" || tab === "dreams" ? "home" : tab) ? "page" : undefined}
           onClick={() => onTab(item.tab)}
           className="tab grid min-h-13 w-[clamp(3.500rem,17.500vw,4.750rem)] content-center justify-items-center gap-0.5 font-pixel text-sm font-semibold sm:w-22"
         >

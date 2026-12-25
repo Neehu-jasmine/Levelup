@@ -10,7 +10,18 @@ CONVERSATION_MINUTES = 20
 CONVERSATION_TURNS = 3
 TOPICS_TO_AVOID = 6
 PROMISE = "their New Year promise"
-"""Kept with a roast's topics when it threw the promise back, so the next one takes a turn off."""
+DREAM = "their dream"
+"""Kept with a roast's topics when it threw one of these back, so the next one takes a turn off."""
+
+
+@dataclass(frozen=True)
+class Dream:
+    """Something they want to do, from their Dream Wall."""
+
+    words: str
+    why: str
+    days: int
+    """How many days it has been waiting."""
 
 
 @dataclass(frozen=True)
@@ -43,8 +54,8 @@ class Memory:
     excuse_today: str | None = None
     used: frozenset[str] = frozenset()
     """Comedy topics and titles from the last few roasts."""
-    promise_just_used: bool = False
-    """The last roast already threw their New Year promise at them."""
+    just_thrown: str | None = None
+    """PROMISE or DREAM, when the last roast threw it at them."""
     conversation: tuple[tuple[str, str], ...] = ()
     """What was just said, oldest first: (player, mentor)."""
 
@@ -112,6 +123,7 @@ def recall(connection: Connection, player_id, today: date) -> Memory:
     dare = next((t for t in reversed(earlier) if t["intent"] == "accept"), None)
     now = [talk for talk in talks if talk["day"] == today]
     roasts = [talk["used"] for talk in talks if talk["used"]]
+    last = roasts[-1] if roasts else []
     return Memory(
         excuses={kind: len(found) for kind, found in days.items()},
         last_excuse=excuses[-1]["said"] if excuses else None,
@@ -121,7 +133,7 @@ def recall(connection: Connection, player_id, today: date) -> Memory:
         dare_today=any(talk["intent"] == "accept" for talk in now),
         excuse_today=next((t["said"] for t in reversed(now) if t["intent"] == "excuse"), None),
         used=frozenset(used for roast in roasts[-TOPICS_TO_AVOID:] for used in roast),
-        promise_just_used=bool(roasts) and PROMISE in roasts[-1],
+        just_thrown=next((what for what in (PROMISE, DREAM) if what in last), None),
         conversation=tuple((talk["said"], talk["reply"]) for talk in talks if talk["just_now"])[
             -CONVERSATION_TURNS:
         ],

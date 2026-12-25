@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Dreams } from "@/components/Dreams";
 import { Home, HomeStage } from "@/components/Home";
 import { JourneyBoard } from "@/components/Journey";
 import { Mentor, MentorStage } from "@/components/Mentor";
@@ -78,6 +79,13 @@ function Game({ data }: { data: Dashboard }) {
       </Shell>
     );
   }
+  if (tab === "dreams") {
+    return (
+      <Shell data={data} tab={tab} onTab={setTab} stage={<HomeStage data={data} />}>
+        <Dreams data={data} />
+      </Shell>
+    );
+  }
   if (tab === "promise") {
     return (
       <Shell data={data} tab={tab} onTab={setTab} stage={<MentorStage data={data} />}>
@@ -87,7 +95,7 @@ function Game({ data }: { data: Dashboard }) {
   }
   return (
     <Shell data={data} tab={tab} onTab={setTab} stage={<HomeStage data={data} />}>
-      <Home data={data} onStart={() => setTab("train")} onPromise={() => setTab("promise")} onJourney={() => setTab("journey")} onChallenges={() => open("challenges")} />
+      <Home data={data} onStart={() => setTab("train")} onPromise={() => setTab("promise")} onDreams={() => setTab("dreams")} onJourney={() => setTab("journey")} onChallenges={() => open("challenges")} />
     </Shell>
   );
 }

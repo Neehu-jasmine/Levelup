@@ -46,6 +46,11 @@ export type Challenge = {
 
 /** The one New Year promise, and the real days since it was made. */
 export type Promised = { words: string; by: string | null; made_on: string; day: number; trained: number; missed: number };
+/** Something the player wants to do. Its picture is at `dreamPicture(id)`, for them alone. */
+export type Dream = { id: string; words: string; why: string; days: number };
+export const dreamPicture = (id: string) => `/api/v1/dreams/${id}/picture`;
+export type GearKey = "shaker" | "mat" | "dumbbell" | "watch" | "pack";
+export type Gear = { key: GearKey; name: string; xp: number; earned: boolean };
 /** A resolution that was heard or read, for the player to correct and confirm. */
 export type Idea = { words: string; days_per_week: number | null; by: string | null; exercise: boolean };
 export type Ideas = { ideas: Idea[]; steps: ModelStep[] };
@@ -90,6 +95,7 @@ export type Dashboard = {
     missions_completed: number;
     steady_weeks: number;
     tier: number;
+    gear: Gear[];
     rank: string;
     next_rank: { name: string; xp: number; steady_weeks: number } | null;
   };
@@ -97,6 +103,7 @@ export type Dashboard = {
   mentor: { name: string; greeting: string };
   journey: Journey;
   promise: Promised | null;
+  dreams: Dream[];
   comeback: { title: string; done: number; of: number; after_rest: boolean } | null;
   challenges: Challenge[];
   badges: Badge[];
@@ -196,6 +203,14 @@ export const readPromise = async (picture: Blob): Promise<Ideas> => (await uploa
 export const makePromise = async (promise: { words: string; by: string | null; training_days: number[] }): Promise<Dashboard> =>
   (await call("/promise", { ...json(promise), method: "PUT" })).json();
 export const dropPromise = async (): Promise<Dashboard> => (await call("/promise", { method: "DELETE" })).json();
+export async function pinDream({ words, why, picture }: { words: string; why: string; picture: Blob }): Promise<Dashboard> {
+  const body = new FormData();
+  body.append("picture", picture, "dream.jpg");
+  body.append("words", words);
+  body.append("why", why);
+  return (await call("/dreams", { method: "POST", body })).json();
+}
+export const takeDreamDown = async (id: string): Promise<Dashboard> => (await call(`/dreams/${id}`, { method: "DELETE" })).json();
 export const hearReport = () => call("/promise/report", { method: "POST" });
 export const deletePlayer = () => call("/players/me", { method: "DELETE" });
 /** Someone trying a mentor from the front page, before they have a character. */

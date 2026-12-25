@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { type Dashboard, dropPromise, hearPromise, type Idea, type Ideas, makePromise, type Promised, readPromise } from "@/lib/api";
 import { longDay } from "@/lib/dates";
-import { shrink } from "@/lib/picture";
+import { PAGE, shrink } from "@/lib/picture";
 import { useVoice } from "@/lib/voice";
 import { Choices, TrainingDays } from "./Choices";
 import { Icon } from "./Icon";
@@ -120,7 +120,7 @@ function Make({ data, onDone }: { data: Dashboard; onDone: () => void }) {
   const [chosen, setChosen] = useState<Idea | null>(null);
   const { state, problem: micProblem } = useVoice();
   const spoken = useMutation({ mutationFn: hearPromise, onSuccess: take });
-  const photo = useMutation({ mutationFn: async (file: File) => readPromise(await shrink(file)), onSuccess: take });
+  const photo = useMutation({ mutationFn: async (file: File) => readPromise(await shrink(file, PAGE)), onSuccess: take });
   const busy = state !== "idle" || photo.isPending;
   const problem = micProblem || spoken.error?.message || photo.error?.message;
 

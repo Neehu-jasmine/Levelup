@@ -1,5 +1,6 @@
 """Players, their settings, missions and the score against their rival."""
 
+import random
 from datetime import UTC, date, datetime, timedelta
 from typing import Literal
 from uuid import UUID
@@ -15,6 +16,7 @@ from levelup import (
     challenges,
     coach,
     comeback,
+    dreams,
     journey,
     memory,
     missions,
@@ -146,6 +148,7 @@ def as_student(connection: Connection, player: Player) -> Student:
         memory=memory.recall(connection, player.id, today),
         report=report(connection, player, mission),
         promise=promises.find(connection, player),
+        dream=random.choice(dreams.find_all(connection, player) or [None]),
     )
 
 

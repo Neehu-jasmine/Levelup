@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 
-from levelup.memory import Memory, Promise
+from levelup.memory import Dream, Memory, Promise
 
 FINAL_BOSS = 4
 
@@ -23,6 +23,8 @@ class Student:
     """Today's plan and their record, for when they ask."""
     promise: Promise | None = None
     """Their New Year promise."""
+    dream: Dream | None = None
+    """One of the dreams on their wall, picked by code."""
 
 
 def one_plain_line(words: str) -> str:

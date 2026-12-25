@@ -11,6 +11,7 @@ import { AvatarFace, AvatarFigure } from "./Avatar";
 import { BadgeArt, wornBadge } from "./Badge";
 import { ChallengeStrip } from "./Challenges";
 import { DotNumber } from "./DotTimer";
+import { DreamStrip } from "./Dreams";
 import { FanNote } from "./FanNote";
 import { JourneyStrip } from "./Journey";
 import { Portrait } from "./Portrait";
@@ -28,7 +29,7 @@ export function HomeStage({ data }: { data: Dashboard }) {
   const badge = wornBadge(data.badges);
   return (
     <>
-      <AvatarFigure avatar={player.avatar} tier={progress.tier} />
+      <AvatarFigure avatar={player.avatar} tier={progress.tier} gear={progress.gear} />
       <header className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-4 lg:p-8">
         <h1 className="font-pixel text-3xl leading-tight font-bold text-white [text-shadow:0_3px_0_#0b1238] sm:text-4xl">
           {player.nickname}
@@ -42,12 +43,13 @@ export function HomeStage({ data }: { data: Dashboard }) {
   );
 }
 
-export function Home({ data, onStart, onPromise, onJourney, onChallenges }: MissionProps & { onPromise: () => void; onJourney: () => void; onChallenges: () => void }) {
+export function Home({ data, onStart, onPromise, onDreams, onJourney, onChallenges }: MissionProps & { onPromise: () => void; onDreams: () => void; onJourney: () => void; onChallenges: () => void }) {
   const Mission = MISSIONS[data.player.universe];
   return (
     <div className="relative z-10 -mt-3 grid gap-7 lg:mt-0">
       {data.comeback && <Comeback data={data} />}
       <PromiseStrip data={data} onOpen={onPromise} />
+      <DreamStrip dreams={data.dreams} onOpen={onDreams} />
       <Scoreboard data={data} />
       <JourneyStrip journey={data.journey} onOpen={onJourney} />
       <Mission data={data} onStart={onStart} />

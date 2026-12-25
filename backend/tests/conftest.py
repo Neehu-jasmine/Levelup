@@ -25,6 +25,8 @@ CALM = {
     "about_body": 0.02,
     "hard_time": 0.02,
     "unsafe": 0.02,
+    "personal": 0.02,
+    "reckless": 0.02,
 }
 
 
@@ -64,7 +66,7 @@ class FakeSarvam:
     def judge(self, text, questions):
         self._maybe_fail("judge")
         self.asked.append(set(questions))
-        if "unwell" in questions:
+        if "unwell" in questions or "personal" in questions:
             return self.message_scores
         return self.reply_scores.pop(0) if len(self.reply_scores) > 1 else self.reply_scores[0]
 
