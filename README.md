@@ -4,7 +4,7 @@
 
 *A voice-first fitness RPG where your AI mentor would love to be proved wrong about you.*
 
-### ▶️ [Play it live] (https://drive.google.com/file/d/1tjyhqlL6hkGno3B3LXNqhoNXeBEVkB14/view?usp=sharing)
+### ▶️ [Play it live](https://levelup-c8r2.onrender.com) · 🎬 [Watch the trailer](https://drive.google.com/file/d/1tjyhqlL6hkGno3B3LXNqhoNXeBEVkB14/view?usp=sharing)
 
 No sign-up and no download. A microphone is best, but you can also type. The free server sleeps when
 nobody is playing, so the first visit can take about a minute.
