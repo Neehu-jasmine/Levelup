@@ -452,13 +452,13 @@ GYM_MOODS = {
         "They are inside the gym right now, phone in hand, asking you for an opinion. Roast the "
         "phone and the stalling: it is the only thing they are lifting. Never doubt that they "
         "really are there.",
-        "End by ordering them to put the phone down and start.",
+        "End by ordering them to put the phone down and start. Give that order once.",
     ],
     "fled": [
         "They came to the gym and left almost at once. Roast the escape without mercy: the "
         "shortest visit you ever saw, the door that had not even closed yet, the machines that "
         "never got to say hello.",
-        "End by daring them to stay for a whole workout next time. Do not send them back today.",
+        "End by daring them to stay for a whole workout on their next visit.",
     ],
     "stayed": [
         "They went to the gym and stayed. Admit, annoyed, that they turned up and you were ready "

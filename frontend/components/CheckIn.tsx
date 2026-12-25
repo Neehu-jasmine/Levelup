@@ -64,7 +64,7 @@ export function CheckIn({ data, onTab, onBack, onPlan, onTrophies }: { data: Das
           <Summary data={data} visit={over.visit} before={over.before} onTrophies={onTrophies} />
         ) : open ? (
           <section className="slate badge-in grid justify-items-center gap-4 p-6 text-center">
-            <h1 className="font-pixel text-3xl leading-tight font-bold">{t("You’re in")}</h1>
+            <h1 className="font-pixel text-3xl leading-tight font-bold">{t("Checked in")}</h1>
             <p className="text-lg leading-snug">{t("Checked in at {time}.", { time: clock(open.entered_at) })} {placeLine(open)}</p>
             <Since moment={open.entered_at} slug={data.player.universe} />
             <div className="mx-1 mt-1 mb-2 grid w-full gap-6">
@@ -79,10 +79,10 @@ export function CheckIn({ data, onTab, onBack, onPlan, onTrophies }: { data: Das
             {data.score.resting_today ? (
               <p className="text-lg leading-snug">{t("You’re resting today. The gym will still be there tomorrow.")}</p>
             ) : visits.done_today ? (
-              <p className="text-lg leading-snug">{t("You’ve already checked in and out today.")}</p>
+              <p className="text-lg leading-snug">{t("Today’s visit is done.")}</p>
             ) : (
               <>
-                <p className="text-lg leading-snug">{t("Take one photo at the door. {name} will stop saying you never go.", { name: data.mentor.name })}</p>
+                <p className="text-lg leading-snug">{t("Take one photo at the door. {name} is going to need new jokes.", { name: data.mentor.name })}</p>
                 <button type="button" onClick={() => { wake(); setCamera(true); }} className="gold-key check-key mx-1 my-2"><Icon name="camera" className="size-8" /> {t("Check in")}</button>
               </>
             )}
@@ -193,7 +193,7 @@ function History({ visits, onChange }: { visits: Visits; onChange: (fresh: Visit
           <li>{t("The server writes down the time. Each photo has to be new and taken just now.")}</li>
           <li>{t("Nobody looks for faces, and no AI model is shown your photos.")}</li>
           <li>{t("Only you can open them. They are deleted after 30 days.")}</li>
-          <li>{t("Your location is used only if you allow it. We keep where your gym is and how far away you were.")}</li>
+          <li>{t("Your location is used only if you allow it. We save the place of your gym and the distance to it.")}</li>
           <li>{t("A photo can’t prove that you trained. It only makes pretending harder than going.")}</li>
         </ul>
         <div className="mt-4 flex flex-wrap gap-x-6">
@@ -219,7 +219,7 @@ function Since({ moment, slug }: { moment: string; slug: Slug }) {
 }
 
 const clock = (moment: string) => new Date(moment).toLocaleTimeString(locale(), { hour: "numeric", minute: "2-digit" });
-const placeLine = ({ place }: Visit) => (place === "near" ? t("You were at your gym.") : place === "far" ? t("Your phone was far from your gym.") : "");
+const placeLine = ({ place }: Visit) => (place === "near" ? t("Location: your gym.") : place === "far" ? t("Location: far from your gym.") : "");
 
 /** On the home screen: the big key for the gym door. */
 export function VisitStrip({ data: { visit, mentor, score }, onOpen }: { data: Dashboard; onOpen: () => void }) {

@@ -37,8 +37,8 @@ export function Camera({ title, gymSaved, busy, problem, onShot, onClose }: {
       },
       (error: DOMException) => setTrouble(error.name === "NotAllowedError"
         ? t("The camera is blocked. Allow it for this site in your browser’s settings, then try again.")
-        : t("This device has no camera the app can use. Check in with your phone.")),
-    ) ?? setTrouble(t("This device has no camera the app can use. Check in with your phone."));
+        : t("This device has no camera that LEVELUP can use. Open LEVELUP on a phone instead.")),
+    ) ?? setTrouble(t("This device has no camera that LEVELUP can use. Open LEVELUP on a phone instead."));
     return () => {
       gone = true;
       stream?.getTracks().forEach((track) => track.stop());
@@ -87,7 +87,7 @@ export function Camera({ title, gymSaved, busy, problem, onShot, onClose }: {
               </label>
               <div className="mx-1 grid grid-cols-2 gap-6">
                 <button type="button" disabled={working} onClick={() => setTaken(null)} className="stone-key">{t("Take again")}</button>
-                <button type="button" disabled={working} onClick={send} className="gold-key">{looking ? t("Finding you") : working ? t("Sending") : t("Use this photo")}</button>
+                <button type="button" disabled={working} onClick={send} className="gold-key">{looking ? t("Checking the location") : working ? t("One moment") : t("Use this photo")}</button>
               </div>
             </>
           ) : (
