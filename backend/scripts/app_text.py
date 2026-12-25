@@ -23,7 +23,8 @@ CALLS = [
 ]
 FIELDS = re.compile(rf"\b(?:label|note|text|pitch|manner|enter): {LITERAL}")
 LISTS = re.compile(
-    r"^(?:export )?const (?:STATUS|SIGNS|EXCUSES|KINDS|CHANGES|EFFORTS|REASONS|PROBLEMS)\b.*?[}\]];",
+    r"^(?:export )?const (?:STATUS|SIGNS|EXCUSES|KINDS|CHANGES|EFFORTS|REASONS|PROBLEMS)\b"
+    r".*?[}\]];",
     re.S | re.M,
 )
 # These hold other languages, or names that stay as they are.

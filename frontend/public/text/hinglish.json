@@ -541,15 +541,15 @@
  "Walk.": "Chalo.",
  "End the walk": "Walk end karo",
  "{name} counted too": "{name} ne bhi count kiya",
- "{name} is inspecting your shoes.": "{name} tumhare shoes check kar raha hai.",
+ "{name} is inspecting your shoes.": "{name} ki nazar tumhare shoes par hai.",
  "This week’s walk": "Is hafte ki walk",
  "{done} of {target} steps": "{target} mein se {done} steps",
  "Five good days are enough, and rest days make it smaller.": "Paanch acche din kaafi hain, aur rest days se target kam ho jata hai.",
  "Your days": "Tumhare days",
  "30 days": "30 days",
- "7 days": "7 din",
- "Rest day": "Aaj rest day hai",
- "The bright bars reached the goal, the dashed line.": "Bright bars goal line tak pahunch gaye.",
+ "7 days": "7 days",
+ "Rest day": "Rest day",
+ "The bright bars reached the goal, the dashed line.": "Bright bars ne goal pura kiya. Dashed line hi goal hai.",
  "How many steps a day?": "Din ke kitne steps?",
  "Your step goal": "Tumhara step goal",
  "{name} says {n}, and bets that the sofa wins anyway.": "{name} kehte hain {n}, aur bet lagate hain ki sofa hi jeetega.",
@@ -1016,5 +1016,7 @@
  "Upper body": "Upper body",
  "Lower body": "Lower body workout",
  "Full body A": "Full body A",
- "Full body B": "Full body B"
+ "Full body B": "Full body B",
+ "Keep this screen on, with the phone in your hand or pocket. It starts to count after six steps. Watch the road, and stop if something hurts.": "Is screen ko on rakho, phone haath ya pocket mein. App chhe steps ke baad count karega. Raaste pe dhyan do, aur agar dard ho toh ruk jao.",
+ "The code works once, for ten minutes.": "Code sirf ek baar kaam karega, das minute ke andar."
 }

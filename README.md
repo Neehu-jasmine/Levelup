@@ -187,7 +187,8 @@ the time between. Leave after four minutes and your mentor will bring it up.
 - **What it does not do:** no face recognition, and no claim that a photo proves you trained. It makes
   cheating more work than going.
 - **Privacy:** photos are shrunk, lose their hidden details, are shown only to you and are deleted
-  after 30 days, or at once if you ask. Only the distance to your gym is kept, never a map of you.
+  after 30 days, or at once if you ask. Your gym's place is saved until you delete it.
+  Each visit keeps only its distance from there.
 
 If you stop early because something hurts, there is no joke. The day becomes a rest day.
 
