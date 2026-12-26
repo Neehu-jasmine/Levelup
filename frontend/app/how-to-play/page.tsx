@@ -34,7 +34,7 @@ export default function HowToPlay() {
   return (
     <main className="relative min-h-dvh overflow-x-clip bg-[url(/art/sky.webp)] bg-cover bg-fixed bg-bottom text-white">
       <Particles kind="petals" count={10} />
-      <div className="relative mx-auto grid max-w-5xl gap-x-14 gap-y-7 px-5 py-6 lg:grid-cols-[auto_1fr] lg:py-8">
+      <div className="relative mx-auto grid max-w-5xl gap-x-14 gap-y-7 px-5 py-6 lg:grid-cols-[28rem_1fr] lg:py-8">
         <header className="grid gap-4 lg:col-start-2">
           <div className="flex items-center justify-between gap-4">
             <BackButton onClick={() => router.push("/")} />
@@ -63,10 +63,10 @@ export default function HowToPlay() {
         </div>
 
         <div className="grid content-start gap-7">
-          <ol className="grid gap-2.5" aria-label={t("Parts of the video")}>
+          <ol className="grid gap-3.5" aria-label={t("Parts of the video")}>
             {GUIDE.map(({ at, label }, n) => (
               <li key={label}>
-                <button type="button" aria-current={n === part ? "true" : undefined} onClick={() => watch(at)} className="chip tab-chip flex min-h-12 w-full items-center gap-4 px-4 py-2 text-left text-lg leading-tight font-bold">
+                <button type="button" aria-current={n === part ? "true" : undefined} onClick={() => watch(at)} className={`plate ${n === part ? "plate-gold" : ""} flex min-h-12 w-full cursor-pointer items-center gap-4 text-left text-lg leading-tight font-bold hover:brightness-110`}>
                   <Icon name="play" className="size-5 shrink-0" />
                   <span className="grow">{t(label)}</span>
                   <span className="font-normal tabular-nums">{clock(at)}</span>
@@ -78,7 +78,7 @@ export default function HowToPlay() {
             <Link href="/start" className="gold-key">{t("Create your character")}</Link>
             <Link href="/#try" className="stone-key">{t("Roast me now")}</Link>
           </div>
-          <p className="text-sm leading-snug [text-shadow:0_1px_4px_#0b1a4d]">{t("This is the real app with a sample player. The voices are computer-made, and waiting times are cut short.")}</p>
+          <p className="plate text-sm leading-snug">{t("This is the real app with a sample player. The voices are computer-made, and waiting times are cut short.")}</p>
         </div>
       </div>
     </main>

@@ -496,6 +496,7 @@ Checked against the code on 26 December 2026.
 | Personal gym plan | ✅ Implemented | Built by rules from your answers, adapts to your log, and can be edited |
 | Workout log | ✅ Implemented | Sets, weights, rest timer, records, strength and muscle charts |
 | Live Mentor | ✅ Implemented | Voice orders and answers during a gym workout, in 12 choices. Tested with generated voices, not yet in a loud gym |
+| How-to-play video | ✅ Implemented | Under three minutes, filmed in the real app with a sample player, in English with the words written below in 12 choices. Voices are generated |
 | Equipment and fair swaps | ✅ Implemented | Ticked by hand. No camera recognition |
 | Recovery Lab | ✅ Implemented | Sleep, tiredness and soreness change the day's workout. Not a medical measurement |
 | Quest Board | ✅ Implemented | Daily, weekly and monthly, counted from real activity, paid once |
