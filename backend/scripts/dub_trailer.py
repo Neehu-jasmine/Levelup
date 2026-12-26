@@ -8,6 +8,7 @@ uv run python scripts/dub_trailer.py trailer.mp4 hindi telugu --out dubbed --yes
 
 import argparse
 import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -15,8 +16,10 @@ import httpx
 from pydantic import ValidationError
 from sarvamai import SarvamAI
 
-from levelup.languages import LANGUAGES
-from levelup.settings import get_settings
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from levelup.languages import LANGUAGES  # noqa: E402
+from levelup.settings import get_settings  # noqa: E402
 
 CAN_DUB = [name for name in LANGUAGES if name not in ("english", "hinglish")]
 RUPEES_A_MINUTE = 40

@@ -74,3 +74,12 @@ test("a call that never connects says so", async ({ page }) => {
   await ring(page);
   await expect(page.getByText("Your mentor didn’t pick up. Try again in a moment.")).toBeVisible();
 });
+
+test("the demo video speaks Hindi to a Hindi player", async ({ page }) => {
+  await page.goto("/how-to-play");
+  const video = page.locator("video");
+  await expect(video).toHaveAttribute("src", "/how-to-play.mp4");
+  await page.getByLabel("Your language").selectOption("hindi");
+  await expect(video).toHaveAttribute("src", "/how-to-play-hindi.mp4");
+  await expect.poll(() => video.evaluate((film: HTMLVideoElement) => film.readyState)).toBeGreaterThan(0);
+});

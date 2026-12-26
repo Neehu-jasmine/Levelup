@@ -31,7 +31,8 @@ No sign-up and no download. A microphone is best, but you can also type.
 6. In a hurry? Tell your mentor "I had no time" and the mission shrinks to four minutes. Train for at least half of it
    and your mentor has to admit defeat.
 
-Prefer to watch? The [demo video](https://levelup-c8r2.onrender.com/how-to-play) shows the whole app in under three minutes.
+Prefer to watch? The [demo video](https://levelup-c8r2.onrender.com/how-to-play) shows the whole app in under three minutes, in English,
+Hindi or Telugu.
 
 | A spoken Telugu excuse gets roasted | A sore knee gets kindness |
 | --- | --- |
@@ -215,7 +216,7 @@ get you moving, not to humiliate you.
 flowchart LR
     subgraph share["Sharing"]
         D1[Sarvam Translate<br/>the roast for a friend] --> D2[Prism<br/>checks it]
-        D3[Dubbing<br/>the trailer in Hindi and Telugu]
+        D3[Dubbing<br/>demo video and trailer<br/>in Hindi and Telugu]
     end
     subgraph promise["2027 promise"]
         C1[Dictate<br/>spoken promise] --> C3[Saved after you confirm]
@@ -251,7 +252,7 @@ be understood, judged for safety, answered and spoken.
 | **Token Factory** (Gemma 4) | Writes the weekly promise report | [promises.py](backend/levelup/promises.py) |
 | **Sarvam Translate** | Puts a roast into a friend's language | [companion.py](backend/levelup/companion.py) |
 | **Cowork** (Managed Agents) | The Scout: searches for real runs and free places to train in your city | [scout.py](backend/levelup/scout.py) |
-| **Content Studio** (Dubbing) | Dubbed our trailer into Hindi and Telugu | [dub_trailer.py](backend/scripts/dub_trailer.py) |
+| **Content Studio** (Dubbing) | Dubs the app's [demo video](https://levelup-c8r2.onrender.com/how-to-play) and our trailer into Hindi and Telugu | [dub_trailer.py](backend/scripts/dub_trailer.py) |
 
 **The Scout is a real agent.** It decides what to search for, reads the results and answers in the player's language in about
 half a minute. `backend/scripts/make_scout.py` creates and updates it. Code then throws away every link that the search did
@@ -505,7 +506,7 @@ Every push runs the 785 backend tests on a real PostgreSQL 16, the style check, 
 passed on 26 December 2026.** They cover safety in every language, XP that can't be paid twice, what squad members can and
 can't see, recovery rules and the voice orders.
 
-Ten browser tests then play the built game in Chromium at phone and laptop size: a new player makes a promise and finishes a
+Twelve browser tests then play the built game in Chromium at phone and laptop size: a new player makes a promise and finishes a
 mission, an excuse gets a roast, chest pain brings up 112, the mentor answers a call, and a call
 that never connects says so.
 

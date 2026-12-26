@@ -11,6 +11,8 @@ import { LANGUAGES, type Language } from "@/lib/languages";
 import { setLanguage, t, useLanguage } from "@/lib/text";
 
 const LINES = GUIDE.flatMap(({ lines }) => lines);
+/** Dubbed from the English video by Sarvam Content Studio, with the same timing. The rest hear English. */
+const DUBBED: Partial<Record<Language, string>> = { hindi: "/how-to-play-hindi.mp4", hinglish: "/how-to-play-hindi.mp4", telugu: "/how-to-play-telugu.mp4" };
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 
 /** A video that shows a new player around. What it says is written under it in the player's own language. */
@@ -19,6 +21,7 @@ export default function HowToPlay() {
   const router = useRouter();
   const video = useRef<HTMLVideoElement>(null);
   const [now, setNow] = useState(0);
+  const film = DUBBED[language] ?? "/how-to-play.mp4";
   const part = Math.max(0, GUIDE.findLastIndex(({ at }) => now >= at));
   const line = LINES.findLast(({ at }) => now >= at) ?? LINES[0];
 
@@ -48,7 +51,8 @@ export default function HowToPlay() {
         <div className="grid content-start justify-items-center gap-5 lg:col-start-1 lg:row-span-2 lg:row-start-1">
           <video
             ref={video}
-            src="/how-to-play.mp4"
+            src={film}
+            onLoadedMetadata={(event) => { if (now) event.currentTarget.currentTime = now; }}
             poster="/how-to-play.webp"
             controls
             controlsList="nofullscreen nodownload"
@@ -78,7 +82,7 @@ export default function HowToPlay() {
             <Link href="/start" className="gold-key">{t("Create your character")}</Link>
             <Link href="/#try" className="stone-key">{t("Roast me now")}</Link>
           </div>
-          <p className="plate text-sm leading-snug">{t("This is the real app with a sample player. The voices are computer-made, and waiting times are cut short.")}</p>
+          <p className="plate text-sm leading-snug">{t("This is the real app with a sample player. The voices are computer-made, and waiting times are cut short.")}{language in DUBBED && ` ${t("Dubbed from English by Sarvam Content Studio.")}`}</p>
         </div>
       </div>
     </main>
