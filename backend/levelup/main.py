@@ -69,7 +69,8 @@ WEBSITE = BACKEND_DIR.parent / "frontend" / "out"
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    with get_pool().connection() as connection:
+    # The free database can be slow to answer when the server wakes up, so wait longer than usual.
+    with get_pool().connection(timeout=60) as connection:
         for name in migrate(connection):
             log.info("Applied %s", name)
     yield

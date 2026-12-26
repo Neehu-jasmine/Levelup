@@ -16,6 +16,8 @@ def get_pool() -> ConnectionPool:
         max_size=5,
         open=True,
         timeout=10,
+        # The database can close connections that sit idle, so a dead one is replaced before use.
+        check=ConnectionPool.check_connection,
         kwargs={"row_factory": dict_row, "prepare_threshold": None},
     )
 
