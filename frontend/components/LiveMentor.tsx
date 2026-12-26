@@ -48,6 +48,11 @@ export function LiveMentor({ data, workout, exercise, muted, noisy, onAction }: 
     await order(ask, act, muted);
   };
   const hear = (clip: Blob) => send(() => speakOrder(workout.id, exercise, clip));
+  // The talk button already says "thinking" while it hands its recording over, and an order waits for no one else.
+  const tapped = (clip: Blob) => {
+    useVoice.setState({ state: "idle" });
+    return hear(clip);
+  };
 
   // The microphone outlives many renders, so it reaches the newest version of everything through this.
   const now = useRef({ hear, noisy });
@@ -128,7 +133,7 @@ export function LiveMentor({ data, workout, exercise, muted, noisy, onAction }: 
             <span role="status">{listening}</span>
           </div>
         ) : (
-          <div className="w-28 shrink-0 leading-tight"><Mic onClip={hear} size="size-28" /></div>
+          <div className="w-28 shrink-0 leading-tight"><Mic onClip={tapped} size="size-28" /></div>
         )}
         <div aria-live="polite" className="grid min-w-0 grow gap-2">
           <h2 className="font-pixel text-xl leading-none font-bold">{data.mentor.name}</h2>

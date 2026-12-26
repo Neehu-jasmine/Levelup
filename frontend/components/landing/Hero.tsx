@@ -85,6 +85,9 @@ export function Hero() {
             <Link href="/play" className="hero-continue min-h-11 content-center font-pixel font-semibold underline decoration-2 underline-offset-6">
               {t("Continue playing")}
             </Link>
+            <Link href="/how-to-play" className="hero-continue min-h-11 content-center font-pixel font-semibold underline decoration-2 underline-offset-6">
+              {t("How to play")}
+            </Link>
           </div>
         </div>
       </div>

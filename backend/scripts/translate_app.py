@@ -108,6 +108,7 @@ NOTES = {
     "Last week: it got away.": "the boss was not beaten last week",
     "Beaten. It crawls back on Monday.": "the boss was beaten this week",
     "{n} days left. {xp} XP if you win.": "the fight against the boss",
+    "How to play": "title of a video that explains the game",
     "You do": "answer to 'Your excuses get no mercy': you, the person, do get mercy",
     "Main": "name of the main menu",
     "Home": "tab: the first screen",
