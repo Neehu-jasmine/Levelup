@@ -20,6 +20,9 @@ const PATHS = {
   steps: "M4 5v9l-1 1v4h18v-3l-8-4-3-7-2 2zM3 16h10",
   moon: "M14 4a8.500 8.500 0 1 0 6 12.500A8 8 0 0 1 14 4zM18 4v4M16 6h4",
   save: "M12 3l8 3v6c0 5-3.500 7.500-8 9-4.500-1.500-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5",
+  phone: "M5 4h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4h-2A14 14 0 0 1 5 6z",
+  hang_up: "M3 14v-3c5-4 13-4 18 0v3h-5v-3h-8v3z",
+  mic_off: "M9 9v3a3 3 0 0 0 5 2.200M15 11V6a3 3 0 0 0-6-1M5 11a7 7 0 0 0 11 5.700M19 11v2M12 18v3M4 4l16 16",
   send: "M5 12h14M13 6l6 6-6 6",
 };
 export type IconName = keyof typeof PATHS;

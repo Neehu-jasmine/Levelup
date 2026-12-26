@@ -31,6 +31,7 @@ from levelup import (
     accounts,
     awards,
     bosses,
+    calls,
     coach,
     comeback,
     dreams,
@@ -847,6 +848,67 @@ def change_buddy(new: NewBuddy, player: PlayerDep, connection: ConnectionDep) ->
 def delete_player(player: PlayerDep, connection: ConnectionDep, response: Response) -> None:
     players.delete(connection, player)
     response.delete_cookie(SESSION_COOKIE)
+
+
+@app.get("/api/v1/calls")
+def calls_today(player: PlayerDep, connection: ConnectionDep) -> dict:
+    """Whether the mentor can be called now, and how often still today."""
+    settings = get_settings()
+    return {
+        "ready": calls.line.works(settings),
+        "left": calls.left(connection, player, players.now().date(), settings),
+        "minutes": calls.MINUTES,
+    }
+
+
+@app.post("/api/v1/calls", status_code=201)
+def start_call(player: PlayerDep, connection: ConnectionDep) -> dict:
+    """Counts a call and gives the app what the mentor should know about the player."""
+    call_id = calls.begin(connection, player, players.now(), get_settings())
+    if call_id is None:
+        raise HTTPException(429, "Your mentor has taken enough calls for today. Talk here instead.")
+    student = players.as_student(connection, player)
+    return {
+        "id": call_id,
+        "facts": calls.facts(student, pack_of(player)),
+        "resting": student.resting,
+    }
+
+
+@app.get("/api/v1/calls/{call_id}/orgs/{org}/workspaces/{workspace}/apps/{app_id}/url")
+def call_address(call_id: UUID, org: str, workspace: str, app_id: str, player: PlayerDep) -> dict:
+    """Stands where Sarvam's browser kit expects Sarvam, so that no key ever reaches a browser."""
+    with get_pool().connection() as connection:
+        if not calls.take_address(connection, player, call_id, players.now()):
+            raise HTTPException(404, "This call is over. Start a new one.")
+    try:
+        return calls.address(get_settings())
+    except SarvamError as error:
+        log.warning("%s", error)
+        with get_pool().connection() as connection:
+            calls.give_back(connection, call_id)
+        raise HTTPException(
+            502, "Your mentor didn't pick up. This call wasn't counted, so try again."
+        ) from None
+
+
+@app.post("/api/v1/calls/{call_id}/heard")
+def heard_in_call(
+    call_id: UUID, heard: calls.Heard, player: PlayerDep, companion: CompanionDep
+) -> dict:
+    """A second pair of ears: the same check as in every other talk, with help put on the screen."""
+    with get_pool().connection() as connection:
+        if not calls.may_check(connection, player, call_id, players.now()):
+            raise HTTPException(404, "This call is over. Start a new one.")
+    reading = companion.read(heard.text)
+    if reading.mode is not Mode.COACH and reading.checked:
+        with get_pool().connection() as connection:
+            players.rest_today(connection, player)
+    shown = reading.mode in FIXED_MODES
+    return {
+        "mode": reading.mode if reading.checked else Mode.COACH,
+        "help": stored_reply(reading.mode, player.language) if shown else None,
+    }
 
 
 class TextTurn(BaseModel):
