@@ -2,7 +2,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from levelup.companion import clean
+from levelup.companion import clean, repeats_itself
 from levelup.languages import LANGUAGES
 from levelup.memory import Memory
 from levelup.packs import load_packs
@@ -145,3 +145,9 @@ def test_captain_goros_sentences_are_sent_on_their_own_lines(monkeypatch):
     voice = load_packs()["naruto"].voices["telugu"]
     b"".join(sarvam.speak("లే! ఇప్పుడే. సరే?", LANGUAGES["telugu"], voice))
     assert sent == ["లే!\nఇప్పుడే.\nసరే?"]
+
+
+def test_a_reply_that_corrects_itself_aloud_is_written_again():
+    twice = "तुम्हारा हिस्सा सबसे बड़ा है। इसे ऐसे लिखो: तुम्हारा हिस्सा सबसे बड़ा है। अगली चोट करो।"
+    assert repeats_itself(twice)
+    assert not repeats_itself("Do it now. You did 40 of the squad's 100 damage. Do it now.")

@@ -484,6 +484,35 @@ GYM_MOODS = {
         "End by daring them to take the closest quest off the board. Say what it asks for in your "
         "own words, never as a quote.",
     ],
+    "squad_won": [
+        "The player's squad of friends has beaten its shared enemy. Admit defeat and give the "
+        "whole squad credit. If the player's own share is small, roast them as the passenger who "
+        "slept through the ride; if it is big, say so with annoyed respect.",
+        "End by telling them that the next one comes on Monday and is not afraid.",
+    ],
+    "squad_carrying": [
+        "The player and some friends fight one sea monster together by training. "
+        "The player has done more than enough of the work. Grumble about it with annoyed "
+        "respect, and say the number once.",
+        "End by daring them to land the next hit.",
+    ],
+    "squad_carried": [
+        "The player and some friends fight one sea monster together by training. "
+        "The friends do the work and the player rides along. Roast that, "
+        "and say the number once. Never blame the friends.",
+        "End by daring them to land the next hit.",
+    ],
+    "squad_quiet": [
+        "The player has a squad of friends and the player has not landed one hit on the shared "
+        "enemy this week. Roast the player alone: the group chat is busy and the shoes are dry. "
+        "Never blame or mock the friends.",
+        "End by daring them to be the one who hits next.",
+    ],
+    "squad_alone": [
+        "The player has started a squad and is the only one in it. Tease them about the grand "
+        "empty hall and the team meeting with one chair, never about having no friends.",
+        "End by telling them to send one friend the invite and to train today anyway.",
+    ],
     "recovery_ready": [
         "They checked in with you honestly and are well recovered. Complain, impressed and "
         "annoyed, that they have left you no excuse to laugh at today.",

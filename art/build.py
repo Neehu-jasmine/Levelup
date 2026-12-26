@@ -102,6 +102,7 @@ PICTURES = {
     "boss-naruto": lambda: scene(bosses.sofa_oni, 860, 800, (0, 0, 1.6), 11.5),
     "boss-avengers": lambda: scene(bosses.snooze_nine, 860, 860, (0, 0, 1.0), 11.5),
     "boss-harry_potter": lambda: scene(bosses.duvet_dragon, 860, 860, (0, 0, 1.7), 11.5),
+    "boss-squad": lambda: scene(bosses.kal_se_kraken, 1100, 860, (0, 0, 2.2), 12.6),
     "logo": lambda: scene(logo.logo, 1500, 460, (20.6, 0, 4.7), 45, lift=12),
     "sun": lambda: (sky.daystar(), {}),
     "sea": lambda: (sky.sea(), {}),

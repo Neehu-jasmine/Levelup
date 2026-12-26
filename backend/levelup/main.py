@@ -35,6 +35,7 @@ from levelup import (
     comeback,
     dreams,
     guests,
+    guilds,
     gym,
     journey,
     live,
@@ -202,6 +203,7 @@ def create_player(
 @app.get("/api/v1/dashboard")
 def dashboard(player: PlayerDep, connection: ConnectionDep) -> dict:
     pack = load_packs()[player.universe]
+    guild = guilds.brief(connection, player, players.now())  # First, because it can pay XP.
     mission = players.todays_mission(connection, player)
     today = player.today()
     returning = comeback.overview(connection, player.id, today)
@@ -237,6 +239,7 @@ def dashboard(player: PlayerDep, connection: ConnectionDep) -> dict:
         "boss": bosses.overview(connection, player, player.joined(), today, pack.boss),
         "challenges": players.current_challenges(connection, player),
         "quests": quests.collection(connection, player, pack.challenges),
+        "guild": guild,
         "badges": awards.trophy_room(connection, player.id, pack),
         "ranks": pack.ranks,
     }
@@ -1182,6 +1185,87 @@ def join_leaderboard(player: PlayerDep, connection: ConnectionDep) -> dict:
 def leave_leaderboard(player: PlayerDep, connection: ConnectionDep) -> dict:
     bosses.leave(connection, player.id)
     return bosses.board(connection, player, player.today())
+
+
+def hall(connection: Connection, player: Player) -> dict:
+    guilds.settle(connection, player, players.now())
+    found = guilds.overview(connection, player, lambda slug: load_packs()[slug].ranks)
+    return {"guild": found}
+
+
+@app.exception_handler(guilds.Refused)
+def squad_says_no(_: Request, reason: guilds.Refused) -> JSONResponse:
+    return JSONResponse({"detail": str(reason)}, status_code=409)
+
+
+@app.get("/api/v1/guild")
+def guild_hall(player: PlayerDep, connection: ConnectionDep) -> dict:
+    return hall(connection, player)
+
+
+@app.post("/api/v1/guild")
+def start_guild(new: guilds.NewGuild, player: PlayerDep, connection: ConnectionDep) -> dict:
+    guilds.found(connection, player, new, players.now())
+    return hall(connection, player)
+
+
+@app.put("/api/v1/guild")
+def change_guild(new: guilds.Settings, player: PlayerDep, connection: ConnectionDep) -> dict:
+    guilds.change(connection, player, new)
+    return hall(connection, player)
+
+
+@app.delete("/api/v1/guild")
+def leave_guild(player: PlayerDep, connection: ConnectionDep) -> dict:
+    guilds.leave(connection, player)
+    return hall(connection, player)
+
+
+@app.get("/api/v1/guild/invite/{code}")
+def see_invite(code: str, _: PlayerDep, connection: ConnectionDep) -> dict:
+    return guilds.invite(connection, code)
+
+
+@app.post("/api/v1/guild/join")
+def join_guild(new: guilds.Joining, player: PlayerDep, connection: ConnectionDep) -> dict:
+    guilds.join(connection, player, new, players.now())
+    return hall(connection, player)
+
+
+@app.put("/api/v1/guild/shares")
+def choose_shares(new: guilds.Shares, player: PlayerDep, connection: ConnectionDep) -> dict:
+    """What the other members may see. It counts from this moment, also for the past."""
+    guilds.share(connection, player, new)
+    return hall(connection, player)
+
+
+@app.post("/api/v1/guild/code")
+def renew_guild_code(player: PlayerDep, connection: ConnectionDep) -> dict:
+    guilds.renew_code(connection, player)
+    return hall(connection, player)
+
+
+@app.delete("/api/v1/guild/members/{member}")
+def remove_member(member: UUID, player: PlayerDep, connection: ConnectionDep) -> dict:
+    guilds.remove(connection, player, member)
+    return hall(connection, player)
+
+
+@app.post("/api/v1/guild/seen")
+def guild_wins_seen(player: PlayerDep, connection: ConnectionDep) -> dict:
+    guilds.seen(connection, player, players.now())
+    return dashboard(player, connection)
+
+
+@app.post("/api/v1/companion/guild", dependencies=[Depends(spend_turn)])
+def companion_guild(player: PlayerDep, companion: CompanionDep) -> StreamingResponse:
+    """The mentor on how the player pulls their weight. The friends are left alone."""
+    with get_pool().connection() as connection:
+        if training.resting(connection, player):
+            raise HTTPException(409, training.RESTING)
+        student = players.as_student(connection, player)
+        verdict = guilds.opinion(connection, player)
+    return stream(gym_talk(companion, player, student, training.Verdict(*verdict)))
 
 
 @app.get("/api/v1/companion/audio/{audio_id}")

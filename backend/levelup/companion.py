@@ -185,6 +185,7 @@ class Companion:
             "steps": "my steps today",
             "quests": "the quest board",
             "recovery": "how recovered I am today",
+            "squad": "my share of the squad’s fight",
         }
         topic = topics.get(mood.split("_")[0], "my gym plan")
         facts = gym_facts(student, mood, facts)
@@ -394,7 +395,11 @@ class Companion:
                     clean(self._sarvam.talk(prompt, text, earlier, model=model)), language
                 )
                 wrote = time.perf_counter()
-                sound = fits(line) and well_formed(line, LANGUAGES[language])
+                sound = (
+                    fits(line)
+                    and not repeats_itself(line)
+                    and well_formed(line, LANGUAGES[language])
+                )
                 safe = sound and safety.reply_is_safe(self._sarvam.judge(line, questions))
                 draft.tries += 1
                 draft.writing += wrote - began
@@ -425,6 +430,13 @@ def stored_line(student: Student, pack: Pack, reading: Reading) -> str:
     if reading.intent in ("win", "accept"):
         return safety.stored_reply(reading.intent, student.language)
     return safety.stored_reply(reading.mode, student.language)
+
+
+def repeats_itself(line: str) -> bool:
+    """Seen when the model corrects its own draft aloud: the same long sentence comes twice."""
+    sentences = [part.strip() for part in re.split(r"[.!?।:]", line)]
+    long = [part for part in sentences if len(part.split()) >= 5]
+    return len(long) != len(set(long))
 
 
 def clean(line: str) -> str:

@@ -156,6 +156,18 @@ def player(client):
     return client
 
 
+@pytest.fixture
+def new_client(client):
+    """Makes more players, each on a device of their own."""
+
+    def join(answers):
+        other = TestClient(main.app)
+        assert other.post("/api/v1/players", json=answers).status_code == 201
+        return other
+
+    return join
+
+
 MONDAY = datetime(2026, 12, 7, 6, tzinfo=UTC)
 
 

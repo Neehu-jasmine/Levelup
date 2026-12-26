@@ -14,7 +14,7 @@ import { Icon } from "./Icon";
 import { Portrait } from "./Portrait";
 
 type Kind = Dashboard["boss"]["hits"][number]["kind"];
-const HITS: { value: Kind; label: string }[] = [
+export const HITS: { value: Kind; label: string }[] = [
   { value: "mission", label: "Mission finished" },
   { value: "workout", label: "Gym workout finished" },
   { value: "part", label: "Mission partly done" },

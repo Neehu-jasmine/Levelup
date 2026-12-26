@@ -2,11 +2,12 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Awakening } from "@/components/Awakening";
 import { Boss, BossStage, Celebration } from "@/components/Boss";
 import { Dreams } from "@/components/Dreams";
 import { Gym } from "@/components/Gym";
+import { GuildHall, GuildWins } from "@/components/GuildHall";
 import { Home, HomeStage } from "@/components/Home";
 import { JourneyBoard } from "@/components/Journey";
 import { Mentor, MentorStage } from "@/components/Mentor";
@@ -18,22 +19,29 @@ import { Steps } from "@/components/Steps";
 import { Train } from "@/components/Train";
 import { type Page, You } from "@/components/You";
 import { ApiError, type Dashboard, getDashboard } from "@/lib/api";
+import { keepInvite, keptInvite } from "@/lib/guild";
 import { type GymPage, useView } from "@/lib/navigation";
 import { useVoice } from "@/lib/voice";
 import { setLanguage, t, useLanguage } from "@/lib/text";
 
 export default function Play() {
   useLanguage();
+  const [invited, setInvited] = useState(false);
+  useEffect(() => {
+    keepInvite();
+    setInvited(keptInvite() !== null);
+  }, []);
   const { data, error, refetch, isFetching } = useQuery({
     queryKey: ["dashboard"],
     queryFn: getDashboard,
     retry: (count, error) => !(error instanceof ApiError && error.status === 401) && count < 2,
   });
-  if (data) return <><Game data={data} /><Celebration data={data} /><QuestWins data={data} /></>;
+  if (data) return <><Game data={data} /><Celebration data={data} /><QuestWins data={data} />{data.guild && <GuildWins data={data} guild={data.guild} />}</>;
   if (!error) return <Message title={t("Finding your mentor")} />;
   if (error instanceof ApiError && error.status === 401) {
     return (
       <Message title={t("You don’t have a character yet")}>
+        {invited && <p className="max-w-md text-lg leading-snug font-bold sm:text-center">{t("A friend has invited you to their squad. Make your character or sign in, and the invite will be waiting on your home screen.")}</p>}
         <Link href="/start" className="gold-key">
           {t("Create your character")}
         </Link>
@@ -80,6 +88,13 @@ function Game({ data }: { data: Dashboard }) {
       </WideShell>
     );
   }
+  if (tab === "guild") {
+    return (
+      <WideShell data={data} tab={tab} onTab={go} onBack={back}>
+        <GuildHall data={data} onTrain={() => go("train")} onGym={() => go("gym")} />
+      </WideShell>
+    );
+  }
   if (tab === "you") {
     return (
       <WideShell data={data} tab={tab} onTab={go} onBack={back}>
@@ -117,7 +132,7 @@ function Game({ data }: { data: Dashboard }) {
   }
   return (
     <Shell data={data} tab={tab} onTab={go} stage={<HomeStage data={data} exit />}>
-      <Home data={data} onStart={() => go("train")} onGym={() => go("gym")} onVisit={() => go("gym", "visit")} onBoss={() => go("boss")} onSteps={() => go("steps")} onRecovery={() => go("recovery")} onPromise={() => go("promise")} onDreams={() => go("dreams")} onJourney={() => go("journey")} onChallenges={() => go("quests")} onSave={() => go("you", "settings")} />
+      <Home data={data} onStart={() => go("train")} onGym={() => go("gym")} onVisit={() => go("gym", "visit")} onBoss={() => go("boss")} onSteps={() => go("steps")} onRecovery={() => go("recovery")} onPromise={() => go("promise")} onDreams={() => go("dreams")} onJourney={() => go("journey")} onChallenges={() => go("quests")} onGuild={() => go("guild")} onSave={() => go("you", "settings")} onGo={go} />
     </Shell>
   );
 }

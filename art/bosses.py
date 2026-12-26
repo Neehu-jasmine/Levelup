@@ -136,3 +136,64 @@ def duvet_dragon():
     s.tube([(0, 0, 1.2), (0.1, -0.1, 2.0), (0.9, 0.0, 2.6), (1.9, 0.2, 2.1)], [1.05, 0.8, 0.5, 0.2], "#c24d6d", head)
     s.ball((2.05, 0.25, 1.85), 0.36, trim, head)
     s.carve(0.1, turn=200)
+
+
+def kal_se_kraken():
+    """Every arm holds a different "from tomorrow". It takes a whole squad to pull them all off."""
+    light()
+    pick = scatter(13)
+    skin, low, belly, sucker, glow, horn = "#1fa39a", "#0f6470", "#8ff0cf", "#ffd6b8", "#ffc13d", "#f6e3b4"
+    s, me = Sculpt(), group((0, 0, 0), 172)
+    s.ball((0, -0.3, 2.9), (2.15, 1.95, 2.25), skin, me)
+    s.ball((0, -0.75, 4.3), (1.6, 1.5, 1.35), skin, me)
+    s.ball((0, 0.55, 1.6), (1.75, 1.3, 1.1), skin, me)
+    s.ball((0, 1.25, 1.55), (1.15, 0.7, 0.7), belly, me)
+    for n in range(24):  # spots
+        a, z = pick.uniform(100, 440), pick.uniform(2.4, 5.0)
+        far = 1.95 if z < 3.6 else 1.6
+        s.ball((math.cos(math.radians(a)) * far, -0.5 + math.sin(math.radians(a)) * far * 0.9, z), pick.uniform(0.18, 0.36), low, me)
+    # A crown of coral, because it thinks that it rules the group chat.
+    for x, height in ((-1.1, 0.8), (-0.4, 1.2), (0.4, 1.0), (1.1, 1.4)):
+        s.tube([(x, -0.5, 5.2), (x * 1.15, -0.5, 5.4 + height * 0.6), (x * 1.3, -0.45, 5.4 + height)], [0.3, 0.24, 0.1], "#ff7a59", me)
+        s.ball((x * 1.32, -0.45, 5.45 + height), 0.17, glow, me, kind="glow")
+    for side in (-1, 1):
+        s.ball((side * 0.95, 1.25, 2.95), (0.72, 0.5, 0.72), "#fff6d8", me)
+        s.ball((side * 0.88, 1.66, 2.85), (0.36, 0.22, 0.42), glow, me, kind="glow")
+        s.ball((side * 0.86, 1.86, 2.85), (0.13, 0.12, 0.32), "#10202c", me)
+        s.tube([(side * 0.15, 1.75, 3.35), (side * 0.9, 1.72, 3.62), (side * 1.75, 1.2, 3.95)], [0.2, 0.3, 0.14], low, me)
+        s.tube([(side * 0.5, 1.95, 1.75), (side * 0.55, 2.05, 1.3)], [0.17, 0.02], "#fffaf0", me)
+    s.tube([(-0.95, 1.85, 1.8), (0, 2.02, 1.98), (0.95, 1.85, 1.8)], [0.13, 0.16, 0.13], "#4a1420", me)
+    ways = [
+        # Up high at the back, then wide, then low in front.
+        [(1.3, -1.0, 1.3), (3.4, -1.3, 1.6), (4.5, -1.1, 3.4), (3.8, -0.8, 5.1), (3.0, -0.5, 4.6)],
+        [(1.6, -0.2, 0.8), (3.6, 0.2, 0.2), (5.0, 0.6, 1.1), (4.7, 0.9, 2.6), (3.9, 1.0, 2.5)],
+        [(1.4, 0.6, 0.4), (2.9, 1.6, -0.9), (4.4, 2.0, -0.9), (4.9, 2.1, 0.3), (4.1, 2.2, 0.6)],
+        [(0.7, 1.0, 0.4), (1.3, 2.4, -1.1), (2.3, 3.1, -0.9), (2.2, 3.1, 0.3), (1.4, 3.0, 0.2)],
+    ]
+    for side in (-1, 1):
+        for n, way in enumerate(ways):
+            path = [(side * x, y, z + (0.35 if side < 0 and n % 2 else 0)) for x, y, z in way]
+            s.tube(path, [0.85, 0.72, 0.56, 0.42, 0.22], skin, me)
+            for (ax, ay, az), (bx, by, bz) in zip(path, path[1:]):
+                for k in (0.25, 0.7):
+                    x, y, z = ax + (bx - ax) * k, ay + (by - ay) * k, az + (bz - az) * k
+                    s.ball((x, y + 0.55, z), 0.2, sucker, me)
+            x, y, z = path[-1]
+            if n == 0 and side > 0:  # an alarm clock
+                s.tube([(x, y - 0.1, z), (x, y + 0.45, z)], [0.75, 0.75], "#ff5a4a", me)
+                s.ball((x, y + 0.6, z), (0.56, 0.16, 0.56), "#fffaf0", me)
+                s.tube([(x, y + 0.8, z), (x, y + 0.8, z + 0.42)], [0.07, 0.07], "#10202c", me)
+                s.tube([(x, y + 0.8, z), (x + 0.3, y + 0.8, z)], [0.07, 0.07], "#10202c", me)
+            elif n == 0:  # a calendar whose page never turns
+                for h in range(5):
+                    s.tube([(x - 0.65, y + 0.3, z - 0.6 + h * 0.3), (x + 0.65, y + 0.3, z - 0.6 + h * 0.3)], [0.17, 0.17], "#e0483a" if h == 4 else "#fff6e2", me)
+                s.ball((x, y + 0.55, z - 0.1), (0.24, 0.1, 0.24), "#e0483a", me)
+            elif n == 1 and side > 0:  # a pillow
+                s.ball((x, y + 0.4, z), (0.95, 0.42, 0.62), "#fff1d6", me)
+                for c in (-1, 1):
+                    s.ball((x + c * 0.8, y + 0.4, z + 0.42), 0.22, "#5aa9e6", me)
+                    s.ball((x + c * 0.8, y + 0.4, z - 0.42), 0.22, "#5aa9e6", me)
+            elif n == 1:  # a phone
+                s.tube([(x, y + 0.4, z - 0.5), (x, y + 0.4, z + 0.55)], [0.42, 0.42], "#1b2036", me)
+                s.tube([(x, y + 0.62, z - 0.35), (x, y + 0.62, z + 0.4)], [0.28, 0.28], "#8fe3ff", me, kind="glow")
+    s.carve(0.1, turn=172)

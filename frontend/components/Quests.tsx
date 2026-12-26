@@ -1,19 +1,18 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef } from "react";
+import { useCallback } from "react";
 import type { Dashboard } from "@/lib/api";
 import { shortDay, weekday } from "@/lib/dates";
 import { type EffectKey, getQuests, type Quest, questsSeen, wearEffect } from "@/lib/quests";
-import { beep } from "@/lib/sound";
-import { locale, numbered, plural, t } from "@/lib/text";
+import { numbered, plural, t } from "@/lib/text";
 import { useVoice } from "@/lib/voice";
 import { Meter } from "./Challenges";
 import { Icon, type IconName } from "./Icon";
 import { KINDS, Particles } from "./landing/Particles";
 import { Portrait } from "./Portrait";
+import { Wins } from "./Wins";
 
-const big = (n: number) => n.toLocaleString(locale());
 /** What a quest asks for, as a small sign on its note. */
 const SIGN = (kind: string): IconName =>
   /steps|walk/.test(kind) ? "steps" : /gym|sets|record/.test(kind) ? "train" : /dare|proud/.test(kind) ? "mentor" : /minutes|early/.test(kind) ? "chart" : "target";
@@ -153,46 +152,18 @@ function Star({ className = "" }: { className?: string }) {
   return <svg viewBox="0 0 11 11" className={className} fill="currentColor" shapeRendering="crispEdges" aria-hidden><path d="M5 0h1v2h1v2h4v1h-1v1h-1v1h-1v2h1v2h-2v-1h-1v-1h-1v1h-1v1h-2v-2h1v-2h-1v-1h-1v-1h-1v-1h4v-2h1z" /></svg>;
 }
 
-/** Opens by itself when quests were won, with the stars flying in and anything they unlocked. */
+/** The stars fly in, with anything they unlocked. */
 export function QuestWins({ data }: { data: Dashboard }) {
   const { won, unlocked } = data.quests;
   const queries = useQueryClient();
-  const dialog = useRef<HTMLDialogElement>(null);
-  const seen = useMutation({ mutationFn: questsSeen, onSuccess: (fresh) => queries.setQueryData(["dashboard"], fresh) });
-  const waiting = won.length > 0 && !seen.isPending && !seen.isSuccess;
-  useEffect(() => {
-    if (!waiting || dialog.current!.open) return;
-    dialog.current!.showModal();
-    void queries.invalidateQueries({ queryKey: ["quests"] });
-    try {
-      [659, 784, 988, 1319].forEach((pitch, n) => setTimeout(() => beep(pitch, 0.16), n * 110));
-    } catch {
-      // Some browsers allow sound only after a tap.
-    }
-  }, [waiting, queries]);
-  const reset = seen.reset;
-  useEffect(() => {
-    if (!won.length) reset();
-  }, [won.length, reset]);
-  const close = () => {
-    dialog.current!.close();
-    seen.mutate();
-  };
+  const refresh = useCallback(() => void queries.invalidateQueries({ queryKey: ["quests"] }), [queries]);
   return (
-    <dialog ref={dialog} data-world={data.player.universe} aria-labelledby="quest-won" onCancel={(event) => { event.preventDefault(); close(); }} className="celebration m-auto max-h-[92dvh] w-[min(26rem,calc(100vw-2rem))] !bg-none !bg-transparent backdrop:bg-black/80">
-      <div className="grid justify-items-center gap-5 pt-6 text-center">
-        <span aria-hidden className="flex items-end justify-center gap-3 text-[#ffd23f]">
-          {won.slice(0, 5).map((_, n) => <span key={n} className="star-in" style={{ animationDelay: `${n * 0.16}s` }}><Star className={n === 0 ? "size-24" : "size-14"} /></span>)}
-        </span>
-        <section className="slate relative grid w-full gap-4 p-6">
-          <h2 id="quest-won" className="font-pixel text-4xl leading-tight font-bold">{plural(won.length, "Quest won", "{n} quests won")}</h2>
-          <ul className="grid gap-2 text-left">
-            {won.slice(0, 6).map(({ title, xp }, n) => <li key={n} className="flex items-baseline justify-between gap-4 bg-[#0003] px-4 py-2.5 shadow-[inset_0_0_0_2px_#fff1]"><span className="font-bold">{title}</span><span className="shrink-0 font-pixel text-lg font-bold text-[var(--accent)]">+{big(xp)} XP</span></li>)}
-          </ul>
-          {unlocked.map((name) => <p key={name} className="text-lg leading-snug font-bold">{t("Unlocked: {name}. Put it on at the Quest Board.", { name: t(name) })}</p>)}
-          <button type="button" autoFocus onClick={close} className="gold-key mx-auto mt-1 mb-2">{t("Carry on")}</button>
-        </section>
-      </div>
-    </dialog>
+    <Wins world={data.player.universe} won={won} seen={questsSeen} onOpen={refresh} title={plural(won.length, "Quest won", "{n} quests won")} top={(
+      <span aria-hidden className="flex items-end justify-center gap-3 text-[#ffd23f]">
+        {won.slice(0, 5).map((_, n) => <span key={n} className="star-in" style={{ animationDelay: `${n * 0.16}s` }}><Star className={n === 0 ? "size-24" : "size-14"} /></span>)}
+      </span>
+    )}>
+      {unlocked.map((name) => <p key={name} className="text-lg leading-snug font-bold">{t("Unlocked: {name}. Put it on at the Quest Board.", { name: t(name) })}</p>)}
+    </Wins>
   );
 }

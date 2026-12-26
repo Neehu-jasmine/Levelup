@@ -28,6 +28,7 @@ nobody is playing, so the first visit can take about a minute.
 3. Say "my knee hurts". The jokes stop at once.
 4. Tap the gold **Prove … wrong** button, create your character and start the mission. Your mentor explains every
    exercise out loud, in your language.
+5. Back on the home screen, open **Guild Hall** and send a friend the link. Your workouts now hit the same monster.
 
 | A spoken Telugu excuse gets roasted | A sore knee gets kindness |
 | --- | --- |
@@ -159,6 +160,64 @@ from the excuse alone, so your goal, promise and dreams never appear on it. The 
 device, you see it first, and nothing is sent until you share it. Excuses that mention illness, family trouble,
 money trouble or someone's name never become a card. Visitors can make one from "Roast me now" too.
 
+## 🧭 One journey, six places
+
+![The home screen's map on a laptop and a phone, with a sample player](docs/home.webp)
+
+The game's home screen is a map. Every place reads the same record of what you really did, so they push each other:
+a bad night in the **Recovery Lab** makes today's mission lighter in the **Training Grounds**, finishing it wins a quest
+on the **Quest Board**, hits the squad's monster in the **Guild Hall**, moves **Your Progress**, and gives the
+**AI Mentor** something new to say about you.
+
+### 🎧 Live Mentor: train without touching the phone
+
+![Saving a set by voice, asking for the next exercise, and fair swaps](docs/live-mentor.webp)
+
+During a gym workout, talk to your mentor in any of the 12 languages. "Twelve reps with ten kilos" fills in the
+log, "what's next?" answers from your real plan, and "start my rest" starts the timer. Excuses still get roasted.
+
+- **Saaras** hears it, **Sarvam 105B** turns the words into one order, and code carries it out.
+- **Nothing is saved or deleted before you say yes.** "My shoulder hurts" is handled before any order.
+- Hands-free listening is off until you switch it on, says that it is on, and stops by itself after a few noises that aren't speech.
+
+### 🏋️ Equipment
+
+Tick what your gym has once, and what is taken at the moment. Say "the bench is taken" or tap **Swap**, and
+you get the same movement or a very close one with sets, repetitions and a starting weight. Swaps leave out your sore
+places, and if nothing fair is free the app says so. You tick the list yourself; no camera recognises machines.
+
+### 🌙 Recovery Lab and the way back
+
+![The Recovery Lab with its reasons, and the comeback screen, with sample players](docs/recovery.webp)
+
+Say how you slept, how tired you are and what is sore. You get a number out of 100 with **every reason and its
+points**, and the day changes with it: a full workout, a lighter one, or a recovery mission and rest.
+On Android, sleep can come from Health Connect. It is a rule of thumb, not a medical measurement. The mentor hears only
+the advice, never your numbers, and checking in pays no XP, so nobody gains by saying they are fine.
+
+Missed several planned days? You get a comeback chapter, not a lecture: everything you earned is still there, then three
+short missions, each a little longer than the last.
+
+### 📌 Quest Board
+
+![The Quest Board, and quests won](docs/quests.webp)
+
+Quests for today, this week and this month, picked from your training days, goal, level and step goal. They are counted
+from your real log and each one pays once. A rest day has no quests, and rest days make the longer ones smaller. Every win
+gives a star, and stars unlock fireflies, petals, embers and northern lights for your home screen.
+
+### 🐙 Guild Hall
+
+![A squad's monster, and its members on a phone, with sample players](docs/guild.webp)
+
+Start a private squad and invite up to seven friends by link or code. You fight one sea monster together: every
+workout you really finish hits it, and when it sinks **everybody in the squad is paid**. There are shared weekly goals too.
+
+- **You choose what friends see:** your training, your level, your steps. Nothing is shown until you have answered.
+- **Never shown to anyone:** sleep, recovery, injuries, rest days, age, dreams, photos and your gym. The monster's health
+  doesn't change when somebody rests, so it can't give them away.
+- Only what you do after joining counts, and nobody loses anything if the monster escapes.
+
 ## 🏋️ Your gym plan and workout log
 
 Answer four short pages about your goal, level, equipment, days and sore places, and you get a weekly plan with sets,
@@ -210,8 +269,8 @@ Pick a daily goal and your mentor bets on the sofa. Steps come from three places
   a lower goal starts tomorrow, and numbers nobody could walk are refused. No sensor can prove who
   carried the phone, so the prizes stay small.
 - **Rest:** on a rest day the goal is paused, the streak is safe and nobody jokes.
-- **Privacy:** the app asks only for steps. Its key can send steps and nothing else, and you can unlink
-  it or delete every number at any time.
+- **Privacy:** the app asks for steps, and for sleep only if you switch that on. Its key can send those and nothing
+  else, and you can unlink it or delete every number at any time.
 
 Distance and calories are estimates from an average step. Apple Health needs an app from the App Store,
 which LEVELUP does not have.
@@ -280,16 +339,12 @@ workout has its own mission, and so does talking to your mentor. The next day op
 at least half of the workout. If you miss a day or need to rest, the journey waits and the dates move
 along.
 
-## 🏆 Ranks, badges and challenges
+## 🏆 Ranks, badges and statistics
 
 - **Five ranks per universe**, such as Academy Student to Kage-Level. Higher ranks need XP and steady
   weeks, so one heroic weekend is not enough. From the second rank, an aura grows behind your avatar.
-- **Trophy Room.** Sixteen badges in each universe, each with its own artwork, story and rarity, from your
+- **Trophy Room.** Seventeen badges in each universe, each with its own artwork, story and rarity, from your
   first mission to the highest rank.
-- **Challenges.** Two each week and two each month. Targets come from the training days you chose, and
-  days of rest for pain or illness lower them. If one runs out, you lose nothing.
-- **Comeback missions.** After four days away, your mentor welcomes you back with three short missions,
-  each a little longer than the last. Nothing you earned is taken away.
 - **Statistics.** Minutes for each week, what you trained, how hard it felt, and your favourite excuses.
 
 ## 🎙️ How the voice pipeline works
@@ -301,6 +356,32 @@ along.
 | 3 | Write the line | **Sarvam 105B Conversations** |
 | 4 | Check the line before it is spoken | **Sarvam Prism** |
 | 5 | Say it in the mentor's voice | **Bulbul v3** for Captain Goro, **Bulbul v4 Flash** for VANTA and Professor Quill |
+
+```mermaid
+flowchart LR
+    subgraph share["Sharing"]
+        D1[Sarvam Translate<br/>the roast for a friend] --> D2[Prism<br/>checks it]
+        D3[Dubbing<br/>the trailer in Hindi and Telugu]
+    end
+    subgraph promise["2027 promise"]
+        C1[Dictate<br/>spoken promise] --> C3[Saved after you confirm]
+        C2[Document AI<br/>photographed list] --> C3
+        C3 --> C4[Gemma 4 on Token Factory<br/>weekly report] --> C5[Prism<br/>checks it]
+    end
+    subgraph gym["Live Mentor in the gym"]
+        B1[Saaras v4] --> B2[Sarvam 105B<br/>words to one order] --> B3[Code checks it<br/>and asks for a yes] --> B4[Bulbul]
+    end
+    subgraph every["Every conversation"]
+        A1[Saaras v4<br/>hears 12 language choices] --> A2[Prism<br/>roast, support or emergency?]
+        A2 --> A3[Sarvam 105B<br/>writes the line]
+        A3 --> A4[Prism<br/>is the line safe?]
+        A4 --> A5[Bulbul v3 and v4 Flash<br/>speaks as the mentor]
+    end
+```
+
+**Why Sarvam is essential here.** Take it away and there is no game: the player talks, the mentor talks back, and both
+happen in the language people really make excuses in. One conversation can start in Telugu, slip into English and still
+be understood, judged for safety, answered and spoken. Nine Sarvam products do real work in LEVELUP.
 
 The New Year promise adds three more:
 
@@ -365,13 +446,16 @@ flowchart LR
     F --> B
     B --> W
     A <--> D[(PostgreSQL)]
+    H[Android app<br/>Health Connect] -->|steps and sleep| A
 ```
 
 | Code decides | The model decides |
 | --- | --- |
 | Whether a roast is allowed | How the line is worded |
 | Which exercises, for how long | |
-| XP, ranks, badges, challenges and who scores | |
+| XP, ranks, badges, quests, squads and who scores | |
+| How recovered you are and what that changes | |
+| What is written to the workout log | What the player meant |
 | What the mentor is reminded of | |
 | The roast's angle and closing dare | |
 
@@ -385,7 +469,7 @@ flowchart LR
 
 ## 📊 Implementation status
 
-Checked against the code on 25 December 2026.
+Checked against the code on 26 December 2026.
 
 | Feature | Status | Notes |
 | --- | --- | --- |
@@ -411,11 +495,16 @@ Checked against the code on 25 December 2026.
 | Back button | ✅ Implemented | Returns to the previous screen, on screen or with the phone's own button, and asks before leaving a workout |
 | Personal gym plan | ✅ Implemented | Built by rules from your answers, adapts to your log, and can be edited |
 | Workout log | ✅ Implemented | Sets, weights, rest timer, records, strength and muscle charts |
+| Live Mentor | ✅ Implemented | Voice orders and answers during a gym workout, in 12 choices. Tested with generated voices, not yet in a loud gym |
+| Equipment and fair swaps | ✅ Implemented | Ticked by hand. No camera recognition |
+| Recovery Lab | ✅ Implemented | Sleep, tiredness and soreness change the day's workout. Not a medical measurement |
+| Quest Board | ✅ Implemented | Daily, weekly and monthly, counted from real activity, paid once |
+| Guild Hall | ✅ Implemented | Private squads of up to eight, invites, shared goals and monster, privacy choices. Not yet tried by a real group |
 | Gym roasts | ✅ Implemented | About skipped days and unfinished sets, from your real log. Never about pain |
 | Gym check-in and check-out | ✅ Implemented | Live photos, server time, optional location. Tested with a simulated camera, not yet on a real phone |
 | Steps | ✅ Implemented | Goals, streaks, history, weekly walk and mentor roasts |
 | Walk counter in the browser | ✅ Implemented | Tested with simulated movement, not yet on a real walk |
-| Android app for Health Connect | ✅ Implemented | Tested on an emulated Android 14 phone, not yet on a real one |
+| Android app for Health Connect | ✅ Implemented | Steps and, if you allow it, sleep. Tested on an emulated Android 14 phone, not yet on a real one |
 | Apple Health | ❌ Not built | Needs an App Store app |
 | Weekly boss | ✅ Implemented | One per universe, hurt only by real training, with spoken commentary |
 | Levels | ✅ Implemented | A number beside your rank, with a level-up screen |
@@ -428,9 +517,8 @@ Checked against the code on 25 December 2026.
 | Excuse-proof workouts | ✅ Implemented | Checked with 45 sentences in 7 languages |
 | Roast cards | ✅ Implemented | Saving tested in Chromium. The phone share sheet is not tested yet |
 | Avatar gear | ✅ Implemented | Five pieces, earned with XP |
-| Trophy Room | ✅ Implemented | Sixteen badges per universe |
-| Weekly and monthly challenges | ✅ Implemented | Two of each at a time |
-| Comeback missions | ✅ Implemented | After four days away |
+| Trophy Room | ✅ Implemented | Seventeen badges per universe |
+| Comeback missions | ✅ Implemented | After several missed training days, counted from your own plan |
 | Statistics | ✅ Implemented | |
 | Settings | ✅ Implemented | Roast level, language, goal, training days, time, sore areas, no jumping and avatar |
 | User accounts | ✅ Implemented | Play as a guest, or save a login name and password to use another device. A forgotten password cannot be reset, because we never ask for an email |
@@ -473,6 +561,7 @@ backend/
   packs/               one file per universe: names, ranks, mentor, voices, example lines
   languages/           one file per language: danger words, helpline messages, writing rules
   coach.yaml           what the mentor says during a workout, in every language
+  live.yaml            the Live Mentor's fixed spoken lines, in every language
   migrations/          database tables
   levelup/
     main.py            HTTP routes
@@ -489,7 +578,12 @@ backend/
     promises.py        the New Year promise and its weekly report
     dreams.py          the Dream Wall
     cards.py           what may go on a roast card
-    challenges.py      weekly and monthly challenges
+    live.py            the Live Mentor's voice orders during a workout
+    recovery.py        the Recovery Lab's rules
+    quests.py          the Quest Board and its unlockable effects
+    challenges.py      the longer weekly and monthly quests
+    guilds.py          squads, the shared monster, shared goals and privacy
+    protection.py      security headers and limits on new characters
     comeback.py        short missions after time away
     visits.py          gym check-in and check-out
     steps.py           steps, walks and the link to the Android app
@@ -505,7 +599,7 @@ backend/
   tests/
 frontend/
   app/                 landing, character creation, sign-in and play pages
-  components/          home, journey, training, mentor, trophies, challenges, stats and settings screens
+  components/          home, journey, training, mentor, quest, squad, recovery, trophy, stats and settings screens
   figure/              the four training characters and their 30 exercise movements
   worlds/              mission card for each universe
   lib/                 API client, voice, workout clock
@@ -558,6 +652,20 @@ npm run build
 cd ..
 ```
 
+### ⚙️ Environment variables
+
+All of them live on the backend, in `backend/.env` or in your host's settings. The website never sees them.
+
+| Name | Needed | What it does |
+| --- | --- | --- |
+| `SARVAM_API_KEY` | Yes | Your key from the [Sarvam dashboard](https://dashboard.sarvam.ai) |
+| `DATABASE_URL` | When hosting | PostgreSQL address. The default matches `docker-compose.yml` |
+| `SECURE_COOKIES` | With HTTPS | `true` sends the login cookie over HTTPS only |
+| `TURNS_PER_PLAYER_PER_DAY`, `TURNS_PER_DAY` | No | Mentor replies for one player (40) and for everybody (400) |
+| `LIVE_TURNS_PER_PLAYER_PER_DAY`, `LIVE_TURNS_PER_DAY` | No | Live Mentor orders for one player (120) and for everybody (600) |
+| `TURNS_PER_GUEST_PER_DAY`, `GUEST_TURNS_PER_DAY` | No | Replies for one visitor without a character (10) and for all of them (150) |
+| `CHARACTERS_PER_ADDRESS_PER_DAY`, `CHARACTERS_PER_DAY` | No | New characters from one network (40) and in total (2000) |
+
 ## ▶️ Running the application
 
 ```bash
@@ -583,6 +691,13 @@ npm run dev
 Then open http://localhost:3000.
 
 ## 🧪 Testing
+
+[![Tests](https://github.com/Neehu-jasmine/Levelup/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Neehu-jasmine/Levelup/actions/workflows/tests.yml)
+
+Every push runs the 756 backend tests on a real PostgreSQL 16, the style check, the website's type check and its build. **All
+passed on 26 December 2026.** They cover safety in every language, XP that can't be paid twice, what squad members can and
+can't see, recovery rules and the voice orders. The website has no automatic screen tests; its screens were tried
+by hand in Chromium at phone and laptop size.
 
 Backend tests are free and use a fake Sarvam. The database must be running.
 
@@ -632,7 +747,9 @@ uv run python scripts/voice_proof.py --universe naruto
 - **Teenagers get gentler roasts.** Final Boss is limited to adults, and the server enforces it.
 - **Rest is not weakness.** Missions avoid areas you mark as sore, every workout has a "This hurts"
   button, and rest never scores for your rival.
-- **Hard days stay private.** What you say about pain, illness or distress is never saved.
+- **Hard days stay private.** What you say about pain, illness or distress is never saved. Sleep and soreness are kept only
+  if you enter them, are shown to nobody else, and one button deletes them.
+- **Friends see only what you allow.** The server leaves out the rest, so it never reaches their browser.
 - **Your photo is not kept.** The browser shrinks it and removes its location, the server passes it to
   Sarvam to be read, and LEVELUP saves only the promise you confirm.
 - **Your data is yours.** Settings can clear your mentor's memory or delete your character and its data.
