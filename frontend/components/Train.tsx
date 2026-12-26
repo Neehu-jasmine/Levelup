@@ -107,7 +107,7 @@ export function Train({ data, onTab, onBack, onLeave, guard, onTrophies, onGym }
     return (
       <Shell data={data} tab="train" onTab={onTab} onBack={onBack} stage={<AvatarFigure avatar={player.avatar} />}>
         <Centered face={<AvatarFace avatar={player.avatar} mood="ready" className="size-24" />} title={t("That was only a look around")} text={t("You skipped almost everything, so nothing was saved and today’s mission is still waiting for you.")} />
-        <button type="button" onClick={() => { active.current = 0; jump(0); setStage("ready"); }} className="gold-key mx-1"><Icon name="play" /> {t("Train for real")}</button>
+        <button type="button" onClick={() => { active.current = 0; jump(0); setStage("ready"); }} className="gold-key mx-auto"><Icon name="play" /> {t("Train for real")}</button>
       </Shell>
     );
   }

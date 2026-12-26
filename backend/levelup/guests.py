@@ -21,7 +21,7 @@ def as_student(language: str) -> Student:
         nickname="Challenger",
         language=language,
         roast_level=ROAST_LEVEL,
-        goal="thirty minutes of exercise every day",
+        goal="exercise regularly",
         report="This is their first visit, so there is no record yet. Their first mission is ready "
         "as soon as they create a character.",
     )
