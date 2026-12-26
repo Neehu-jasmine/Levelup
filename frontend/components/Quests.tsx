@@ -11,6 +11,7 @@ import { Meter } from "./Challenges";
 import { Icon, type IconName } from "./Icon";
 import { KINDS, Particles } from "./landing/Particles";
 import { Portrait } from "./Portrait";
+import { Scout } from "./Scout";
 import { Wins } from "./Wins";
 
 /** What a quest asks for, as a small sign on its note. */
@@ -62,6 +63,7 @@ export function Quests({ data, onTrain, onGym, onSteps, onMentor }: { data: Dash
           );
         })}
       </div>
+      <Scout race={data.race} />
       <div className="grid items-start gap-8 lg:grid-cols-[1.4fr_1fr]">
         <Shelf data={data} />
         <Opinion data={data} resting={board.resting} />

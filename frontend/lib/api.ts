@@ -1,5 +1,6 @@
 import type { GuildBrief } from "./guild";
 import type { Collection } from "./quests";
+import type { Race } from "./scout";
 import type { Buddy } from "@/figure/sprite";
 import type { AvatarSlug } from "./avatar";
 import type { Language } from "./languages";
@@ -136,6 +137,7 @@ export type Dashboard = {
   };
   challenges: Challenge[];
   quests: Collection;
+  race: Race | null;
   guild: GuildBrief | null;
   badges: Badge[];
   ranks: string[];

@@ -24,6 +24,7 @@ from levelup import (
     progression,
     promises,
     recovery,
+    scout,
     training,
     visits,
 )
@@ -177,6 +178,7 @@ def report(connection: Connection, player: Player, mission: dict) -> str:
     facts += recovery.facts(recovery.today(connection, player))
     facts += training.facts(connection, player)
     facts.append(visits.facts(connection, player, now()))
+    facts.append(scout.facts(connection, player))
     return " ".join(filter(None, facts))
 
 

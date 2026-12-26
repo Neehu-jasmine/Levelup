@@ -31,6 +31,14 @@ class Settings(BaseSettings):
     calls_per_player_per_day: int = 2
     calls_per_day: int = 12
     """Live calls cost ₹3.50 a started minute, so a day stays under ₹130."""
+    sarvam_cowork_key: str = ""
+    """Only needed when the first key does not work for Managed Agents."""
+    sarvam_scout: str = "01MARWMKXT7BH6Y4VVGG1NWGD9"
+    """The Scout that scripts/make_scout.py made."""
+    scouts_per_player_per_day: int = 3
+    scouts_per_day: int = 30
+    """New searches. A city that was searched in the last three days costs nothing."""
+    sarvam_cowork_url: str = "https://chat.sarvamclaw.sarvam.ai"
     characters_per_address_per_day: int = 40
     """A whole classroom behind one college connection still fits."""
     characters_per_day: int = 2000

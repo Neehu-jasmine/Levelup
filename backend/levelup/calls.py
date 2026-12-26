@@ -7,6 +7,7 @@ are hurt or in danger.
 
 import logging
 import time
+from collections.abc import Callable
 from datetime import datetime, timedelta
 from uuid import UUID
 
@@ -40,19 +41,20 @@ class Heard(BaseModel):
 
 
 class Line:
-    """Whether Sarvam lets us call, so nobody is shown a button that cannot work."""
+    """Whether Sarvam lets us in, so nobody is shown a button that cannot work."""
 
-    def __init__(self):
+    def __init__(self, ask: Callable[[Settings], object] | None = None):
+        self._ask = ask
         self._works = False
         self._ask_again = 0.0
 
     def works(self, settings: Settings) -> bool:
         if not self._works and time.monotonic() >= self._ask_again:
             try:
-                address(settings)
+                (self._ask or address)(settings)
                 self._works = True
             except SarvamError as error:
-                log.warning("Live calls are off: %s", error)
+                log.warning("A button is hidden: %s", error)
                 self._ask_again = time.monotonic() + ASK_AGAIN
         return self._works
 

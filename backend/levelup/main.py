@@ -45,6 +45,7 @@ from levelup import (
     promises,
     quests,
     recovery,
+    scout,
     stats,
     steps,
     training,
@@ -241,6 +242,7 @@ def dashboard(player: PlayerDep, connection: ConnectionDep) -> dict:
         "challenges": players.current_challenges(connection, player),
         "quests": quests.collection(connection, player, pack.challenges),
         "guild": guild,
+        "race": scout.race(connection, player),
         "badges": awards.trophy_room(connection, player.id, pack),
         "ranks": pack.ranks,
     }
@@ -909,6 +911,83 @@ def heard_in_call(
         "mode": reading.mode if reading.checked else Mode.COACH,
         "help": stored_reply(reading.mode, player.language) if shown else None,
     }
+
+
+@app.get("/api/v1/scout")
+def scouting(player: PlayerDep, connection: ConnectionDep) -> dict:
+    """Whether the Scout can be sent now, and how often still today."""
+    settings = get_settings()
+    return {
+        "ready": scout.line.works(settings),
+        "left": scout.left(connection, player, settings),
+    }
+
+
+@app.post("/api/v1/scout", status_code=201)
+def send_scout(request: scout.Request, player: PlayerDep) -> dict:
+    """Starts a search for a city, or joins one that somebody already started."""
+    settings, now = get_settings(), players.now()
+    with get_pool().connection() as connection:
+        if known := scout.earlier(connection, player, request.city, now):
+            return {"id": known}
+        search = scout.begin(connection, player, request.city, now, settings)
+    if search is None:
+        raise HTTPException(429, "The Scout has walked enough for today. Send them again tomorrow.")
+    try:
+        talk, turn = scout.send(settings, request.city, player.language, player.today())
+    except SarvamError as error:
+        log.warning("%s", error)
+        with get_pool().connection() as connection:
+            scout.give_back(connection, search)
+        raise HTTPException(502, SCOUT_LOST) from None
+    with get_pool().connection() as connection:
+        scout.sent(connection, search, talk, turn)
+    return {"id": search}
+
+
+SCOUT_LOST = "The Scout got lost on the way. This search wasn't counted, so try again."
+
+
+@app.get("/api/v1/scout/{search}")
+def scouted(search: UUID, player: PlayerDep) -> dict:
+    """What the Scout found, or `found: null` while it is still searching."""
+    with get_pool().connection() as connection:
+        row = scout.find(connection, search)
+    if row is None or row["turn"] is None:
+        raise HTTPException(404, "This search is over. Send the Scout again.")
+    found = row["found"]
+    if found is None:
+        try:
+            found = scout.look(get_settings(), row["talk"], row["turn"], player.today())
+        except SarvamError as error:
+            log.warning("%s", error)
+            late = players.now() - row["started_at"] > scout.PATIENCE
+            if not late and not isinstance(error, scout.Lost):
+                return {"found": None}  # A hiccup on the line. The Scout is still out there.
+            with get_pool().connection() as connection:
+                scout.give_back(connection, search)
+            raise HTTPException(502, SCOUT_LOST) from None
+        if found is None and players.now() - row["started_at"] > scout.PATIENCE:
+            with get_pool().connection() as connection:
+                scout.give_back(connection, search)
+            raise HTTPException(502, SCOUT_LOST)
+        if found is not None:
+            with get_pool().connection() as connection:
+                scout.keep(connection, search, found)
+    return {"found": found}
+
+
+@app.put("/api/v1/race")
+def choose_race(pick: scout.Pick, player: PlayerDep, connection: ConnectionDep) -> dict:
+    if not scout.choose(connection, player, pick):
+        raise HTTPException(404, "That event isn't on the Scout's list any more.")
+    return dashboard(player, connection)
+
+
+@app.delete("/api/v1/race")
+def drop_race(player: PlayerDep, connection: ConnectionDep) -> dict:
+    scout.drop(connection, player)
+    return dashboard(player, connection)
 
 
 class TextTurn(BaseModel):
