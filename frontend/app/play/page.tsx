@@ -12,6 +12,7 @@ import { JourneyBoard } from "@/components/Journey";
 import { Mentor, MentorStage } from "@/components/Mentor";
 import { Promises } from "@/components/Promise";
 import { PaperShell, Shell, WideShell } from "@/components/Shell";
+import { Quests, QuestWins } from "@/components/Quests";
 import { Recovery } from "@/components/Recovery";
 import { Steps } from "@/components/Steps";
 import { Train } from "@/components/Train";
@@ -28,7 +29,7 @@ export default function Play() {
     queryFn: getDashboard,
     retry: (count, error) => !(error instanceof ApiError && error.status === 401) && count < 2,
   });
-  if (data) return <><Game data={data} /><Celebration data={data} /></>;
+  if (data) return <><Game data={data} /><Celebration data={data} /><QuestWins data={data} /></>;
   if (!error) return <Message title={t("Finding your mentor")} />;
   if (error instanceof ApiError && error.status === 401) {
     return (
@@ -72,6 +73,13 @@ function Game({ data }: { data: Dashboard }) {
       </PaperShell>
     );
   }
+  if (tab === "quests") {
+    return (
+      <WideShell data={data} tab={tab} onTab={go} onBack={back}>
+        <Quests data={data} onTrain={() => go("train")} onGym={() => go("gym")} onSteps={() => go("steps")} onMentor={() => go("mentor")} />
+      </WideShell>
+    );
+  }
   if (tab === "you") {
     return (
       <WideShell data={data} tab={tab} onTab={go} onBack={back}>
@@ -109,7 +117,7 @@ function Game({ data }: { data: Dashboard }) {
   }
   return (
     <Shell data={data} tab={tab} onTab={go} stage={<HomeStage data={data} exit />}>
-      <Home data={data} onStart={() => go("train")} onGym={() => go("gym")} onVisit={() => go("gym", "visit")} onBoss={() => go("boss")} onSteps={() => go("steps")} onRecovery={() => go("recovery")} onPromise={() => go("promise")} onDreams={() => go("dreams")} onJourney={() => go("journey")} onChallenges={() => go("you", "challenges")} onSave={() => go("you", "settings")} />
+      <Home data={data} onStart={() => go("train")} onGym={() => go("gym")} onVisit={() => go("gym", "visit")} onBoss={() => go("boss")} onSteps={() => go("steps")} onRecovery={() => go("recovery")} onPromise={() => go("promise")} onDreams={() => go("dreams")} onJourney={() => go("journey")} onChallenges={() => go("quests")} onSave={() => go("you", "settings")} />
     </Shell>
   );
 }

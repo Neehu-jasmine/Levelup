@@ -1,7 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import { ApiError, type Guest, hearAboutBoss, hearAboutGym, hearAboutRecovery, hearAboutSteps, hearReport, hearVictory, sayClip, sayText, type ModelStep } from "./api";
+import { ApiError, type Guest, hearAboutBoss, hearAboutGym, hearAboutQuests, hearAboutRecovery, hearAboutSteps, hearReport, hearVictory, sayClip, sayText, type ModelStep } from "./api";
 import type { LiveAction } from "./gym";
 import { t } from "./text";
 
@@ -40,6 +40,8 @@ type Voice = {
   aboutBoss: () => Promise<void>;
   /** The mentor on today’s steps. */
   aboutSteps: () => Promise<void>;
+  /** The mentor in front of the Quest Board. */
+  aboutQuests: () => Promise<void>;
   /** The mentor on how recovered the player is. */
   aboutRecovery: () => Promise<void>;
   /** The mentor reads out how the promise is going. */
@@ -196,6 +198,10 @@ export const useVoice = create<Voice>((set, get) => {
     async aboutBoss() {
       wakePlayer();
       await converse(hearAboutBoss);
+    },
+    async aboutQuests() {
+      wakePlayer();
+      await converse(hearAboutQuests);
     },
     async aboutRecovery() {
       wakePlayer();

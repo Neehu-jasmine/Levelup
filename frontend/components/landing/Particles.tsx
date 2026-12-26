@@ -1,6 +1,8 @@
 /** Small things in the air. They fall or rise on their own, with no script running. */
 const KINDS = {
   petals: { colors: ["#ff8a5c", "#ff6a4a", "#ffb48a"], motion: "fall-drift" },
+  fireflies: { colors: ["#d9ff6b", "#fff7a8", "#a8f06a"], motion: "rise-drift" },
+  embers: { colors: ["#ff7a2f", "#ffb347", "#ff4d2e"], motion: "rise-drift" },
   leaves: { colors: ["#ffb347", "#f26a35", "#cf3b34"], motion: "fall-drift" },
   sparks: { colors: ["#7fdcff", "#d6f6ff", "#38b6ff"], motion: "rise-drift" },
   motes: { colors: ["#ffe08a", "#fff3c4", "#c9b0ff"], motion: "rise-drift" },

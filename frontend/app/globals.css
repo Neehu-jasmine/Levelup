@@ -125,6 +125,20 @@
 .pod b { position: absolute; bottom: -8%; width: 5%; aspect-ratio: 1; background: #d9fff6; opacity: 0; animation: pod-rise 6.300s linear infinite; }
 @keyframes pod-rise { 15% { opacity: .8; } 100% { transform: translateY(calc(var(--w) * -.42)); opacity: 0; } }
 .pod-glass { background: linear-gradient(105deg, #fff3 8%, transparent 8% 84%, #fff2 84% 90%, transparent 90%); box-shadow: none; pointer-events: none; }
+/* The Quest Board: planks, and paper notes held by a pin. */
+.board { background: repeating-linear-gradient(#0000 0 62px, #2b160899 62px 66px), repeating-linear-gradient(90deg, #7a4a24 0 180px, #6d401e 180px 184px, #80502a 184px 390px, #6d401e 390px 394px); box-shadow: 0 0 0 4px #2b1608, 0 0 0 12px #b9783a, 0 0 0 16px #2b1608, 0 14px 0 14px #0006; margin: 16px; }
+.note { position: relative; color: #33200f; background: linear-gradient(#f8e9c4, #ecd49b); box-shadow: 0 0 0 3px #4a2b12, 4px 8px 0 #0006; --accent: #d9531e; }
+.note::before { content: ""; position: absolute; top: -10px; left: 50%; width: 18px; height: 18px; translate: -50% 0; background: #e8383d; box-shadow: 0 0 0 3px #4a1416, inset 5px 5px 0 #ff8f8f, 3px 9px 0 3px #0005; }
+.note:nth-child(3n + 1) { rotate: -.7deg; } .note:nth-child(3n) { rotate: .6deg; }
+.note-won { background: linear-gradient(#fdf3c8, #ffd970); --accent: #2f8f4a; }
+.note-won::before { background: #ffc53d; box-shadow: 0 0 0 3px #6b4300, inset 5px 5px 0 #fff3b0, 3px 9px 0 3px #0005; }
+.stamp { padding: .1rem .8rem .3rem; rotate: -6deg; font-family: var(--font-pixel); font-size: 1.500rem; font-weight: 700; color: #1f7a3b; box-shadow: inset 0 0 0 3px #1f7a3b; }
+@keyframes star-in { 0% { transform: translateY(60vh) scale(.2) rotate(-260deg); opacity: 0; } 70% { transform: translateY(-8%) scale(1.2) rotate(12deg); opacity: 1; } 100% { transform: none; } }
+.star-in { animation: star-in .8s cubic-bezier(.2, .8, .3, 1) both; filter: drop-shadow(0 5px 0 #a35b00); }
+.aurora { position: absolute; inset: 0 -20% 45%; overflow: hidden; mix-blend-mode: screen; filter: blur(10px); pointer-events: none; }
+.aurora i { position: absolute; top: 0; height: 100%; width: 34%; background: linear-gradient(#5cffb000, #5cffb0aa 45%, #7a6bffaa 75%, #7a6bff00); transform: skewX(-18deg); animation: aurora 9s ease-in-out infinite alternate; }
+.aurora i:nth-child(1) { left: 8%; } .aurora i:nth-child(2) { left: 38%; animation-delay: -4s; animation-duration: 12s; } .aurora i:nth-child(3) { left: 66%; animation-delay: -7s; }
+@keyframes aurora { from { transform: skewX(-18deg) translateX(-14%) scaleY(.8); opacity: .5; } to { transform: skewX(-10deg) translateX(16%) scaleY(1.1); opacity: 1; } }
 /* The second awakening: sunrise behind the player. */
 .dawn { background: conic-gradient(from -90deg at 50% 78%, #ffd98a00 0 8deg, #ffd98a66 8deg 20deg, #ffd98a00 20deg 34deg, #ffd98a66 34deg 50deg, #ffd98a00 50deg 66deg, #ffd98a77 66deg 84deg, #ffd98a00 84deg 98deg, #ffd98a77 98deg 116deg, #ffd98a00 116deg 132deg, #ffd98a66 132deg 148deg, #ffd98a00 148deg 162deg, #ffd98a66 162deg 174deg, transparent 174deg), radial-gradient(60% 60% at 50% 78%, #fff1b8, #ff9d5c88 45%, transparent); animation: dawn 1.4s ease-out both; }
 @keyframes dawn { from { opacity: 0; } }

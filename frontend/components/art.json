@@ -82,6 +82,13 @@
   ],
   "half": false
  },
+ "badge-avengers-quests": {
+  "size": [
+   384,
+   384
+  ],
+  "half": false
+ },
  "badge-avengers-rank_2": {
   "size": [
    384,
@@ -194,6 +201,13 @@
   ],
   "half": false
  },
+ "badge-harry_potter-quests": {
+  "size": [
+   384,
+   384
+  ],
+  "half": false
+ },
  "badge-harry_potter-rank_2": {
   "size": [
    384,
@@ -300,6 +314,13 @@
   "half": false
  },
  "badge-naruto-month": {
+  "size": [
+   384,
+   384
+  ],
+  "half": false
+ },
+ "badge-naruto-quests": {
   "size": [
    384,
    384

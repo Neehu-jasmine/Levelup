@@ -76,6 +76,9 @@ badges:
   boss:
     name: "Dragon’s Nightcap"
     story: "The Duvet Dragon wants it back. It is not getting it back."
+  quests:
+    name: "Noticeboard Ribbon"
+    story: "Pinned up for all to see, next to a very old note about running in corridors."
 # The weekly boss. Its picture is drawn by art/bosses.py.
 boss:
   name: "The Duvet Dragon"
@@ -87,6 +90,18 @@ challenges:
   week_dare: "A Wager with the Professor"
   month_days: "Triwizard Fitness Trial"
   month_minutes: "Headmaster's Challenge"
+  day_train: "Morning Lesson"
+  day_whole: "Not One Line Missing"
+  day_early: "Before the Evening Feast"
+  day_proud: "Tell the Professor"
+  day_steps: "A Day on the Moving Stairs"
+  day_walk: "A Walk in the Grounds"
+  week_gym: "The Practice Room"
+  week_sets: "Lines of Iron"
+  week_record: "Better Than Last Time"
+  week_focus: "Favourite Subject"
+  week_steps: "Round the Great Lake"
+  month_gym: "Key to the Practice Room"
 comeback:
   title: "The Late Return Assignment"
   greeting:

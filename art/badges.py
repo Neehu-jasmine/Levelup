@@ -28,6 +28,7 @@ PICTURES = {
         "five_days": "y...y...y ry.ryr.yr .r..r..r. ......... ..y...y.. ..ry.yr.. ...r.r... .nnnnnnn. nnnnnnnnn",
         "record": "....y.... ...yyy... ..yyyyy.. ....y.... ....y.... .rr.y.... .rr.y.bb. .rr.y.bb. nnnnnnnnn",
         "steps": ".nn...... .nnn..... .n.n...ww .nnn..www nnnnn.w.w yyyyy.www .....wwww .....yyyy .........",
+        "quests": "nnnnnnnnn nwwnyynwn nwwnyynwn nnnnnnnnn nyynwwnyn nyynwwnyn nnnnrnnnn nwwnnnwwn nnnnnnnnn",
         "boss": "w.......w ww.....ww .wrrrrrw. .rrrrrrr. rykrrrkyr rrrrrrrrr .rwkkkwr. .rwkkkwr. ..rrrrr..",
     },
     "avengers": {
@@ -46,6 +47,7 @@ PICTURES = {
         "five_days": "......... cc....... cc.cc.... cc.cc.cc. ......... yy.yy.... yy.yy.... ......... bbbbbbbbb",
         "record": "........y .......yy ......y.y ..y..y... .y.yy.... y...y.... ......... sssssssss bbbbbbbbb",
         "steps": "......... sss...... ssss..... bsssss... bbbssssss bbbbbbbbs ccccccccc ......... c.cc.ccc.",
+        "quests": "bbbbbbbbb bggcccccb bbbbbbbbb bggcccccb bbbbbbbbb bggcccccb bbbbbbbbb byycccccb bbbbbbbbb",
         "boss": ".yy...yy. yyyybyyyy ..bbbbb.. .bkkkkkb. bkrrkrrkb bkkkkkkkb bkkyyykkb .bkkkkkb. ..bbbbb..",
     },
     "harry_potter": {
@@ -64,13 +66,14 @@ PICTURES = {
         "five_days": "y.y.y.y.y o.o.o.o.o w.w.w.w.w w.w.w.w.w w.w.w.w.w w.w.w.w.w yyyyyyyyy ....y.... ...yyy...",
         "record": "....y.... ..yyyyy.. .yy.r.yy. .y.rrr.y. yy.rrr.yy .y.rrr.y. .yy.r.yy. ..yyyyy.. ....y....",
         "steps": "nn....... nnn...... nnn...... nnn...... nnnn..... nnnnnnn.. nnnnnnnnn yyyyyyyyy kk.....kk",
+        "quests": "..ppppp.. .ppyyypp. .pyywyyp. .pywwwyp. .pyywyyp. .ppyyypp. ..ppppp.. ..pp.pp.. .pp...pp.",
         "boss": "...mmm..w ..mmmmmw. .mmmmmm.. .wwwwww.. pppppppp. pykppykp. pppppppp. .pwwwwp.. ..pppp...",
     },
 }
 RARITY = {
     "first": "common", "dare": "uncommon", "journey": "uncommon", "comeback": "uncommon", "week": "rare", "month": "epic",
     "rank_2": "uncommon", "rank_3": "rare", "rank_4": "epic", "rank_5": "legendary",
-    "gym_first": "common", "workouts_10": "rare", "five_days": "rare", "record": "uncommon", "steps": "uncommon", "boss": "epic",
+    "quests": "rare", "gym_first": "common", "workouts_10": "rare", "five_days": "rare", "record": "uncommon", "steps": "uncommon", "boss": "epic",
 }  # fmt: skip
 RIMS = {"common": "#b8703c", "uncommon": "#b9c6dd", "rare": "#ffb01f", "epic": "#a566ff", "legendary": "#ffb70f"}
 PLATES = {"naruto": "#6e2b4a", "avengers": "#1d5088", "harry_potter": "#443587"}

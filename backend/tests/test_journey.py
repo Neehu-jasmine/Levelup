@@ -75,7 +75,9 @@ def test_four_days_of_training_earn_every_reward_once(player, clock):
     assert all(mission["done"] for day in trip["days"] for mission in day["missions"])
     assert trip["review"]["workouts"] == 4 and trip["review"]["minutes"] == 40
     challenges = sum(c["xp"] for c in body["challenges"] if c["complete"])
-    assert body["progress"]["xp"] == 450 + 4 * 60 + challenges
+    quests = sum(day["xp"] for day in body["quests"]["won"]) - challenges
+    assert quests == 7 * 15
+    assert body["progress"]["xp"] == 450 + 4 * 60 + challenges + quests
 
     clock(START + timedelta(days=4))
     assert board(player)["mission"]["steps"]

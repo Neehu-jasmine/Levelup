@@ -183,6 +183,7 @@ class Companion:
         topics = {
             "boss": "the boss",
             "steps": "my steps today",
+            "quests": "the quest board",
             "recovery": "how recovered I am today",
         }
         topic = topics.get(mood.split("_")[0], "my gym plan")

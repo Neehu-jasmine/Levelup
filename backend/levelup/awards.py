@@ -4,7 +4,7 @@ from datetime import date
 
 from psycopg import Connection
 
-from levelup import bosses, challenges, comeback, journey, progression, stats
+from levelup import bosses, comeback, journey, progression, quests, stats
 from levelup.packs import Pack
 
 # Every universe gives these its own name, story and artwork. The order is the Trophy Room's.
@@ -19,6 +19,7 @@ BADGES: dict[str, tuple[str, str]] = {
     "five_days": ("rare", "Train on five planned days in a row"),
     "workouts_10": ("rare", "Finish ten missions or workouts, each at least halfway"),
     "boss": ("epic", "Beat a weekly boss"),
+    "quests": ("rare", "Win 25 quests"),
     "week": ("rare", "Complete a weekly training challenge of two days or more"),
     "month": ("epic", "Complete a monthly training challenge of six days or more"),
     "rank_2": ("uncommon", "Reach the second rank"),
@@ -36,8 +37,9 @@ MEANINGFUL_MONTH = 6
 def settle(connection: Connection, player, joined: date, today: date, pack: Pack) -> None:
     """Pays every challenge and gives every badge that has been earned. Safe to repeat."""
     earned: set[str] = set()
-    for challenge in challenges.current(connection, player, joined, today):
-        if not challenge.complete:
+    for challenge in quests.current(connection, player, today):
+        # Steps and walks pay under the same names in steps.py.
+        if not challenge.complete or not challenge.key.startswith(("day-", "week-", "month-")):
             continue
         pay(connection, player.id, challenge.key, challenge.xp)
         if challenge.kind == "week_days" and challenge.target >= MEANINGFUL_WEEK:
@@ -90,6 +92,8 @@ def settle(connection: Connection, player, joined: date, today: date, pack: Pack
         earned.add("five_days")
     if journey.next_day(connection, player.id) is None:
         earned.add("journey")
+    if quests.stars(connection, player.id) >= quests.MANY_QUESTS:
+        earned.add("quests")
     tier = progression.current(connection, player, pack.ranks)["tier"]
     earned |= {f"rank_{n}" for n in range(2, tier + 1)}
 

@@ -1,3 +1,4 @@
+import type { Collection } from "./quests";
 import type { Buddy } from "@/figure/sprite";
 import type { AvatarSlug } from "./avatar";
 import type { Language } from "./languages";
@@ -31,7 +32,7 @@ export type Journey = {
 };
 
 export type Rarity = "common" | "uncommon" | "rare" | "epic" | "legendary";
-export type BadgeKey = "first" | "gym_first" | "record" | "steps" | "five_days" | "workouts_10" | "boss" | "dare" | "journey" | "comeback" | "week" | "month" | "rank_2" | "rank_3" | "rank_4" | "rank_5";
+export type BadgeKey = "first" | "gym_first" | "record" | "steps" | "five_days" | "workouts_10" | "boss" | "dare" | "quests" | "journey" | "comeback" | "week" | "month" | "rank_2" | "rank_3" | "rank_4" | "rank_5";
 export type Badge = { key: BadgeKey; name: string; story: string; rarity: Rarity; condition: string; earned_on: string | null };
 export type Challenge = {
   key: string;
@@ -133,6 +134,7 @@ export type Dashboard = {
     wins: number;
   };
   challenges: Challenge[];
+  quests: Collection;
   badges: Badge[];
   ranks: string[];
   mission: {
@@ -250,6 +252,7 @@ export async function pinDream({ words, why, picture }: { words: string; why: st
 export const takeDreamDown = async (id: string): Promise<Dashboard> => (await call(`/dreams/${id}`, { method: "DELETE" })).json();
 export const hearAboutGym = () => call("/companion/gym", { method: "POST" });
 export const hearAboutBoss = () => call("/companion/boss", { method: "POST" });
+export const hearAboutQuests = () => call("/companion/quests", { method: "POST" });
 export const hearAboutRecovery = () => call("/companion/recovery", { method: "POST" });
 export const hearAboutSteps = () => call("/companion/steps", { method: "POST" });
 export const getBoard = async (): Promise<Board> => (await call("/board")).json();

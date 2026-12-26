@@ -77,6 +77,9 @@ badges:
   boss:
     name: "Oni Mask Trophy"
     story: "The Sofa Oni left in a hurry and forgot its face."
+  quests:
+    name: "Mission Board Pin"
+    story: "The board is empty more often now. Goro pretends that this was the plan."
 # The weekly boss. Its picture is drawn by art/bosses.py.
 boss:
   name: "The Sofa Oni"
@@ -88,6 +91,18 @@ challenges:
   week_dare: "Duel of Words"
   month_days: "Chunin Examination"
   month_minutes: "The Long Mountain Road"
+  day_train: "Morning Drill"
+  day_whole: "Every Last Kunai"
+  day_early: "Before the Lanterns"
+  day_proud: "Report to the Captain"
+  day_steps: "The Long Road Home"
+  day_walk: "Village Patrol Round"
+  week_gym: "Training Hall Regular"
+  week_sets: "Iron Count"
+  week_record: "Past Your Own Shadow"
+  week_focus: "The Path You Chose"
+  week_steps: "Road of a Thousand Steps"
+  month_gym: "Keeper of the Training Hall"
 comeback:
   title: "Return to the Training Ground"
   greeting:
