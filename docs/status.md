@@ -8,7 +8,7 @@ Checked against the code on 26 December 2026.
 | --- | --- | --- |
 | Voice input | ✅ Implemented | Tap or hold to talk, or type |
 | Speech recognition | ✅ Implemented | Saaras v4 |
-| Multilingual interaction | ✅ Implemented | Mentors listen, write and speak in 12 choices, listed in the [README](../README.md#%EF%B8%8F-languages) |
+| Multilingual interaction | ✅ Implemented | Mentors listen, write and speak in 12 choices, listed under [Languages](technical.md#-languages) |
 | Whole app in your language | ✅ Implemented | Menus, exercises, safety notes and dates in all 12 choices. Mission titles, ranks and badge names stay in English |
 | Try it without a character | ✅ Implemented | On the front page. Ten turns a day for each visitor, and nothing said there is kept |
 | Sarvam steps on screen | ✅ Implemented | What each model did for a reply, with times |
