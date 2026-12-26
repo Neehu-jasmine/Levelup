@@ -473,14 +473,16 @@ GYM_MOODS = {
         "End by warning them that a new board goes up on Monday.",
     ],
     "quests_some": [
-        "They have won part of the board. One grudging word of credit, then roast the quest that "
-        "is closest to done and still hanging there.",
-        "End by daring them to finish that quest. Name it once.",
+        "They have started on the board and not finished it. One grudging word of credit for what "
+        "is done, then roast the quest that is closest to done and still hanging there. Say what "
+        "it asks for in your own words, never as a quote.",
+        "End by daring them to do exactly what is still missing.",
     ],
     "quests_none": [
         "Not one quest on this week's board has moved. Roast the untouched board without mercy: "
         "the paper going yellow, the pins getting lonely, the spider that has moved in.",
-        "End by daring them to take the closest quest off the board. Name it once.",
+        "End by daring them to take the closest quest off the board. Say what it asks for in your "
+        "own words, never as a quote.",
     ],
     "recovery_ready": [
         "They checked in with you honestly and are well recovered. Complain, impressed and "

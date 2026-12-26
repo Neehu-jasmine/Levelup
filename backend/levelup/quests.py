@@ -366,7 +366,8 @@ def opinion(connection: Connection, player, titles: dict[str, str]) -> tuple[str
         return "quests_all", "They have won every quest of this week."
     near = max(left, key=lambda q: q["done"] / q["target"])
     facts = (
-        f"Quests won this week: {len(won)} of {len(week)}. The closest one is "
-        f"«{near['objective']}», with {near['done']} of {near['target']} done."
+        f"They have won {len(won)} of this week's {len(week)} quests. The closest one still open: "
+        f"{near['objective'].lower()}. Done so far: {near['done']}. "
+        f"Still missing: {near['target'] - near['done']}."
     )
     return ("quests_some" if won or near["done"] else "quests_none"), facts

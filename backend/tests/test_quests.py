@@ -177,4 +177,4 @@ def test_the_mentor_roasts_an_untouched_board(asha, sarvam, clock):
     assert "Roast the untouched board" in sarvam.prompts[-1]
     train(asha, clock)
     asha.post("/api/v1/companion/quests")
-    assert "Quests won this week" in sarvam.prompts[-1] or "every quest" in sarvam.prompts[-1]
+    assert "They have won" in sarvam.prompts[-1] or "every quest" in sarvam.prompts[-1]
