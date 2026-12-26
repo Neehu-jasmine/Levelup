@@ -20,6 +20,7 @@ JUDGE_MODEL = "sarvam-prism"
 TALK_MODEL = "sarvam-105b-conversations"
 REPORT_MODEL = "gemma4"
 """An open model on Sarvam's Token Factory, for the longer weekly report."""
+TRANSLATE_MODEL = "sarvam-translate:v1"
 DICTATE = "sarvam-dictate"
 READ_PAGES = "sarvam-document-ai"
 """Names for the screen. Dictate and Document AI choose their own model."""
@@ -156,6 +157,19 @@ class Sarvam:
             ),
         )
         return result.transliterated_text
+
+    def translate(self, text: str, source: Language, target: Language) -> str:
+        result = self._call(
+            "translate that",
+            lambda: self._client.text.translate(
+                input=text,
+                source_language_code=source.code,
+                target_language_code=target.code,
+                model=TRANSLATE_MODEL,
+                request_options={"max_retries": 0},
+            ),
+        )
+        return result.translated_text.strip()
 
     def speak(self, text: str, language: Language, voice: Voice) -> Iterator[bytes]:
         """Stream MP3. The first chunk is fetched here, so a failure raises before any playback."""

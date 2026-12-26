@@ -81,6 +81,10 @@ class FakeSarvam:
         self.models.append(model)
         return self.lines.pop(0) if len(self.lines) > 1 else self.lines[0]
 
+    def translate(self, text, source, target):
+        self._maybe_fail("translate")
+        return f"{text} [{source.code} to {target.code}]".replace("[", "").replace("]", "")
+
     def romanise(self, text):
         self._maybe_fail("romanise")
         return "romanised"

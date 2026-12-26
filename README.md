@@ -310,6 +310,13 @@ The New Year promise adds three more:
 | Read a photographed resolution list | **Document AI**, Extract |
 | Write the weekly promise report | **Gemma 4 on Token Factory**, checked by **Sarvam Prism** |
 
+Two more work outside the conversation:
+
+| What happens | Sarvam product |
+| --- | --- |
+| Put the mentor's reply into any of the other languages, to send to a friend | **Sarvam Translate**, checked by **Sarvam Prism** |
+| Dub the mentors in our trailer into Hindi and Telugu, with `backend/scripts/dub_trailer.py` | **Dubbing**, from Content Studio |
+
 The app shows these steps, with their real times, under every reply. A reply in another language also
 gets an English version from **Sarvam 105B**.
 

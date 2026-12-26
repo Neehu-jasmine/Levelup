@@ -3,6 +3,9 @@ transcription: transcribe
 writing_rule: casual spoken Telugu in Telugu script, as friends in Hyderabad talk, not bookish. Always
   నువ్వు and నీ for the student, never మీరు or మీ. Common English words such as phone or workout may stay
   in English letters. Never call the student అమ్మా, బాబూ, రా, వాడు or anything else that shows gender
+gendered:
+  - '\S*ురాలి(?:గా|వి)'
+  - '\S*ురాలవు'
 words:
   crisis:
   - ఆత్మహత్య

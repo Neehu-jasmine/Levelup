@@ -152,7 +152,7 @@ export type Board = { callsign: string | null; top: BoardRow[]; you: BoardRow | 
 
 /** What one Sarvam model did for a reply. */
 export type ModelStep = {
-  step: "dictated" | "read" | "heard" | "decided" | "wrote" | "checked" | "spoke";
+  step: "dictated" | "read" | "heard" | "decided" | "wrote" | "checked" | "spoke" | "translated";
   model: string;
   seconds: number;
   mode?: string;
@@ -258,6 +258,9 @@ export type Guest = { universe: Slug; language: Language };
 /** The words for a roast card, from the excuse alone. */
 export const getCardLine = async (text: string, guest: Guest | null): Promise<string> =>
   (await (await call(guest ? "/try/card" : "/card", json({ text, ...guest }))).json()).line;
+/** The mentor’s last line for a friend who reads another language. */
+export const translateLine = async (text: string, to: Language): Promise<{ line: string; step: ModelStep }> =>
+  (await call("/companion/translate", json({ text, to }))).json();
 export const sayText = (text: string, guest: Guest | null) =>
   guest ? call("/try/text", json({ text, ...guest })) : call("/companion/text", json({ text }));
 export function sayClip(clip: Blob, guest: Guest | null) {
