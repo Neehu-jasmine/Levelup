@@ -58,5 +58,6 @@ export function useCoach(timeline: TimelineStep[], muted: boolean) {
   );
 
   const hush = useCallback(() => audio.current?.pause(), []);
-  return { warmUp, say, hush };
+  const talking = useCallback(() => Boolean(audio.current && !audio.current.paused), []);
+  return { warmUp, say, hush, talking };
 }

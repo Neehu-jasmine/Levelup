@@ -10,11 +10,11 @@ const arc = (radius: number, from: number, to: number) => {
 };
 
 /** The look of the talk button: a dark glass orb with neon rings. What it does lives in `Mic`. */
-export function MicOrb({ state }: { state: State }) {
+export function MicOrb({ state, className = "size-44" }: { state: State; className?: string }) {
   const id = useId();
   const [glass, rim] = [`${id}glass`, `${id}rim`];
   return (
-    <span className={`orb orb-${state} relative grid size-44 place-items-center`}>
+    <span className={`orb orb-${state} relative grid ${className} place-items-center`}>
       <span aria-hidden className="orb-halo absolute inset-0" />
       <span aria-hidden className="orb-ripple absolute inset-6" />
       <span aria-hidden className="orb-ripple orb-ripple-late absolute inset-6" />

@@ -106,6 +106,30 @@ export const logSet = (workout: string, { exercise, number, reps, weight_kg }: L
 export const dropSet = (workout: string, exercise: string, number: number) => call(setPath(workout, exercise, number), send("DELETE"));
 export const finishWorkout = (workout: string, result: { effort: number; hurt?: boolean }) =>
   ask<{ summary: Summary | null; dashboard: Dashboard }>(`/workouts/${workout}/finish`, send("POST", result));
+/** What the mentor does after hearing an order in a workout. `ask` waits for a yes before anything is saved. */
+export type LiveAction = {
+  do: "ask" | "saved" | "undone" | "dropped" | "open" | "how" | "rest" | "stop_rest" | "finish" | "hurt" | "none";
+  kind?: "log" | "undo";
+  exercise?: string;
+  number?: number;
+  reps?: number | null;
+  weight?: number | null;
+  held?: boolean;
+  /** How long to rest now. */
+  seconds?: number;
+  /** The exercise that comes next, once this one is done. */
+  open?: string;
+  open_workout?: OpenWorkout | null;
+};
+export const sayOrder = (workout: string, exercise: string, text: string) => call(`/workouts/${workout}/say`, send("POST", { exercise, text }));
+export function speakOrder(workout: string, exercise: string, clip: Blob) {
+  const body = new FormData();
+  body.append("clip", clip, "clip");
+  body.append("exercise", exercise);
+  return call(`/workouts/${workout}/hear`, { method: "POST", body });
+}
+export const answerOrder = (workout: string, yes: boolean) =>
+  ask<{ action: LiveAction; text: string; open: OpenWorkout | null }>(`/workouts/${workout}/answer`, send("POST", { yes }));
 export const dropWorkout = (workout: string) => call(`/workouts/${workout}`, send("DELETE"));
 
 export const MUSCLES: { value: Muscle; label: string }[] = [

@@ -1,3 +1,4 @@
+import json
 import os
 from datetime import UTC, datetime
 
@@ -5,7 +6,7 @@ import psycopg
 import pytest
 from fastapi.testclient import TestClient
 
-from levelup import main, players
+from levelup import guests, main, players
 from levelup.companion import Companion
 from levelup.db import get_pool
 from levelup.sarvam import SarvamError
@@ -41,6 +42,7 @@ class FakeSarvam:
         self.heard = "I will start tomorrow"
         self.message_scores = {**CALM, "excuse": 0.95, "later": 0.9}
         self.reply_scores = [{"body": 0.05, "crude": 0.02}]
+        self.order: dict | str = {"do": "chat"}
         self.lines = ["Tomorrow has resigned. Shoes on!"]
         self.dictated = ("I will run a 5K by March", "")
         self.page: dict = {"resolutions": []}
@@ -74,8 +76,11 @@ class FakeSarvam:
             return self.message_scores
         return self.reply_scores.pop(0) if len(self.reply_scores) > 1 else self.reply_scores[0]
 
-    def talk(self, system, user, earlier=(), model="talk"):
+    def talk(self, system, user, earlier=(), model="talk", temperature=None):
         self._maybe_fail("talk")
+        if temperature == 0:
+            self.orders = system
+            return self.order if isinstance(self.order, str) else json.dumps(self.order)
         self.earlier = earlier
         self.prompts.append(system)
         self.models.append(model)
@@ -122,6 +127,7 @@ def database():
 @pytest.fixture
 def client(database, companion):
     main.waiting_audio.clear()
+    guests.newcomers.clear()
     main.app.dependency_overrides[main.get_companion] = lambda: companion
     with TestClient(main.app) as client:
         with get_pool().connection() as connection:

@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { ApiError, type Guest, hearAboutBoss, hearAboutGym, hearAboutSteps, hearReport, hearVictory, sayClip, sayText, type ModelStep } from "./api";
+import type { LiveAction } from "./gym";
 import { t } from "./text";
 
 export type VoiceState = "idle" | "recording" | "thinking" | "speaking";
@@ -41,6 +42,8 @@ type Voice = {
   aboutSteps: () => Promise<void>;
   /** The mentor reads out how the promise is going. */
   report: () => Promise<void>;
+  /** An order during a gym workout. The app does what comes back in `act` before the mentor speaks. */
+  order: (ask: () => Promise<Response>, act: (action: LiveAction) => void, muted: boolean) => Promise<void>;
   hush: () => void;
 };
 
@@ -101,6 +104,30 @@ export const useVoice = create<Voice>((set, get) => {
     }
   }
 
+  /** Ends only when the mentor has started to speak, so that an open microphone never hears the first word. */
+  async function order(ask: () => Promise<Response>, act: (action: LiveAction) => void, muted: boolean) {
+    if (get().state === "thinking") return;
+    voiceDelay = 0;
+    let voice: Promise<void> | undefined;
+    // What was said last stays on the screen until there is something new: most sounds in a gym are not for the mentor.
+    set({ state: "thinking", problem: "" });
+    try {
+      for await (const { name, data } of readEvents(await ask())) {
+        if (name === "transcript") set({ ...quiet, heard: data.text });
+        if (name === "action") act(data as unknown as LiveAction);
+        if (name === "audio" && !muted) voice = speak(data.url);
+        if (name === "reply") set({ reply: data.text, mode: data.mode as Mode });
+        if (name === "steps") set({ steps: timed((data as unknown as { steps: ModelStep[] }).steps) });
+        if (name === "english") set({ english: data.text });
+        if (name === "error") set({ problem: t(data.message) });
+      }
+    } catch (error) {
+      set({ problem: (error as Error).message });
+    }
+    await voice;
+    if (get().state === "thinking") set({ state: "idle" });
+  }
+
   return {
     state: "idle",
     ...quiet,
@@ -140,7 +167,7 @@ export const useVoice = create<Voice>((set, get) => {
         const clip = new Blob(chunks, { type: current.mimeType });
         if (!then) return void converse(() => sayClip(clip, get().guest));
         set({ state: "thinking" });
-        void then(clip).finally(() => set({ state: "idle" }));
+        void then(clip).finally(() => get().state === "thinking" && set({ state: "idle" }));
       };
       current.start();
       set({ state: "recording", problem: "" });
@@ -158,6 +185,7 @@ export const useVoice = create<Voice>((set, get) => {
     },
 
     wake: wakePlayer,
+    order,
     celebrate: () => converse(hearVictory),
     async aboutGym() {
       wakePlayer();

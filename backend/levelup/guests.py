@@ -2,6 +2,8 @@
 
 import hashlib
 import secrets
+from collections import Counter
+from datetime import UTC, datetime, time
 
 from psycopg import Connection
 
@@ -44,3 +46,22 @@ def take_turn(connection: Connection, address: str, per_visitor: int, everyone: 
         [day, visitor, per_visitor],
     ).fetchone()
     return row is not None
+
+
+newcomers: Counter[tuple] = Counter()
+"""Characters made from each address today. Kept in memory only, so no address is ever saved."""
+
+
+def may_join(connection: Connection, address: str, per_address: int, everyone: int) -> bool:
+    """Stops one script from filling the database with characters."""
+    day = players.now().date()
+    for old in [key for key in newcomers if key[0] != day]:
+        del newcomers[old]
+    made = connection.execute(
+        "select count(*) as n from players where created_at >= %s",
+        [datetime.combine(day, time(), UTC)],
+    ).fetchone()["n"]
+    if made >= everyone or newcomers[day, address] >= per_address:
+        return False
+    newcomers[day, address] += 1
+    return True

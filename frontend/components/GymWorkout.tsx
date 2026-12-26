@@ -5,7 +5,7 @@ import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { Figure } from "@/figure/Figure";
 import type { Dashboard } from "@/lib/api";
 import { useCoach } from "@/lib/coach";
-import { dropSet, dropWorkout, finishWorkout, type Lift, type LoggedSet, logSet, muscleName, type OpenWorkout, type PlannedGym, type Summary, swapLift } from "@/lib/gym";
+import { dropSet, dropWorkout, finishWorkout, type Lift, type LiveAction, type LoggedSet, logSet, muscleName, type OpenWorkout, type PlannedGym, type Summary, swapLift } from "@/lib/gym";
 import { EFFORTS } from "@/lib/options";
 import { beep } from "@/lib/sound";
 import { plural, t } from "@/lib/text";
@@ -15,6 +15,7 @@ import { DotTimer } from "./DotTimer";
 import { target } from "./Gym";
 import { LiftPicker } from "./GymEditor";
 import { Icon } from "./Icon";
+import { LiveMentor } from "./LiveMentor";
 import { Shell, type Tab } from "./Shell";
 import { Stepper } from "./Stepper";
 import { Centered, Won } from "./Train";
@@ -134,7 +135,7 @@ function Working({ data, onTab, onBack, onDone, workout, onRate, onHurt }: Props
   const [swapping, setSwapping] = useState<string | null>(null);
 
   const lines = useMemo(() => exercises.map(({ name, how, line }) => ({ name, how, line, part: "main" as const, seconds: 0, rest: 0 })), [exercises]);
-  const { warmUp, say } = useCoach(lines, muted);
+  const { warmUp, say, talking } = useCoach(lines, muted);
   const heard = useRef(false);
   const hearHow = () => {
     if (!heard.current) warmUp();
@@ -194,6 +195,18 @@ function Working({ data, onTab, onBack, onDone, workout, onRate, onHurt }: Props
     window.scrollTo(0, 0);
   };
 
+  /** Does on the screen what the mentor was told. */
+  const obey = (action: LiveAction) => {
+    if (action.open_workout) keep(action.open_workout.sets);
+    const to = exercises.findIndex(({ name }) => name === (action.do === "open" ? action.exercise : action.open));
+    if (action.do === "saved") beep(660);
+    if (to >= 0) move(to);
+    if (action.seconds) setRest({ until: Date.now() + action.seconds * 1000, left: action.seconds });
+    if (action.do === "stop_rest") setRest(null);
+    if (action.do === "finish") onRate();
+    if (action.do === "hurt") hurt.current!.showModal();
+  };
+
   return (
     <Shell data={data} tab="gym" onTab={onTab} onBack={onBack} bar={false} stage={<Figure buddy={data.player.buddy} exercise={lift.name} moving={!rest} className="on-ground" />}>
       <div className="relative z-10 -mt-6 grid gap-6 lg:mt-0">
@@ -227,6 +240,8 @@ function Working({ data, onTab, onBack, onDone, workout, onRate, onHurt }: Props
             <button type="button" onClick={() => setMuted(!muted)} className="flex min-h-11 items-center gap-2 font-bold underline underline-offset-4"><Icon name={muted ? "muted" : "sound"} className="size-5" /> {muted ? t("Turn sound on") : t("Turn sound off")}</button>
           </div>
         </section>
+
+        <LiveMentor data={data} workout={workout} exercise={lift.name} muted={muted} noisy={talking} onAction={obey} />
 
         {rest && (
           <section className="slate badge-in grid justify-items-center gap-3 p-5 text-center" aria-label={t("Rest")}>

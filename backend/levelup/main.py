@@ -36,6 +36,7 @@ from levelup import (
     dreams,
     guests,
     journey,
+    live,
     memory,
     players,
     promises,
@@ -50,6 +51,7 @@ from levelup.db import get_pool, migrate
 from levelup.languages import LANGUAGES, LanguageCode
 from levelup.packs import Pack, load_packs
 from levelup.players import Avatar, Buddy, NewPlayer, Player, Preferences, UniverseSlug
+from levelup.protection import Protected
 from levelup.safety import FIXED_MODES, Mode, stored_reply
 from levelup.sarvam import DICTATE, HEAR_MODEL, READ_PAGES, Sarvam, SarvamError
 from levelup.settings import BACKEND_DIR, get_settings
@@ -77,6 +79,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="LEVELUP", lifespan=lifespan)
+app.add_middleware(Protected)
 waiting_audio: dict[str, tuple[Reply, str, float]] = {}
 
 
@@ -151,12 +154,18 @@ class GuestTurn(Guest):
     text: str = Field(min_length=1, max_length=500)
 
 
-def spend_guest_turn(request: Request) -> None:
-    settings = get_settings()
-    # Hosts put the visitor's address first in this header. It can be faked, so there is also a
-    # limit for all visitors together.
+def address_of(request: Request) -> str:
+    """Hosts put the visitor's address first in this header. It can be faked, so every limit that
+    uses it has another one for all visitors together."""
     forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
-    address = forwarded or (request.client.host if request.client else "")
+    return forwarded or (request.client.host if request.client else "")
+
+
+AddressDep = Annotated[str, Depends(address_of)]
+
+
+def spend_guest_turn(address: AddressDep) -> None:
+    settings = get_settings()
     with get_pool().connection() as connection:
         allowed = guests.take_turn(
             connection, address, settings.turns_per_guest_per_day, settings.guest_turns_per_day
@@ -171,7 +180,17 @@ def health() -> dict[str, str]:
 
 
 @app.post("/api/v1/players", status_code=201)
-def create_player(new: NewPlayer, response: Response, connection: ConnectionDep) -> dict:
+def create_player(
+    new: NewPlayer, address: AddressDep, response: Response, connection: ConnectionDep
+) -> dict:
+    settings = get_settings()
+    if not guests.may_join(
+        connection,
+        address,
+        settings.characters_per_address_per_day,
+        settings.characters_per_day,
+    ):
+        raise HTTPException(429, "Too many new characters today. Come back tomorrow.")
     player, token = players.create(connection, new)
     remember_session(response, token)
     return dashboard(player, connection)
@@ -400,6 +419,81 @@ def finish_workout(
 @app.delete("/api/v1/workouts/{workout_id}", status_code=204)
 def abandon_workout(workout_id: UUID, player: PlayerDep, connection: ConnectionDep) -> None:
     training.abandon(connection, player, workout_id)
+
+
+def spend_live_turn(player: PlayerDep) -> None:
+    settings = get_settings()
+    with get_pool().connection() as connection:
+        allowed = live.take_turn(
+            connection,
+            player,
+            players.now().date(),
+            settings.live_turns_per_player_per_day,
+            settings.live_turns_per_day,
+        )
+    if not allowed:
+        raise HTTPException(
+            429, "Your mentor has lost their voice for today. Tap your sets instead."
+        )
+
+
+@app.post("/api/v1/workouts/{workout_id}/say", dependencies=[Depends(spend_live_turn)])
+def say_in_workout(
+    workout_id: UUID, turn: live.LiveTurn, player: PlayerDep, companion: CompanionDep
+) -> StreamingResponse:
+    """A typed or tapped order for the mentor beside the player."""
+    return stream(beside(companion, player, workout_id, turn.exercise, turn.text))
+
+
+@app.post("/api/v1/workouts/{workout_id}/hear", dependencies=[Depends(spend_live_turn)])
+def hear_in_workout(
+    workout_id: UUID,
+    clip: UploadFile,
+    exercise: Annotated[str, Form(max_length=60)],
+    player: PlayerDep,
+    companion: CompanionDep,
+) -> StreamingResponse:
+    """A spoken order. Saaras is told the names of today's exercises, so it hears them right."""
+    audio, mime = recording(clip)
+    with get_pool().connection() as connection:
+        now = players.now()
+        scene = live.scene_of(connection, player, workout_id, exercise, now)
+    names = [one["name"] for one in scene.exercises] if scene else []
+    pack = pack_of(player).model_copy(update={"keyterms": names})
+    return stream(
+        after_hearing(
+            companion,
+            (audio, mime, player.language, pack),
+            lambda text, heard: beside(companion, player, workout_id, exercise, text, heard),
+            quietly=True,
+        )
+    )
+
+
+class Answer(BaseModel):
+    yes: bool
+
+
+@app.post("/api/v1/workouts/{workout_id}/answer")
+def answer_in_workout(
+    workout_id: UUID, answer: Answer, player: PlayerDep, connection: ConnectionDep
+) -> dict:
+    """The yes and no buttons, for a gym that is too loud."""
+    now = players.now()
+    scene = live.scene_of(connection, player, workout_id, "", now)
+    if scene is None:
+        raise HTTPException(409, NOT_OPEN)
+    order = live.Order(do="yes" if answer.yes else "no")
+    outcome = live.carry_out(connection, player, workout_id, scene, order, now)
+    return {
+        "action": outcome.action,
+        "text": live.spoken(outcome, player, player.language),
+        "open": opened(connection, player),
+    }
+
+
+def opened(connection: Connection, player: Player) -> dict | None:
+    return training.open_workout(connection, player, coach.instructions(player.language))
 
 
 @app.get("/api/v1/visits")
@@ -1009,12 +1103,17 @@ def after_hearing(
     companion: Companion,
     clip: tuple[bytes, str, str, Pack],
     then: Callable[[str, dict], Iterator[Event]],
+    quietly: bool = False,
 ) -> Iterator[Event]:
+    """`quietly` is for a microphone that stays open: noise without words is not a mistake."""
     began = time.perf_counter()
     try:
         text = companion.hear(*clip)
     except SarvamError as error:
         yield "error", {"message": problem(error, "I couldn't hear that. Try again, or type it.")}
+        return
+    if not text and quietly:
+        yield "action", {"do": "none"}
         return
     if not text:
         yield "error", {"message": "I didn't catch any words. Hold the button and speak again."}
@@ -1041,6 +1140,83 @@ def answer(
             players.rest_today(connection, player)
         players.settle(connection, player)
     yield from deliver(companion, player.language, reply, heard)
+
+
+def beside(
+    companion: Companion,
+    player: Player,
+    workout_id: UUID,
+    exercise: str,
+    text: str,
+    heard: dict | None = None,
+) -> Iterator[Event]:
+    """One turn with the mentor during a workout. Safety first, then the order, then the words."""
+    now = players.now()
+    with get_pool().connection() as connection:
+        scene = live.scene_of(connection, player, workout_id, exercise, now)
+    if scene is None:
+        yield "error", {"message": NOT_OPEN}
+        return
+    try:
+        reading, order, understood = companion.understand(text, scene, player.language)
+    except SarvamError as error:
+        yield "error", {"message": problem(error, "Your mentor is lost for words. Try again.")}
+        return
+    steps = [*([heard] if heard else []), *understood]
+    unwell = reading.checked and reading.mode is not Mode.COACH
+    if order.do == "noise" and not unwell:
+        yield "action", {"do": "none"}
+        return
+    yield "transcript", {"text": text}
+    if unwell or order.do == "chat":
+        if reading.mode in FIXED_MODES:
+            line = stored_reply(reading.mode, player.language)
+            voice = pack_of(player).voices[player.language].softened()
+            reply = Reply(reading.mode, False, line, voice, stored=True)
+        else:
+            with get_pool().connection() as connection:
+                student = players.as_student(connection, player)
+            try:
+                if not reading.checked:
+                    raise SarvamError("check that")
+                reply = companion.beside(text, student, pack_of(player), reading, scene)
+            except SarvamError as error:
+                yield (
+                    "error",
+                    {"message": problem(error, "Your mentor is lost for words. Try again.")},
+                )
+                return
+            if reply.mode is Mode.COACH:
+                talk = [*scene.talk, (text, reply.spoken)][-live.REMEMBERED :]
+                with get_pool().connection() as connection:
+                    live.remember(connection, workout_id, talk=talk)
+        yield "action", {"do": "hurt" if unwell else "none"}
+        yield from deliver(
+            companion, player.language, replace(reply, steps=(*understood, *reply.steps)), heard
+        )
+        return
+    with get_pool().connection() as connection:
+        # Read again and locked: a button may have answered while Sarvam was thinking.
+        scene = live.scene_of(connection, player, workout_id, exercise, now)
+        if scene is None:
+            yield "error", {"message": NOT_OPEN}
+            return
+        outcome = live.carry_out(connection, player, workout_id, scene, order, now)
+        workout = opened(connection, player)
+    yield "action", {**outcome.action, "open_workout": workout}
+    line = live.spoken(outcome, player, player.language)
+    if not line:
+        return
+    voice = pack_of(player).voices[player.language]
+    reply = Reply(Mode.COACH, False, line, voice, stored=True)
+    yield "audio", {"url": f"/api/v1/companion/audio/{keep_for_playback(reply, player.language)}"}
+    yield (
+        "reply",
+        {"mode": Mode.COACH, "intent": "order", "text": companion.caption(line, player.language)},
+    )
+    yield "steps", {"steps": [*steps, step("spoke", voice.model, 0)]}
+    if player.language != "english":
+        yield "english", {"text": live.spoken(outcome, player, "english")}
 
 
 def answer_guest(

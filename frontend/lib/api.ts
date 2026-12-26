@@ -152,7 +152,7 @@ export type Board = { callsign: string | null; top: BoardRow[]; you: BoardRow | 
 
 /** What one Sarvam model did for a reply. */
 export type ModelStep = {
-  step: "dictated" | "read" | "heard" | "decided" | "wrote" | "checked" | "spoke" | "translated";
+  step: "dictated" | "read" | "heard" | "decided" | "understood" | "wrote" | "checked" | "spoke" | "translated";
   model: string;
   seconds: number;
   mode?: string;
