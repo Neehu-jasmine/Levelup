@@ -1,5 +1,5 @@
 /** Small things in the air. They fall or rise on their own, with no script running. */
-const KINDS = {
+export const KINDS = {
   petals: { colors: ["#ff8a5c", "#ff6a4a", "#ffb48a"], motion: "fall-drift" },
   fireflies: { colors: ["#d9ff6b", "#fff7a8", "#a8f06a"], motion: "rise-drift" },
   embers: { colors: ["#ff7a2f", "#ffb347", "#ff4d2e"], motion: "rise-drift" },

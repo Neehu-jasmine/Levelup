@@ -10,7 +10,7 @@ import { locale, numbered, plural, t } from "@/lib/text";
 import { useVoice } from "@/lib/voice";
 import { Meter } from "./Challenges";
 import { Icon, type IconName } from "./Icon";
-import { Particles } from "./landing/Particles";
+import { KINDS, Particles } from "./landing/Particles";
 import { Portrait } from "./Portrait";
 
 const big = (n: number) => n.toLocaleString(locale());
@@ -103,7 +103,7 @@ function Shelf({ data: { quests: { stars, effect, effects } } }: { data: Dashboa
         {effects.map(({ key, name, stars: need, earned }) => (
           <li key={key} className="grid">
             <button type="button" disabled={!earned || wear.isPending} aria-pressed={effect === key} onClick={() => wear.mutate(effect === key ? "none" : key)} className={`grid content-start gap-2 p-2 text-left ${effect === key ? "shadow-[0_0_0_3px_var(--accent)]" : "shadow-[0_0_0_2px_#fff2]"}`}>
-              <span className={`relative block aspect-square overflow-hidden bg-[linear-gradient(#0b1238,#3b2a6b)] ${earned ? "" : "opacity-45 grayscale"}`}><Air effect={key} count={9} /></span>
+              <span className={`relative block aspect-square overflow-hidden bg-[linear-gradient(#0b1238,#3b2a6b)] ${earned ? "" : "opacity-45 grayscale"}`}><Sample effect={key} /></span>
               <span className="leading-tight font-bold">{t(name)}</span>
               <span className="flex items-center gap-1 text-sm leading-tight text-[var(--soft)]">{earned ? (effect === key ? t("On. Tap to take it off.") : t("Tap to use it")) : <><Star className="size-4" /> {need}</>}</span>
             </button>
@@ -115,10 +115,20 @@ function Shelf({ data: { quests: { stars, effect, effects } } }: { data: Dashboa
   );
 }
 
-export function Air({ effect, count = 18 }: { effect: EffectKey | "none"; count?: number }) {
+/** A still picture of an effect, small enough for a tile. */
+function Sample({ effect }: { effect: EffectKey }) {
+  if (effect === "aurora") return <Air effect={effect} />;
+  const { colors } = KINDS[effect];
+  return Array.from({ length: 11 }, (_, i) => {
+    const size = 5 + ((i * 7) % 4) * 2;
+    return <i key={i} aria-hidden className="absolute" style={{ left: `${(i * 61.8 + 9) % 92}%`, top: `${(i * 37 + 8) % 90}%`, width: size, height: size, background: colors[i % colors.length], rotate: effect === "petals" ? `${i * 34}deg` : undefined, boxShadow: `0 0 ${size}px ${colors[i % colors.length]}` }} />;
+  });
+}
+
+export function Air({ effect }: { effect: EffectKey | "none" }) {
   if (effect === "none") return null;
   if (effect === "aurora") return <span aria-hidden className="aurora"><i /><i /><i /></span>;
-  return <Particles kind={effect} count={count} />;
+  return <Particles kind={effect} count={18} />;
 }
 
 function Opinion({ data, resting }: { data: Dashboard; resting: boolean }) {
