@@ -59,7 +59,7 @@ export function Awakening({ data, onTab }: { data: Dashboard; onTab: (tab: Tab) 
               {story.last_day && <p className="leading-snug text-[var(--soft)]">{t("Your last training was on {day}. It still counts.", { day: longDay(story.last_day) })}</p>}
             </section>
             <section aria-labelledby="way-back" className="slate grid gap-4 p-6">
-              <h2 id="way-back" className="font-pixel text-2xl leading-tight font-bold">{t("Three days back in")}</h2>
+              <h2 id="way-back" className="font-pixel text-2xl leading-tight font-bold">{t("Your way back in three days")}</h2>
               <ol className="grid gap-3">
                 {story.plan.map((minutes, n) => (
                   <li key={n} className="flex items-center gap-4 bg-[#0003] px-4 py-3 shadow-[inset_0_0_0_2px_#fff1]">
