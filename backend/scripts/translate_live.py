@@ -29,7 +29,7 @@ for each line you are given, in the same order."""
 
 
 def holes(line: str) -> list[str]:
-    return sorted(re.findall(r"\{\w+\}", line))
+    return sorted(re.findall(r"\{[^}]*\}", line))
 
 
 if __name__ == "__main__":

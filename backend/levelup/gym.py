@@ -20,6 +20,24 @@ Pattern = Literal[
     "pull", "row", "rear", "biceps", "core",
 ]  # fmt: skip
 KITS = get_args(Kit)
+Station = Literal[
+    "dumbbells", "barbell", "rack", "bench", "cables", "lat_pulldown", "chest_press",
+    "shoulder_press", "leg_press", "leg_extension", "leg_curl", "bar", "bands",
+]  # fmt: skip
+"""One piece of equipment that a gym has or not, and that somebody else can be using."""
+STATIONS = get_args(Station)
+MACHINES: tuple[Station, ...] = (
+    "cables", "lat_pulldown", "chest_press", "shoulder_press", "leg_press", "leg_extension",
+    "leg_curl",
+)  # fmt: skip
+STATIONS_OF: dict[Kit, tuple[Station, ...]] = {
+    "dumbbells": ("dumbbells",),
+    "barbell": ("barbell", "rack"),
+    "bench": ("bench",),
+    "machines": MACHINES,
+    "bands": ("bands",),
+    "bar": ("bar",),
+}
 MUSCLES = get_args(Muscle)
 GYM_MINUTES = (30, 45, 60, 75)
 ADULT = 18
@@ -43,6 +61,30 @@ class Lift:
     """Not for somebody who has never lifted."""
     held: bool = False
     """Counted in seconds instead of repetitions."""
+
+    @property
+    def stations(self) -> tuple[Station, ...]:
+        """What has to be there and free. The piece people queue for comes first."""
+        if self.name in STATION_FOR:
+            return STATION_FOR[self.name]
+        return tuple(sorted(self.kit, key=lambda kit: kit != "bench"))
+
+
+STATION_FOR: dict[str, tuple[Station, ...]] = {
+    "Barbell squats": ("rack", "barbell"),
+    "Overhead press": ("rack", "barbell"),
+    "Leg press": ("leg_press",),
+    "Leg extensions": ("leg_extension",),
+    "Leg curls": ("leg_curl",),
+    "Machine chest press": ("chest_press",),
+    "Machine shoulder press": ("shoulder_press",),
+    "Lat pulldowns": ("lat_pulldown",),
+    "Cable flys": ("cables",),
+    "Triceps pushdowns": ("cables",),
+    "Seated cable rows": ("cables",),
+    "Face pulls": ("cables",),
+    "Cable curls": ("cables",),
+}
 
 
 BIG = {"squat", "hinge", "lunge", "push", "press", "pull", "row", "glute"}
@@ -147,6 +189,20 @@ LIFTS = [
          "core", "core", (), ("shoulder", "back"), held=True),
 ]  # fmt: skip
 BY_NAME = {lift.name: lift for lift in LIFTS}
+KIN: dict[Pattern, tuple[Pattern, ...]] = {
+    "squat": ("lunge",),
+    "lunge": ("squat",),
+    "hinge": ("glute",),
+    "glute": ("hinge",),
+    "push": ("fly",),
+    "fly": ("push",),
+    "press": ("raise",),
+    "raise": ("press", "rear"),
+    "rear": ("raise",),
+    "pull": ("row",),
+    "row": ("pull",),
+}
+"""Movements close enough to stand in for each other. All of them train the same muscle."""
 
 # The movements of each day, most important first, because short sessions drop the last ones.
 SPLITS: dict[SplitName, list[tuple[str, str, tuple[Pattern, ...]]]] = {
@@ -192,6 +248,9 @@ class Needs:
     minutes: int
     days_a_week: int
     limits: frozenset[Area]
+    stations: frozenset[Station] | None = None
+    """What the player ticked. None if they never did."""
+    busy: frozenset[Station] = frozenset()
 
     @property
     def careful(self) -> bool:
@@ -201,6 +260,17 @@ class Needs:
     @property
     def kit(self) -> frozenset[Kit]:
         return frozenset(KITS) if self.place == "gym" else self.equipment
+
+    @property
+    def there(self) -> frozenset[Station]:
+        """Every piece where they train, busy or not."""
+        if self.stations is not None:
+            return self.stations
+        return frozenset(station for kit in self.kit for station in STATIONS_OF[kit])
+
+    @property
+    def free(self) -> frozenset[Station]:
+        return self.there - self.busy
 
 
 def choose_split(needs: Needs) -> SplitName:
@@ -213,7 +283,7 @@ def choose_split(needs: Needs) -> SplitName:
 
 def fits(lift: Lift, needs: Needs) -> bool:
     return (
-        set(lift.kit) <= needs.kit
+        needs.free.issuperset(lift.stations)
         and not needs.limits.intersection(lift.loads)
         and not (lift.hard and needs.careful)
     )
@@ -231,12 +301,31 @@ def ranked(lifts: Iterable[Lift], needs: Needs) -> list[Lift]:
     return sorted((lift for lift in lifts if fits(lift, needs)), key=order)
 
 
-def options(lift: Lift, needs: Needs) -> list[Lift]:
-    """What a player could do instead: the same movement first, then the same muscle."""
-    others = [other for other in LIFTS if other.name != lift.name]
-    same = [other for other in others if other.pattern == lift.pattern]
-    near = [o for o in others if o.muscle == lift.muscle and o.pattern != lift.pattern]
-    return [*ranked(same, needs), *ranked(near, needs)]
+def match(lift: Lift, other: Lift) -> Literal["move", "close", "muscle"] | None:
+    """How well `other` stands in for a lift. None if it trains something else."""
+    if other.name == lift.name:
+        return None
+    if other.pattern == lift.pattern:
+        return "move"
+    if other.muscle != lift.muscle:
+        return None
+    return "close" if other.pattern in KIN.get(lift.pattern, ()) else "muscle"
+
+
+def options(lift: Lift, needs: Needs, fair: bool = False) -> list[Lift]:
+    """What a player could do instead: the same movement first, then a close one, then anything
+    for the same muscle. A `fair` swap in the middle of a workout leaves the last kind out."""
+    kinds = ("move", "close") if fair else ("move", "close", "muscle")
+    # Nobody should meet a harder exercise just because a machine is taken.
+    harder = not lift.hard and needs.lifted != "years"
+    return [
+        other
+        for kind in kinds
+        for other in sorted(
+            ranked((o for o in LIFTS if match(lift, o) == kind), needs),
+            key=lambda o: harder and o.hard,
+        )
+    ]
 
 
 def dose(lift: Lift, needs: Needs) -> dict:

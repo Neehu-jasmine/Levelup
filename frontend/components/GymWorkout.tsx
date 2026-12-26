@@ -5,7 +5,7 @@ import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { Figure } from "@/figure/Figure";
 import type { Dashboard } from "@/lib/api";
 import { useCoach } from "@/lib/coach";
-import { dropSet, dropWorkout, finishWorkout, type Lift, type LiveAction, type LoggedSet, logSet, muscleName, type OpenWorkout, type PlannedGym, type Summary, swapLift } from "@/lib/gym";
+import { dropSet, dropWorkout, finishWorkout, type Lift, type LiveAction, type LoggedSet, logSet, markBusy, muscleName, type OpenWorkout, type PlannedGym, type Station, stationName, type Summary, swapLift } from "@/lib/gym";
 import { EFFORTS } from "@/lib/options";
 import { beep } from "@/lib/sound";
 import { plural, t } from "@/lib/text";
@@ -133,6 +133,8 @@ function Working({ data, onTab, onBack, onDone, workout, onRate, onHurt }: Props
   const hurt = useRef<HTMLDialogElement>(null);
   const picker = useRef<HTMLDialogElement>(null);
   const [swapping, setSwapping] = useState<string | null>(null);
+  /** True when the swap is asked for because somebody else is on the equipment. */
+  const [taken, setTaken] = useState(false);
 
   const lines = useMemo(() => exercises.map(({ name, how, line }) => ({ name, how, line, part: "main" as const, seconds: 0, rest: 0 })), [exercises]);
   const { warmUp, say, talking } = useCoach(lines, muted);
@@ -175,6 +177,16 @@ function Working({ data, onTab, onBack, onDone, workout, onRate, onHurt }: Props
     mutationFn: (next: Lift) => swapLift(workout.id, lift.name, next.name),
     onSuccess: (fresh) => queries.setQueryData(["gym"], fresh),
   });
+  const busy = useMutation({
+    mutationFn: (station: Station) => markBusy(station, true),
+    onSuccess: (fresh) => {
+      queries.setQueryData(["gym"], fresh);
+      void queries.invalidateQueries({ queryKey: ["gym-others"] });
+      setTaken(true);
+      setSwapping(lift.name);
+      picker.current!.showModal();
+    },
+  });
   const quit = useMutation({
     mutationFn: () => dropWorkout(workout.id),
     onSuccess: () => {
@@ -188,7 +200,7 @@ function Working({ data, onTab, onBack, onDone, workout, onRate, onHurt }: Props
   const next = Array.from({ length: rows }, (_, n) => n + 1).find((number) => done.every((set) => set.number !== number)) ?? rows;
   const planned = exercises.reduce((sum, one) => sum + one.sets, 0);
   const counted = exercises.reduce((sum, one) => sum + Math.min(one.sets, doneOf(one.name).length), 0);
-  const problem = save.error ?? drop.error ?? swap.error ?? quit.error;
+  const problem = save.error ?? drop.error ?? swap.error ?? busy.error ?? quit.error;
   const move = (to: number) => {
     setAt(to);
     setRest(null);
@@ -197,7 +209,7 @@ function Working({ data, onTab, onBack, onDone, workout, onRate, onHurt }: Props
 
   /** Does on the screen what the mentor was told. */
   const obey = (action: LiveAction) => {
-    if (action.open_workout) keep(action.open_workout.sets);
+    if (action.open_workout) queries.setQueryData<PlannedGym>(["gym"], (now) => now && { ...now, open: action.open_workout! });
     const to = exercises.findIndex(({ name }) => name === (action.do === "open" ? action.exercise : action.open));
     if (action.do === "saved") beep(660);
     if (to >= 0) move(to);
@@ -236,9 +248,16 @@ function Working({ data, onTab, onBack, onDone, workout, onRate, onHurt }: Props
           <p className="mx-auto max-w-sm text-lg leading-snug">{t(lift.how)}</p>
           <div className="flex flex-wrap justify-center gap-x-6">
             <button type="button" onClick={hearHow} className="flex min-h-11 items-center gap-2 font-bold underline underline-offset-4"><Icon name="sound" className="size-5" /> {t("Hear how")}</button>
-            {!done.length && <button type="button" onClick={() => { setSwapping(lift.name); picker.current!.showModal(); }} className="min-h-11 font-bold underline underline-offset-4">{t("Swap")}</button>}
+            {!done.length && <button type="button" onClick={() => { setTaken(false); setSwapping(lift.name); picker.current!.showModal(); }} className="min-h-11 font-bold underline underline-offset-4">{t("Swap")}</button>}
             <button type="button" onClick={() => setMuted(!muted)} className="flex min-h-11 items-center gap-2 font-bold underline underline-offset-4"><Icon name={muted ? "muted" : "sound"} className="size-5" /> {muted ? t("Turn sound on") : t("Turn sound off")}</button>
           </div>
+          {!done.length && lift.stations.length > 0 && (
+            <div className="flex flex-wrap justify-center gap-3">
+              {lift.stations.map((station) => (
+                <button key={station} type="button" disabled={busy.isPending} onClick={() => busy.mutate(station)} className="chip min-h-11 px-4 font-medium disabled:opacity-60">{t("{name}: taken?", { name: t(stationName(station)) })}</button>
+              ))}
+            </div>
+          )}
         </section>
 
         <LiveMentor data={data} workout={workout} exercise={lift.name} muted={muted} noisy={talking} onAction={obey} />
@@ -290,7 +309,7 @@ function Working({ data, onTab, onBack, onDone, workout, onRate, onHurt }: Props
         </div>
       </div>
 
-      <LiftPicker dialog={picker} insteadOf={swapping} taken={exercises.map(({ name }) => name)} buddy={data.player.buddy} onPick={(next) => { picker.current!.close(); swap.mutate(next); }} />
+      <LiftPicker dialog={picker} insteadOf={swapping} free={taken} taken={exercises.map(({ name }) => name)} buddy={data.player.buddy} onPick={(next) => { picker.current!.close(); swap.mutate(next); }} />
       <dialog ref={hurt} aria-labelledby="hurt-title" className="slate m-auto max-w-sm p-7 backdrop:bg-black/70">
         <h2 id="hurt-title" className="font-pixel text-2xl font-bold">{t("Stop. Let’s not push it.")}</h2>
         <p className="mt-2 leading-relaxed">{t("If you have chest pain, feel faint or can’t catch your breath, call 112 now. Otherwise, take a breath. Stopping here is a good decision, not a failure.")}</p>

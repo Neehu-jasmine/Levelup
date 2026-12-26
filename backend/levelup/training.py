@@ -20,6 +20,8 @@ RESTING = "You’re resting today. Your plan will wait for you."
 FAT_LOSS_ADULTS = "Players under 18 can’t pick fat loss. Growing comes first. Pick another goal."
 WRONG_AGE = "That age doesn’t match the age group of your character."
 NO_SETS = "Log at least one set before you finish."
+BUSY_LASTS = timedelta(minutes=20)
+"""Nobody uses a machine for longer, and nobody remembers to say that it is free again."""
 FASTEST_SET = 15
 """Seconds. Sets logged faster than this on average were typed in, not lifted."""
 RECORD_XP = 20
@@ -156,6 +158,12 @@ def save_profile(connection: Connection, player, new: Profile) -> None:
     }
     columns = ", ".join(fields)
     values = ", ".join(f"%({name})s" for name in fields)
+    old = find_profile(connection, player)
+    if old and (old["place"], set(old["equipment"])) != (new.place, new.equipment):
+        # Another place, so what was ticked there says nothing any more.
+        fields |= {"stations": None, "busy": Jsonb({})}
+        columns = ", ".join(fields)
+        values = ", ".join(f"%({name})s" for name in fields)
     kept = {"player_id", "made_on"}
     changes = ", ".join(f"{name} = excluded.{name}" for name in fields if name not in kept)
     connection.execute(
@@ -165,7 +173,8 @@ def save_profile(connection: Connection, player, new: Profile) -> None:
     )
 
 
-def needs_of(player, profile: dict) -> Needs:
+def needs_of(player, profile: dict, now: datetime | None = None) -> Needs:
+    """With `now`, equipment that somebody else is using counts as missing."""
     return Needs(
         age=profile["age"],
         focus=profile["focus"],
@@ -177,6 +186,34 @@ def needs_of(player, profile: dict) -> Needs:
         minutes=profile["minutes"],
         days_a_week=len(player.training_days),
         limits=frozenset(player.limits),
+        stations=None if profile["stations"] is None else frozenset(profile["stations"]),
+        busy=frozenset(busy_now(profile, now)) if now else frozenset(),
+    )
+
+
+def busy_now(profile: dict, now: datetime) -> dict[str, str]:
+    """What is taken, and until when it counts as taken."""
+    until = {name: datetime.fromisoformat(at) + BUSY_LASTS for name, at in profile["busy"].items()}
+    return {name: end.isoformat() for name, end in until.items() if end > now}
+
+
+def save_stations(connection: Connection, player, stations: set[gym.Station]) -> None:
+    """Keeps what the player's gym has. A plan they never changed by hand is built again."""
+    connection.execute(
+        "update fitness_profiles set stations = %s where player_id = %s",
+        [sorted(stations), player.id],
+    )
+    if not find_plan(connection, player)["edited"]:
+        rebuild_plan(connection, player)
+
+
+def mark_busy(
+    connection: Connection, player, station: gym.Station, busy: bool, now: datetime
+) -> None:
+    change = "busy || %s" if busy else "busy - %s::text"
+    value = Jsonb({station: now.isoformat()}) if busy else station
+    connection.execute(
+        f"update fitness_profiles set busy = {change} where player_id = %s", [value, player.id]
     )
 
 
@@ -249,8 +286,9 @@ def prepare(day: dict, needs: Needs, past: list[dict], today: date) -> list[dict
     for planned in day["exercises"]:
         lift = BY_NAME[planned["name"]]
         exercise = planned
-        # Sore places change. An exercise that strains one now is traded for a safe one.
-        if needs.limits.intersection(lift.loads):
+        # Sore places and gyms change. What strains one or needs equipment that isn't there is
+        # traded for something that fits.
+        if needs.limits.intersection(lift.loads) or not needs.there.issuperset(lift.stations):
             taken = {e["name"] for e in [*day["exercises"], *ready]}
             safe = [other for other in gym.options(lift, needs) if other.name not in taken]
             if not safe:
@@ -274,12 +312,13 @@ def described(exercise: dict, how: dict[str, str]) -> dict:
         "line": coach.key(lift.name),
         "muscle": lift.muscle,
         "kit": lift.kit,
+        "stations": lift.stations,
         "held": lift.held,
         "step": lift.step,
     }
 
 
-def overview(connection: Connection, player) -> dict:
+def overview(connection: Connection, player, now: datetime) -> dict:
     """Everything the gym screens show."""
     profile = find_profile(connection, player)
     if profile is None:
@@ -300,8 +339,16 @@ def overview(connection: Connection, player) -> dict:
     ]
     for day in days:
         day["minutes"] = gym.minutes(day["exercises"]) if day["exercises"] else 0
+    ticked = profile.pop("stations")
+    busy = busy_now(profile, now)
+    del profile["busy"]
     return {
         "profile": profile,
+        "stations": {
+            "there": [name for name in gym.STATIONS if name in needs.there],
+            "busy": busy,
+            "ticked": ticked is not None,
+        },
         "days": days,
         "plan": plan["days"],
         "edited": plan["edited"],
@@ -334,13 +381,20 @@ def brief(connection: Connection, player) -> dict | None:
     }
 
 
-def swaps(connection: Connection, player, name: str) -> list[dict]:
-    """What the player can do instead of an exercise, or everything that suits them."""
-    needs = needs_of(player, find_profile(connection, player))
+def swaps(connection: Connection, player, name: str, now: datetime | None = None) -> list[dict]:
+    """What the player can do instead of an exercise, or everything that suits them. With `now`
+    only fair swaps on equipment that is free at this moment."""
+    needs = needs_of(player, find_profile(connection, player), now)
     lift = BY_NAME.get(name)
-    found = gym.options(lift, needs) if lift else gym.ranked(gym.LIFTS, needs)
+    if lift:
+        found = gym.options(lift, needs, fair=now is not None)
+    else:
+        found = gym.ranked(gym.LIFTS, needs)
     how = coach.instructions(player.language)
-    return [described(gym.dose(other, needs), how) for other in found]
+    return [
+        described(gym.dose(other, needs), how) | {"match": lift and gym.match(lift, other)}
+        for other in found
+    ]
 
 
 def resting(connection: Connection, player) -> bool:
@@ -407,11 +461,12 @@ def start(connection: Connection, player, day_key: str, moment: datetime) -> str
     return None
 
 
-def swap(connection: Connection, player, workout_id: UUID, old: str, new: str) -> bool:
-    """Trades one exercise in the workout under way. Sets already logged stay."""
+def swap(connection: Connection, player, workout_id: UUID, old: str, new: str) -> dict | None:
+    """Trades one exercise in the workout under way and returns the new one. Sets already logged
+    stay. None if the workout isn't open or has that exercise already."""
     row = find_open(connection, player, workout_id)
     if row is None or new not in BY_NAME or new in {e["name"] for e in row["exercises"]}:
-        return False
+        return None
     if player.limits.intersection(BY_NAME[new].loads):
         raise ValueError(STRAINS)
     needs = needs_of(player, find_profile(connection, player))
@@ -425,7 +480,7 @@ def swap(connection: Connection, player, workout_id: UUID, old: str, new: str) -
     connection.execute(
         "update workouts set exercises = %s where id = %s", [Jsonb(exercises), workout_id]
     )
-    return True
+    return ready
 
 
 def find_open(connection: Connection, player, workout_id: UUID) -> dict | None:

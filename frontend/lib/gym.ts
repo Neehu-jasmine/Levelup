@@ -2,6 +2,11 @@ import { call, type Dashboard } from "./api";
 
 export type Focus = "muscle" | "fat_loss" | "strength" | "endurance" | "general";
 export type Kit = "dumbbells" | "barbell" | "bench" | "machines" | "bands" | "bar";
+export type Station =
+  | "dumbbells" | "barbell" | "rack" | "bench" | "cables" | "lat_pulldown" | "chest_press"
+  | "shoulder_press" | "leg_press" | "leg_extension" | "leg_curl" | "bar" | "bands";
+/** `busy` has the time until which each taken piece counts as taken. */
+export type Stations = { there: Station[]; busy: Partial<Record<Station, string>>; ticked: boolean };
 export type Muscle = "chest" | "back" | "shoulders" | "arms" | "legs" | "glutes" | "core";
 export type Split = "auto" | "full_body" | "upper_lower" | "push_pull_legs";
 
@@ -29,9 +34,13 @@ export type Lift = Planned & {
   line: string;
   muscle: Muscle;
   kit: Kit[];
+  /** What has to be there and free. The piece people queue for comes first. */
+  stations: Station[];
   held: boolean;
   step: number;
 };
+/** Something to do instead. `match` is how close it comes: the same movement, a close one, or only the same muscle. */
+export type OtherLift = Lift & { match: "move" | "close" | "muscle" | null };
 export type ReadyLift = Lift & { weight: number; why: Why };
 export type ReadyDay = { key: string; name: string; minutes: number; exercises: ReadyLift[] };
 
@@ -63,6 +72,7 @@ export type Gym =
   | { profile: null }
   | {
       profile: Profile;
+      stations: Stations;
       days: ReadyDay[];
       plan: PlanDay[];
       edited: boolean;
@@ -98,7 +108,10 @@ export const saveAnswers = (answers: Answers) => ask<PlannedGym>("/gym/profile",
 export const savePlan = (days: PlanDay[]) => ask<PlannedGym>("/gym/plan", send("PUT", { days }));
 export const resetPlan = () => ask<PlannedGym>("/gym/plan", send("DELETE"));
 /** What can stand in for an exercise, or everything that suits the player. */
-export const getOthers = (insteadOf: string) => ask<Lift[]>(`/gym/exercises?instead_of=${encodeURIComponent(insteadOf)}`);
+/** With `free`, only fair swaps on equipment that nobody is using now. */
+export const getOthers = (insteadOf: string, free = false) => ask<OtherLift[]>(`/gym/exercises?instead_of=${encodeURIComponent(insteadOf)}&free=${free}`);
+export const saveStations = (stations: Station[]) => ask<PlannedGym>("/gym/stations", send("PUT", { stations }));
+export const markBusy = (station: Station, busy: boolean) => ask<PlannedGym>(`/gym/stations/${station}/busy`, send("PUT", { busy }));
 export const startWorkout = (day: string) => ask<PlannedGym>("/workouts", send("POST", { day }));
 export const swapLift = (workout: string, old: string, next: string) => ask<PlannedGym>(`/workouts/${workout}/swap`, send("POST", { old, new: next }));
 export const logSet = (workout: string, { exercise, number, reps, weight_kg }: LoggedSet) =>
@@ -108,8 +121,8 @@ export const finishWorkout = (workout: string, result: { effort: number; hurt?: 
   ask<{ summary: Summary | null; dashboard: Dashboard }>(`/workouts/${workout}/finish`, send("POST", result));
 /** What the mentor does after hearing an order in a workout. `ask` waits for a yes before anything is saved. */
 export type LiveAction = {
-  do: "ask" | "saved" | "undone" | "dropped" | "open" | "how" | "rest" | "stop_rest" | "finish" | "hurt" | "none";
-  kind?: "log" | "undo";
+  do: "ask" | "saved" | "undone" | "dropped" | "open" | "how" | "rest" | "stop_rest" | "finish" | "swapped" | "hurt" | "none";
+  kind?: "log" | "undo" | "swap";
   exercise?: string;
   number?: number;
   reps?: number | null;
@@ -141,4 +154,21 @@ export const MUSCLES: { value: Muscle; label: string }[] = [
   { value: "glutes", label: "Glutes" },
   { value: "core", label: "Core" },
 ];
+/** Every piece of equipment the exercises use, with one exercise that shows it. */
+export const STATIONS: { value: Station; label: string; shows: string }[] = [
+  { value: "dumbbells", label: "Dumbbells", shows: "Dumbbell curls" },
+  { value: "bench", label: "Bench", shows: "Dumbbell bench press" },
+  { value: "barbell", label: "Barbell", shows: "Barbell deadlifts" },
+  { value: "rack", label: "Squat rack", shows: "Barbell squats" },
+  { value: "cables", label: "Cable machine", shows: "Triceps pushdowns" },
+  { value: "lat_pulldown", label: "Lat pulldown machine", shows: "Lat pulldowns" },
+  { value: "chest_press", label: "Chest press machine", shows: "Machine chest press" },
+  { value: "shoulder_press", label: "Shoulder press machine", shows: "Machine shoulder press" },
+  { value: "leg_press", label: "Leg press machine", shows: "Leg press" },
+  { value: "leg_extension", label: "Leg extension machine", shows: "Leg extensions" },
+  { value: "leg_curl", label: "Leg curl machine", shows: "Leg curls" },
+  { value: "bar", label: "Pull-up bar", shows: "Pull-ups" },
+  { value: "bands", label: "Resistance bands", shows: "Band rows" },
+];
+export const stationName = (station: Station) => STATIONS.find(({ value }) => value === station)!.label;
 export const muscleName = (muscle: Muscle) => MUSCLES.find(({ value }) => value === muscle)!.label;
