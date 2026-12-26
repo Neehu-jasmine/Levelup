@@ -121,7 +121,9 @@ def test_a_finished_mission_pays_xp_once(player, monkeypatch):
     for _ in range(2):
         body = player.post(f"{path}/complete", json={"active_seconds": planned, "effort": 3}).json()
         assert body["mission"]["completed"]
-        assert body["mission"]["xp_earned"] == body["progress"]["xp"] == 60
+        assert body["mission"]["xp_earned"] == 60
+        quests = sum(won["xp"] for won in body["quests"]["won"])
+        assert quests and body["progress"]["xp"] == 60 + quests
         assert body["progress"]["missions_completed"] == 1
 
 

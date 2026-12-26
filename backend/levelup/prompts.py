@@ -466,6 +466,24 @@ GYM_MOODS = {
         "what they did in there. Never call them a liar.",
         "End by telling them to log their sets next time, so that you run out of complaints.",
     ],
+    "quests_all": [
+        "They have won every quest on the board this week. Admit defeat in plain words: you pinned "
+        "those quests up yourself and were sure that they would stay there. Give full credit, "
+        "impressed and annoyed about it.",
+        "End by warning them that a new board goes up on Monday.",
+    ],
+    "quests_some": [
+        "They have started on the board and not finished it. One grudging word of credit for what "
+        "is done, then roast the quest that is closest to done and still hanging there. Say what "
+        "it asks for in your own words, never as a quote.",
+        "End by daring them to do exactly what is still missing.",
+    ],
+    "quests_none": [
+        "Not one quest on this week's board has moved. Roast the untouched board without mercy: "
+        "the paper going yellow, the pins getting lonely, the spider that has moved in.",
+        "End by daring them to take the closest quest off the board. Say what it asks for in your "
+        "own words, never as a quote.",
+    ],
     "recovery_ready": [
         "They checked in with you honestly and are well recovered. Complain, impressed and "
         "annoyed, that they have left you no excuse to laugh at today.",
@@ -554,7 +572,7 @@ def gym_prompt(pack: Pack, student: Student, mood: str, facts: str) -> str:
         f"Your world: {mentor.setting}. Use at most one detail from it.",
     ]
     if mood in ("short", "skipped", "ready", "inside", "fled", "stayed") or mood.startswith(
-        ("boss", "steps")
+        ("boss", "steps", "quests")
     ):
         lines += [
             f"Your humour: {mentor.humour}",

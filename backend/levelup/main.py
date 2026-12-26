@@ -41,6 +41,7 @@ from levelup import (
     memory,
     players,
     promises,
+    quests,
     recovery,
     stats,
     steps,
@@ -235,6 +236,7 @@ def dashboard(player: PlayerDep, connection: ConnectionDep) -> dict:
         "comeback": returning and {**returning, "title": pack.comeback.title},
         "boss": bosses.overview(connection, player, player.joined(), today, pack.boss),
         "challenges": players.current_challenges(connection, player),
+        "quests": quests.collection(connection, player, pack.challenges),
         "badges": awards.trophy_room(connection, player.id, pack),
         "ranks": pack.ranks,
     }
@@ -289,6 +291,26 @@ def rest_today(player: PlayerDep, connection: ConnectionDep) -> dict:
 @app.delete("/api/v1/rest")
 def feel_better(player: PlayerDep, connection: ConnectionDep) -> dict:
     players.feel_better(connection, player)
+    return dashboard(player, connection)
+
+
+@app.get("/api/v1/quests")
+def quest_board(player: PlayerDep, connection: ConnectionDep) -> dict:
+    players.settle(connection, player)
+    return quests.board(connection, player, pack_of(player).challenges)
+
+
+@app.post("/api/v1/quests/seen")
+def quests_seen(player: PlayerDep, connection: ConnectionDep) -> dict:
+    """The player has watched what they won, so it is not shown again."""
+    quests.seen(connection, player.id)
+    return dashboard(player, connection)
+
+
+@app.put("/api/v1/quests/effect")
+def wear_effect(new: quests.NewEffect, player: PlayerDep, connection: ConnectionDep) -> dict:
+    if not quests.wear(connection, player.id, new.effect):
+        raise HTTPException(409, quests.LOCKED)
     return dashboard(player, connection)
 
 
@@ -1117,6 +1139,17 @@ def companion_steps(player: PlayerDep, companion: CompanionDep) -> StreamingResp
             verdict = steps.opinion(connection, player, players.now())
         except steps.Refused as reason:
             raise HTTPException(409, str(reason)) from reason
+    return stream(gym_talk(companion, player, student, training.Verdict(*verdict)))
+
+
+@app.post("/api/v1/companion/quests", dependencies=[Depends(spend_turn)])
+def companion_quests(player: PlayerDep, companion: CompanionDep) -> StreamingResponse:
+    """The mentor in front of the Quest Board."""
+    with get_pool().connection() as connection:
+        if training.resting(connection, player):
+            raise HTTPException(409, training.RESTING)
+        student = players.as_student(connection, player)
+        verdict = quests.opinion(connection, player, pack_of(player).challenges)
     return stream(gym_talk(companion, player, student, training.Verdict(*verdict)))
 
 

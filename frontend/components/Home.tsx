@@ -22,6 +22,7 @@ import { JourneyStrip } from "./Journey";
 
 import { Portrait } from "./Portrait";
 import { PromiseStrip } from "./Promise";
+import { Air } from "./Quests";
 import { RecoveryStrip } from "./Recovery";
 import { StepStrip } from "./Steps";
 import { TwistNote } from "./Twist";
@@ -39,6 +40,7 @@ export function HomeStage({ data, exit = false }: { data: Dashboard; exit?: bool
   const badge = wornBadge(data.badges);
   return (
     <>
+      <Air effect={data.quests.effect} />
       <AvatarFigure avatar={player.avatar} tier={progress.tier} gear={progress.gear} />
       <header className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-4 lg:p-8">
         <div className="grid justify-items-start gap-3">

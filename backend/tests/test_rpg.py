@@ -138,7 +138,7 @@ def test_every_universe_has_its_own_badges_and_challenges():
     names = [badge.name for pack in packs for badge in pack.badges.values()]
     assert len(names) == len(set(names)) == 3 * len(awards.BADGES)
     titles = [title for pack in packs for title in pack.challenges.values()]
-    assert len(titles) == len(set(titles)) == 18
+    assert len(titles) == len(set(titles)) == 54
 
 
 def test_opening_the_app_and_talking_earn_no_badge(asha, sarvam):

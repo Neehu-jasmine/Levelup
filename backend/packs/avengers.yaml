@@ -76,6 +76,9 @@ badges:
   boss:
     name: "Last Alarm Core"
     story: "Taken from SNOOZE-9 on the morning it finally went quiet."
+  quests:
+    name: "Task Queue Cleared"
+    story: "Twenty-five orders in, twenty-five orders out. Efficiency noted."
 # The weekly boss. Its picture is drawn by art/bosses.py.
 boss:
   name: "SNOOZE-9"
@@ -87,6 +90,18 @@ challenges:
   week_dare: "Disprove the Forecast"
   month_days: "Avengers Assembly"
   month_minutes: "Earth's Mightiest Challenge"
+  day_train: "Daily Activation"
+  day_whole: "Full Diagnostic"
+  day_early: "Daylight Protocol"
+  day_proud: "Debrief with VANTA"
+  day_steps: "Perimeter Sweep"
+  day_walk: "Recon Walk"
+  week_gym: "Gym Bay Access"
+  week_sets: "Load Cycles"
+  week_record: "New Upper Limit"
+  week_focus: "Primary Directive"
+  week_steps: "Long-Range Patrol"
+  month_gym: "Resident of the Gym Bay"
 comeback:
   title: "Reactivation Protocol"
   greeting:
