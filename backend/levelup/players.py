@@ -17,6 +17,7 @@ from levelup import (
     coach,
     comeback,
     dreams,
+    guilds,
     journey,
     memory,
     missions,
@@ -430,6 +431,7 @@ def complete_mission(
 
 def settle(connection: Connection, player: Player) -> None:
     pack = load_packs()[player.universe]
+    guilds.settle(connection, player, now())
     awards.settle(connection, player, player.joined(), player.today(), pack)
 
 

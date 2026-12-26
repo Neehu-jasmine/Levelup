@@ -139,6 +139,15 @@
 .aurora i { position: absolute; top: 0; height: 100%; width: 34%; background: linear-gradient(#5cffb000, #5cffb0aa 45%, #7a6bffaa 75%, #7a6bff00); transform: skewX(-18deg); animation: aurora 9s ease-in-out infinite alternate; }
 .aurora i:nth-child(1) { left: 8%; } .aurora i:nth-child(2) { left: 38%; animation-delay: -4s; animation-duration: 12s; } .aurora i:nth-child(3) { left: 66%; animation-delay: -7s; }
 @keyframes aurora { from { transform: skewX(-18deg) translateX(-14%) scaleY(.8); opacity: .5; } to { transform: skewX(-10deg) translateX(16%) scaleY(1.1); opacity: 1; } }
+/* The map on the home screen. */
+.place { color: #f6f2ff; background: linear-gradient(color-mix(in srgb, var(--place) 26%, var(--panel)), var(--panel) 70%); box-shadow: inset 0 0 0 2px var(--place), 0 0 0 3px var(--deep), 0 6px 0 3px #0005; transition: transform .15s; }
+.place:hover { transform: translateY(-3px); }
+/* The Guild Hall: a night harbour with the squad on the pier. */
+.harbour { background: radial-gradient(circle at 72% 16%, #fff3c4 0 34px, #fff3c433 35px 64px, transparent 65px), repeating-linear-gradient(#0000 0 14px, #7be8ff22 14px 18px) 0 100% / 100% 42% no-repeat, linear-gradient(#0a1440, #1b2f74 45%, #0d5a78 58%, #07324e); box-shadow: 0 0 0 4px #060d24, 0 0 0 9px #c9a24b, 0 0 0 13px #060d24, 0 12px 0 13px #0006; margin: 13px; }
+.kraken { animation: boss-breath 4.500s ease-in-out infinite; transform-origin: 50% 100%; margin-bottom: 3.500rem; }
+.kraken-down { animation: none; transform: translateY(46%) rotate(-5deg); filter: grayscale(.7) brightness(.7); }
+.deck { height: 3.250rem; background: repeating-linear-gradient(90deg, #0000 0 58px, #2b1608 58px 62px), linear-gradient(#b9783a 0 8px, #80502a 8px); box-shadow: 0 -4px 0 #2b1608; }
+.crew { margin-bottom: 1rem; filter: drop-shadow(0 4px 0 #0008); }
 /* The second awakening: sunrise behind the player. */
 .dawn { background: conic-gradient(from -90deg at 50% 78%, #ffd98a00 0 8deg, #ffd98a66 8deg 20deg, #ffd98a00 20deg 34deg, #ffd98a66 34deg 50deg, #ffd98a00 50deg 66deg, #ffd98a77 66deg 84deg, #ffd98a00 84deg 98deg, #ffd98a77 98deg 116deg, #ffd98a00 116deg 132deg, #ffd98a66 132deg 148deg, #ffd98a00 148deg 162deg, #ffd98a66 162deg 174deg, transparent 174deg), radial-gradient(60% 60% at 50% 78%, #fff1b8, #ff9d5c88 45%, transparent); animation: dawn 1.4s ease-out both; }
 @keyframes dawn { from { opacity: 0; } }
@@ -293,8 +302,8 @@
   .face { background: #fdeccf; box-shadow: 0 0 0 3px #fff6e0, 0 0 0 6px var(--deep, #1b1f5e); }
   .chip { color: #f6f2ff; background: var(--panel); box-shadow: inset 0 0 0 2px var(--edge), inset 0 -4px 0 var(--deep), 0 0 0 3px var(--deep); transition: filter .15s; }
   .chip:hover { filter: brightness(1.25); }
-  :checked + .pick { color: #2b1602; background: #ffc53d; box-shadow: inset 0 0 0 2px #fff0b3, inset 0 -5px 0 #d97f16, 0 0 0 3px var(--deep); }
-  :checked + .pick:hover { filter: none; }
+  :checked + .pick, .choice[aria-pressed="true"] { color: #2b1602; background: #ffc53d; box-shadow: inset 0 0 0 2px #fff0b3, inset 0 -5px 0 #d97f16, 0 0 0 3px var(--deep); }
+  :checked + .pick:hover, .choice[aria-pressed="true"]:hover { filter: none; }
   .field {
     width: 100%; min-height: 3.250rem; padding-inline: 1rem; font-size: 1.125rem; font-weight: 400; color: #1c1230;
     background: #fff8ea; box-shadow: inset 0 4px 0 #dcc9a4, 0 0 0 3px var(--edge), 0 0 0 7px var(--deep);

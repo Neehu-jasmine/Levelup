@@ -185,6 +185,7 @@ class Companion:
             "steps": "my steps today",
             "quests": "the quest board",
             "recovery": "how recovered I am today",
+            "squad": "my share of the squad’s fight",
         }
         topic = topics.get(mood.split("_")[0], "my gym plan")
         facts = gym_facts(student, mood, facts)

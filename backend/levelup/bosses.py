@@ -6,7 +6,7 @@ from what the player really did, so no hit can land twice.
 
 import secrets
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from psycopg import Connection, errors
 
@@ -67,7 +67,18 @@ def fight(connection: Connection, player, joined: date, monday: date) -> Fight:
         day >= joined and day.weekday() in player.training_days and day not in rested
         for day in week
     )
-    landed = connection.execute(
+    hits = landed(connection, player.id, monday)
+    paid = connection.execute(
+        "select 1 from bonus_xp where player_id = %s and reason = %s",
+        [player.id, reward(monday)],
+    ).fetchone()
+    health = HEALTH_PER_DAY * max(1, min(MOST_DAYS, planned))
+    return Fight(monday, health, hits, paid is not None)
+
+
+def landed(connection: Connection, player_id, monday: date, since: datetime | None = None) -> list:
+    """What the player did that week, as hits, in the order they landed."""
+    found = connection.execute(
         """
         select for_date as day, completed_at as at,
           case when not earned_point then 'part' when category = 'gym' then 'workout'
@@ -87,21 +98,18 @@ def fight(connection: Connection, player, joined: date, monday: date) -> Fight:
             and right(reason, 10)::date between %(monday)s and %(sunday)s
         order by day, at, kind
         """,
-        about,
+        {"id": player_id, "monday": monday, "sunday": monday + timedelta(days=6)},
     ).fetchall()
     hits, today = [], {}
-    for hit in landed:
+    for hit in found:
+        if since and hit["at"] < since:
+            continue
         day = hit["day"]
         damage = min(HITS[hit["kind"]], MOST_PER_DAY - today.get(day, 0))
         today[day] = today.get(day, 0) + damage
         if damage:
             hits.append({"day": day, "kind": hit["kind"], "damage": damage})
-    paid = connection.execute(
-        "select 1 from bonus_xp where player_id = %s and reason = %s",
-        [player.id, reward(monday)],
-    ).fetchone()
-    health = HEALTH_PER_DAY * max(1, min(MOST_DAYS, planned))
-    return Fight(monday, health, hits, paid is not None)
+    return hits
 
 
 def reward(monday: date) -> str:

@@ -404,6 +404,13 @@
   ],
   "half": false
  },
+ "boss-squad": {
+  "size": [
+   942,
+   794
+  ],
+  "half": false
+ },
  "cloud-1": {
   "size": [
    1148,

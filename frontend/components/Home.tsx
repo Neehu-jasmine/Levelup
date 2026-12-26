@@ -16,14 +16,16 @@ import { ChallengeStrip } from "./Challenges";
 import { DotNumber } from "./DotTimer";
 import { DreamStrip } from "./Dreams";
 import { FanNote } from "./FanNote";
+import { GuildStrip } from "./GuildHall";
 import { GymStrip } from "./Gym";
 import { Icon } from "./Icon";
 import { JourneyStrip } from "./Journey";
-
+import { Places } from "./Places";
 import { Portrait } from "./Portrait";
 import { PromiseStrip } from "./Promise";
 import { Air } from "./Quests";
 import { RecoveryStrip } from "./Recovery";
+import type { Tab } from "./Shell";
 import { StepStrip } from "./Steps";
 import { TwistNote } from "./Twist";
 import { plural, t } from "@/lib/text";
@@ -58,11 +60,12 @@ export function HomeStage({ data, exit = false }: { data: Dashboard; exit?: bool
   );
 }
 
-export function Home({ data, onStart, onGym, onVisit, onBoss, onSteps, onRecovery, onPromise, onDreams, onJourney, onChallenges, onSave }: MissionProps & { onGym: () => void; onVisit: () => void; onBoss: () => void; onSteps: () => void; onRecovery: () => void; onPromise: () => void; onDreams: () => void; onJourney: () => void; onChallenges: () => void; onSave: () => void }) {
+export function Home({ data, onStart, onGym, onVisit, onBoss, onSteps, onRecovery, onPromise, onDreams, onJourney, onChallenges, onGuild, onSave, onGo }: MissionProps & { onGym: () => void; onVisit: () => void; onBoss: () => void; onSteps: () => void; onRecovery: () => void; onPromise: () => void; onDreams: () => void; onJourney: () => void; onChallenges: () => void; onGuild: () => void; onSave: () => void; onGo: (tab: Tab) => void }) {
   const Mission = MISSIONS[data.player.universe];
   return (
     <div className="relative z-10 -mt-3 grid gap-7 lg:mt-0">
       {data.comeback && <Comeback data={data} />}
+      <Places data={data} onGo={onGo} />
       <PromiseStrip data={data} onOpen={onPromise} />
       <DreamStrip dreams={data.dreams} onOpen={onDreams} />
       <Scoreboard data={data} />
@@ -77,6 +80,7 @@ export function Home({ data, onStart, onGym, onVisit, onBoss, onSteps, onRecover
       <VisitStrip data={data} onOpen={onVisit} />
       <GymStrip data={data} onOpen={onGym} />
       <ChallengeStrip data={data} onOpen={onChallenges} />
+      <GuildStrip data={data} onOpen={onGuild} />
       <Progress data={data} />
       <footer className="grid justify-items-start gap-2 px-1 text-[var(--soft)]">
         <FanNote />

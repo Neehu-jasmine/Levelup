@@ -1,3 +1,4 @@
+import type { GuildBrief } from "./guild";
 import type { Collection } from "./quests";
 import type { Buddy } from "@/figure/sprite";
 import type { AvatarSlug } from "./avatar";
@@ -135,6 +136,7 @@ export type Dashboard = {
   };
   challenges: Challenge[];
   quests: Collection;
+  guild: GuildBrief | null;
   badges: Badge[];
   ranks: string[];
   mission: {
@@ -253,6 +255,7 @@ export const takeDreamDown = async (id: string): Promise<Dashboard> => (await ca
 export const hearAboutGym = () => call("/companion/gym", { method: "POST" });
 export const hearAboutBoss = () => call("/companion/boss", { method: "POST" });
 export const hearAboutQuests = () => call("/companion/quests", { method: "POST" });
+export const hearAboutSquad = () => call("/companion/guild", { method: "POST" });
 export const hearAboutRecovery = () => call("/companion/recovery", { method: "POST" });
 export const hearAboutSteps = () => call("/companion/steps", { method: "POST" });
 export const getBoard = async (): Promise<Board> => (await call("/board")).json();
