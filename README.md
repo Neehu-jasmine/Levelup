@@ -503,8 +503,9 @@ Every push runs the 783 backend tests on a real PostgreSQL 16, the style check, 
 passed on 26 December 2026.** They cover safety in every language, XP that can't be paid twice, what squad members can and
 can't see, recovery rules and the voice orders.
 
-Eight browser tests then play the built game in Chromium at phone and laptop size: a new player makes a promise and finishes a
-mission, an excuse gets a roast, chest pain brings up 112, and a call that never connects says so.
+Ten browser tests then play the built game in Chromium at phone and laptop size: a new player makes a promise and finishes a
+mission, an excuse gets a roast, chest pain brings up 112, the mentor answers a call, and a call
+that never connects says so.
 
 Backend tests are free and use a fake Sarvam. The database must be running.
 

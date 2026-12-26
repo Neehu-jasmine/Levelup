@@ -16,8 +16,7 @@ type Listener = {
   onLine: (line: CallLine) => void;
   /** Something the player said needs real help, which stays on the screen. */
   onHelp: (help: string) => void;
-  /** `silent` when the line closed before anybody said a word, so it never was a call. */
-  onEnd: (silent: boolean) => void;
+  onEnd: () => void;
 };
 export type LiveCall = { hangUp: () => void; mute: (muted: boolean) => void };
 
@@ -34,6 +33,7 @@ const HINGLISH = {
 const RATE = 16000;
 /** The mentor's last words may still be playing when the line closes. */
 const LAST_WORDS = 3000;
+const PATIENCE = 15_000;
 
 export const getCalls = async (): Promise<Ready> => (await call("/calls")).json();
 
@@ -57,7 +57,8 @@ export async function callMentor(language: Language, on: Listener): Promise<Live
     call("/calls", { method: "POST" }).then((answer): Promise<Started> => answer.json()),
   ]);
   let over = false;
-  let spoken = false;
+  let answer = () => {};
+  const answered = new Promise<true>((resolve) => (answer = () => resolve(true)));
 
   const check = async (text: string) => {
     const answer = await call(`/calls/${id}/heard`, {
@@ -88,33 +89,35 @@ export async function callMentor(language: Language, on: Listener): Promise<Live
       initial_bot_message: opening(language, resting, facts.player_name, facts.mentor_name),
     },
     stateCallback: (state) => {
-      spoken ||= state === AgentState.SPEAKING;
+      if (![AgentState.IDLE, AgentState.CONNECTING, AgentState.ERROR].includes(state)) answer();
       on.onSpeaking(state === AgentState.SPEAKING);
     },
     transcriptCallback: async ({ role, content }) => {
       if (!content?.trim()) return;
-      spoken = true;
       const from = role === "user" ? "you" : "mentor";
       on.onLine({ from, text: content.trim() });
       if (from === "you") void check(content.trim());
     },
   });
 
-  const end = (hungUp: boolean) => {
+  const end = () => {
     if (over) return;
     over = true;
     void agent.stop().catch(() => {});
-    on.onEnd(!spoken && !hungUp);
+    on.onEnd();
   };
   try {
     await agent.start();
-    if (!(await agent.waitForConnect(15))) throw new Error(t("Your mentor didn’t pick up. Try again in a moment."));
+    // Sarvam's own waitForConnect also says yes while the line is still opening, even if it then drops.
+    const dropped = agent.waitForDisconnect().then(() => false);
+    const late = new Promise<false>((resolve) => setTimeout(() => resolve(false), PATIENCE));
+    if (!(await Promise.race([answered, dropped, late]))) throw new Error(t("Your mentor didn’t pick up. Try again in a moment."));
   } catch (problem) {
     over = true;
     void agent.stop().catch(() => {});
     throw problem;
   }
   on.onAnswer();
-  void agent.waitForDisconnect().then(() => setTimeout(() => end(false), spoken ? LAST_WORDS : 0));
-  return { hangUp: () => end(true), mute: (muted) => (muted ? agent.mute() : agent.unmute()) };
+  void agent.waitForDisconnect().then(() => setTimeout(end, over ? 0 : LAST_WORDS));
+  return { hangUp: end, mute: (muted) => (muted ? agent.mute() : agent.unmute()) };
 }

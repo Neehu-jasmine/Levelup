@@ -61,8 +61,7 @@ function CallScreen({ data, minutes, onTrain, onClose }: { data: Dashboard; minu
           onSpeaking: setTalking,
           onLine: (line) => setLines((before) => [...before, line].slice(-4)),
           onHelp: setHelp,
-          onEnd: (silent) => {
-            if (silent) setProblem(t("Your mentor didn’t pick up. Try again in a moment."));
+          onEnd: () => {
             setStage("over");
             void queries.invalidateQueries({ queryKey: ["calls"] });
             void queries.invalidateQueries({ queryKey: ["dashboard"] });

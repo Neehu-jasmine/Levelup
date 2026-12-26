@@ -34,19 +34,26 @@ def fresh_database() -> str:
     return psycopg.conninfo.make_conninfo(home, dbname="levelup_browser")
 
 
-async def dead_line(socket: WebSocket) -> None:
-    """A phone line that opens and closes before anybody speaks."""
+async def phone_line(socket: WebSocket) -> None:
+    """Sarvam's end of a mentor call. A player called Nobody loses the line before it connects."""
     await socket.accept()
-    await socket.close()
+    if "Nobody" in await socket.receive_text():
+        return await socket.close()
+    await socket.send_json({"type": "server.action.interaction_connected", "interaction_id": "one"})
+    line = {"role": "bot", "content": "You called. Shoes on."}
+    await socket.send_json({"type": "server.event.transcription", **line})
+    async for _ in socket.iter_text():
+        pass
 
 
 if __name__ == "__main__":
     get_settings().database_url = fresh_database()
+    get_settings().calls_per_day = 1000
     companion = Companion(Sarvam())
     main.app.dependency_overrides[main.get_companion] = lambda: companion
     calls.address = lambda settings: {
-        "url": f"ws://localhost:{PORT}/dead-line",
-        "reference_id": "dead",
+        "url": f"ws://localhost:{PORT}/phone-line",
+        "reference_id": "one",
     }
-    main.app.router.routes.insert(0, WebSocketRoute("/dead-line", dead_line))
+    main.app.router.routes.insert(0, WebSocketRoute("/phone-line", phone_line))
     uvicorn.run(main.app, port=PORT, log_level="warning")

@@ -1,8 +1,8 @@
 import { expect, type Page, test } from "@playwright/test";
 
-async function newPlayer(page: Page, resolution = "") {
+async function newPlayer(page: Page, resolution = "", name = "Asha") {
   await page.goto("/start?world=naruto");
-  await page.getByLabel("Nickname").fill("Asha");
+  await page.getByLabel("Nickname").fill(name);
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByText("18 or over").click();
   await page.getByRole("button", { name: "Next" }).click();
@@ -44,9 +44,21 @@ test("a dangerous resolution is not kept, and the help comes before the workout"
   await expect(help).toBeInViewport();
 });
 
-test("a call that never connects says so", async ({ page }) => {
-  await newPlayer(page);
+async function ring(page: Page) {
   await page.getByRole("button", { name: "Mentor", exact: true }).click();
   await page.getByRole("button", { name: "Call Captain Goro" }).click();
-  await expect(page.getByText("Your mentor didn’t pick up. Try again in a moment.")).toBeVisible({ timeout: 20_000 });
+}
+
+test("the mentor answers a call", async ({ page }) => {
+  await newPlayer(page);
+  await ring(page);
+  await expect(page.getByText("You called. Shoes on.")).toBeVisible();
+  await page.getByRole("button", { name: "Hang up" }).click();
+  await expect(page.getByText("Call ended")).toBeVisible();
+});
+
+test("a call that never connects says so", async ({ page }) => {
+  await newPlayer(page, "", "Nobody");
+  await ring(page);
+  await expect(page.getByText("Your mentor didn’t pick up. Try again in a moment.")).toBeVisible();
 });
