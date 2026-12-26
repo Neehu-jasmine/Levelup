@@ -180,7 +180,11 @@ class Companion:
 
     def on_the_gym(self, student: Student, pack: Pack, mood: str, facts: str) -> Reply:
         """The mentor on the gym plan, the week's boss or the steps. Raises without a safe line."""
-        topics = {"boss": "the boss", "steps": "my steps today"}
+        topics = {
+            "boss": "the boss",
+            "steps": "my steps today",
+            "recovery": "how recovered I am today",
+        }
         topic = topics.get(mood.split("_")[0], "my gym plan")
         facts = gym_facts(student, mood, facts)
         draft = self._write(

@@ -9,16 +9,16 @@
         <item name="android:navigationBarColor">@color/night</item>
     </style>
     <string name="app">LEVELUP Steps</string>
-    <string name="why">This app reads one thing: how many steps your phone counted in the last seven days. It sends those numbers to your LEVELUP character. It never sees your location, your heart rate or anything else.</string>
+    <string name="why">This app reads two things from the last seven days: how many steps your phone counted and, if you allow it, how long you slept. It sends those numbers to your LEVELUP character, and only you see them there. It never sees your location, your heart rate or anything else.</string>
     <string name="linkHint">Code from LEVELUP</string>
     <string name="howLink">Open LEVELUP, go to Steps, tap “Get my code” and type it here.</string>
     <string name="link">Link this phone</string>
-    <string name="send">Send my steps now</string>
+    <string name="send">Send my numbers now</string>
     <string name="open">Open LEVELUP</string>
     <string name="unlink">Unlink this phone</string>
     <string name="update">Get Health Connect</string>
     <string name="linking">Linking. The server may need a minute to wake up.</string>
-    <string name="sending">Sending your steps. The server may need a minute to wake up.</string>
+    <string name="sending">Sending your numbers. The server may need a minute to wake up.</string>
     <string name="needAllow">This phone is linked. Now let the app read your steps.</string>
     <string name="refused">Health Connect did not give permission. If no question appears, open Health Connect in your phone’s settings, then App permissions, LEVELUP Steps, and turn on Steps.</string>
     <string name="unavailable">This phone has no Health Connect, so the app can’t read steps here. Use the walk counter on the website.</string>
@@ -30,7 +30,9 @@
     <string name="sent">%1$d of %2$d steps today. Your mentor has been told.</string>
     <string name="done">%1$d steps today. Goal reached, and your mentor is upset about it.</string>
     <string name="noGoal">%1$d steps today. Pick a goal in LEVELUP to earn XP for them.</string>
-    <string name="background">Your steps are also sent about once an hour.</string>
-    <string name="openOnly">Your steps are sent each time you open this app.</string>
+    <string name="background">Your numbers are also sent about once an hour.</string>
+    <string name="openOnly">Your numbers are sent each time you open this app.</string>
+    <string name="slept">Last night: %1$d h %2$d min of sleep. It is waiting in your Recovery Lab.</string>
+    <string name="addSleep">Send my sleep too</string>
     <string name="fan">A fan project, not affiliated with any franchise.</string>
 </resources>

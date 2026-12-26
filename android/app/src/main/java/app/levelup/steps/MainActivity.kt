@@ -21,6 +21,7 @@ import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import androidx.lifecycle.lifecycleScope
 import java.io.IOException
+import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -34,10 +35,13 @@ class MainActivity : ComponentActivity() {
     private var code = ""
     private var busy = false
 
+    /** Whether sleep may be read too. It is offered, never needed. */
+    private var sleeps = true
+
     private val ask = registerForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
         if (Health.STEPS in granted) sync() else {
             show(getString(R.string.refused))
-            lifecycleScope.launch(Dispatchers.IO) { runCatching { server.send(emptyList(), "permission") } }
+            lifecycleScope.launch(Dispatchers.IO) { runCatching { server.send(emptyList(), problem = "permission") } }
         }
     }
 
@@ -92,7 +96,7 @@ class MainActivity : ComponentActivity() {
             return@work getString(R.string.needAllow)
         }
         val missing = health.status == HealthConnectClient.SDK_UNAVAILABLE
-        withContext(Dispatchers.IO) { server.send(emptyList(), if (missing) "unavailable" else "update") }
+        withContext(Dispatchers.IO) { server.send(emptyList(), problem = if (missing) "unavailable" else "update") }
         blocked()
     }
 
@@ -100,16 +104,19 @@ class MainActivity : ComponentActivity() {
 
     private suspend fun send(): String {
         val days = health.days()
-        val today = withContext(Dispatchers.IO) { server.send(days) }
+        val nights = health.nights()
+        sleeps = health.mayReadSleep()
+        val today = withContext(Dispatchers.IO) { server.send(days, nights) }
         val alone = health.mayReadAlone()
         if (alone) SyncWorker.start(this) else SyncWorker.stop(this)
         val line = when {
-            days.isEmpty() -> return getString(R.string.none)
+            days.isEmpty() && nights.isEmpty() -> return getString(R.string.none)
             today.goal == 0 -> getString(R.string.noGoal, today.count)
             today.met -> getString(R.string.done, today.count)
             else -> getString(R.string.sent, today.count, today.goal)
         }
-        return line + "\n\n" + getString(if (alone) R.string.background else R.string.openOnly)
+        val night = nights.find { it.date == LocalDate.now().toString() }?.let { getString(R.string.slept, it.minutes / 60, it.minutes % 60) + "\n\n" }.orEmpty()
+        return line + "\n\n" + night + getString(if (alone) R.string.background else R.string.openOnly)
     }
 
     /** Shows [busyLine] while [job] runs, then what it returns or a sentence about what went wrong. */
@@ -167,6 +174,7 @@ class MainActivity : ComponentActivity() {
             button(R.string.send, main = true) {
                 lifecycleScope.launch { if (health.mayRead()) sync() else ask.launch(health.wanted()) }
             }
+            if (!sleeps) button(R.string.addSleep) { ask.launch(health.wanted()) }
         } else if (health.status == HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED) {
             button(R.string.update, main = true) { open("https://play.google.com/store/apps/details?id=com.google.android.apps.healthdata") }
         }

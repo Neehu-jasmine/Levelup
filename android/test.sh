@@ -6,6 +6,8 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb shell pm grant $app android.permission.health.READ_STEPS
 adb shell pm grant $app android.permission.health.WRITE_STEPS
+adb shell pm grant $app android.permission.health.READ_SLEEP
+adb shell pm grant $app android.permission.health.WRITE_SLEEP
 adb shell am instrument -w $app.test/androidx.test.runner.AndroidJUnitRunner | tee result.txt
 grep -q "^OK" result.txt
 mkdir -p screens

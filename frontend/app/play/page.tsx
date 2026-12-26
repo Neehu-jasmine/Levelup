@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useEffect } from "react";
+import { Awakening } from "@/components/Awakening";
 import { Boss, BossStage, Celebration } from "@/components/Boss";
 import { Dreams } from "@/components/Dreams";
 import { Gym } from "@/components/Gym";
@@ -11,6 +12,7 @@ import { JourneyBoard } from "@/components/Journey";
 import { Mentor, MentorStage } from "@/components/Mentor";
 import { Promises } from "@/components/Promise";
 import { PaperShell, Shell, WideShell } from "@/components/Shell";
+import { Recovery } from "@/components/Recovery";
 import { Steps } from "@/components/Steps";
 import { Train } from "@/components/Train";
 import { type Page, You } from "@/components/You";
@@ -58,8 +60,10 @@ function Game({ data }: { data: Dashboard }) {
     return hush;
   }, [tab, hush]);
 
+  if (data.comeback?.welcome && tab === "home") return <Awakening data={data} onTab={go} />;
   if (tab === "train") return <Train key={data.mission.id} data={data} onTab={go} onBack={back} onLeave={leave} guard={guard} onTrophies={() => go("you", "trophies")} onGym={() => go("gym")} />;
   if (tab === "gym") return <Gym data={data} page={page as GymPage} onPage={(next) => go("gym", next)} onTab={go} onBack={back} onLeave={leave} guard={guard} onTrophies={() => go("you", "trophies")} />;
+  if (tab === "recovery") return <Recovery data={data} onTab={go} onBack={back} onGym={() => go("gym")} onTrain={() => go("train")} />;
   if (tab === "steps") return <Steps data={data} onTab={go} onBack={back} />;
   if (tab === "journey") {
     return (
@@ -105,7 +109,7 @@ function Game({ data }: { data: Dashboard }) {
   }
   return (
     <Shell data={data} tab={tab} onTab={go} stage={<HomeStage data={data} exit />}>
-      <Home data={data} onStart={() => go("train")} onGym={() => go("gym")} onVisit={() => go("gym", "visit")} onBoss={() => go("boss")} onSteps={() => go("steps")} onPromise={() => go("promise")} onDreams={() => go("dreams")} onJourney={() => go("journey")} onChallenges={() => go("you", "challenges")} onSave={() => go("you", "settings")} />
+      <Home data={data} onStart={() => go("train")} onGym={() => go("gym")} onVisit={() => go("gym", "visit")} onBoss={() => go("boss")} onSteps={() => go("steps")} onRecovery={() => go("recovery")} onPromise={() => go("promise")} onDreams={() => go("dreams")} onJourney={() => go("journey")} onChallenges={() => go("you", "challenges")} onSave={() => go("you", "settings")} />
     </Shell>
   );
 }

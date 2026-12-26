@@ -10,17 +10,21 @@ import org.json.JSONObject
 /** One day as the phone counted it. [typed] steps were entered by hand and earn nothing. */
 data class Day(val date: String, val count: Long, val typed: Long)
 
+/** Minutes asleep in the night that ended on this day. */
+data class Night(val date: String, val minutes: Long)
+
 data class Answer(val count: Int, val goal: Int, val met: Boolean)
 
 /** The server said no. 401 means that this phone is no longer linked. */
 class Refused(val status: Int, message: String) : IOException(message)
 
-fun syncBody(days: List<Day>, problem: String? = null): JSONObject =
+fun syncBody(days: List<Day>, nights: List<Night> = emptyList(), problem: String? = null): JSONObject =
     JSONObject()
         .put("days", JSONArray(days.map { JSONObject().put("day", it.date).put("count", it.count).put("typed", it.typed) }))
+        .put("nights", JSONArray(nights.map { JSONObject().put("day", it.date).put("minutes", it.minutes) }))
         .put("problem", problem ?: JSONObject.NULL)
 
-/** Talks to LEVELUP. Its key can send steps and nothing else, and only this app can read it. */
+/** Talks to LEVELUP. Its key can send steps and sleep and nothing else, and only this app can read it. */
 class Server(context: Context) {
     private val kept = context.getSharedPreferences("link", Context.MODE_PRIVATE)
     private val token get() = kept.getString("token", null)
@@ -33,9 +37,9 @@ class Server(context: Context) {
 
     fun unlink() = kept.edit().clear().apply()
 
-    fun send(days: List<Day>, problem: String? = null): Answer {
+    fun send(days: List<Day>, nights: List<Night> = emptyList(), problem: String? = null): Answer {
         val answer = try {
-            post("/api/v1/phone/steps", syncBody(days, problem))
+            post("/api/v1/phone/steps", syncBody(days, nights, problem))
         } catch (refused: Refused) {
             if (refused.status == 401) unlink()
             throw refused

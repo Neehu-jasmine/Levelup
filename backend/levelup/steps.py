@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo
 from psycopg import Connection
 from pydantic import BaseModel, ConfigDict, Field
 
-from levelup import awards
+from levelup import awards, recovery
 from levelup.accounts import hash_token
 
 MOST_A_DAY = 60_000
@@ -70,6 +70,8 @@ class PhoneDay(BaseModel):
 class Sync(BaseModel):
     model_config = ConfigDict(extra="forbid")
     days: list[PhoneDay] = Field(default=[], max_length=31)
+    nights: list[recovery.PhoneNight] = Field(default=[], max_length=31)
+    """Sleep, which older versions of the app do not send."""
     problem: Problem | None = None
 
 

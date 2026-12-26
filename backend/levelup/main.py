@@ -41,6 +41,7 @@ from levelup import (
     memory,
     players,
     promises,
+    recovery,
     stats,
     steps,
     training,
@@ -230,6 +231,7 @@ def dashboard(player: PlayerDep, connection: ConnectionDep) -> dict:
         "gym": training.brief(connection, player),
         "visit": visits.brief(connection, player, players.now()),
         "steps": steps.brief(connection, player),
+        "recovery": recovery.brief(connection, player),
         "comeback": returning and {**returning, "title": pack.comeback.title},
         "boss": bosses.overview(connection, player, player.joined(), today, pack.boss),
         "challenges": players.current_challenges(connection, player),
@@ -287,6 +289,45 @@ def rest_today(player: PlayerDep, connection: ConnectionDep) -> dict:
 @app.delete("/api/v1/rest")
 def feel_better(player: PlayerDep, connection: ConnectionDep) -> dict:
     players.feel_better(connection, player)
+    return dashboard(player, connection)
+
+
+@app.get("/api/v1/recovery")
+def see_recovery(player: PlayerDep, connection: ConnectionDep) -> dict:
+    return recovery.overview(connection, player)
+
+
+@app.put("/api/v1/recovery")
+def check_in_with_recovery(
+    new: recovery.CheckIn, player: PlayerDep, connection: ConnectionDep
+) -> dict:
+    """How they slept and feel today. Saying it again replaces it."""
+    recovery.save(connection, player, new, players.now())
+    return recovery.overview(connection, player)
+
+
+@app.delete("/api/v1/recovery")
+def forget_recovery(player: PlayerDep, connection: ConnectionDep) -> dict:
+    recovery.forget(connection, player.id)
+    return recovery.overview(connection, player)
+
+
+@app.post("/api/v1/recovery/mission")
+def lighten_mission(player: PlayerDep, connection: ConnectionDep) -> dict:
+    if not players.lighten_mission(connection, player):
+        raise HTTPException(409, recovery.CHECK_IN_FIRST)
+    return dashboard(player, connection)
+
+
+@app.get("/api/v1/comeback")
+def welcome_back(player: PlayerDep, connection: ConnectionDep) -> dict:
+    mission = players.todays_mission(connection, player)
+    return comeback.welcome(connection, player, mission["minutes"])
+
+
+@app.post("/api/v1/comeback/seen")
+def comeback_seen(player: PlayerDep, connection: ConnectionDep) -> dict:
+    comeback.seen(connection, player.id, players.now())
     return dashboard(player, connection)
 
 
@@ -702,6 +743,7 @@ def sync_steps(
     if not player:
         raise HTTPException(401, "This phone is no longer linked. Get a new code in LEVELUP.")
     refused = steps.sync(connection, player, new, players.now())
+    recovery.sync(connection, player, new.nights, players.now())
     seen = pay_for_steps(connection, player)
     return {key: seen[key] for key in ("count", "goal", "met", "streak")} | {"refused": refused}
 
@@ -1075,6 +1117,19 @@ def companion_steps(player: PlayerDep, companion: CompanionDep) -> StreamingResp
             verdict = steps.opinion(connection, player, players.now())
         except steps.Refused as reason:
             raise HTTPException(409, str(reason)) from reason
+    return stream(gym_talk(companion, player, student, training.Verdict(*verdict)))
+
+
+@app.post("/api/v1/companion/recovery", dependencies=[Depends(spend_turn)])
+def companion_recovery(player: PlayerDep, companion: CompanionDep) -> StreamingResponse:
+    """The mentor on how recovered they are. Low recovery is never roasted."""
+    with get_pool().connection() as connection:
+        if training.resting(connection, player):
+            raise HTTPException(409, training.RESTING)
+        student = players.as_student(connection, player)
+        verdict = recovery.opinion(recovery.today(connection, player))
+    if verdict is None:
+        raise HTTPException(409, recovery.CHECK_IN_FIRST)
     return stream(gym_talk(companion, player, student, training.Verdict(*verdict)))
 
 

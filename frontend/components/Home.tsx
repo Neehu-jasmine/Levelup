@@ -22,6 +22,7 @@ import { JourneyStrip } from "./Journey";
 
 import { Portrait } from "./Portrait";
 import { PromiseStrip } from "./Promise";
+import { RecoveryStrip } from "./Recovery";
 import { StepStrip } from "./Steps";
 import { TwistNote } from "./Twist";
 import { plural, t } from "@/lib/text";
@@ -55,7 +56,7 @@ export function HomeStage({ data, exit = false }: { data: Dashboard; exit?: bool
   );
 }
 
-export function Home({ data, onStart, onGym, onVisit, onBoss, onSteps, onPromise, onDreams, onJourney, onChallenges, onSave }: MissionProps & { onGym: () => void; onVisit: () => void; onBoss: () => void; onSteps: () => void; onPromise: () => void; onDreams: () => void; onJourney: () => void; onChallenges: () => void; onSave: () => void }) {
+export function Home({ data, onStart, onGym, onVisit, onBoss, onSteps, onRecovery, onPromise, onDreams, onJourney, onChallenges, onSave }: MissionProps & { onGym: () => void; onVisit: () => void; onBoss: () => void; onSteps: () => void; onRecovery: () => void; onPromise: () => void; onDreams: () => void; onJourney: () => void; onChallenges: () => void; onSave: () => void }) {
   const Mission = MISSIONS[data.player.universe];
   return (
     <div className="relative z-10 -mt-3 grid gap-7 lg:mt-0">
@@ -69,6 +70,7 @@ export function Home({ data, onStart, onGym, onVisit, onBoss, onSteps, onPromise
       {/* A new plan starts the card afresh, because it may have fewer exercises to point at. */}
       <Mission key={data.mission.twists.join()} data={data} onStart={onStart} />
       {!data.player.login && data.progress.xp > 0 && <SaveStrip name={data.player.nickname} onOpen={onSave} />}
+      <RecoveryStrip data={data} onOpen={onRecovery} />
       <StepStrip data={data} onOpen={onSteps} />
       <VisitStrip data={data} onOpen={onVisit} />
       <GymStrip data={data} onOpen={onGym} />

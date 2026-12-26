@@ -117,6 +117,18 @@
 .striding .avatar-body { animation: stride .5s steps(6) infinite alternate; }
 @keyframes stride { from { transform: rotate(-1.6deg); } 50% { transform: translateY(-1.6%); } to { transform: rotate(1.6deg); } }
 
+/* The Recovery Lab: cool light, a night sky and a pod that fills up with the score. */
+.lab, .lab [data-world] { --accent: #7be8cf; --on-accent: #06302c; }
+.lab-night { background: linear-gradient(#04142ee6, #0b3a4a99 60%, transparent), radial-gradient(1px 1px at 20% 18%, #fff, transparent), radial-gradient(1px 1px at 68% 12%, #fff, transparent), radial-gradient(2px 2px at 84% 26%, #cff, transparent), radial-gradient(1px 1px at 38% 30%, #fff, transparent); }
+.pod { --w: max(100cqw, 186cqh); position: absolute; left: 50%; bottom: calc(var(--w) * .07); width: calc(var(--w) * .24); height: calc(var(--w) * .4); translate: -50% 0; overflow: hidden; background: #0b3a4a88; box-shadow: 0 0 0 4px #0a2530, 0 0 0 8px #7be8cf, 0 0 0 12px #0a2530, 0 0 60px #7be8cf66; }
+.pod-fill { position: absolute; inset: auto 0 0; background: linear-gradient(#b8fff0aa, #2fbfa588); box-shadow: 0 -4px 0 #d9fff6; transition: height 1.2s steps(16); }
+.pod b { position: absolute; bottom: -8%; width: 5%; aspect-ratio: 1; background: #d9fff6; opacity: 0; animation: pod-rise 6.300s linear infinite; }
+@keyframes pod-rise { 15% { opacity: .8; } 100% { transform: translateY(calc(var(--w) * -.42)); opacity: 0; } }
+.pod-glass { background: linear-gradient(105deg, #fff3 8%, transparent 8% 84%, #fff2 84% 90%, transparent 90%); box-shadow: none; pointer-events: none; }
+/* The second awakening: sunrise behind the player. */
+.dawn { background: conic-gradient(from -90deg at 50% 78%, #ffd98a00 0 8deg, #ffd98a66 8deg 20deg, #ffd98a00 20deg 34deg, #ffd98a66 34deg 50deg, #ffd98a00 50deg 66deg, #ffd98a77 66deg 84deg, #ffd98a00 84deg 98deg, #ffd98a77 98deg 116deg, #ffd98a00 116deg 132deg, #ffd98a66 132deg 148deg, #ffd98a00 148deg 162deg, #ffd98a66 162deg 174deg, transparent 174deg), radial-gradient(60% 60% at 50% 78%, #fff1b8, #ff9d5c88 45%, transparent); animation: dawn 1.4s ease-out both; }
+@keyframes dawn { from { opacity: 0; } }
+
 /* The weekly boss. It breathes, and slumps over grey once it is beaten. */
 .boss { position: absolute; left: 50%; bottom: calc(var(--w) * .085); height: calc(var(--w) * .37); width: auto; max-width: none; transform-origin: 50% 100%; translate: -50% 0; animation: boss-breath 2.8s ease-in-out infinite; }
 .boss-down { filter: grayscale(.9) brightness(.65); animation: none; transform: rotate(-16deg) scale(.86); }

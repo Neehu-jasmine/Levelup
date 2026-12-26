@@ -11,7 +11,19 @@ FRONTEND = BACKEND.parent / "frontend"
 TEXT = FRONTEND / "public" / "text"
 sys.path.insert(0, str(BACKEND))
 
-from levelup import awards, dreams, gym, journey, main, players, promises, steps, training, visits  # noqa: E402
+from levelup import (  # noqa: E402
+    awards,
+    dreams,
+    gym,
+    journey,
+    main,
+    players,
+    promises,
+    recovery,
+    steps,
+    training,
+    visits,
+)
 from levelup.coach import ALL_EXERCISES  # noqa: E402
 from levelup.packs import load_packs  # noqa: E402
 from levelup.progression import GEAR  # noqa: E402
@@ -92,6 +104,7 @@ def from_the_server() -> list[str]:
         visits.RESTING,
         visits.NO_ROOM,
         visits.NO_VISIT,
+        recovery.CHECK_IN_FIRST,
         steps.TOO_MANY,
         steps.TOO_FAST,
         steps.NO_WALK,
