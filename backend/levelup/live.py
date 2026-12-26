@@ -22,7 +22,7 @@ from levelup.settings import BACKEND_DIR
 
 Do = Literal[
     "log", "undo", "next", "skip", "remaining", "repeat", "rest", "stop_rest",
-    "xp", "finish", "yes", "no", "chat", "noise",
+    "xp", "finish", "busy", "yes", "no", "chat", "noise",
 ]  # fmt: skip
 PENDING_LASTS = timedelta(minutes=3)
 REMEMBERED = 3
@@ -31,7 +31,7 @@ MOST_SETS = 12
 ORDERS = """You turn what somebody says during a gym workout into one order for an app. They speak \
 {language}, often mixed with English, and the words come from speech recognition, so expect small \
 mistakes. Answer with one line of JSON and nothing else:
-{{"do": "...", "reps": null, "weight": null, "exercise": null}}
+{{"do": "...", "reps": null, "weight": null, "exercise": null, "equipment": null}}
 
 "do" is one of:
 - "log": they finished a set, or say the repetitions, seconds or kilograms of one.
@@ -45,13 +45,15 @@ wanting to do a set is "chat".
 - "stop_rest": they want the timer stopped, or say they are ready.
 - "xp": they ask about XP or points.
 - "finish": they want to end the whole workout.
+- "busy": the equipment they need is taken or being used by somebody else, or isn't there.
 - "yes" or "no": they answer the question below. Only when there is one.
 - "chat": anything else said to their coach: an excuse, a complaint, a question or a feeling.
 - "noise": a fragment, song or somebody else's talk that is not meant for the coach.
 
 "reps" is how many repetitions, or how many seconds for an exercise that is held. "weight" is \
 kilograms. Use a number only if they said it, written in digits, and null if they did not. \
-"exercise" is null unless they name one, and then exactly as in the list.
+"exercise" is null unless they name one, and then exactly as in the list. "equipment" is only for \
+"busy": the piece they mean, exactly as in this list: {equipment}. Null if they name none of them.
 
 Exercises today: {exercises}.
 They are at: {current}.
@@ -67,6 +69,7 @@ class Order(BaseModel):
     reps: int | None = Field(default=None, ge=1, le=600)
     weight: float | None = Field(default=None, ge=0, le=500)
     exercise: str | None = None
+    equipment: str | None = None
 
 
 NOT_CLEAR = Order(do="chat")
@@ -141,6 +144,8 @@ def orders(scene: Scene, language: str) -> str:
     pending, question = scene.pending, "The app has asked them nothing."
     if pending and pending["kind"] == "undo":
         question = ASKED.format(pending="taking back their last set")
+    elif pending and pending["kind"] == "swap":
+        question = ASKED.format(pending=f"doing {pending['to']} instead of {pending['exercise']}")
     elif pending and pending["reps"] is None:
         weight = "" if pending["weight"] is None else f" with {pending['weight']:g} kilos"
         unit = "seconds" if gym.BY_NAME[pending["exercise"]].held else "repetitions"
@@ -151,6 +156,7 @@ def orders(scene: Scene, language: str) -> str:
         language=f"{language} ({spoken.code})",
         exercises=", ".join(exercise["name"] for exercise in scene.exercises),
         current=scene.current["name"],
+        equipment=", ".join(gym.BY_NAME[scene.current["name"]].stations) or "none",
         question=question,
     )
 
@@ -221,9 +227,12 @@ def carry_out(
         return confirm(connection, player, workout_id, scene, now)
     if what == "no":
         remember(connection, workout_id, pending=None)
-        return Outcome({"do": "dropped"}, (Line("dropped"),))
+        line = "swap_no" if scene.pending["kind"] == "swap" else "dropped"
+        return Outcome({"do": "dropped"}, (Line(line),))
     if what == "log":
         return ask_to_log(connection, player, workout_id, scene, order, now)
+    if what == "busy":
+        return around(connection, player, workout_id, scene, order, now)
     if what == "undo":
         if scene.last is None:
             return Outcome({"do": "none"}, (Line("nothing_saved"),))
@@ -254,6 +263,30 @@ def carry_out(
             return Outcome({"do": "none"}, (Line("nothing_saved"),))
         return Outcome({"do": "finish"}, (Line("finish"),))
     return Outcome({"do": "none"})
+
+
+def around(
+    connection: Connection, player, workout_id, scene: Scene, order: Order, now: datetime
+) -> Outcome:
+    """Somebody else is on the equipment: something fair instead, or this one later."""
+    current = scene.current
+    stations = gym.BY_NAME[current["name"]].stations
+    if not stations:
+        return Outcome({"do": "none"}, (Line("no_swap"),))
+    station = order.equipment if order.equipment in stations else stations[0]
+    training.mark_busy(connection, player, station, True, now)
+    following = scene.following
+    if not scene.done.get(current["name"]):
+        taken = {exercise["name"] for exercise in scene.exercises}
+        others = training.swaps(connection, player, current["name"], now)
+        if other := next((o["name"] for o in others if o["name"] not in taken), None):
+            pending = {"kind": "swap", "exercise": current["name"], "to": other}
+            remember(connection, workout_id, pending={**pending, "at": now.isoformat()})
+            return Outcome({"do": "ask", **pending}, (Line("swap_ask", {"name": other}),))
+    if following is None:
+        return Outcome({"do": "none"}, (Line("no_swap"),))
+    action = {"do": "open", "exercise": following["name"]}
+    return Outcome(action, (Line("do_later"), announce(following)))
 
 
 def announce(exercise: dict) -> Line:
@@ -322,6 +355,12 @@ def confirm(connection: Connection, player, workout_id, scene: Scene, now: datet
             last = scene.last
             training.drop_set(connection, player, workout_id, last["exercise"], last["number"])
         return Outcome({"do": "undone"}, (Line("undone"),))
+    if pending["kind"] == "swap":
+        remember(connection, workout_id, pending=None)
+        new = training.swap(connection, player, workout_id, pending["exercise"], pending["to"])
+        if new is None:
+            return Outcome({"do": "none"})
+        return Outcome({"do": "swapped", "exercise": new["name"]}, (announce(new),))
     exercise = scene.named(pending["exercise"])
     name = exercise["name"]
     if pending["reps"] is None:

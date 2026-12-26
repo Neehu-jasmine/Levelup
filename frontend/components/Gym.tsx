@@ -4,13 +4,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, type RefObject, useState } from "react";
 import { Figure } from "@/figure/Figure";
 import type { Dashboard } from "@/lib/api";
-import { getGym, muscleName, type PlannedGym, type ReadyDay, type ReadyLift, resetPlan, startWorkout, type Why } from "@/lib/gym";
+import { getGym, type Lift, muscleName, type PlannedGym, type ReadyDay, resetPlan, startWorkout, type Why } from "@/lib/gym";
 import type { GymPage } from "@/lib/navigation";
 import { plural, t } from "@/lib/text";
 import { useVoice } from "@/lib/voice";
 import { CheckIn } from "./CheckIn";
 import { GymAnswers } from "./GymAnswers";
 import { GymEditor } from "./GymEditor";
+import { GymEquipment } from "./GymEquipment";
 import { GymLog } from "./GymLog";
 import { GymWorkout } from "./GymWorkout";
 import { Icon, type IconName } from "./Icon";
@@ -20,6 +21,7 @@ import { type Tab, WideShell } from "./Shell";
 const PAGES: { page: GymPage; icon: IconName; label: string }[] = [
   { page: "plan", icon: "train", label: "My plan" },
   { page: "visit", icon: "camera", label: "Check in" },
+  { page: "kit", icon: "target", label: "Equipment" },
   { page: "log", icon: "chart", label: "My log" },
 ];
 const REASONS: Record<Why, string> = {
@@ -70,7 +72,7 @@ export function Gym({ data, page, onPage, onTab, onBack, onLeave, guard, onTroph
           </button>
         ))}
       </nav>
-      {page === "log" ? <GymLog log={gym.log} slug={data.player.universe} /> : <Plan data={data} gym={gym} onPage={onPage} onWork={() => setWorking(true)} />}
+      {page === "kit" ? <GymEquipment gym={gym} buddy={data.player.buddy} /> : page === "log" ? <GymLog log={gym.log} slug={data.player.universe} /> : <Plan data={data} gym={gym} onPage={onPage} onWork={() => setWorking(true)} />}
     </>,
   );
 }
@@ -168,7 +170,7 @@ function Lifts({ day, data }: { day: ReadyDay; data: Dashboard }) {
 }
 
 /** Such as “3 × 8 to 12, 10 kg each”. */
-export function target({ sets, low, high, held, weight, kit }: ReadyLift) {
+export function target({ sets, low, high, held, weight = 0, kit }: Lift & { weight?: number }) {
   const range = low === high ? String(low) : t("{low} to {high}", { low, high });
   const work = held ? t("{sets} × {range} seconds", { sets, range }) : t("{sets} × {range} reps", { sets, range });
   return weight > 0 ? `${work}, ${kilos(weight, kit.includes("dumbbells"))}` : work;

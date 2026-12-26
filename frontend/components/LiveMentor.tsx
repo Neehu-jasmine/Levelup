@@ -13,6 +13,9 @@ import { SarvamSteps } from "./SarvamSteps";
 /** After this many sounds that were not meant for the mentor, the room is too loud to keep listening. */
 const TOO_MUCH_NOISE = 4;
 
+const YES = { undo: "Take it back", log: "Save it", swap: "Swap" };
+const NO = { undo: "Keep it", log: "Don’t save it", swap: "I’ll wait" };
+
 type Props = {
   data: Dashboard;
   workout: OpenWorkout;
@@ -136,15 +139,15 @@ export function LiveMentor({ data, workout, exercise, muted, noisy, onAction }: 
         </div>
       </div>
 
-      {pending && (pending.kind === "undo" || pending.reps) && (
+      {pending && (pending.kind !== "log" || pending.reps) && (
         <div className="badge-in grid grid-cols-2 gap-5 px-1 pb-1">
-          <button type="button" disabled={busy} onClick={() => answer(true)} className="gold-key gold-key-small">{pending.kind === "undo" ? t("Take it back") : t("Save it")}</button>
-          <button type="button" disabled={busy} onClick={() => answer(false)} className="stone-key">{pending.kind === "undo" ? t("Keep it") : t("Don’t save it")}</button>
+          <button type="button" disabled={busy} onClick={() => answer(true)} className="gold-key gold-key-small">{t(YES[pending.kind!])}</button>
+          <button type="button" disabled={busy} onClick={() => answer(false)} className="stone-key">{t(NO[pending.kind!])}</button>
         </div>
       )}
 
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
-        {[t("Start my rest timer"), t("What’s my next exercise?"), t("Repeat the instructions"), t("How many exercises are left?"), t("How much XP is this worth?")].map((words) => (
+        {[t("Start my rest timer"), t("What’s my next exercise?"), t("Somebody is using it"), t("Repeat the instructions"), t("How many exercises are left?"), t("How much XP is this worth?")].map((words) => (
           <button key={words} type="button" disabled={busy} onClick={() => { wake(); void send(() => sayOrder(workout.id, exercise, words)); }} className="chip min-h-11 shrink-0 px-4 font-medium disabled:opacity-60">{words}</button>
         ))}
       </div>

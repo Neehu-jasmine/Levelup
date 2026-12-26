@@ -22,6 +22,10 @@ english:
   xp: This workout is worth {xp} XP so far. You get it when you finish.
   xp_paid: You have already earned today's gym XP.
   finish: All right. How hard was it?
+  swap_ask: Don't wait for it. Do {name} instead?
+  swap_no: Fine. Wait for it, or move on.
+  do_later: Don't wait for it. Come back to it later.
+  no_swap: There is nothing fair to swap it with. Wait, or move on.
 hinglish:
   log_weighted: '{exercise}, set {set}: {reps} reps, {weight} kilos। save करूँ?'
   log: '{exercise}, set {set}: {reps} reps। save करूँ?'
@@ -46,6 +50,10 @@ hinglish:
   xp: अभी तक इस workout के {xp} XP बने हैं। finish करने पर मिलेंगे।
   xp_paid: आज का gym XP पहले ही मिल चुका है।
   finish: ठीक है। कितना tough था?
+  swap_ask: इसकी wait मत करो। {name} कर लें?
+  swap_no: ठीक है। इसकी wait करो, या आगे बढ़ो।
+  do_later: इसकी wait मत करो। बाद में इस पर वापस आना।
+  no_swap: इसकी जगह लेने वाला अभी कुछ नहीं है। Wait करो, या आगे बढ़ो।
 hindi:
   log_weighted: '{exercise}, set {set}: {reps} reps, {weight} किलो। save करूँ?'
   log: '{exercise}, set {set}: {reps} reps। save करूँ?'
@@ -70,6 +78,10 @@ hindi:
   xp: अभी तक इस workout के {xp} XP बने हैं। खत्म करने पर मिलेंगे।
   xp_paid: आज का gym XP पहले ही मिल चुका है।
   finish: ठीक है। यह कितना मुश्किल था?
+  swap_ask: इसका इंतज़ार मत करो। इसकी जगह {name} कर लें?
+  swap_no: ठीक है। इंतज़ार करो, या आगे बढ़ो।
+  do_later: इसका इंतज़ार मत करो। बाद में इस पर वापस आना।
+  no_swap: इसकी जगह लेने वाला अभी कुछ नहीं है। इंतज़ार करो, या आगे बढ़ो।
 telugu:
   log_weighted: '{exercise}, set {set}: {reps} reps, {weight} kilos. సేవ్ చేయాలా?'
   log: '{exercise}, set {set}: {reps} reps. సేవ్ చేయాలా?'
@@ -94,6 +106,10 @@ telugu:
   xp: ఇప్పటివరకు ఈ workout కి {xp} XP. పూర్తి చేశాక వస్తాయి.
   xp_paid: ఈ రోజు gym XP నీకు ఆల్రెడీ వచ్చేశాయి.
   finish: సరే. ఇది ఎంత కష్టం అనిపించింది?
+  swap_ask: దాని కోసం వెయిట్ చేయకు. దానికి బదులు {name} చేద్దామా?
+  swap_no: సరే. దాని కోసం వెయిట్ చెయ్, లేదా నెక్స్ట్ దానికి వెళ్ళిపో.
+  do_later: దాని కోసం వెయిట్ చేయకు. తర్వాత మళ్ళీ దీనికి వద్దాం.
+  no_swap: దీనికి బదులు చేయడానికి సరైనది ఏమీ లేదు. వెయిట్ చెయ్, లేదా నెక్స్ట్ దానికి వెళ్ళు.
 tamil:
   log_weighted: '{exercise}, set {set}: {reps} reps, {weight} கிலோ. save பண்ணட்டுமா?'
   log: '{exercise}, set {set}: {reps} reps. save பண்ணட்டுமா?'
@@ -118,6 +134,10 @@ tamil:
   xp: இதுவரைக்கும் இந்த workout-க்கு {xp} XP. முடிச்சதும் கிடைக்கும்.
   xp_paid: இன்னைக்கு gym XP நீ ஏற்கனவே earn பண்ணிட்ட.
   finish: சரி. எவ்ளோ கஷ்டமா இருந்துச்சு?
+  swap_ask: அதுக்காக wait பண்ணாத. அதுக்கு பதிலா {name} பண்ணலாமா?
+  swap_no: சரி. அதுக்காக wait பண்ணு, இல்லனா அடுத்ததுக்கு போ.
+  do_later: Wait பண்ணாத. அப்புறமா வந்து பண்ணிக்கலாம்.
+  no_swap: மாத்தி வைக்க வேற எதுவுமே இல்ல. Wait பண்ணு, இல்லனா அடுத்ததுக்கு போ.
 kannada:
   log_weighted: '{exercise}, set {set}: {reps} reps, {weight} kilos. save ಮಾಡ್ಲಾ?'
   log: '{exercise}, set {set}: {reps} reps. save ಮಾಡ್ಲಾ?'
@@ -142,6 +162,10 @@ kannada:
   xp: ಇಲ್ಲಿವರೆಗೂ ಈ workout-ಗೆ {xp} XP. ಮುಗಿಸಿದಾಗ ಸಿಗುತ್ತೆ.
   xp_paid: ಇವತ್ತಿನ gym XP ನೀನು ಆಲ್ರೆಡಿ earn ಮಾಡಿದ್ದೀಯಾ.
   finish: ಸರಿ. ಎಷ್ಟು ಕಷ್ಟ ಇತ್ತು?
+  swap_ask: ಅದಕ್ಕೆ ಕಾಯಬೇಡ. ಅದರ ಬದಲು {name} ಮಾಡೋಣ್ವಾ?
+  swap_no: ಸರಿ. ಅದಕ್ಕೆ ಕಾಯಿ, ಇಲ್ಲಾಂದ್ರೆ ಮುಂದೆ ಹೋಗು.
+  do_later: ಅದಕ್ಕೆ ಕಾಯಬೇಡ. ಆಮೇಲೆ ಅದನ್ನ ಮಾಡೋಣ.
+  no_swap: ಅದರ ಬದಲು ಮಾಡೋಕೆ ಸರಿಯಾದದ್ದು ಏನೂ ಇಲ್ಲ. ಕಾಯಿ, ಇಲ್ಲಾಂದ್ರೆ ಮುಂದೆ ಹೋಗು.
 malayalam:
   log_weighted: '{exercise}, set {set}: {reps} reps, {weight} കിലോ. save ചെയ്യട്ടെ?'
   log: '{exercise}, set {set}: {reps} reps. save ചെയ്യട്ടെ?'
@@ -167,6 +191,10 @@ malayalam:
   xp: ഇതുവരെ ഈ workout-ന് {xp} XP. തീർക്കുമ്പോൾ കിട്ടും.
   xp_paid: ഇന്നത്തെ gym XP നേരത്തെ കിട്ടി കഴിഞ്ഞു.
   finish: ശരി. എത്ര ബുദ്ധിമുട്ടായിരുന്നു?
+  swap_ask: അതിന് wait ചെയ്യണ്ട. അതിനു പകരം {name} ചെയ്താലോ?
+  swap_no: ശരി. അതിന് wait ചെയ്യ്, അല്ലെങ്കിൽ അടുത്തതിലേക്ക് പോ.
+  do_later: അതിന് wait ചെയ്യണ്ട. അത് പിന്നെ ചെയ്യാം.
+  no_swap: അതിന് പകരം ചെയ്യാൻ പറ്റിയ വേറൊന്നുമില്ല. ഒന്ന് wait ചെയ്യ്, അല്ലെങ്കിൽ അടുത്തതിലേക്ക് പോ.
 marathi:
   log_weighted: '{exercise}, set {set}: {reps} reps, {weight} kilos. save करू का?'
   log: '{exercise}, set {set}: {reps} reps. save करू का?'
@@ -191,6 +219,10 @@ marathi:
   xp: आतापर्यंत या workout चे {xp} XP झालेत. पूर्ण केल्यावर मिळतील.
   xp_paid: आजचे gym XP आधीच मिळालेत.
   finish: ठीक आहे. किती कठीण होतं हे?
+  swap_ask: त्याची वाट बघू नकोस. त्याऐवजी {name} करायचं का?
+  swap_no: ठीक आहे. त्याची वाट बघ, किंवा पुढे चल.
+  do_later: वाट बघू नकोस. ते नंतर करू.
+  no_swap: त्याऐवजी करण्यासारखं दुसरं काही नाहीये. थांब, किंवा पुढे चल.
 bengali:
   log_weighted: '{exercise}, set {set}: {reps} reps, {weight} kilos। save করব?'
   log: '{exercise}, set {set}: {reps} reps। save করব?'
@@ -215,6 +247,10 @@ bengali:
   xp: এখন পর্যন্ত এই workout-এ {xp} XP হয়েছে। শেষ করলে পাবে।
   xp_paid: আজকের gym XP তুমি আগেই পেয়ে গেছো।
   finish: ঠিক আছে। কতটা কঠিন ছিল?
+  swap_ask: এর জন্য wait কোরো না। তার বদলে {name} করবে?
+  swap_no: ঠিক আছে। এর জন্য wait করো, বা পরেরটায় যাও।
+  do_later: এর জন্য wait কোরো না। এটা পরে কোরো।
+  no_swap: এর বদলে করার মতো ঠিকঠাক কিছু নেই। Wait করো, বা পরেরটায় যাও।
 gujarati:
   log_weighted: '{exercise}, set {set}: {reps} reps, {weight} kilos. save કરું?'
   log: '{exercise}, set {set}: {reps} reps. save કરું?'
@@ -239,6 +275,10 @@ gujarati:
   xp: અત્યાર સુધી આ workout ના {xp} XP થયા છે. પૂરું કરીશ એટલે મળશે.
   xp_paid: આજે gym ના XP તો તને મળી જ ગયા છે.
   finish: બરાબર. કેટલું અઘરું હતું?
+  swap_ask: એની રાહ ના જો. એના બદલે {name} કરીએ?
+  swap_no: બરાબર. રાહ જો, અથવા આગળ વધ.
+  do_later: એની રાહ ના જો. એ પછી કરીશું.
+  no_swap: એના બદલે કરવા જેવું બીજું કંઈ નથી. રાહ જો, અથવા આગળ વધ.
 punjabi:
   log_weighted: '{exercise}, set {set}: {reps} reps, {weight} kilos. save ਕਰਾਂ?'
   log: '{exercise}, set {set}: {reps} reps. save ਕਰਾਂ?'
@@ -263,6 +303,10 @@ punjabi:
   xp: ਹੁਣ ਤੱਕ ਇਸ workout ਦੇ {xp} XP ਬਣੇ ਨੇ। ਖਤਮ ਕਰਨ 'ਤੇ ਮਿਲਣਗੇ।
   xp_paid: ਅੱਜ ਦਾ gym XP ਪਹਿਲਾਂ ਹੀ ਮਿਲ ਚੁੱਕਾ ਹੈ।
   finish: ਠੀਕ। ਕਿੰਨਾ ਔਖਾ ਸੀ?
+  swap_ask: ਇਸਦੀ wait ਨਾ ਕਰ। ਇਸਦੀ ਥਾਂ {name} ਕਰੀਏ?
+  swap_no: ਠੀਕ ਏ। wait ਕਰ ਲੈ, ਜਾਂ ਅੱਗੇ ਵਧ।
+  do_later: ਇਸਦੀ wait ਨਾ ਕਰ। ਇਹ ਬਾਅਦ ਵਿੱਚ ਕਰਾਂਗੇ।
+  no_swap: ਇਸਦੀ ਥਾਂ ਕਰਨ ਲਈ ਕੁਝ ਵੀ ਠੀਕ ਨਹੀਂ ਹੈ। wait ਕਰ, ਜਾਂ ਅੱਗੇ ਵਧ।
 odia:
   log_weighted: '{exercise}, set {set}: {reps} reps, {weight} kilos। Save କରିବି?'
   log: '{exercise}, set {set}: {reps} reps। Save କରିବି?'
@@ -287,3 +331,7 @@ odia:
   xp: ଏପର୍ଯ୍ୟନ୍ତ ଏଇ workout ର {xp} XP ହେଇଛି। ଶେଷ କଲେ ପାଇବୁ।
   xp_paid: ଆଜିର gym XP ତୁ ଆଗରୁ earn କରିସାରିଛୁ।
   finish: ଠିକ୍ ଅଛି। ଏଇଟା କେତେ କଷ୍ଟ ଥିଲା?
+  swap_ask: ଏଥିପାଇଁ wait କରନି। ତା' ବଦଳରେ {name} କରିବୁ?
+  swap_no: ଠିକ୍ ଅଛି। ଏଥିପାଇଁ wait କର, ନହେଲେ ଆଗକୁ ବଢ଼।
+  do_later: ଏଥିପାଇଁ wait କରନି। ଏଇଟା ପରେ କରିବା।
+  no_swap: ଏହା ବଦଳରେ କରିବାକୁ ଠିକ୍ କିଛି ନାହିଁ। wait କର, ନହେଲେ ଆଗକୁ ବଢ଼।

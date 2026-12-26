@@ -35,6 +35,7 @@ from levelup import (
     comeback,
     dreams,
     guests,
+    gym,
     journey,
     live,
     memory,
@@ -291,7 +292,7 @@ def feel_better(player: PlayerDep, connection: ConnectionDep) -> dict:
 
 @app.get("/api/v1/gym")
 def gym_overview(player: PlayerDep, connection: ConnectionDep) -> dict:
-    return training.overview(connection, player)
+    return training.overview(connection, player, players.now())
 
 
 @app.put("/api/v1/gym/profile")
@@ -306,7 +307,7 @@ def save_fitness_profile(
     changed = players.change_training_days(connection, player, new.training_days)
     changed = players.change_limits(connection, changed, new.limits)
     training.rebuild_plan(connection, changed)
-    return training.overview(connection, changed)
+    return training.overview(connection, changed, players.now())
 
 
 NO_PLAN = "Answer the fitness questions first."
@@ -327,19 +328,45 @@ def change_plan(new: training.NewPlan, player: LifterDep, connection: Connection
         training.change_plan(connection, player, new)
     except ValueError as error:
         raise HTTPException(422, str(error)) from error
-    return training.overview(connection, player)
+    return training.overview(connection, player, players.now())
 
 
 @app.delete("/api/v1/gym/plan")
 def reset_plan(player: LifterDep, connection: ConnectionDep) -> dict:
     """Back to the plan the answers give."""
     training.rebuild_plan(connection, player)
-    return training.overview(connection, player)
+    return training.overview(connection, player, players.now())
 
 
 @app.get("/api/v1/gym/exercises")
-def other_exercises(player: LifterDep, connection: ConnectionDep, instead_of: str = "") -> list:
-    return training.swaps(connection, player, instead_of)
+def other_exercises(
+    player: LifterDep, connection: ConnectionDep, instead_of: str = "", free: bool = False
+) -> list:
+    """`free` leaves out whatever needs equipment that is busy now, and unfair swaps."""
+    return training.swaps(connection, player, instead_of, players.now() if free else None)
+
+
+class Stations(BaseModel):
+    stations: set[gym.Station]
+
+
+@app.put("/api/v1/gym/stations")
+def save_stations(new: Stations, player: LifterDep, connection: ConnectionDep) -> dict:
+    """The equipment at the player's gym. The plan then uses nothing else."""
+    training.save_stations(connection, player, new.stations)
+    return training.overview(connection, player, players.now())
+
+
+class Busy(BaseModel):
+    busy: bool
+
+
+@app.put("/api/v1/gym/stations/{station}/busy")
+def mark_busy(
+    station: gym.Station, new: Busy, player: LifterDep, connection: ConnectionDep
+) -> dict:
+    training.mark_busy(connection, player, station, new.busy, players.now())
+    return training.overview(connection, player, players.now())
 
 
 class NewWorkout(BaseModel):
@@ -350,7 +377,7 @@ class NewWorkout(BaseModel):
 def start_workout(new: NewWorkout, player: LifterDep, connection: ConnectionDep) -> dict:
     if refused := training.start(connection, player, new.day, players.now()):
         raise HTTPException(409, refused)
-    return training.overview(connection, player)
+    return training.overview(connection, player, players.now())
 
 
 NOT_OPEN = "That workout isn’t open any more."
@@ -392,7 +419,7 @@ def swap_exercise(
         raise HTTPException(422, str(error)) from error
     if not swapped:
         raise HTTPException(409, NOT_OPEN)
-    return training.overview(connection, player)
+    return training.overview(connection, player, players.now())
 
 
 class WorkoutEnd(BaseModel):

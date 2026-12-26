@@ -4,8 +4,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type RefObject, useRef, useState } from "react";
 import { Figure } from "@/figure/Figure";
 import type { Buddy } from "@/figure/sprite";
-import { getOthers, type Lift, muscleName, type PlanDay, type PlannedGym, type Planned, savePlan } from "@/lib/gym";
+import { getOthers, type Lift, muscleName, type PlanDay, type PlannedGym, type Planned, savePlan, stationName } from "@/lib/gym";
 import { t } from "@/lib/text";
+import { target } from "./Gym";
 import { Stepper } from "./Stepper";
 
 const MOST_DAYS = 7;
@@ -117,22 +118,22 @@ function EditedLift({ lift, buddy, onChange, onSwap, onRemove }: { lift: Planned
   );
 }
 
-/** Only exercises that suit the player's equipment and spare their sore places. */
-export function LiftPicker({ dialog, insteadOf, taken, buddy, onPick }: { dialog: RefObject<HTMLDialogElement | null>; insteadOf: string | null; taken: string[]; buddy: Buddy; onPick: (lift: Lift) => void }) {
-  const { data: others, error } = useQuery({ queryKey: ["gym-others", insteadOf], queryFn: () => getOthers(insteadOf!), enabled: insteadOf !== null });
-  const free = others?.filter(({ name }) => !taken.includes(name));
+const MATCHES = { move: "Same movement", close: "Very close movement", muscle: "Same muscle" };
+
+/** Only exercises that suit the player's equipment and spare their sore places. With `free`, only
+ * fair swaps that nobody else is using now. */
+export function LiftPicker({ dialog, insteadOf, taken, buddy, onPick, free = false }: { dialog: RefObject<HTMLDialogElement | null>; insteadOf: string | null; taken: string[]; buddy: Buddy; onPick: (lift: Lift) => void; free?: boolean }) {
+  const { data: others, error } = useQuery({ queryKey: ["gym-others", insteadOf, free], queryFn: () => getOthers(insteadOf!, free), enabled: insteadOf !== null, staleTime: free ? 0 : undefined });
+  const left = others?.filter(({ name }) => !taken.includes(name));
   return (
     <dialog ref={dialog} aria-labelledby="pick-lift" onClick={(event) => event.target === event.currentTarget && event.currentTarget.close()} className="slate m-auto max-h-[85dvh] w-[min(34rem,calc(100vw-1.5rem))] overflow-y-auto backdrop:bg-black/75">
       <div className="grid gap-4 p-5">
         <h2 id="pick-lift" className="font-pixel text-2xl leading-tight font-bold">{insteadOf ? t("Instead of {name}", { name: t(insteadOf) }) : t("Add an exercise")}</h2>
-        {free?.length === 0 && <p className="text-lg leading-snug">{t("Nothing else suits your equipment and spares your sore places.")}</p>}
+        {left?.length === 0 && <p className="text-lg leading-snug">{free ? t("Nothing that is free now is a fair swap. Do this one later.") : t("Nothing else suits your equipment and spares your sore places.")}</p>}
         <ul className="grid gap-3">
-          {free?.map((lift) => (
+          {left?.map((lift) => (
             <li key={lift.name}>
-              <button type="button" onClick={() => onPick(lift)} className="flex w-full items-center gap-4 bg-[#0003] p-3 text-left hover:bg-[#fff2]">
-                <span className="tile grid size-14 shrink-0 place-items-center overflow-hidden"><Figure buddy={buddy} exercise={lift.name} moving={false} className="size-[92%]" /></span>
-                <span className="grid gap-0.5"><span className="text-lg leading-tight font-bold">{t(lift.name)}</span><span className="text-sm text-[var(--soft)]">{t(muscleName(lift.muscle))}</span></span>
-              </button>
+              <button type="button" onClick={() => onPick(lift)} className="block w-full bg-[#0003] text-left hover:bg-[#fff2]"><LiftFacts lift={lift} buddy={buddy} note={lift.match ? t(MATCHES[lift.match]) : undefined} /></button>
             </li>
           ))}
         </ul>
@@ -140,5 +141,20 @@ export function LiftPicker({ dialog, insteadOf, taken, buddy, onPick }: { dialog
         <button type="button" onClick={() => dialog.current!.close()} className="stone-key mx-1 mb-2 justify-self-start">{t("Close")}</button>
       </div>
     </dialog>
+  );
+}
+
+/** One exercise with everything needed to do it. */
+export function LiftFacts({ lift, buddy, note }: { lift: Lift; buddy: Buddy; note?: string }) {
+  return (
+    <span className="flex items-start gap-4 p-3">
+      <span className="tile grid size-16 shrink-0 place-items-center overflow-hidden"><Figure buddy={buddy} exercise={lift.name} moving={false} className="size-[92%]" /></span>
+      <span className="grid gap-1">
+        <span className="text-lg leading-tight font-bold">{t(lift.name)}</span>
+        <span className="text-sm leading-tight text-[var(--soft)]">{[note, t(muscleName(lift.muscle)), ...lift.stations.map((one) => t(stationName(one)))].filter(Boolean).join(", ")}</span>
+        <span className="leading-tight font-bold tabular-nums">{target(lift)}. {t("Rest {seconds} seconds between sets.", { seconds: lift.rest })}</span>
+        <span className="leading-snug">{t(lift.how)}</span>
+      </span>
+    </span>
   );
 }

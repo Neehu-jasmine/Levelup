@@ -5,7 +5,7 @@ from datetime import timedelta
 
 import pytest
 
-from levelup import live
+from levelup import gym, live
 from levelup.languages import LANGUAGES
 from levelup.settings import get_settings
 from tests.conftest import ASHA, CALM, MONDAY
@@ -250,6 +250,32 @@ def test_every_language_has_every_line_with_the_same_numbers():
     for language, lines in script.items():
         assert set(lines) == set(script["english"]), language
         for key, line in lines.items():
-            assert sorted(re.findall(r"\{\w+\}", line)) == sorted(
-                re.findall(r"\{\w+\}", script["english"][key])
+            assert sorted(re.findall(r"\{[^}]*\}", line)) == sorted(
+                re.findall(r"\{[^}]*\}", script["english"][key])
             ), (language, key)
+
+
+def test_busy_equipment_is_swapped_only_after_a_yes(asha, sarvam, workout):
+    first = workout["exercises"][0]["name"]
+    asked = say(asha, workout, sarvam, {"do": "busy", "equipment": "nonsense"})["action"]
+    assert (asked["do"], asked["kind"], asked["exercise"]) == ("ask", "swap", first)
+    assert gym.match(gym.BY_NAME[first], gym.BY_NAME[asked["to"]]) in ("move", "close")
+    here = asha.get("/api/v1/gym").json()
+    station = gym.BY_NAME[first].stations[0]
+    assert list(here["stations"]["busy"]) == [station]
+    assert here["open"]["exercises"][0]["name"] == first
+
+    done = say(asha, workout, sarvam, {"do": "yes"})
+    assert done["action"]["do"] == "swapped"
+    assert done["action"]["open_workout"]["exercises"][0]["name"] == asked["to"]
+    assert asked["to"] in done["reply"]["text"]
+
+
+def test_busy_equipment_can_wait_until_later(asha, sarvam, workout):
+    first, second = (one["name"] for one in workout["exercises"][:2])
+    say(asha, workout, sarvam, {"do": "busy"})
+    assert say(asha, workout, sarvam, {"do": "no"})["action"]["do"] == "dropped"
+    # With a set of it done, the rest of the sets wait instead of turning into another exercise.
+    log(asha, workout, first, 1)
+    later = say(asha, workout, sarvam, {"do": "busy"})["action"]
+    assert (later["do"], later["exercise"]) == ("open", second)
