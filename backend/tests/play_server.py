@@ -22,8 +22,10 @@ class Sarvam(FakeSarvam):
     """Unlike in the server's own tests, what it understands follows what the player says."""
 
     def judge(self, text, questions):
-        self.message_scores = CALM if "promise" in text else {**CALM, "excuse": 0.95, "later": 0.9}
-        return super().judge(text, questions)
+        # Browsers play at the same time, so nothing may be remembered between two calls.
+        if "unwell" not in questions:
+            return super().judge(text, questions)
+        return CALM if "promise" in text else {**CALM, "excuse": 0.95, "later": 0.9}
 
 
 def fresh_database() -> str:

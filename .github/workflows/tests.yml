@@ -53,7 +53,10 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npm test
+      - run: npm test -- --repeat-each 6
+      - name: What the screen showed
+        if: failure()
+        run: cat test-results/*/error-context.md
   # Render builds this image, in a smaller Linux than the one above.
   image:
     runs-on: ubuntu-latest
