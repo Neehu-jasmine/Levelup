@@ -1,5 +1,10 @@
 import { expect, type Page, test } from "@playwright/test";
 
+/** What exists inside a service worker, where TypeScript only knows about pages. */
+declare const registration: ServiceWorkerRegistration;
+declare const PushEvent: new (type: string, init: { data: string }) => Event;
+declare const NotificationEvent: new (type: string, init: { notification: Notification; action: string }) => Event;
+
 async function newPlayer(page: Page, resolution = "", name = "Asha") {
   await page.goto("/start?world=naruto");
   await page.getByLabel("Nickname").fill(name);
@@ -82,4 +87,38 @@ test("the demo video speaks Hindi to a Hindi player", async ({ page }) => {
   await page.getByLabel("Your language").selectOption("hindi");
   await expect(video).toHaveAttribute("src", "/how-to-play-hindi.mp4");
   await expect.poll(() => video.evaluate((film: HTMLVideoElement) => film.readyState)).toBeGreaterThan(0);
+});
+
+test("the mentor chases a player with notifications, and one tap rests the day", async ({ page, context }) => {
+  await context.grantPermissions(["notifications", "microphone"]);
+  // Test browsers have no push service, so this stands in for the address one would give.
+  await page.addInitScript(() => {
+    const key = "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U";
+    const address = { endpoint: `https://fcm.googleapis.com/fcm/send/${Math.random()}`, keys: { p256dh: key, auth: "tBHItJI5svbpez7KI4CCXg" } };
+    PushManager.prototype.subscribe = async () => ({ toJSON: () => address }) as never;
+  });
+  await newPlayer(page);
+  await page.getByRole("button", { name: "Remind me" }).click();
+  await expect(page.getByText(/Reminders are on\. The first one comes at 6:00\spm/)).toBeVisible();
+
+  const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
+  const shown = () => worker.evaluate(async () => (await registration.getNotifications()).map(({ title, body }) => ({ title, body })));
+  const remind = (body: string) => worker.evaluate((body) => {
+    const data = JSON.stringify({ title: "Captain Goro", body, universe: "naruto", language: "en-IN", kind: "nag", start: "Start now", rest: "I need rest", rested: "Rest it is." });
+    self.dispatchEvent(new PushEvent("push", { data }));
+  }, body);
+  await remind("Gate. Now.");
+  await expect.poll(shown).toEqual([{ title: "Captain Goro", body: "Gate. Now." }]);
+  await remind("I am still at the gate.");
+  await expect.poll(shown).toEqual([{ title: "Captain Goro", body: "I am still at the gate." }]);
+
+  await worker.evaluate(async () => {
+    const [notification] = await registration.getNotifications();
+    self.dispatchEvent(new NotificationEvent("notificationclick", { notification, action: "rest" }));
+  });
+  await expect.poll(shown).toEqual([{ title: "Captain Goro", body: "Rest it is." }]);
+  await page.reload();
+  await expect(page.getByText("You’re resting today. Rest never scores for your rival.")).toBeVisible();
+  // Nothing is left to nag about, so the notification goes away by itself.
+  await expect.poll(shown).toEqual([]);
 });

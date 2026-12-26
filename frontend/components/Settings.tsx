@@ -10,6 +10,8 @@ import { ChangeAvatar } from "./Avatar";
 import { Choices, Limits, TrainingDays } from "./Choices";
 import { LeaveGame } from "./LeaveGame";
 import { LoginFields } from "./LoginFields";
+import { ReminderSettings } from "./Reminders";
+import { forgetThisDevice } from "@/lib/reminders";
 import { t } from "@/lib/text";
 
 const KEYS = ["language", "roast_level", "goal", "dream", "fitness_level", "session_minutes", "training_days", "limits"] as const;
@@ -61,6 +63,7 @@ export function Settings({ data }: { data: Dashboard }) {
       </form>
 
       <div className="grid gap-7">
+        <ReminderSettings name={data.mentor.name} />
         <Account data={data} />
         <Card title={t("What your mentor remembers")}>
           <p className="leading-snug">{t("Your mentor remembers excuses, promises and dares for 30 days. If you mention pain, illness or a hard time, those words are never saved. Your New Year promise and Dream Wall stay until you change them.")}</p>
@@ -103,7 +106,7 @@ function Account({ data }: { data: Dashboard }) {
   const router = useRouter();
   const save = useMutation({ mutationFn: saveLogin, onSuccess: (fresh) => queries.setQueryData(["dashboard"], fresh) });
   const leave = useMutation({
-    mutationFn: signOut,
+    mutationFn: () => forgetThisDevice().then(signOut),
     onSuccess: () => {
       queries.clear();
       router.push("/");

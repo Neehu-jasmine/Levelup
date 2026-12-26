@@ -165,6 +165,23 @@ escapes you lose nothing.
 The **leaderboard** is only for players who join. Others see an invented name, your avatar and your
 damage, never your nickname.
 
+## 🔔 Reminders that don't give up
+
+Switch them on from the home screen or in Settings, and your mentor chases you with notifications, even when the game is closed.
+
+| When | What comes |
+| --- | --- |
+| The hour you pick | The call |
+| 90 minutes later | The nagging, if you still haven't trained |
+| 9 in the evening | The last call, before your rival gets the point |
+| Three planned days missed | Only one a day |
+| Seven planned days missed | A goodbye, and silence until you open the game |
+
+- Training stops them at once, and nothing comes in the middle of a workout, on a day off or at night.
+- **I need rest** on the notification makes today a rest day in one tap. After rest or on a badly recovered day there are no jokes.
+- The lines were written in advance and the exact words are in [reminders.yaml](../backend/reminders.yaml). They never mention your goal, promise, dreams or health, because anybody can read a locked screen.
+- Friendly Teasing players get friendly lines. The other levels get their mentor's own.
+
 ## 🗺️ The Workout Journey
 
 Your first four days are a small adventure with 17 missions and 450 bonus XP, on top of the XP every

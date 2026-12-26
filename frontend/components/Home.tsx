@@ -22,6 +22,7 @@ import { Places } from "./Places";
 import { Portrait } from "./Portrait";
 import { PromiseStrip } from "./Promise";
 import { Air } from "./Quests";
+import { ReminderStrip } from "./Reminders";
 import type { Tab } from "./Shell";
 import { StepStrip } from "./Steps";
 import { TwistNote } from "./Twist";
@@ -75,6 +76,7 @@ export function Home({ data, onStart, onVisit, onSave, onGo }: HomeProps) {
       {(!refused || data.promise) && promise}
       <Places data={data} onGo={onGo} />
       <Scoreboard data={data} />
+      <ReminderStrip data={data} />
       <BossStrip data={data} onOpen={() => onGo("boss")} />
       <JourneyStrip journey={data.journey} onOpen={() => onGo("journey")} />
       {!data.player.login && data.progress.xp > 0 && <SaveStrip name={data.player.nickname} onOpen={onSave} />}

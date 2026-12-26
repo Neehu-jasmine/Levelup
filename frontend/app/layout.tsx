@@ -42,6 +42,9 @@ const fonts = [
 ];
 
 export const metadata: Metadata = {
+  manifest: "/manifest.json",
+  appleWebApp: { title: "LEVELUP" },
+  icons: { apple: "/icons/app-192.png" },
   title: "LEVELUP: your real life is your main quest",
   description:
     "A voice-first fitness RPG. Tell your mentor your excuse in English, Hinglish or ten Indian languages, and get roasted into moving.",

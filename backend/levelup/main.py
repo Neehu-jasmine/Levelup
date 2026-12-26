@@ -47,6 +47,7 @@ from levelup import (
     promises,
     quests,
     recovery,
+    reminders,
     scout,
     stats,
     steps,
@@ -76,6 +77,9 @@ MAX_PICTURE_BYTES = 4_000_000
 AUDIO_LIFETIME_SECONDS = 120
 AWAKE_SECONDS = 600
 """Render's free server sleeps after 15 minutes without a visit, and takes a minute to wake."""
+REMIND_SECONDS = 60
+HOME = "https://github.com/Neehu-jasmine/Levelup"
+"""Push services want to know who is sending. Used where the app has no address."""
 WEBSITE = BACKEND_DIR.parent / "frontend" / "out"
 
 
@@ -93,6 +97,19 @@ def visit(address: str) -> None:
         pass
 
 
+async def keep_reminding() -> None:
+    while True:
+        await asyncio.sleep(REMIND_SECONDS)
+        try:
+            await asyncio.to_thread(reminders.send_due, get_pool(), sender())
+        except Exception:  # One bad minute must not silence every later one.
+            log.exception("The reminders of this minute were not sent")
+
+
+def sender() -> str:
+    return get_settings().render_external_url or HOME
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     # The free database can be slow to answer when the server wakes up, so wait longer than usual.
@@ -100,12 +117,12 @@ async def lifespan(_: FastAPI):
         for name in migrate(connection):
             log.info("Applied %s", name)
     settings = get_settings()
-    awake = None
+    running = [asyncio.create_task(keep_reminding())]
     if settings.keep_awake and settings.render_external_url:
-        awake = asyncio.create_task(stay_awake(settings.render_external_url))
+        running.append(asyncio.create_task(stay_awake(settings.render_external_url)))
     yield
-    if awake:
-        awake.cancel()
+    for task in running:
+        task.cancel()
 
 
 app = FastAPI(title="LEVELUP", lifespan=lifespan)
@@ -231,6 +248,7 @@ def create_player(
 @app.get("/api/v1/dashboard")
 def dashboard(player: PlayerDep, connection: ConnectionDep) -> dict:
     pack = load_packs()[player.universe]
+    reminders.came_back(connection, player)
     guild = guilds.brief(connection, player, players.now())  # First, because it can pay XP.
     mission = players.todays_mission(connection, player)
     today = player.today()
@@ -800,6 +818,41 @@ def sync_steps(
     recovery.sync(connection, player, new.nights, players.now())
     seen = pay_for_steps(connection, player)
     return {key: seen[key] for key in ("count", "goal", "met", "streak")} | {"refused": refused}
+
+
+@app.get("/api/v1/reminders")
+def my_reminders(player: PlayerDep, connection: ConnectionDep) -> dict:
+    return reminders.settings_of(connection, player)
+
+
+@app.put("/api/v1/reminders")
+def choose_reminders(new: reminders.Choice, player: PlayerDep, connection: ConnectionDep) -> dict:
+    reminders.choose(connection, player, new)
+    return reminders.settings_of(connection, player)
+
+
+@app.put("/api/v1/reminders/device", status_code=204)
+def remind_here(device: reminders.Device, player: PlayerDep, connection: ConnectionDep) -> None:
+    reminders.add_device(connection, player, device)
+
+
+@app.post("/api/v1/reminders/device/forget", status_code=204)
+def stop_reminding_here(
+    device: reminders.Address, player: PlayerDep, connection: ConnectionDep
+) -> None:
+    reminders.drop_device(connection, player, device.endpoint)
+
+
+@app.post("/api/v1/reminders/test", status_code=204)
+def try_a_reminder(player: PlayerDep) -> None:
+    with get_pool().connection() as connection:
+        message = reminders.test_message(connection, player)
+    if message is None:
+        raise HTTPException(429, reminders.ENOUGH_TRIES)
+    if not message.devices:
+        raise HTTPException(409, reminders.NO_DEVICE)
+    if not reminders.send(get_pool(), [message], sender()):
+        raise HTTPException(502, "The reminder didn't get through. Try again in a minute.")
 
 
 @app.get("/api/v1/stats")

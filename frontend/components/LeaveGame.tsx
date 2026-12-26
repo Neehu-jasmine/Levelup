@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useRef } from "react";
 import { deletePlayer } from "@/lib/api";
+import { forgetThisDevice } from "@/lib/reminders";
 import { t } from "@/lib/text";
 
 export function LeaveGame() {
@@ -11,7 +12,7 @@ export function LeaveGame() {
   const router = useRouter();
   const queries = useQueryClient();
   const leave = useMutation({
-    mutationFn: deletePlayer,
+    mutationFn: () => forgetThisDevice().then(deletePlayer),
     onSuccess: () => {
       queries.removeQueries({ queryKey: ["dashboard"] });
       router.push("/");

@@ -1,0 +1,1146 @@
+# What the mentor's notifications say. They can appear on a locked screen, so they never mention a
+# goal, a promise, a dream or anything about health. {name} is the player, {minutes} is how long
+# today's mission takes and {n} is how many planned days in a row were missed.
+# The English lines are the original: scripts/translate_reminders.py adds the other languages.
+# Buttons, `rested` and `gentle` were written by hand, because they are about rest.
+english:
+  buttons:
+    start: Start now
+    rest: I need rest
+  rested: Rest it is. No more reminders today, and nobody scores.
+  gentle:
+  - No hurry, {name}. If you feel fine today, a gentle mission is waiting. If not, rest again.
+  - Checking in, {name}. Move a little if it feels good. Resting is fine too.
+  friendly:
+    call:
+    - '{name}, your mission is ready. {minutes} minutes, and then the evening is yours.'
+    - Good time for a mission, {name}. {minutes} minutes and you can brag about it.
+    nag:
+    - Me again! {minutes} minutes, {name}. Your shoes are feeling left out.
+    - Still {minutes} minutes, {name}. I checked, and it did not finish itself.
+    last:
+    - Last call for today, {name}. {minutes} minutes and the point is yours, not mine.
+    - The day is nearly over, {name}. One small mission still fits.
+    missed:
+    - 'Missed days: {n}. Forgiven days: {n}. Come back for {minutes} minutes, {name}.'
+    - I kept your place, {name}. {minutes} minutes and we are moving again.
+    farewell:
+    - This is my last reminder, {name}. The game stays open, so come back whenever you like.
+  naruto:
+    hello:
+    - Good. The line works. Now I can find you anywhere, {name}.
+    call:
+    - '{name}. Gate. Now. {minutes} minutes.'
+    - The training ground is open, {name}. So is your excuse book, I assume. Close it.
+    - '{minutes} minutes, {name}. My tea takes longer than that. Yours can wait.'
+    nag:
+    - I am still at the gate, {name}. The stray dog has finished his laps. You have not started.
+    - My first message got no answer, {name}. Neither did your shoes.
+    - Your blanket has won this round so far, {name}. Embarrassing. It does not even have legs.
+    last:
+    - Last call, {name}. At midnight I write a point under my own name. I have the pen ready.
+    - I am closing the gate, {name}. {minutes} minutes, or the point is mine.
+    - One mission between you and my smug face, {name}. {minutes} minutes. Go.
+    missed:
+    - 'Planned days you missed: {n}. The moss on your training post says thank you. Move, {name}.'
+    - '{n}, {name}. That is not your score. That is how many planned days you skipped.'
+    - 'I trained your shadow instead, {name}. It is ahead of you now. Days missed: {n}.'
+    farewell:
+    - I have knocked long enough, {name}. No more reminders. The gate stays open. Prove me wrong.
+  avengers:
+    hello:
+    - Channel open. I now have a direct line to you, {name}. There is nowhere left to buffer.
+    call:
+    - 'Mission window open, {name}. Duration: {minutes} minutes. Predicted excuse: already filed.'
+    - '{name}, I have scheduled your excuse for later and your mission for now. {minutes} minutes.'
+    - 'Status report: mission ready, equipment ready, player missing. Correct the last item, {name}.'
+    nag:
+    - 'Second notice, {name}. Forecast: this one gets ignored too. Ruin my forecast.'
+    - Your phone has moved more than you have today, {name}. That is not a joke. It is a log entry.
+    - You have read this far, {name}. That took effort. Now spend {minutes} minutes on the mission.
+    last:
+    - Final notice, {name}. At midnight the point transfers to me. No signature required.
+    - 'Probability that you train tonight: low. I enjoy being right, {name}. {minutes} minutes to stop
+      me.'
+    - Today's log closes at midnight, {name}. The field marked mission is empty. {minutes} minutes will
+      fix it.
+    missed:
+    - 'Consecutive planned days missed: {n}. I have renamed your folder from active to rumour, {name}.'
+    - 'Search update: no trace of {name} at training. Planned days missed: {n}. Report in.'
+    - 'I ran a simulation of your training, {name}. Even the simulation asked for proof. Days missed:
+      {n}.'
+    farewell:
+    - Signal lost, {name}. The reminders end here. Open the game and the channel reopens.
+  harry_potter:
+    hello:
+    - Oh, finally! It works! My nagging can follow you anywhere now, {name}!
+    call:
+    - '{name}! I lit all the candles! I swept the floor! {minutes} minutes is all I ask!'
+    - Your lesson is starting, {name}! I am already standing here! With a list!
+    - '{minutes} minutes, {name}! I have waited longer than that for you to find one sock!'
+    nag:
+    - I sent one message, {name}! Now I am sending another! See what you make me do!
+    - The candles are half gone, {name}! The broom has started without you!
+    - Don't you swipe me away, {name}! I have more ink and a very free evening!
+    last:
+    - Last owl of the day, {name}! It is tired! I am tired! You are the only one who is rested!
+    - Midnight is coming, {name}! Then the point is mine, and you will never hear the end of it!
+    - '{minutes} minutes, {name}! Quick, before I start complaining to the paintings!'
+    missed:
+    - 'Lessons missed: {n}! I marked your chair present out of pity, {name}! The chair is improving!'
+    - '{n} planned days, {name}! Even the castle ghost shows up, and he has a very good excuse!'
+    - 'The paintings are asking about you, {name}! Days missed: {n}! What am I supposed to tell them?'
+    farewell:
+    - Fine! No more owls, {name}! They need a rest from you! My door is open. It is always open.
+hinglish:
+  buttons:
+    start: अभी start करो
+    rest: मुझे rest चाहिए
+  rested: ठीक है, आज rest। आज कोई और reminder नहीं आएगा, और किसी को point नहीं मिलेगा।
+  gentle:
+  - कोई जल्दी नहीं, {name}। आज ठीक लगे तो एक हल्का mission ready है। न लगे तो आज भी rest करो।
+  - हाल-चाल पूछना था, {name}। अच्छा लगे तो थोड़ा move करो। Rest करना भी ठीक है।
+  friendly:
+    call:
+    - '{name}, mission तैयार है। {minutes} minutes करो, फिर पूरी शाम तुम्हारी।'
+    - mission के लिए सही समय है, {name}। {minutes} minutes और फिर खूब brag करो।
+    nag:
+    - फिर से मैं! {minutes} minutes, {name}। तुम्हारे shoes को अकेला महसूस हो रहा है।
+    - अभी भी {minutes} minutes बाकी हैं, {name}। मैंने check किया, mission अपने आप खत्म नहीं हुआ।
+    last:
+    - आज का last call, {name}। {minutes} minutes और point तुम्हारा, मेरा नहीं।
+    - दिन लगभग खत्म होने वाला है, {name}। एक छोटा सा mission अभी भी fit हो सकता है।
+    missed:
+    - 'Missed days: {n}। Forgiven days: {n}। {minutes} minutes के लिए वापस आओ, {name}।'
+    - तुम्हारी जगह बचा कर रखी है, {name}। {minutes} minutes और फिर से move करते हैं।
+    farewell:
+    - यह मेरा last reminder है, {name}। game open है, जब मन करे वापस आओ।
+  naruto:
+    hello:
+    - बढ़िया। अब मैं तुम्हें कहीं भी ढूँढ सकता हूँ, {name}।
+    call:
+    - '{name}। गेट पर। अभी। {minutes} minutes।'
+    - ट्रेनिंग ग्राउंड खुला है, {name}। मुझे लगता है तुम्हारी बहानों की किताब भी खुली है। उसे बंद करो।
+    - सिर्फ {minutes} minutes, {name}। मेरी चाय बनने में इससे ज़्यादा time लगता है। तुम्हारी चाय wait
+      कर लेगी।
+    nag:
+    - मैं अब भी गेट पर हूँ, {name}। गली के कुत्ते ने अपने चक्कर पूरे कर लिए। तुमने शुरू भी नहीं किया।
+    - मेरे पहले मैसेज का कोई जवाब नहीं आया, {name}। तुम्हारे जूतों ने भी कोई हलचल नहीं की।
+    - इस राउंड में तुम्हारी रजाई जीत गई, {name}। शर्मनाक है। उसके पास तो पैर भी नहीं हैं।
+    last:
+    - आखरी मौका, {name}। आधी रात को एक point मेरे नाम होगा। पेन तैयार है।
+    - मैं गेट बंद कर रहा हूँ, {name}। {minutes} minutes, वरना point मेरा।
+    - तुम्हारे और मेरे इस चेहरे के बीच बस एक mission है, {name}। {minutes} minutes। चलो।
+    missed:
+    - 'छूटे हुए दिन: {n}। तुम्हारे ट्रेनिंग पोस्ट पर जमी काई तुम्हें शुक्रिया कह रही है। हिलो, {name}।'
+    - '{n}, {name}। यह तुम्हारा स्कोर नहीं है। यह वो दिन हैं जो तुमने skip किए।'
+    - 'मैंने तुम्हारी परछाईं को ट्रेन कर लिया, {name}। वह अब तुमसे आगे है। छूटे हुए दिन: {n}।'
+    farewell:
+    - मैं काफी देर तक दस्तक दे चुका हूँ, {name}। अब और reminders नहीं। गेट खुला है। मुझे गलत साबित करो।
+  avengers:
+    hello:
+    - Channel open. अब तुमसे direct line जुड़ चुकी है, {name}. अब buffer करने की कोई जगह नहीं है।
+    call:
+    - 'Mission window open है, {name}. Duration: {minutes} minutes. बहाना: पहले ही मिल चुका है।'
+    - '{name}, तुम्हारा excuse बाद के लिए schedule कर दिया है और mission अभी के लिए। {minutes} minutes.'
+    - 'स्टेटस रिपोर्ट: mission तैयार, equipment तैयार, player गायब। आखिरी आइटम ठीक करो, {name}।'
+    nag:
+    - 'Second notice, {name}. Forecast: इसे भी ignore किया जाएगा। मेरा forecast गलत साबित करो।'
+    - तुम्हारा phone आज तुमसे ज़्यादा move हुआ है, {name}. यह मज़ाक नहीं है। यह एक log entry है।
+    - तुमने यहाँ तक पढ़ लिया, {name}. इसमें effort लगा। अब {minutes} minutes mission पर लगाओ।
+    last:
+    - Final notice, {name}. आधी रात को point मेरे नाम transfer हो जाएगा। किसी signature की ज़रूरत नहीं।
+    - 'आज रात training की probability: low. मुझे सही होना पसंद है, {name}. मुझे रोकने के लिए {minutes}
+      minutes.'
+    - आज का log आधी रात को close होगा, {name}. Mission वाला field खाली है। {minutes} minutes इसे ठीक कर
+      देंगे।
+    missed:
+    - 'Consecutive planned days missed: {n}. मैंने तुम्हारा folder ''active'' से बदलकर ''rumour'' कर दिया
+      है, {name}.'
+    - 'Search update: training पर {name} का कोई नामो-निशान नहीं। Missed days: {n}. Report करो।'
+    - 'मैंने तुम्हारी training का एक simulation चलाया, {name}. simulation ने भी proof माँगा। Days missed:
+      {n}.'
+    farewell:
+    - Signal lost, {name}. Reminders यहीं खत्म होते हैं। Game open करो और channel फिर से खुल जाएगा।
+  harry_potter:
+    hello:
+    - चलो, finally! काम कर गया! {name}, अब मेरी चिक-चिक तुम्हें कहीं भी follow कर सकती है!
+    call:
+    - '{name}! मैंने सारी candles जला दीं! फर्श भी साफ़ कर दिया! बस {minutes} minutes मांग रही हूँ!'
+    - तुम्हारी lesson शुरू हो रही है, {name}! मैं यहाँ पहले से खड़ी हूँ! एक list के साथ!
+    - सिर्फ {minutes} minutes, {name}! एक मोजा ढूँढने में तुमने इससे ज़्यादा time लगाया है!
+    nag:
+    - एक message भेजा, {name}! अब दूसरा भेज रही हूँ! देखो मुझे क्या क्या करना पड़ रहा है!
+    - Candles आधी खत्म हो गईं, {name}! Broom तुम्हारे बिना ही निकल चुकी है!
+    - मुझे swipe करके हटाना मत, {name}! मेरे पास ink बहुत है और शाम एकदम खाली!
+    last:
+    - दिन का आखिरी owl, {name}! यह थक गया है! मैं थक गई हूँ! बस तुम ही हो जिसे पूरा आराम मिला है!
+    - आधी रात होने वाली है, {name}! फिर point मेरा होगा, और फिर मैं तुम्हें कभी नहीं छोड़ूँगी!
+    - '{minutes} minutes, {name}! जल्दी करो, इससे पहले कि मैं paintings से शिकायत करना शुरू कर दूँ!'
+    missed:
+    - 'Missed lessons: {n}! तरस खाकर तुम्हारी chair को present मार्क कर दिया, {name}! chair की performance
+      सुधर रही है!'
+    - '{n} planned days, {name}! महल का ghost भी आ जाता है, और उसके पास तो बहुत solid बहाना होता है!'
+    - 'Paintings तुम्हारे बारे में पूछ रही हैं, {name}! Missed days: {n}! मैं उन्हें क्या बताऊँ?'
+    farewell:
+    - ठीक है! अब और owls नहीं, {name}! उन्हें तुमसे break चाहिए! मेरा दरवाज़ा खुला है। हमेशा खुला रहता
+      है।
+hindi:
+  buttons:
+    start: अभी शुरू करो
+    rest: मुझे आराम चाहिए
+  rested: ठीक है, आज आराम। आज कोई और रिमाइंडर नहीं आएगा, और किसी को पॉइंट नहीं मिलेगा।
+  gentle:
+  - कोई जल्दी नहीं, {name}। आज ठीक लगे तो एक हल्का मिशन तैयार है। न लगे तो आज भी आराम करो।
+  - हाल-चाल पूछना था, {name}। अच्छा लगे तो थोड़ा हिलो-डुलो। आराम करना भी ठीक है।
+  friendly:
+    call:
+    - '{name}, मिशन तैयार है। बस {minutes} मिनट, फिर पूरी शाम तुम्हारी।'
+    - मिशन के लिए सही समय है, {name}। {minutes} मिनट निकालो और फिर डींगें हांकना।
+    nag:
+    - फिर से मैं! {minutes} मिनट, {name}। तुम्हारे जूते तुम्हें याद कर रहे हैं।
+    - अभी भी {minutes} मिनट बाकी हैं, {name}। मैंने चेक किया, मिशन अपने आप खत्म नहीं हुआ।
+    last:
+    - आज का आखिरी मौका, {name}। {minutes} मिनट और पॉइंट तुम्हारा, मेरा नहीं।
+    - दिन लगभग खत्म होने वाला है, {name}। एक छोटा सा मिशन अभी भी हो सकता है।
+    missed:
+    - 'छूटे हुए दिन: {n}। माफ़ किए गए दिन: {n}। बस {minutes} मिनट के लिए वापस आओ, {name}।'
+    - तुम्हारी जगह संभाल कर रखी है, {name}। {minutes} मिनट और फिर से शुरू करते हैं।
+    farewell:
+    - यह मेरा आखिरी रिमाइंडर है, {name}। गेम खुला है, जब मन करे वापस आ जाना।
+  naruto:
+    hello:
+    - बढ़िया। अब मैं तुम्हें कहीं भी ढूँढ सकता हूँ, {name}।
+    call:
+    - '{name}। गेट पर। अभी। {minutes} मिनट।'
+    - ट्रेनिंग ग्राउंड खुला है, {name}। मुझे लगता है तुम्हारी बहानों की किताब भी खुली है। उसे बंद करो।
+    - सिर्फ {minutes} मिनट, {name}। मेरी चाय बनने में इससे ज़्यादा समय लगता है। तुम्हारी चाय इंतज़ार कर
+      लेगी।
+    nag:
+    - मैं अब भी गेट पर हूँ, {name}। गली के कुत्ते ने अपने चक्कर पूरे कर लिए। तुमने अभी शुरू भी नहीं किया।
+    - मेरे पहले मैसेज का कोई जवाब नहीं आया, {name}। तुम्हारे जूतों ने भी कोई हलचल नहीं की।
+    - इस राउंड में तुम्हारी रजाई जीत गई है, {name}। शर्मनाक है। उसके तो पैर तक नहीं हैं।
+    last:
+    - आखरी मौका, {name}। आधी रात को एक पॉइंट मेरे नाम होगा। पेन तैयार है।
+    - मैं गेट बंद कर रहा हूँ, {name}। {minutes} मिनट, वरना पॉइंट मेरा।
+    - मेरे इस घमंडी चेहरे और तुम्हारे बीच बस एक मिशन है, {name}। {minutes} मिनट। निकलो।
+    missed:
+    - 'छूटे हुए दिन: {n}। तुम्हारे ट्रेनिंग पोस्ट पर जमी काई तुम्हें शुक्रिया कह रही है। हिलो, {name}।'
+    - '{n}, {name}. यह तुम्हारा स्कोर नहीं है। इतने दिन तुमने मिशन छोड़ा है।'
+    - 'तुम्हारी जगह मैंने तुम्हारी परछाईं को ट्रेन कर लिया, {name}। अब वो तुमसे आगे है। छूटे दिन: {n}।'
+    farewell:
+    - मैं बहुत देर तक दस्तक दे चुका हूँ, {name}। अब और कोई याद दिलाना नहीं। गेट खुला है। अब साबित करो
+      कि मैं गलत हूँ।
+  avengers:
+    hello:
+    - चैनल खुला है। {name}, अब सीधा संपर्क हो गया है। अब छिपने की कोई जगह नहीं।
+    call:
+    - 'मिशन विंडो खुली है, {name}। समय: {minutes} मिनट। बहाना: पहले ही मिल चुका है।'
+    - '{name}, तुम्हारा बहाना बाद के लिए और मिशन अभी के लिए तय है। {minutes} मिनट।'
+    - 'स्टेटस रिपोर्ट: मिशन तैयार, सामान तैयार, प्लेयर गायब। {name}, आखिरी कमी पूरी करो।'
+    nag:
+    - दूसरी चेतावनी, {name}। अंदाज़ा है कि इसे भी इग्नोर किया जाएगा। मेरा अंदाज़ा गलत साबित करो।
+    - '{name}, आज तुम्हारा फोन तुमसे ज़्यादा हिला है। यह मज़ाक नहीं, एक लॉग एंट्री है।'
+    - '{name}, यहाँ तक पढ़ लिया। इसमें मेहनत लगी। अब {minutes} मिनट मिशन पर लगाओ।'
+    last:
+    - आखिरी नोटिस, {name}। आधी रात को पॉइंट मेरा होगा। किसी साइन की ज़रूरत नहीं।
+    - 'आज ट्रेनिंग की संभावना: कम। मुझे सही होना पसंद है, {name}। मुझे गलत साबित करने के लिए {minutes}
+      मिनट।'
+    - आज का लॉग आधी रात को बंद होगा, {name}। मिशन वाला कॉलम खाली है। {minutes} मिनट इसे भर देंगे।
+    missed:
+    - 'लगातार छूटे हुए दिन: {n}। {name}, तुम्हारा फोल्डर ''एक्टिव'' से बदलकर ''अफ़वाह'' कर दिया है।'
+    - 'सर्च अपडेट: ट्रेनिंग में {name} का कोई नामोनिशान नहीं। छूटे हुए दिन: {n}। रिपोर्ट दो।'
+    - '{name}, तुम्हारी ट्रेनिंग का सिमुलेशन चलाया। सिमुलेशन ने भी सबूत माँगा। छूटे हुए दिन: {n}।'
+    farewell:
+    - सिग्नल टूट गया, {name}। रिमाइंडर यहीं खत्म। गेम खोलो और चैनल फिर से खुल जाएगा।
+  harry_potter:
+    hello:
+    - चलो, शुक्र है! ये चल गया! अब मेरी किच-किच तुमसे कहीं नहीं बचेगी, {name}!
+    call:
+    - '{name}! सारी मोमबत्तियां जला दीं! फर्श भी साफ कर दिया! बस {minutes} मिनट मांग रही हूं!'
+    - तुम्हारी क्लास शुरू हो रही है, {name}! मैं तो कब से खड़ी हूं! पूरी लिस्ट के साथ!
+    - सिर्फ {minutes} मिनट, {name}! एक मोजा ढूंढने में तुमने इससे ज्यादा समय लगाया है!
+    nag:
+    - एक मैसेज भेजा, {name}! अब दूसरा भेज रही हूं! देखो मुझे क्या क्या करना पड़ रहा है!
+    - मोमबत्तियां आधी जल चुकी हैं, {name}! झाड़ू तुम्हारे बिना ही निकल गई!
+    - मुझे स्वाइप करके हटाना मत, {name}! मेरे पास स्याही बहुत है और पूरी शाम खाली है!
+    last:
+    - दिन का आखिरी उल्लू, {name}! ये थक गया! मैं थक गई! बस तुम ही हो जो एकदम आराम में हो!
+    - आधी रात होने वाली है, {name}! फिर पॉइंट मेरा होगा, और फिर मैं तुम्हें जिंदगी भर सुनाऊंगी!
+    - '{minutes} मिनट, {name}! जल्दी करो, इससे पहले कि मैं पेंटिंग्स से शिकायत करना शुरू कर दूं!'
+    missed:
+    - 'छूटी हुई क्लासेस: {n}! तरस खाकर तुम्हारी कुर्सी को प्रेजेंट मार्क कर दिया, {name}! कुर्सी की परफॉरमेंस
+      तुमसे बेहतर है!'
+    - '{n} दिन का प्लान था, {name}! महल का भूत भी आ जाता है, और उसके पास तो बहुत बढ़िया बहाना होता है!'
+    - 'पेंटिंग्स तुम्हारे बारे में पूछ रही हैं, {name}! छूटे हुए दिन: {n}! अब मैं उन्हें क्या जवाब दूं?'
+    farewell:
+    - ठीक है! अब और उल्लू नहीं आएंगे, {name}! उन्हें भी तुमसे ब्रेक चाहिए! मेरा दरवाजा खुला है। हमेशा
+      खुला है।
+telugu:
+  buttons:
+    start: ఇప్పుడే మొదలుపెట్టు
+    rest: నాకు రెస్ట్ కావాలి
+  rested: సరే, ఈరోజు రెస్ట్. ఈరోజు ఇంక రిమైండర్లు రావు, ఎవరికీ పాయింట్ రాదు.
+  gentle:
+  - తొందర లేదు, {name}. ఈరోజు బాగానే అనిపిస్తే ఒక తేలికైన మిషన్ రెడీగా ఉంది. లేదంటే ఈరోజు కూడా రెస్ట్
+    తీసుకో.
+  - ఎలా ఉన్నావో అడుగుదామని, {name}. బాగా అనిపిస్తే కొంచెం కదులు. రెస్ట్ తీసుకున్నా పర్వాలేదు.
+  friendly:
+    call:
+    - '{name}, నీ mission readyగా ఉంది. ఒక {minutes} minutes చేస్తే, ఈ evening మొత్తం నీదే.'
+    - mission కి కరెక్ట్ టైమ్ ఇది, {name}. ఒక్క {minutes} minutes చెయ్, తర్వాత హ్యాపీగా బిల్డప్ ఇచ్చుకో.
+    nag:
+    - మళ్ళీ నేనే! {minutes} minutes, {name}. నీ shoes నిన్ను చూసి ఏడుస్తున్నాయి.
+    - ఇంకా {minutes} minutes మిగిలే ఉన్నాయి, {name}. నేను చెక్ చేశా, workout తనంతట తానే అవ్వలేదు.
+    last:
+    - ఈరోజుకి last call, {name}. {minutes} minutes చెయ్, point నీకు వస్తుంది, నాకు కాదు.
+    - రోజు అయిపోవచ్చింది, {name}. ఒక్క చిన్న mission కి టైమ్ ఉంటుందిలే.
+    missed:
+    - 'మిస్ అయిన రోజులు: {n}. వదిలేసిన రోజులు: {n}. ఒక్క {minutes} minutes కోసం తిరిగి వచ్చేయ్, {name}.'
+    - నీ కోసం వెయిట్ చేస్తున్నా, {name}. {minutes} minutes చెయ్, మళ్ళీ మొదలుపెడదాం.
+    farewell:
+    - ఇది నా last reminder, {name}. game open గానే ఉంటుంది, నీకు ఎప్పుడు వీలైతే అప్పుడు వచ్చేయ్.
+  naruto:
+    hello:
+    - మంచిది. లైన్ వర్క్ అవుతుంది. ఇక నువ్వు ఎక్కడున్నా నిన్ను పట్టుకోగలను, {name}.
+    call:
+    - '{name}. గేటు దగ్గరికి రా. ఇప్పుడే. {minutes} minutes.'
+    - ట్రైనింగ్ గ్రౌండ్ ఓపెన్ ఉంది, {name}. నీ సాకులు కూడా రెడీగానే ఉంటాయనుకుంటున్నా. ఇక చాలు, ఆపు.
+    - కేవలం {minutes} minutes, {name}. నా టీ తయారవ్వడానికి కూడా అంతకంటే టైమ్ పడుతుంది. నీది ఆగగలదు.
+    nag:
+    - నేను ఇంకా గేటు దగ్గరే ఉన్నా, {name}. వీధి కుక్క కూడా తన ల్యాప్స్ పూర్తి చేసింది. నువ్వు ఇంకా స్టార్ట్
+      చేయలేదు.
+    - నా మొదటి మెసేజ్‌కి రిప్లై లేదు, {name}. నీ షూస్‌కి కూడా లేదు.
+    - ఈ రౌండ్‌లో నీ దుప్పటి గెలిచింది, {name}. ఎంత అవమానమో! దానికి కాళ్లు కూడా లేవు.
+    last:
+    - లాస్ట్ కాల్, {name}. అర్ధరాత్రి అయ్యేసరికి పాయింట్ నా పేరు మీద రాసుకుంటా. పెన్ రెడీగా ఉంది.
+    - గేటు క్లోజ్ చేస్తున్నా, {name}. {minutes} minutes, లేదంటే పాయింట్ నాదే.
+    - ఒక్క మిషన్ పూర్తి చేస్తే నా మొహం మీద ఆ గర్వం పోతుంది, {name}. {minutes} minutes. వెళ్ళు.
+    missed:
+    - 'నువ్వు మిస్ అయిన రోజులు: {n}. నీ ట్రైనింగ్ పోస్ట్‌ మీద పేరుకుపోయిన నాచు నీకు థాంక్స్ చెబుతోంది.
+      కదులు, {name}.'
+    - '{n}, {name}. ఇది నీ స్కోర్ కాదు. నువ్వు స్కిప్ చేసిన రోజుల లెక్క.'
+    - 'నీకు బదులు నీ నీడకే ట్రైనింగ్ ఇచ్చా, {name}. అది ఇప్పుడు నీకంటే ముందుంది. మిస్ అయిన రోజులు: {n}.'
+    farewell:
+    - చాలా సేపు పిలిచా, {name}. ఇక రిమైండర్లు లేవు. గేటు ఓపెనే ఉంటుంది. నేను అనుకున్నది తప్పని నిరూపించు.
+  avengers:
+    hello:
+    - Channel open. Direct line connect అయింది, {name}. ఇక తప్పించుకోవడానికి ఛాన్స్ లేదు.
+    call:
+    - 'Mission window open, {name}. Duration: {minutes} minutes. నీ excuses అన్నీ ముందే ఊహించేశాను.'
+    - '{name}, నీ excuses ని తర్వాత చూద్దాం, ఇప్పుడు mission టైమ్. {minutes} minutes.'
+    - 'Status report: mission ready, equipment ready, కానీ player కనిపించట్లేదు. ఆ last item కరెక్ట్ చెయ్,
+      {name}.'
+    nag:
+    - 'Second notice, {name}. Forecast ఏంటంటే: దీన్ని కూడా నువ్వు ignore చేస్తావ్. నా forecast తప్పు అని
+      నిరూపించు.'
+    - ఈరోజు నీకంటే నీ phone ఎక్కువ మూవ్ అయింది, {name}. ఇది joke కాదు, log entry.
+    - ఇక్కడిదాకా చదివావు, {name}. అంటే నీకు effort పెట్టడం తెలుసు. ఇప్పుడు {minutes} minutes mission మీద
+      పెట్టు.
+    last:
+    - Final notice, {name}. అర్ధరాత్రి కల్లా point నాకైతే వచ్చేస్తుంది. నీ signature అవసరం లేదు.
+    - 'నువ్వు ఈరోజు train అయ్యే probability: చాలా తక్కువ. నేను కరెక్ట్ అని చెప్పుకోవడం నాకు ఇష్టం, {name}.
+      నన్ను ఆపాలంటే {minutes} minutes పడుతుంది.'
+    - ఈరోజు log midnight కి క్లోజ్ అవుతుంది, {name}. Mission ఇంకా ఖాళీగానే ఉంది. ఒక {minutes} minutes
+      workout చేస్తే సెట్ అవుతుంది.
+    missed:
+    - వరుసగా {n} రోజులు miss అయ్యావు. నీ folder పేరు active నుంచి rumour కి మార్చేశాను, {name}.
+    - 'Search update: training లో {name} జాడ లేదు. Miss అయిన రోజులు: {n}. వెంటనే report చెయ్.'
+    - 'నీ training simulation రన్ చేశాను, {name}. అది కూడా proof అడిగింది. Days missed: {n}.'
+    farewell:
+    - Signal పోయింది, {name}. ఇక రిమైండర్లు ఉండవు. Game ఓపెన్ చెయ్, అప్పుడే channel మళ్ళీ కనెక్ట్ అవుతుంది.
+  harry_potter:
+    hello:
+    - అబ్బో, ఫైనల్లీ వర్క్ అయింది! ఇక నుంచి నేను నిన్ను ఎక్కడైనా ఏడ్పించగలను, {name}!
+    call:
+    - '{name}! క్యాండిల్స్ అన్నీ వెలిగించాను! ఫ్లోర్ కూడా ఊడ్చాను! నాకు కావాల్సిందల్లా ఒక్క {minutes}
+      నిమిషాలు మాత్రమే!'
+    - నీ లెసన్ స్టార్ట్ అవుతోంది, {name}! నేను ఇక్కడే వెయిట్ చేస్తున్నాను! చేతిలో లిస్ట్‌తో సహా!
+    - కేవలం {minutes} నిమిషాలు, {name}! నువ్వు ఒక్క సాక్స్ కోసం వెతికే టైమ్ కంటే ఇది చాలా తక్కువ!
+    nag:
+    - ఒక మెసేజ్ పంపించాను, {name}! ఇప్పుడు ఇంకోటి పంపుతున్నా! చూడు నన్ను ఏ పరిస్థితికి తెచ్చావో!
+    - క్యాండిల్స్ సగం కాలిపోయాయి, {name}! బ్రూమ్ కూడా నీ కోసం ఆగకుండా వెళ్ళిపోయింది!
+    - నన్ను అలా స్వైప్ చేసి పంపించేయకు, {name}! నా దగ్గర ఇంకా చాలా ఇంక్ ఉంది, ఈ సాయంత్రం నేను ఫ్రీగా ఉన్నా!
+    last:
+    - ఈ రోజుకి ఇది లాస్ట్ ఆల్, {name}! అది అలసిపోయింది! నేను అలసిపోయాను! ఒక్క నువ్వు మాత్రమే ఫుల్ రెస్ట్
+      తీసుకుంటున్నావు!
+    - అర్ధరాత్రి అవుతోంది, {name}! అప్పుడు పాయింట్ నాదే, ఆ తర్వాత నేను నిన్ను ఎలా వేధించాలో చూసుకో!
+    - కేవలం {minutes} నిమిషాలు, {name}! త్వరగా రా, లేదంటే నేను ఆ పెయింటింగ్స్‌తో గొడవ మొదలుపెడతా!
+    missed:
+    - 'మిస్ అయిన లెసన్స్: {n}! జాలిపడి నీ చైర్‌ని ప్రెజెంట్ అని మార్కాను, {name}! నువ్వు కాదు, ఆ చైర్
+      బాగా ఇంప్రూవ్ అవుతోంది!'
+    - ప్లాన్ చేసిన రోజులు {n}, {name}! ఈ క్యాజిల్ ఘోస్ట్ కూడా వస్తున్నాడు, వాడికి అసలు సరైన రీజన్ కూడా
+      లేదు!
+    - 'పెయింటింగ్స్ అన్నీ నీ గురించే అడుగుతున్నాయి, {name}! మిస్ అయిన రోజులు: {n}! వాళ్ళకి నేను ఏమని చెప్పాలి?'
+    farewell:
+    - సరే చాలు! ఇక ఆల్స్ రావు, {name}! వాటికి కూడా నీ వల్ల రెస్ట్ కావాలి! నా డోర్ ఓపెనే ఉంది. ఎప్పుడూ
+      ఓపెనే ఉంటుంది.
+tamil:
+  buttons:
+    start: இப்பவே ஆரம்பி
+    rest: எனக்கு ரெஸ்ட் வேணும்
+  rested: சரி, இன்னைக்கு ரெஸ்ட். இன்னைக்கு வேற ரிமைண்டர் வராது, யாருக்கும் பாயிண்ட் கிடையாது.
+  gentle:
+  - அவசரம் இல்ல, {name}. இன்னைக்கு நல்லா இருந்தா ஒரு லேசான மிஷன் ரெடியா இருக்கு. இல்லன்னா இன்னைக்கும்
+    ரெஸ்ட் எடு.
+  - எப்படி இருக்கன்னு கேக்கத்தான், {name}. நல்லா இருந்தா கொஞ்சம் அசைஞ்சு பாரு. ரெஸ்ட் எடுத்தாலும் சரிதான்.
+  friendly:
+    call:
+    - '{name}, mission ready-ஆ இருக்கு. ஒரு {minutes} minutes முடிச்சிரு, அப்புறம் evening-ல chill பண்ணலாம்.'
+    - Mission-க்கு சரியான time-u, {name}. ஒரு {minutes} minutes workout பண்ணு, அப்புறம் கெத்தா சொல்லிக்கோ.
+    nag:
+    - மறுபடியும் நானே! {name}, ஒரு {minutes} minutes தான். உன் shoes பாவம், அத தூக்கிட்டு வா.
+    - இன்னும் {minutes} minutes இருக்கு {name}. நான் செக் பண்ணேன், அதுவா முடியல.
+    last:
+    - இன்னைக்கு இதுதான் last call, {name}. {minutes} minutes பண்ணு, point உனக்கு போகும், எனக்கு இல்ல.
+    - நாள் முடியப்போகுது {name}. ஒரு சின்ன mission-க்கு இன்னும் time இருக்கு.
+    missed:
+    - 'Missed days: {n}. Forgiven days: {n}. ஒரு {minutes} minutes-க்கு மட்டும் வா {name}.'
+    - உனக்காக வெயிட் பண்ணிட்டு இருக்கேன் {name}. {minutes} minutes-ல நாம மறுபடியும் start பண்ணலாம்.
+    farewell:
+    - கடைசி reminder {name}. Game open-ல தான் இருக்கும், எப்ப வேணா வந்து join பண்ணிக்கோ.
+  naruto:
+    hello:
+    - சூப்பர். Line work ஆகுது. இனிமே நீ எங்க இருந்தாலும் உன்ன பிடிச்சிடுவேன், {name}.
+    call:
+    - '{name}. Gate-க்கு வா. இப்பவே. {minutes} minutes.'
+    - Training ground open-ஆ இருக்கு, {name}. உன் சாக்குப்போக்கு லிஸ்ட்டும் open-ஆ தான் இருக்கும்னு நினைக்கிறேன்.
+      அத மூடிட்டு வா.
+    - வெறும் {minutes} minutes தான், {name}. நான் டீ குடிக்கிற நேரத்தை விட இது கம்மி. உன்னால வெயிட் பண்ண
+      முடியும்.
+    nag:
+    - நான் இன்னும் Gate-ல தான் இருக்கேன், {name}. அந்த தெரு நாய் கூட ரெண்டு ரவுண்ட் அடிச்சு முடிச்சிருச்சு.
+      நீ இன்னும் ஆரம்பிக்கவே இல்ல.
+    - முதல் மெசேஜுக்கு பதில் இல்ல, {name}. உன் ஷூஸ்க்கும் பதில் இல்ல.
+    - இந்த ரவுண்டுக்கு உன் போர்வ தான் ஜெயிச்சிருக்கு, {name}. ரொம்ப அவமானமா இருக்கு. அதுக்கு கால் கூட
+      கிடையாது.
+    last:
+    - Last call, {name}. நள்ளிரவு ஆனா பாயிண்ட் என் பேருக்கு தான். பேனா ரெடியா இருக்கு.
+    - Gate-அ மூடப்போறேன், {name}. {minutes} minutes, இல்லனா பாயிண்ட் எனக்கு தான்.
+    - ஒரு mission முடிச்சா என் மூஞ்சிய பாக்காம தப்பிக்கலாம், {name}. {minutes} minutes. கிளம்பு.
+    missed:
+    - 'Miss பண்ண நாட்கள்: {n}. உன் training post-ல வளர்ந்த பாசி உனக்கு தேங்க்ஸ் சொல்லுது. நகரு, {name}.'
+    - '{n}, {name}. இது உன் score இல்ல. நீ எத்தனை நாள் skip பண்ணுனதுன்னு அர்த்தம்.'
+    - 'உனக்கு பதிலா உன் நிழலுக்கு training கொடுத்தேன், {name}. அது இப்போ உன்ன விட முன்னாடி இருக்கு. Miss
+      பண்ண நாட்கள்: {n}.'
+    farewell:
+    - நிறைய நேரம் கதவ தட்டியது போதும், {name}. இனிமே reminder கிடையாது. Gate open-ஆ தான் இருக்கும். நான்
+      தப்புன்னு நிரூபிச்சு காமி.
+  avengers:
+    hello:
+    - Channel open. இனிமே டைரக்டா உன்ன டச் பண்ணிடலாம் {name}. எஸ்கேப் ஆக வழியே இல்ல.
+    call:
+    - 'Mission window open, {name}. Duration: {minutes} minutes. சாக்குப்போக்கு எல்லாம் ஏற்கனவே predict
+      பண்ணிட்டேன்.'
+    - '{name}, உன் சாக்கு அப்புறம், மிஷன் இப்போ. {minutes} நிமிஷம். இதுதான் பிளான்.'
+    - 'ஸ்டேட்டஸ் ரிப்போர்ட்: மிஷன் ரெடி, எக்யூப்மென்ட் ரெடி, பிளேயர் காணோம். கடைசியா இருக்கறத சரி பண்ணு,
+      {name}.'
+    nag:
+    - 'ரெண்டாவது நோட்டீஸ், {name}. என் கணிப்பு: இதையும் நீ கண்டுக்க மாட்ட. என் கணிப்பை தப்பாக்கு.'
+    - இன்னைக்கு உன்னை விட உன் ஃபோன் அதிகமா அசைஞ்சிருக்கு, {name}. இது ஜோக் இல்ல. இது லாக் என்ட்ரி.
+    - இதுவரைக்கும் படிச்சுட்ட, {name}. அதுக்கே முயற்சி வேணும். இப்போ {minutes} நிமிஷம் மிஷனுக்கு கொடு.
+    last:
+    - Final notice, {name}. நள்ளிரவு ஆனா point எனக்கு வந்துடும். signature தேவையில்லை.
+    - இன்னைக்கு workout பண்ண probability ரொம்ப கம்மி. நான் சொல்றது கரெக்டா இருக்கறது எனக்கு பிடிக்கும்,
+      {name}. என்னை தப்பு பண்ண வைக்க {minutes} minutes போதும்.
+    - இன்னைக்கு log நைட்டு 12 மணிக்கு முடியுது {name}. ஆனா mission field இன்னும் காலியா இருக்கு. {minutes}
+      minutes-ல இதை சரி பண்ணிடலாம்.
+    missed:
+    - 'தொடர்ந்து மிஸ் ஆன நாட்கள்: {n}. உன் ஃபோல்டர் பேரை ஆக்டிவ்ல இருந்து வதந்தின்னு மாத்தியாச்சு, {name}.'
+    - 'தேடல் அப்டேட்: ட்ரைனிங்ல {name} பத்தி எந்த தடயமும் இல்ல. மிஸ் ஆன நாட்கள்: {n}. உடனே ஆஜராகு.'
+    - 'உன் ட்ரைனிங்கை சிமுலேஷன் பண்ணி பாத்தேன், {name}. அந்த சிமுலேஷனே ஆதாரம் கேட்டுச்சு. மிஸ் ஆன நாட்கள்:
+      {n}.'
+    farewell:
+    - சிக்னல் போயிடுச்சு, {name}. ரிமைண்டர் இதோட முடியுது. கேமை ஓபன் பண்ணு, சேனல் மறுபடியும் திறக்கும்.
+  harry_potter:
+    hello:
+    - அப்பாடா, கடைசியா work ஆச்சு! இனிமே நான் உன்ன எப்போ வேணும்னாலும் தொல்லை பண்ணலாம், {name}!
+    call:
+    - '{name}! எல்லா candle-யும் ஏத்திட்டேன்! தரையெல்லாம் பெருக்குனேன்! வெறும் {minutes} minutes தான்
+      கேக்குறேன்!'
+    - உன் lesson ஆரம்பமாகிடுச்சு, {name}! நான் லிஸ்டோட இங்கயே வந்து நிக்குறேன்!
+    - வெறும் {minutes} minutes தான், {name}! நீ ஒரு சாக்ஸ் தேடுறதுக்கு இத விட அதிக நேரம் நான் வெயிட் பண்ணிருக்கேன்!
+    nag:
+    - முதல்ல ஒரு மெசேஜ் அனுப்புனேன், {name}! இப்போ இன்னொன்னு அனுப்புறேன்! பாரு, என்னை என்ன பண்ண வச்சுட்ட!
+    - Candles பாதி எரிஞ்சு போச்சு, {name}! Broom உன்ன விட்டுட்டு கிளம்பிட்டா!
+    - என்னை swipe பண்ணி தள்ளாத, {name}! என்கிட்ட நிறைய ink இருக்கு, இன்னைக்கு evening-உம் எனக்கு ஃப்ரீ
+      தான்!
+    last:
+    - இன்னைக்கு கடைசி owl, {name}! அது டயர்ட் ஆயிடுச்சு! நானும் டயர்ட் ஆயிட்டேன்! நீ மட்டும் தான் நல்லா
+      ரெஸ்ட் எடுத்துட்டு இருக்க!
+    - Midnight ஆகப்போகுது, {name}! அப்புறம் point எனக்குத்தான், நான் உன்ன எவ்வளவு கிண்டல் பண்ணுவேன்னு
+      யோசிச்சுக்கோ!
+    - '{minutes} minutes தான், {name}! சீக்கிரம் வா, இல்லன்னா நான் அங்க இருக்குற paintings கிட்ட கம்ப்ளைன்ட்
+      பண்ண ஆரம்பிச்சுடுவேன்!'
+    missed:
+    - 'மிஸ் பண்ண lessons: {n}! பாவம்னு நினைச்சு உன் chair-க்கு present போட்டுட்டேன், {name}! நீயை விட
+      அந்த chair நல்லா improve ஆகுது!'
+    - '{n} நாள் பிளான் பண்ணோம், {name}! அந்த கோட்டை பேய் கூட வருது, அதுக்கு ஒரு சரியான reason இருக்கு!'
+    - 'Paintings எல்லாம் உன்ன பத்தி கேக்குது, {name}! மிஸ் பண்ண நாட்கள்: {n}! நான் அவங்ககிட்ட என்ன சொல்லுவேன்?'
+    farewell:
+    - சரி! இனிமே owl அனுப்ப மாட்டேன், {name}! அதுக்கும் உன்னால ஒரு ரெஸ்ட் தேவை! என் கதவு திறந்தே இருக்கு.
+      எப்பவுமே திறந்தே இருக்கும்.
+kannada:
+  buttons:
+    start: ಈಗಲೇ ಶುರು ಮಾಡು
+    rest: ನನಗೆ ರೆಸ್ಟ್ ಬೇಕು
+  rested: ಸರಿ, ಇವತ್ತು ರೆಸ್ಟ್. ಇವತ್ತು ಇನ್ನು ರಿಮೈಂಡರ್ ಬರಲ್ಲ, ಯಾರಿಗೂ ಪಾಯಿಂಟ್ ಇಲ್ಲ.
+  gentle:
+  - ಅವಸರ ಇಲ್ಲ, {name}. ಇವತ್ತು ಚೆನ್ನಾಗಿದೆ ಅನಿಸಿದರೆ ಒಂದು ಹಗುರವಾದ ಮಿಷನ್ ರೆಡಿ ಇದೆ. ಇಲ್ಲಾಂದ್ರೆ ಇವತ್ತೂ ರೆಸ್ಟ್
+    ತಗೋ.
+  - ಹೇಗಿದ್ದೀಯ ಅಂತ ಕೇಳೋಣ ಅಂತ, {name}. ಚೆನ್ನಾಗಿ ಅನಿಸಿದರೆ ಸ್ವಲ್ಪ ಓಡಾಡು. ರೆಸ್ಟ್ ತಗೊಂಡರೂ ಪರವಾಗಿಲ್ಲ.
+  friendly:
+    call:
+    - '{name}, mission ready ಇದೆ. ಒಂದು {minutes} minutes ಮಾಡು, ಆಮೇಲೆ ಇಡೀ evening ನಿಂದು.'
+    - Mission ಮಾಡೋಕೆ ಒಳ್ಳೆ time, {name}. ಬರೀ {minutes} minutes, ಆಮೇಲೆ ಫುಲ್ show ಮಾಡ್ಕೋಬಹುದು.
+    nag:
+    - ನಾನೇ ಮತ್ತೆ ಬಂದೆ! {minutes} minutes ಮಾಡು {name}. ನಿನ್ನ shoes ಪಾಪ ಕಾಯ್ತಿವೆ.
+    - ಇನ್ನೂ {minutes} minutes ಬಾಕಿ ಇದೆ {name}. ನಾನು ಚೆಕ್ ಮಾಡಿದೆ, ಅದು ತನ್ನಷ್ಟಕ್ಕೆ ತಾನೇ ಮುಗಿಯಲ್ಲ.
+    last:
+    - ಇವತ್ತಿನ last call, {name}. {minutes} minutes ಮುಗಿಸು, point ನಿನಗೆ ಸಿಗುತ್ತೆ, ನನಗಲ್ಲ.
+    - ದಿನ ಮುಗಿಯೋ ಸಮಯ ಆಯ್ತು {name}. ಒಂದು ಸಣ್ಣ mission ಮಾಡೋಕೆ ಇನ್ನು time ಇದೆ.
+    missed:
+    - '{n} days miss ಮಾಡ್ಬಿದ್ದಿದ್ದೀಯಾ. {n} days ಬಿಟ್ಟುಕೊಟ್ಟಿದ್ದೀನಿ. ಬರಿ {minutes} minutes workout ಮಾಡು,
+      {name}.'
+    - ನಿನ್ನ ಜಾಗ ಕಾಯ್ದಿಟ್ಟಿದ್ದೀನಿ {name}. {minutes} minutes ಮಾಡೋಣ, ಮತ್ತೆ ಶುರು ಮಾಡೋಣ.
+    farewell:
+    - ಇದು ನನ್ನ last reminder, {name}. game open ಇರುತ್ತೆ, ಯಾವಾಗ ಬೇಕೋ ಆಗಲೇ ಬಾ.
+  naruto:
+    hello:
+    - ಸೂಪರ್. ಕೆಲಸ ಮಾಡ್ತಿದೆ. ಇನ್ಮೇಲೆ ನಿನ್ನ ಎಲ್ಲಿ ಹುಡುಕಿದ್ರೂ ಸಿಕ್ತೀಯಾ, {name}.
+    call:
+    - '{name}. ಗೇಟ್ ಹತ್ರ ಬಾ. ಇವಾಗ್ಲೇ. {minutes} minutes.'
+    - Training ground ಓಪನ್ ಆಗಿದೆ, {name}. ನಿನ್ನ ಬಹಾನೆಯ ಪುಸ್ತಕ ಕೂಡ ಓಪನ್ ಇರಬಹುದು. ಅದನ್ನ ಮುಚ್ಚು.
+    - '{minutes} minutes ಅಷ್ಟೇ, {name}. ನನ್ ಟೀ ಮಾಡೋಕೆ ಇದಕ್ಕಿಂತ ಜಾಸ್ತಿ ಟೈಮ್ ಆಗುತ್ತೆ. ನಿನ್ನ ಕೆಲಸ ಕಾಯಬಹುದು.'
+    nag:
+    - ನಾನು ಇನ್ನು ಗೇಟ್ ಹತ್ತಿರನೇ ಇದ್ದೀನಿ, {name}. ಬೀದಿನಾಯಿ ಕೂಡ ಅದರ ರೌಂಡ್ಸ್ ಮುಗಿಸಿಬಿಟ್ಟಿದೆ. ನೀನು ಇನ್ನು ಶುರು
+      ಮಾಡಿಲ್ಲ.
+    - ಮೊದಲ ಮೆಸೇಜ್‌ಗೆ ರಿಪ್ಲೈ ಇಲ್ಲ, {name}. ನಿನ್ನ ಶೂಸ್ ಕೂಡ ಮೌನವಾಗ್ ಇವೆ.
+    - ಈ ರೌಂಡ್‌ನಲ್ಲಿ ನಿನ್ನ ಬ್ಲಾಂಕೆಟ್ ಗೆಟ್ ಆಗಿದೆ, {name}. ಎಷ್ಟು ನಾಚಿಕೆ. ಅದಕ್ಕೆ ಕಾಲುಗಳೂ ಇಲ್ಲ!
+    last:
+    - ಲೈಟ್ ಆಗಿ ಹೇಳ್ತಿದ್ದೀನಿ, {name}. ಮಧ್ಯರಾತ್ರಿ ಆದ್ಮೇಲೆ ಪಾಯಿಂಟ್ ನನ್ನ ಹೆಸರಲ್ಲಿ ಬರೆಯೋದು. ಪೆನ್ ರೆಡಿ ಇದೆ.
+    - ಗೇಟ್ ಕ್ಲೋಸ್ ಮಾಡ್ತಿದ್ದೀನಿ, {name}. {minutes} minutes, ಇಲ್ಲಾಂದ್ರೆ ಪಾಯಿಂಟ್ ನಂದೇ.
+    - ಒಂದೇ ಒಂದು mission, ಆಮೇಲೆ ನನ್ನ ಮುಖದ ಮೇಲಿರೋ ಆ ಗೆಲುವಿನ ನಗು ನೋಡು, {name}. {minutes} minutes. ಹೋಗು.
+    missed:
+    - 'ನೀನು ಮಿಸ್ ಮಾಡಿರೋ ದಿನಗಳು: {n}. ನಿನ್ನ ಟ್ರೈನಿಂಗ್ ಪೋಸ್ಟ್ ಮೇಲೆ ಬೆಳೆದ ಪಾಚು ನಿನಗೆ ಥ್ಯಾಂಕ್ಸ್ ಹೇಳ್ತಿದೆ.
+      ನಡಿ, {name}.'
+    - '{n}, {name}. ಇದು ನಿನ್ನ ಸ್ಕೋರ್ ಅಲ್ಲ. ನೀನು ಸ್ಕಿಪ್ ಮಾಡಿರೋ ದಿನಗಳು.'
+    - 'ನಿನ್ನ ನೆರಳಿಗೆ ಟ್ರೈನಿಂಗ್ ಕೊಟ್ಬಿಟ್ಟೆ, {name}. ಅದು ಈಗ ನಿನ್ನಕ್ಕಿಂತ ಮುಂದೆ ಇದೆ. ಮಿಸ್ ಆದ ದಿನಗಳು: {n}.'
+    farewell:
+    - ಸಾಕಷ್ಟು ಬಾರಿ ಕರೆದಿದ್ದೀನಿ, {name}. ಇನ್ಮೇಲೆ ರಿಮೈಂಡರ್ ಇಲ್ಲ. ಗೇಟ್ ಓಪನ್ ಇರುತ್ತೆ. ನಾನು ತಪ್ಪು ಅಂತ ಪ್ರೂವ್
+      ಮಾಡು.
+  avengers:
+    hello:
+    - Channel open. Direct line connect ಆಗಿದೆ, {name}. ಇನ್ಮೇಲೆ ತಪ್ಪಿಸಿಕೊಳ್ಳೋ ಚಾನ್ಸೇ ಇಲ್ಲ.
+    call:
+    - 'Mission open ಇದೆ, {name}. Duration: {minutes} minutes. Excuses ಎಲ್ಲಾ ready ಇರಬಹುದು, ಗೊತ್ತು.'
+    - '{name}, excuses ಎಲ್ಲಾ ಆಮೇಲೆ ನೋಡೋಣ, ಇವಾಗ mission time. {minutes} minutes.'
+    - 'Status report: mission ready, equipment ready, ಆದ್ರೆ player ಕಾಣಿಸ್ತಿಲ್ಲ. ಆ last item ಸರಿಯಾಗಿಸು,
+      {name}.'
+    nag:
+    - Second notice, {name}. Forecast ಪ್ರಕಾರ ಇದನ್ನೂ ignore ಮಾಡ್ತೀರಾ. ನನ್ನ forecast ತಪ್ಪಿಸಿ ತೋರಿಸಿ.
+    - ಇವತ್ತು ನಿನಗಿಂತ ನಿನ್ನ ಫೋನ್ ಜಾಸ್ತಿ ಓಡಾಡಿದೆ, {name}. ಇದು ಜೋಕ್ ಅಲ್ಲ. ಇದು ಲಾಗ್ ಎಂಟ್ರಿ.
+    - ಇಲ್ಲಿಯವರೆಗೆ ಓದಿದ್ದೀರಾ, {name}. ಅಂದ್ರೆ ಸ್ವಲ್ಪ effort ಹಾಕಿದ್ದೀರಾ. ಈಗ {minutes} minutes mission ಮಾಡಿ.
+    last:
+    - Final notice, {name}. ಮಧ್ಯರಾತ್ರಿ ಆದ್ರೆ point ನಂಗೆ ಸಿಗುತ್ತೆ. ಯಾವುದೇ signature ಬೇಡ.
+    - 'ಇವತ್ತು ನೀನು ಟ್ರೈನ್ ಮಾಡೋ ಸಾಧ್ಯತೆ: ಕಡಿಮೆ. ನನ್ನ ಲೆಕ್ಕ ಸರಿ ಆಗೋದು ನನಗಿಷ್ಟ, {name}. ಅದನ್ನ ತಪ್ಪು ಮಾಡೋಕೆ
+      {minutes} ನಿಮಿಷ ಸಾಕು.'
+    - ಇವತ್ತಿನ log midnight ಗೆ close ಆಗುತ್ತೆ, {name}. mission field ಖಾಲಿ ಇದೆ. {minutes} minutes workout
+      ಮಾಡಿದ್ರೆ fix ಆಗುತ್ತೆ.
+    missed:
+    - 'ಸತತವಾಗಿ ಮಿಸ್ ಆದ ದಿನಗಳು: {n}. ನಿನ್ನ ಫೋಲ್ಡರ್ ಹೆಸರನ್ನ ಆಕ್ಟಿವ್‌ನಿಂದ ಗಾಳಿಸುದ್ದಿ ಅಂತ ಬದಲಾಯಿಸಿದ್ದೇನೆ,
+      {name}.'
+    - 'Search update: training ನಲ್ಲಿ {name} ಎಲ್ಲೂ ಕಾಣಿಸ್ತಿಲ್ಲ. ಮಿಸ್ ಆದ ದಿನಗಳು: {n}. ರಿಪೋರ್ಟ್ ಮಾಡಿ.'
+    - 'ನಿನ್ನ ಟ್ರೈನಿಂಗ್‌ನ ಸಿಮ್ಯುಲೇಶನ್ ಮಾಡಿ ನೋಡಿದೆ, {name}. ಆ ಸಿಮ್ಯುಲೇಶನ್ ಕೂಡ ಪುರಾವೆ ಕೇಳ್ತು. ಮಿಸ್ ಆದ ದಿನಗಳು:
+      {n}.'
+    farewell:
+    - Signal lost, {name}. reminders ಇಲ್ಲಿಗೆ ಮುಗಿದವು. game open ಮಾಡು, channel ಮತ್ತೆ open ಆಗುತ್ತೆ.
+  harry_potter:
+    hello:
+    - ಅಬ್ಬಾ, ಫೈನಲಿ! ವರ್ಕ್ ಆಯ್ತು! ಇನ್ಮೇಲೆ ನಾನು ನಿನ್ನನ್ನು ಎಲ್ಲಿ ಬೇಕಾದರೂ ಪೀಡಿಸಬಹುದು, {name}!
+    call:
+    - '{name}! ಎಲ್ಲಾ ಕ್ಯಾಂಡಲ್ಸ್ ಹಚ್ಚಿದ್ದೀನಿ! ಫ್ಲೋರ್ ಕೂಡ ಸ್ವೀಪ್ ಮಾಡಿದ್ದೀನಿ! ಬರೀ {minutes} ಮಿನಿಟ್ಸ್ ಕೇಳಿಕೊಳ್ತಿದ್ದೀನಿ
+      ಅಷ್ಟೇ!'
+    - ನಿನ್ನ ಲೆಸನ್ ಶುರುವಾಗ್ತಿದೆ, {name}! ನಾನು ಇಲ್ಲೇ ನಿಂತಿದ್ದೀನಿ! ಕೈಯಲ್ಲಿ ಲಿಸ್ಟ್ ಕೂಡ ಇದೆ!
+    - ಬರೀ {minutes} ಮಿನಿಟ್ಸ್, {name}! ನೀನು ಒಂದು ಸಾಕ್ಸ್ ಹುಡುಕೋದಕ್ಕೆ ಇದಕ್ಕಿಂತ ಜಾಸ್ತಿ ಟೈಮ್ ತಗೊಂಡಿದ್ದೀಯಾ!
+    nag:
+    - ಒಂದು ಮೆಸೇಜ್ ಕಳಿಸಿದೆ, {name}! ಈಗ ಇನ್ನೊಂದು ಕಳಿಸ್ತಿದ್ದೀನಿ! ನೋಡು ನನ್ನಿಂದ ಏನು ಮಾಡಿಸ್ತಿದ್ದೀಯಾ ಅಂತ!
+    - ಕ್ಯಾಂಡಲ್ಸ್ ಅರ್ಧ ಮುಗಿದುಹೋದವು, {name}! ಬ್ರೂಮ್ ಕೂಡ ನಿನ್ನ ಕಾಯದೆ ಹೊರಟುಹೋಯ್ತು!
+    - ನನ್ನನ್ನು ಸ್ವೈಪ್ ಮಾಡಿ ತೆಗೆಯಬೇಡ, {name}! ನನ್ನ ಹತ್ರ ಇನ್ನು ತುಂಬಾ ಇಂಕ್ ಇದೆ, ಇವತ್ತು ಇಡೀ ಈನಿಂಗ್ ಫ್ರೀ ಇದೆ!
+    last:
+    - ಇವತ್ತಿನ ಲಾಸ್ಟ್ ಔಲ್, {name}! ಅದಕ್ಕೆ ಸಾಕಾಗಿದೆ! ನನಗೂ ಸಾಕಾಗಿದೆ! ಒಬ್ಬ ನೀನು ಮಾತ್ರ ಫುಲ್ ರೆಸ್ಟ್ ತಗೊಂಡಿದ್ದೀಯಾ!
+    - ಮಧ್ಯರಾತ್ರಿ ಬರ್ತಿದೆ, {name}! ಆಮೇಲೆ ಪಾಯಿಂಟ್ ನಂದೇ, ನಾನು ನಿನ್ನನ್ನು ಎಷ್ಟು ಕಾಡಬಹುದು ಅಂತ ನಿನಗೆ ಗೊತ್ತಿಲ್ಲ!
+    - ಬರೀ {minutes} ಮಿನಿಟ್ಸ್, {name}! ಬೇಗ ಬಾ, ಇಲ್ಲಾಂದ್ರೆ ನಾನು ಆ ಪೇಂಟಿಂಗ್ಸ್ ಜೊತೆ ಕೂತು ಕಂಪ್ಲೇಂಟ್ ಮಾಡೋಕೆ
+      ಶುರು ಮಾಡ್ತೀನಿ!
+    missed:
+    - 'ಮಿಸ್ ಆದ ಲೆಸನ್ಸ್: {n}! ಪಾಪ ಅಂತ ನಿನ್ನ ಚೇರ್ ಅಟೆಂಡೆನ್ಸ್ ಹಾಕ್ದೆ, {name}! ಈಗ ಆ ಚೇರ್ ಪ್ರೋಗ್ರೆಸ್ ಮಾಡ್ತಿದೆ!'
+    - '{n} ಡೇಸ್ ಪ್ಲಾನ್ ಮಾಡಿದ್ದೀವಿ, {name}! ಕಾಸಲ್ ಗೋಸ್ಟ್ ಕೂಡ ಬರ್ತಾನೆ, ಅವನ ಹತ್ರ ಒಳ್ಳೆ ಎಕ್ಸ್‌ಕ್ಯೂಸ್ ಇದೆ!'
+    - 'ಪೇಂಟಿಂಗ್ಸ್ ನಿನ್ನ ಬಗ್ಗೆ ಕೇಳ್ತಿದ್ರು, {name}! ಮಿಸ್ ಆದ ದಿನಗಳು: {n}! ನಾನು ಅವರಿಗೆ ಏನ್ ಹೇಳಲಿ?'
+    farewell:
+    - ಸರಿ ಬಿಡು! ಇನ್ಮೇಲೆ ಔಲ್ಸ್ ಬರಲ್ಲ, {name}! ಅವುಗಳಿಗೂ ನಿನ್ನಿಂದ ಸ್ವಲ್ಪ ರೆಸ್ಟ್ ಬೇಕು! ನನ್ನ ಡೋರ್ ಓಪನ್ ಇದೆ,
+      ಯಾವಾಗ್ಲೂ ಓಪನ್ ಇರುತ್ತೆ.
+malayalam:
+  buttons:
+    start: ഇപ്പോൾ തുടങ്ങ്
+    rest: എനിക്ക് റെസ്റ്റ് വേണം
+  rested: ശരി, ഇന്ന് റെസ്റ്റ്. ഇന്ന് ഇനി റിമൈൻഡർ വരില്ല, ആർക്കും പോയിന്റും ഇല്ല.
+  gentle:
+  - തിരക്കില്ല, {name}. ഇന്ന് കുഴപ്പമില്ലെങ്കിൽ ഒരു ലഘുവായ മിഷൻ റെഡിയാണ്. അല്ലെങ്കിൽ ഇന്നും റെസ്റ്റ് എടുക്ക്.
+  - സുഖമാണോ എന്ന് ചോദിക്കാൻ വന്നതാ, {name}. നല്ലതായി തോന്നിയാൽ കുറച്ച് അനങ്ങ്. റെസ്റ്റ് എടുത്താലും കുഴപ്പമില്ല.
+  friendly:
+    call:
+    - '{name}, mission ready ആണ്. ഒരു {minutes} minutes തീർക്ക്, പിന്നെ ബാക്കി സമയം ഫ്രീയാണ്.'
+    - mission-ന് പറ്റിയ സമയമാണ് {name}. ഒരു {minutes} minutes ചെയ്ത് എല്ലാവരോടും ഒന്ന് ഷോ കാണിക്കൂ.
+    nag:
+    - ഞാൻ വീണ്ടും വന്നു! {name}, വെറും {minutes} minutes. നിന്റെ shoes പാവം ഒറ്റപ്പെട്ടു നിൽക്കുകയാണ്.
+    - ഇപ്പോഴും {minutes} minutes ബാക്കിയുണ്ട് {name}. ഞാൻ നോക്കി, അത് തനിയെ തീർന്നില്ല.
+    last:
+    - ഇന്നത്തെ ലാസ്റ്റ് കോൾ ആണ് {name}. {minutes} minutes തീർത്താൽ point നിനക്ക്, ഇല്ലെങ്കിൽ എനിക്ക്.
+    - ദിവസം ഏകദേശം കഴിഞ്ഞു {name}. ഒരു ചെറിയ mission കൂടി ഇപ്പോൾ ചെയ്യാമല്ലോ.
+    missed:
+    - 'മിസ്സ് ചെയ്ത ദിവസങ്ങൾ: {n}. ഞാൻ വിട്ടു കൊടുത്തത്: {n}. ഒരു {minutes} minutes-ന് വേണ്ടി തിരിച്ചുവരൂ
+      {name}.'
+    - നിന്റെ സ്ഥലം ഞാൻ മാറ്റി വെച്ചിട്ടുണ്ട് {name}. ഒരു {minutes} minutes, പിന്നെ നമുക്ക് വീണ്ടും തുടങ്ങാം.
+    farewell:
+    - ഇതാണ് എന്റെ ലാസ്റ്റ് reminder, {name}. ഗെയിം ഓപ്പൺ ആണ്, എപ്പോ വേണമെങ്കിലും തിരിച്ചുവന്നോ.
+  naruto:
+    hello:
+    - ശരി, വർക്ക് ചെയ്യുന്നുണ്ട്. ഇനി എവിടെപ്പോയാലും ഞാൻ നിന്നെ കണ്ടുപിടിക്കും, {name}.
+    call:
+    - '{name}. ഗേറ്റിനടുത്ത് വാ. ഇപ്പോൾ തന്നെ. {minutes} minutes.'
+    - Training ground തുറന്നു, {name}. നിന്റെ ഒഴികഴിവുകളുടെ ലിസ്റ്റും തുറന്നിട്ടുണ്ടാകും. അത് മതിയാക്കി
+      ഇങ്ങോട്ട് വാ.
+    - വെറും {minutes} minutes അല്ലേ {name}. എന്റെ ചായ ഉണ്ടാകാൻ ഇതിലും സമയം എടുക്കും. നിനക്ക് ഇത്രയും സമയം
+      കിട്ടുമല്ലോ.
+    nag:
+    - ഞാൻ ഇപ്പോഴും ഗേറ്റിലുണ്ട്, {name}. തെരുവ് പട്ടി പോലും ഓട്ടം കഴിഞ്ഞു. നീ ഇതുവരെ തുടങ്ങിയതേയില്ല.
+    - ആദ്യത്തെ മെസ്സേജിന് മറുപടിയൊന്നുമില്ല, {name}. നിന്റെ ഷൂസിനും മറുപടിയൊന്നുമില്ല.
+    - ഈ റൗണ്ടിൽ നിന്റെ പുതപ്പാണ് ജയിക്കുന്നത്, {name}. നാണക്കേട് തന്നെ. അതിന് കാല് പോലുമില്ല.
+    last:
+    - Last call, {name}. അർദ്ധരാത്രിയായാൽ ഈ point എന്റെ പേരിലാകും. പേന റെഡിയാണ്.
+    - ഞാൻ ഗേറ്റ് അടിക്കുകയാണ്, {name}. {minutes} minutes, അല്ലെങ്കിൽ point എന്റേതാണ്.
+    - ഒരു mission കൂടി കഴിഞ്ഞാൽ എന്റെ ഈ ചിരി നീ കാണും, {name}. {minutes} minutes. വേഗം വാ.
+    missed:
+    - 'മിസ്സ് ചെയ്ത ദിവസങ്ങൾ: {n}. നിന്റെ training post-ലെ പായൽ എന്നോട് നന്ദി പറയുന്നുണ്ട്. ഒന്ന് എഴുന്നേൽക്ക്,
+      {name}.'
+    - '{n}, {name}. ഇത് നിന്റെ സ്കോറല്ല. നീ എത്ര ദിവസം skip ചെയ്തു എന്നതാ.'
+    - 'നിന്റെ നിഴലിനെയാണ് ഞാൻ ട്രെയിൻ ചെയ്തത്, {name}. അത് ഇപ്പോൾ നിന്നെക്കാൾ മുന്നിലാണ്. Missed days:
+      {n}.'
+    farewell:
+    - ഞാൻ മതിയാവോളം വിളിച്ചു, {name}. ഇനി reminder-കൾ ഇല്ല. ഗേറ്റ് തുറന്നുതന്നെ ഇരിക്കും. തെളിയിക്ക്.
+  avengers:
+    hello:
+    - Channel open. {name}, ഇനി ഒളിക്കാൻ പറ്റില്ല. direct line കിട്ടി.
+    call:
+    - 'Mission window open, {name}. Duration: {minutes} minutes. ഒഴികഴിവുകൾ നേരത്തെ തന്നെ റെഡിയാണെന്ന്
+      എനിക്കറിയാം.'
+    - '{name}, ഒഴികഴിവുകൾ പിന്നെ മതി, ഇപ്പോൾ mission സമയം. {minutes} minutes.'
+    - 'Status report: mission ready, equipment ready, player missing. ഈ ലാസ്റ്റ് ഐറ്റം ഒന്ന് ശരിയാക്ക്,
+      {name}.'
+    nag:
+    - Second notice, {name}. ഇതും ignore ചെയ്യുമെന്ന് എനിക്ക് ഉറപ്പാണ്. അത് തെറ്റാണെന്ന് തെളിയിക്ക്.
+    - '{name}, നിന്റെ phone നീ നടന്നതിനേക്കാൾ കൂടുതൽ ഇന്ന് മൂവ് ചെയ്തിട്ടുണ്ട്. ഇതൊരു തമാശയല്ല, വെറും
+      log entry ആണ്.'
+    - ഇത്രയും വായിച്ചല്ലോ {name}. അതിന് കുറച്ച് effort എടുത്തു. ഇനി {minutes} minutes mission-ന് വേണ്ടി
+      മാറ്റി വെക്ക്.
+    last:
+    - Final notice, {name}. അർദ്ധരാത്രിയായാൽ point എനിക്ക് കിട്ടും. signature വേണ്ട.
+    - ഇന്ന് workout ചെയ്യാനുള്ള probability വളരെ കുറവാണ്. എനിക്ക് ശരിയാകുന്നത് ഇഷ്ടമാണ്, {name}. എന്നെ
+      തെറ്റിക്കാൻ {minutes} minutes മതി.
+    - ഇന്നത്തെ log അർദ്ധരാത്രിക്ക് തീരും, {name}. Mission അവിടെ ഇപ്പോഴും empty ആണ്. ഒരു {minutes} minutes
+      workout ചെയ്താൽ മതി.
+    missed:
+    - കഴിഞ്ഞ {n} ദിവസമായി workout മിസ്സ് ചെയ്യുന്നു. നിന്റെ folder-ന്റെ പേര് ഞാൻ active-ൽ നിന്ന് rumour
+      എന്നാക്കി മാറ്റി, {name}.
+    - 'Search update: training-ൽ {name}-നെ കണ്ടില്ല. Miss ചെയ്ത ദിവസങ്ങൾ: {n}. റിപ്പോർട്ട് ചെയ്യൂ.'
+    - 'നിന്റെ training ഞാൻ ഒന്ന് simulate ചെയ്തു നോക്കി, {name}. പക്ഷേ അതിന് പോലും proof വേണമെന്ന് insistence.
+      മിസ്സ് ചെയ്ത ദിവസങ്ങൾ: {n}.'
+    farewell:
+    - Signal പോയി, {name}. reminders ഇവിടെ തീരുന്നു. game open ചെയ്താൽ channel വീണ്ടും കിട്ടും.
+  harry_potter:
+    hello:
+    - അവസാനം ഇത് വർക്ക് ആയി! ഇനി എങ്ങോട്ട് പോയാലും എന്റെ വർത്തമാനം കേൾക്കാം, {name}!
+    call:
+    - '{name}! ഞാൻ മെഴുകുതിരികളെല്ലാം കത്തിച്ചു, തറയും അടിച്ചു വൃത്തിയാക്കി! വെറും {minutes} മിനിറ്റ്
+      മതി എനിക്ക്!'
+    - ക്ലാസ് തുടങ്ങാറായി, {name}! ഞാൻ ഇവിടെ ലിസ്റ്റുമായിട്ട് കാത്തുനിൽക്കുകയാണ്!
+    - വെറും {minutes} മിനിറ്റ്, {name}! ഒരു സോക്സ് തിരഞ്ഞു കണ്ടുപിടിക്കാൻ നീ ഇതിലും കൂടുതൽ സമയം എടുത്തിട്ടുണ്ട്!
+    nag:
+    - ഞാൻ ഒരു മെസ്സേജ് അയച്ചു, {name}! ഇപ്പൊ രണ്ടാമത്തേതും അയക്കുന്നു! നോക്ക്, നീ എന്നെക്കൊണ്ട് എന്തൊക്കെ
+      ചെയ്യിപ്പിക്കുന്നു എന്ന്!
+    - മെഴുകുതിരികൾ പകുതിയായി തീർന്നു, {name}! ചൂല് നിന്നെ കാത്തുനിൽക്കാതെ പറന്നു പോയി!
+    - എന്നെ ഇങ്ങനെ സ്വൈപ്പ് ചെയ്ത് മാറ്റണ്ട, {name}! എന്റെ കയ്യിൽ ഇഷ്ടം പോലെ മഷിയുണ്ട്, പിന്നെ ഇന്ന് വൈകുന്നേരം
+      ഞാൻ ഫ്രീയുമാണ്!
+    last:
+    - ഇന്നത്തെ അവസാനത്തെ മൂങ്ങയാണിത്, {name}! പാവം അത് തളർന്നു! ഞാൻ തളർന്നു! നീ മാത്രം ഇവിടെ സുഖമായിട്ട്
+      ഇരിക്ക്!
+    - സമയം കഴിയാറായി, {name}! പിന്നെ പോയിന്റ് എനിക്കാവും, അത് ഞാൻ നിന്നെക്കൊണ്ട് പറയിപ്പിക്കും!
+    - '{minutes} മിനിറ്റ്, {name}! വേഗം വാ, അല്ലെങ്കിൽ ഞാൻ ഈ ചുമരിലെ പെയിന്റിംഗുകളോട് പരാതി പറയാൻ തുടങ്ങും!'
+    missed:
+    - 'മിസ്സ് ചെയ്ത ക്ലാസ്സുകൾ: {n}! പാവം എന്ന് കരുതി നിന്റെ കസേരയ്ക്ക് ഞാൻ അറ്റൻഡൻസ് ഇട്ടു, {name}! നിന്നെക്കാൾ
+      പുരോഗതി ആ കസേരയ്ക്കാ!'
+    - '{n} ദിവസത്തെ പ്ലാൻ, {name}! കൊട്ടാരത്തിലെ പ്രേതം പോലും വരുന്നുണ്ട്, അവന് നല്ലൊരു കാരണവുമുണ്ട്!'
+    - 'പെയിന്റിംഗുകൾ നിന്നെക്കുറിച്ച് ചോദിക്കുന്നു, {name}! മിസ്സ് ചെയ്ത ദിവസങ്ങൾ: {n}! ഞാൻ അവരോട് ഇനി
+      എന്ത് പറയും?'
+    farewell:
+    - ശരി! ഇനി മൂങ്ങകളെ അയക്കില്ല, {name}! അവർക്കും നിന്നിൽ നിന്ന് ഒരു ബ്രേക്ക് വേണം! എന്റെ വാതിൽ തുറന്നിട്ടുണ്ട്.
+      എപ്പോഴും തുറന്നിരിക്കും!
+marathi:
+  buttons:
+    start: आत्ता सुरू कर
+    rest: मला आराम हवा
+  rested: ठीक आहे, आज आराम. आज आणखी रिमाइंडर येणार नाही, आणि कुणालाच पॉइंट नाही.
+  gentle:
+  - घाई नाही, {name}. आज बरं वाटत असेल तर एक हलकं मिशन तयार आहे. नसेल तर आजही आराम कर.
+  - कसं चाललंय ते विचारायचं होतं, {name}. बरं वाटलं तर थोडी हालचाल कर. आराम केला तरी चालेल.
+  friendly:
+    call:
+    - '{name}, तुझं mission तयार आहे. {minutes} minutes कर आणि मग संध्याकाळ तुझीच आहे.'
+    - mission साठी एकदम भारी वेळ आहे, {name}. {minutes} minutes कर आणि मग मिरव.
+    nag:
+    - पुन्हा मीच! {minutes} minutes, {name}. तुझे shoes बिचारे एकटे पडलेत.
+    - अजूनही {minutes} minutes बाकी आहेत, {name}. मी चेक केलं, ते आपोआप संपत नाहीये.
+    last:
+    - आजची शेवटची संधी, {name}. {minutes} minutes कर आणि point तुला मिळेल, मला नाही.
+    - दिवस संपत आलाय, {name}. एक छोटं mission अजून सहज होईल.
+    missed:
+    - '{n} दिवस मिस केलंस. {n} दिवस माफ केले. आता {minutes} मिनिटं Workout कर, {name}.'
+    - तुझी जागा रिकामी ठेवलीये, {name}. {minutes} minutes आणि आपण पुन्हा सुरु करू.
+    farewell:
+    - हा माझा शेवटचा reminder आहे, {name}. game चालूच आहे, सो जेव्हा वाटेल तेव्हा ये.
+  naruto:
+    hello:
+    - छान. लाइन चालू आहे. आता मी तुला कुठेही शोधू शकतो, {name}.
+    call:
+    - '{name}. गेटवर ये. आताच. {minutes} minutes.'
+    - Training ground ओपन आहे, {name}. आणि तुझे बहाण्यांचे पुस्तक पण. बंद कर ते.
+    - फक्त {minutes} minutes, {name}. माझा चहा व्हायला पण यापेक्षा जास्त वेळ लागतो. तुझा चहा थांबेल.
+    nag:
+    - मी अजून गेटवरच आहे, {name}. रस्त्यावरच्या कुत्र्याने त्याचे फेरे पूर्ण केले. तू अजून सुरूच नाही
+      केलंस.
+    - पहिल्या मेसेजला उत्तर नाही, {name}. आणि तुझ्या शूजला पण नाही.
+    - या राउंडमध्ये तुझ्या ब्लँकेटने तुला हरवलंय, {name}. किती लाजिरवाणं आहे. त्याला पाय सुद्धा नाहीत.
+    last:
+    - शेवटची संधी, {name}. रात्री १२ वाजता मी माझ्या नावावर एक point लिहितोय. पेन तयार आहे माझा.
+    - मी गेट बंद करतोय, {name}. {minutes} minutes, नाहीतर point माझा.
+    - माझा हा विजयी चेहरा आणि तू, मध्ये फक्त एक mission आहे, {name}. {minutes} minutes. चल.
+    missed:
+    - 'Miss केलेले दिवस: {n}. तुझ्या ट्रेनिंग पोस्टवरचं शेवाळ तुला थँक्यू म्हणतंय. हल आता, {name}.'
+    - '{n}, {name}. हा तुझा score नाहीये. हे तू skip केलेले दिवस आहेत.'
+    - 'तुझ्याऐवजी मी तुझ्या सावलीला train केलं, {name}. ती आता तुझ्या पुढे गेलीये. Miss केलेले दिवस: {n}.'
+    farewell:
+    - मी खूप वेळ बेल वाजवली, {name}. आता जास्त reminders मिळणार नाहीत. गेट उघडेच आहे. आता करून दाखव.
+  avengers:
+    hello:
+    - Channel open. आता तुझं आणि माझं direct connection झालंय, {name}. आता लपायला जागा नाही.
+    call:
+    - 'Mission window open, {name}. वेळ: {minutes} minutes. बहाणा: आधीच अपेक्षित आहे.'
+    - '{name}, तुझा बहाणा नंतरसाठी ठेवलाय आणि mission आत्तासाठी. {minutes} minutes.'
+    - 'स्टेटस रिपोर्ट: मिशन तयार, सामान तयार, प्लेयर गायब. शेवटची गोष्ट दुरुस्त कर, {name}.'
+    nag:
+    - 'Second notice, {name}. Forecast: हे पण ignore होईल. माझा अंदाज चुकीचा ठरव.'
+    - तुझ्या phone ने आज तुझ्यापेक्षा जास्त हालचाल केलीय, {name}. हा जोक नाही, log entry आहे.
+    - इथपर्यंत वाचलंस, {name}. यासाठी मेहनत लागली. आता {minutes} minutes mission ला दे.
+    last:
+    - Final notice, {name}. रात्री १२ वाजता point माझ्या नावावर transfer होईल. सहीची गरज नाही.
+    - 'आज तू workout करशील याची शक्यता: कमी. मला बरोबर असायला आवडतं, {name}. मला चुकीचं ठरवण्यासाठी {minutes}
+      minutes.'
+    - आजचा log रात्री १२ ला बंद होईल, {name}. mission चा रकाना रिकामा आहे. {minutes} minutes मध्ये तो
+      भरून घे.
+    missed:
+    - 'सलग miss झालेले दिवस: {n}. {name}, तुझं folder ''active'' वरून ''rumour'' केलंय.'
+    - 'Search update: training ला {name} चा काहीच पत्ता नाही. {n} दिवस miss झालेत. report दे.'
+    - तुझ्या training चं simulation केलं, {name}. simulation ने सुद्धा पुरावा मागितला. {n} दिवस miss झालेत.
+    farewell:
+    - Signal lost, {name}. reminders इथेच संपतात. game open कर आणि channel पुन्हा सुरू होईल.
+  harry_potter:
+    hello:
+    - चला, शेवटी झालं! आता मी तुला कुठेही शोधून त्रास देऊ शकते, {name}!
+    call:
+    - '{name}! मी सगळी मेणबत्त्या लावल्यात! फरशी पण झाडली! फक्त {minutes} minutes मागतेय मी!'
+    - तुझा lesson सुरू झालाय, {name}! मी इथेच उभी आहे! पूर्ण list घेऊन!
+    - '{minutes} minutes, {name}! एक मोजा शोधायला तू यापेक्षा जास्त वेळ घेतलायस!'
+    nag:
+    - एक message पाठवला, {name}! आता दुसरा पाठवतेय! बघ, काय काय करायला लागतंय मला!
+    - मेणबत्त्या अर्ध्या जळाल्यात, {name}! आणि झाडू पण तुझ्याशिवाय निघालाय!
+    - मला swipe करून घालू नकोस, {name}! माझ्याकडे खूप शाई आहे आणि संध्याकाळ पण एकदम फ्री आहे!
+    last:
+    - दिवसाचा शेवटचा owl आहे हा, {name}! तो थकलाय! मी थकलेय! फक्त तूच एकदम फ्रेश आहेस!
+    - मध्यरात्र होणार आहे, {name}! मग point माझा होईल आणि मग मी तुला सोडणार नाही!
+    - '{minutes} minutes, {name}! लवकर कर, नाहीतर मी आता चित्रांशी भांडायला सुरुवात करेन!'
+    missed:
+    - 'Miss केलेले lessons: {n}! दया येऊन तुझ्या खुर्चीला present लावलंय, {name}! खुर्चीची प्रगती जास्त
+      चांगली आहे!'
+    - '{n} दिवसांचा plan होता, {name}! किल्ल्यातला भूत पण वेळेवर येतो, आणि त्याच्याकडे तर खूप भारी कारणं
+      असतात!'
+    - चित्रे तुझ्याबद्दल विचारतायत, {name}! {n} दिवस झाले तू गायब आहेस! मी त्यांना काय सांगू आता?
+    farewell:
+    - ठीक आहे! आता एकही owl येणार नाही, {name}! त्यांना पण तुझ्यापासून सुट्टी हवी आहे! माझा दरवाजा उघडाच
+      आहे. नेहमीच असतो!
+bengali:
+  buttons:
+    start: এখনই শুরু করো
+    rest: আমার বিশ্রাম দরকার
+  rested: ঠিক আছে, আজ বিশ্রাম। আজ আর কোনো রিমাইন্ডার আসবে না, কেউ পয়েন্টও পাবে না।
+  gentle:
+  - তাড়া নেই, {name}। আজ ভালো লাগলে একটা হালকা মিশন তৈরি আছে। না লাগলে আজও বিশ্রাম নাও।
+  - কেমন আছ জানতে এলাম, {name}। ভালো লাগলে একটু নড়াচড়া করো। বিশ্রাম নিলেও ঠিক আছে।
+  friendly:
+    call:
+    - '{name}, তোর mission রেডি। মাত্র {minutes} minutes, তারপর পুরো সন্ধ্যাটা তোর।'
+    - Mission-এর জন্য দারুণ সময়, {name}। মাত্র {minutes} minutes, তারপর যত খুশি বড়াই কর।
+    nag:
+    - আমি আবার এসে গেছি! {minutes} minutes, {name}। তোর জুতো জোড়া খুব একা বোধ করছে।
+    - এখনও {minutes} minutes বাকি, {name}। আমি চেক করলাম, workout কিন্তু নিজে থেকে শেষ হয়নি।
+    last:
+    - আজকের জন্য লাস্ট কল, {name}। {minutes} minutes করে নে, তাহলে point-টা তোর হবে, আমার নয়।
+    - দিনটা প্রায় শেষ হয়ে এল, {name}। একটা ছোট্ট mission এখনো হয়ে যাবে।
+    missed:
+    - মিস করেছিস {n} দিন। মাফ করে দিয়েছি {n} দিন। এবার {minutes} minutes-এর জন্য ফিরে আয়, {name}।
+    - তোর জায়গাটা ধরে রেখেছি, {name}। {minutes} minutes, তারপর আমরা আবার শুরু করছি।
+    farewell:
+    - শেষবার মনে করিয়ে দিলাম {name}। গেমটা খোলাই থাকছে, যখন ইচ্ছে ফিরে আসিস।
+  naruto:
+    hello:
+    - বেশ। লাইনটা কাজ করছে। এবার তুই যেখানেই থাক {name}, আমি তোকে খুঁজে বের করবই।
+    call:
+    - '{name}। গেটে আয়। এখনই। {minutes} minutes।'
+    - ট্রেনিং গ্রাউন্ড খোলা আছে {name}, আর তোর বাহানার খাতাটাও খোলা আছে নিশ্চয়ই। ওটা বন্ধ কর।
+    - মাত্র {minutes} minutes, {name}। আমার চা হতে এর চেয়ে বেশি সময় লাগে। তোর চা একটু পরে হবে।
+    nag:
+    - আমি এখনো গেটে দাঁড়িয়ে {name}। রাস্তার কুকুরটা ওর ল্যাপ শেষ করে ফেলেছে, আর তুই এখনো শুরুই করিসনি।
+    - প্রথম মেসেজের কোনো উত্তর নেই {name}। তোর জুতোরও কোনো সাড়াশব্দ নেই।
+    - এই রাউন্ডে তোর কম্বলটাই জিতে গেল {name}। লজ্জার ব্যাপার, ওর তো পা-ও নেই।
+    last:
+    - লাস্ট কল {name}। মাঝরাতে আমি নিজের নামে একটা পয়েন্ট লিখে নেব। পেন রেডি আছে।
+    - আমি গেট বন্ধ করছি {name}। {minutes} minutes-এর মধ্যে আয়, নাহলে পয়েন্টটা আমার।
+    - আমার এই হাসি মুখ আর তোর মাঝখানে শুধু একটা mission বাকি {name}। {minutes} minutes। যা এবার।
+    missed:
+    - 'তোর মিস করা দিন: {n}। তোর ট্রেনিং পোস্টের শেওলাগুলো তোকে ধন্যবাদ জানাচ্ছে। নড়চড় কর {name}।'
+    - '{n}, {name}। এটা তোর স্কোর নয়। এটা হলো তুই কতদিন ট্রেনিং ফাঁকি দিয়েছিস।'
+    - 'তোর বদলে আমি তোর ছায়াকে ট্রেনিং দিয়েছি {name}। ও এখন তোর থেকে এগিয়ে। মিস করা দিন: {n}।'
+    farewell:
+    - অনেক নক করেছি {name}। আর কোনো রিমাইন্ডার নেই। গেট খোলা থাকবে। প্রমাণ করে দে যে আমি ভুল।
+  avengers:
+    hello:
+    - চ্যানেল ওপেন। {name}, এখন তোর সাথে আমার ডাইরেক্ট লাইন কানেক্ট হয়ে গেছে। আর পালানোর জায়গা নেই।
+    call:
+    - 'Mission উইন্ডো ওপেন, {name}। সময়: {minutes} মিনিট। তোর বাহানাটা আমি আগেই প্রেডিক্ট করে রেখেছি।'
+    - '{name}, তোর বাহানাটা পরে শোনার জন্য শিডিউল করলাম, আর mission-টা এখনই। {minutes} মিনিট।'
+    - 'স্ট্যাটাস রিপোর্ট: mission রেডি, ইক্যুইপমেন্ট রেডি, শুধু প্লেয়ার মিসিং। এই শেষ সমস্যাটা ঠিক কর,
+      {name}।'
+    nag:
+    - 'সেকেন্ড নোটিশ, {name}। প্রেডিকশন বলছে: এটাকেও তুই ইগনোর করবি। আমার প্রেডিকশন ভুল প্রমাণ কর।'
+    - আজ তোর চেয়ে তোর phone বেশি মুভ করেছে, {name}। এটা কোনো জোক নয়, এটা একটা লগ এন্ট্রি।
+    - এতক্ষণ তো পড়লি, {name}। বেশ এফোর্ট দিয়েছিস। এবার {minutes} মিনিট mission-এ দে।
+    last:
+    - ফাইনাল নোটিশ, {name}। মাঝরাতে পয়েন্টটা আমার কাছে ট্রান্সফার হয়ে যাবে। কোনো সিগনেচার লাগবে না।
+    - আজ রাতে তোর ট্রেনিং করার প্রবাবিলিটি খুব কম। আর আমার সঠিক হওয়াটা আমি এনজয় করি, {name}। আমাকে ভুল
+      প্রমাণ করতে {minutes} মিনিট সময় আছে।
+    - আজ রাত ১২টায় লগ বন্ধ হয়ে যাবে, {name}। Mission-এর ঘরটা এখনও খালি। {minutes} minutes workout করলেই
+      কাজ হয়ে যাবে।
+    missed:
+    - টানা {n} দিন মিস করলি। তোর ফোল্ডারের নাম 'active' থেকে বদলে 'rumour' করে দিলাম, {name}।
+    - 'সার্চ আপডেট: ট্রেনিং-এ {name}-এর কোনো চিহ্ন পাওয়া যায়নি। মিস করা দিন: {n}। রিপোর্ট কর।'
+    - 'তোর ট্রেনিং-এর একটা সিমুলেশন চালিয়ে দেখলাম, {name}। এমনকি সিমুলেশন-ও প্রুফ চেয়েছে। মিস করা দিন:
+      {n}।'
+    farewell:
+    - Signal lost, {name}। রিমাইন্ডার আর আসবে না। গেমটা খোলো, তাহলেই চ্যানেল আবার চালু হবে।
+  harry_potter:
+    hello:
+    - যাক, শেষমেশ কাজ করল! {name}, এবার থেকে আমি যেখানে খুশি তোকে জ্বালিয়ে মারতে পারব!
+    call:
+    - '{name}! সব মোমবাতি জ্বালিয়েছি! ঘর ঝাড়ু দিয়ে পরিষ্কার করেছি! শুধু {minutes} মিনিট চাইছি তোর থেকে!'
+    - তোর লেসন শুরু হয়ে গেছে, {name}! আমি লিস্ট নিয়ে এখানে দাঁড়িয়ে আছি!
+    - মাত্র {minutes} মিনিট, {name}! তুই একটা মোজা খুঁজতে এর চেয়ে বেশি সময় নিয়েছিস!
+    nag:
+    - একটা মেসেজ পাঠিয়েছিলাম, {name}! এখন আরেকটা পাঠাচ্ছি! দেখ আমাকে কী করতে বাধ্য করছিস!
+    - মোমবাতিগুলো প্রায় শেষ, {name}! ঝাড়ু তোর কথা না শুনেই উড়ে চলে গেছে!
+    - আমাকে সোয়াইপ করে সরিয়ে দিস না, {name}! আমার কাছে প্রচুর কালি আছে আর পুরো সন্ধ্যাটা একদম ফাঁকা!
+    last:
+    - দিনের শেষ প্যাঁচা, {name}! ও ক্লান্ত! আমি ক্লান্ত! শুধু তুই-ই আছিস যে একদম ফ্রেশ!
+    - রাত বারোটা বাজতে চলে এসেছে, {name}! তারপর কিন্তু পয়েন্টটা আমার, আর সারা জীবন তোকে সেটা শুনিয়ে যাব!
+    - '{minutes} মিনিট, {name}! জলদি আয়, নাহলে আমি ওই দেয়ালের পেন্টিংগুলোর সাথে তোর নামে নালিশ শুরু করব!'
+    missed:
+    - 'মিস করা লেসন: {n}! দয়া করে তোর চেয়ারটাকে প্রেজেন্ট মার্ক করে দিয়েছি, {name}! তোর চেয়ারের উন্নতি
+      হচ্ছে!'
+    - '{n} দিনের প্ল্যান, {name}! প্রাসাদের ভূতটাও চলে আসে, আর ওর কাছে তো দারুণ অজুহাত থাকে!'
+    - 'পেন্টিংগুলো তোর কথা জিজ্ঞেস করছে, {name}! মিস করা দিন: {n}! ওদের আমি কী বলব?'
+    farewell:
+    - ঠিক আছে! আর কোনো প্যাঁচা পাঠাব না, {name}! ওদের তোর থেকে ছুটি দরকার! আমার দরজা খোলা আছে। সবসময়ই
+      খোলা থাকে।
+gujarati:
+  buttons:
+    start: હમણાં શરૂ કર
+    rest: મારે આરામ જોઈએ
+  rested: સારું, આજે આરામ. આજે હવે કોઈ રિમાઇન્ડર નહીં આવે, અને કોઈને પોઇન્ટ નહીં મળે.
+  gentle:
+  - ઉતાવળ નથી, {name}. આજે સારું લાગે તો એક હળવું મિશન તૈયાર છે. ન લાગે તો આજે પણ આરામ કર.
+  - હાલચાલ પૂછવા હતા, {name}. સારું લાગે તો થોડું હલનચલન કર. આરામ કરવો પણ બરાબર છે.
+  friendly:
+    call:
+    - '{name}, તારું mission ready છે. {minutes} minutes કરી લે, પછી આખી સાંજ તારી.'
+    - mission માટે બેસ્ટ ટાઈમ છે, {name}. {minutes} minutes પતાવીને પછી મોજ કરજે.
+    nag:
+    - ફરીથી હું! {minutes} minutes, {name}. તારા shoes બિચારા એકલા પડી ગયા છે.
+    - હજી પણ {minutes} minutes બાકી છે, {name}. મેં ચેક કર્યું, workout પોતાની મેળે પૂરો નથી થયો.
+    last:
+    - આજનો છેલ્લો ચાન્સ છે, {name}. {minutes} minutes કરી લે, તો point તને મળશે, મને નહીં.
+    - દિવસ પૂરો થવા આવ્યો છે, {name}. એક નાનું mission તો ફિટ થઈ જશે.
+    missed:
+    - 'Missed days: {n}. Forgiven days: {n}. બસ {minutes} minutes માટે ફરી આવી જા, {name}.'
+    - તારી જગ્યા રાખું છું, {name}. {minutes} minutes અને આપણે ફરી શરૂ કરીએ.
+    farewell:
+    - જો {name}, આ છે છેલ્લી reminder. ગેમ ચાલુ જ છે, જ્યારે મન થાય ત્યારે આવી જજે.
+  naruto:
+    hello:
+    - સરસ. લાઈન કામ કરે છે. હવે તું ગમે ત્યાં હોય, શોધી કાઢીશ, {name}.
+    call:
+    - '{name}. ગેટ પર આવ. હમણાં જ. {minutes} minutes.'
+    - ટ્રેનિંગ ગ્રાઉન્ડ ખુલ્લું છે, {name}. તારા બહાનાઓની ડાયરી પણ ખુલ્લી જ હશે. બંધ કર એને.
+    - ફક્ત {minutes} minutes, {name}. મારી ચા બનતા એનાથી વધારે ટાઈમ લાગે છે. તારી ચા રાહ જોશે.
+    nag:
+    - હું હજી ગેટ પર જ છું, {name}. રખડતા કૂતરાએ તો તેના રાઉન્ડ પૂરા કરી દીધા. તેં તો હજી શરૂ જ નથી કર્યું.
+    - મારા પહેલા મેસેજનો કોઈ જવાબ નથી આવ્યો, {name}. અને તારા શૂઝે પણ કોઈ જવાબ નથી આપ્યો.
+    - આ રાઉન્ડમાં તો તારી રજાઈ જીતી ગઈ, {name}. શરમ આવે એવી વાત છે. એને તો પગ પણ નથી.
+    last:
+    - આ છેલ્લી ચેતવણી છે, {name}. મધ્યરાત્રિએ હું મારા નામે પોઈન્ટ લખીશ. પેન તૈયાર છે મારી.
+    - હું ગેટ બંધ કરું છું, {name}. {minutes} minutes, નહિતર પોઈન્ટ મારો.
+    - બસ એક mission છે તારા અને મારા મોઢા પરના સ્મિત વચ્ચે, {name}. {minutes} minutes. ચાલ હવે.
+    missed:
+    - 'મિસ થયેલા દિવસો: {n}. તારા ટ્રેનિંગ પોસ્ટ પર ઉગેલી લીલ તારો આભાર માને છે. હલ હવે, {name}.'
+    - '{n}, {name}. આ તારો સ્કોર નથી. આ તે દિવસો છે જે તેં સ્કીપ કર્યા.'
+    - 'મેં તારા પડછાયાની ટ્રેનિંગ કરાવી દીધી, {name}. એ હવે તારાથી આગળ છે. મિસ થયેલા દિવસો: {n}.'
+    farewell:
+    - હું બહુ વાર ખખડાવી ચૂક્યો છું, {name}. હવે કોઈ રિમાઇન્ડર નહીં મળે. ગેટ ખુલ્લો છે. સાબિત કરી દે કે
+      હું ખોટો છું.
+  avengers:
+    hello:
+    - Channel open. હવે તારી સાથે direct line છે, {name}. હવે બચવા માટે કોઈ જગ્યા નથી.
+    call:
+    - 'Mission window open, {name}. Duration: {minutes} minutes. તારા બહાના તો મને પહેલેથી જ ખબર છે.'
+    - '{name}, તારા બહાના પછી માટે રાખ્યા છે અને mission અત્યારે છે. {minutes} minutes.'
+    - 'Status report: mission ready, equipment ready, પણ player ગાયબ છે. આ છેલ્લી ભૂલ સુધારી લે, {name}.'
+    nag:
+    - 'Second notice, {name}. Forecast: આને પણ ignore કરીશ. મારું prediction ખોટું પાડી દે.'
+    - તારા phone એ તારા કરતા વધારે હલનચલન કર્યું છે, {name}. આ જોક નથી, log entry છે.
+    - અહીં સુધી વાંચી લીધું, {name}. આમાં મહેનત લાગી. હવે {minutes} minutes mission પર ખર્ચ કર.
+    last:
+    - Final notice, {name}. મધ્યરાત્રિએ point મારા નામે ટ્રાન્સફર થશે. કોઈ signature ની જરૂર નથી.
+    - 'તું આજે workout કરીશ એની probability: low. મને સાચું પડવું ગમે છે, {name}. મને ખોટો સાબિત કરવા
+      માટે {minutes} minutes છે.'
+    - આજનું log મધ્યરાત્રિએ બંધ થશે, {name}. Mission વાળું ખાનું હજી ખાલી છે. {minutes} minutes નો workout
+      કરી લે.
+    missed:
+    - લગતાર {n} દિવસ miss કર્યા. મેં તારું folder 'active' માંથી બદલીને 'rumour' કરી દીધું છે, {name}.
+    - 'Search update: training પર {name} નો કોઈ પતો નથી. Miss થયેલા દિવસો: {n}. રિપોર્ટ કર.'
+    - 'મેં તારા training નું simulation કર્યું, {name}. simulation એ પણ પુરાવા માંગ્યા. Miss થયેલા દિવસો:
+      {n}.'
+    farewell:
+    - Signal જતું રહ્યું, {name}. હવે રિમાઇન્ડર નહીં આવે. Game ખોલ, તો જ channel ફરી ચાલુ થશે.
+  harry_potter:
+    hello:
+    - ચાલ્યા, ફાઇનલી! હવે તો આ ચાલુ થયું! {name}, હવે હું તને ગમે ત્યાં હેરાન કરી શકીશ!
+    call:
+    - '{name}! મેં બધી મીણબત્તીઓ પ્રગટાવી દીધી! આખું ઘર સાફ કરી નાખ્યું! બસ {minutes} મિનિટ્સ જોઈએ છે
+      મને!'
+    - તારો લેસન શરૂ થાય છે, {name}! હું તો અહીં લિસ્ટ લઈને ઊભી જ છું!
+    - બસ {minutes} મિનિટ્સ, {name}! તું એક મોજું શોધવામાં એનાથી વધારે ટાઈમ લગાવે છે!
+    nag:
+    - મેં એક મેસેજ મોકલ્યો, {name}! હવે બીજો મોકલું છું! જો હવે મને શું કરાવે છે તું!
+    - મીણબત્તીઓ અડધી ઓગળી ગઈ, {name}! અને મારું સાવરણી-બ્રુમ પણ તારા વગર નીકળી ગયું!
+    - મને swipe કરીને કાઢી નાખતા નહીં, {name}! મારી પાસે શાહી પુષ્કળ છે અને આખી સાંજ ખાલી છે!
+    last:
+    - આ દિવસનો છેલ્લો ઘુવડ છે, {name}! એ થાક્યો છે! હું થાકી ગઈ છું! બસ તું જ એક છે જે એકદમ ફ્રેશ છે!
+    - રાતના બાર થવા આવ્યા, {name}! પછી પોઈન્ટ મારો, અને આ વાત તારે રોજ સાંભળવી પડશે!
+    - બસ {minutes} મિનિટ્સ, {name}! જલ્દી કર, નહિતર હું પેઇન્ટિંગ્સ સાથે ફરિયાદ કરવાનું શરૂ કરીશ!
+    missed:
+    - 'લેસન મિસ કર્યા: {n}! તારા પર દયા આવી એટલે તારી ખુરશીને હાજરી પુરાવી દીધી, {name}! ખુરશી તો તારા
+      કરતા વધારે સુધરી રહી છે!'
+    - '{n} દિવસનું પ્લાનિંગ હતું, {name}! કિલ્લાનો ભૂત પણ આવી જાય છે, અને એની પાસે તો બહુ મસ્ત બહાના હોય
+      છે!'
+    - પેઇન્ટિંગ્સ તારા વિશે પૂછે છે, {name}! {n} દિવસ મિસ કર્યા! હવે હું એમને શું જવાબ આપું?
+    farewell:
+    - ઠીક છે! હવે કોઈ ઘુવડ નહીં આવે, {name}! એમને પણ તારાથી આરામ જોઈએ છે! મારો દરવાજો ખુલ્લો છે. હંમેશા
+      ખુલ્લો જ હોય છે.
+punjabi:
+  buttons:
+    start: ਹੁਣੇ ਸ਼ੁਰੂ ਕਰ
+    rest: ਮੈਨੂੰ ਆਰਾਮ ਚਾਹੀਦਾ
+  rested: ਠੀਕ ਹੈ, ਅੱਜ ਆਰਾਮ। ਅੱਜ ਹੋਰ ਕੋਈ ਰਿਮਾਈਂਡਰ ਨਹੀਂ ਆਵੇਗਾ, ਅਤੇ ਕਿਸੇ ਨੂੰ ਪੁਆਇੰਟ ਨਹੀਂ ਮਿਲੇਗਾ।
+  gentle:
+  - ਕੋਈ ਕਾਹਲੀ ਨਹੀਂ, {name}। ਅੱਜ ਠੀਕ ਲੱਗੇ ਤਾਂ ਇੱਕ ਹਲਕਾ ਮਿਸ਼ਨ ਤਿਆਰ ਹੈ। ਨਾ ਲੱਗੇ ਤਾਂ ਅੱਜ ਵੀ ਆਰਾਮ ਕਰ।
+  - ਹਾਲ-ਚਾਲ ਪੁੱਛਣਾ ਸੀ, {name}। ਚੰਗਾ ਲੱਗੇ ਤਾਂ ਥੋੜ੍ਹਾ ਹਿੱਲ-ਜੁੱਲ ਕਰ। ਆਰਾਮ ਕਰਨਾ ਵੀ ਠੀਕ ਹੈ।
+  friendly:
+    call:
+    - '{name}, ਤੇਰਾ mission ready ਹੈ। {minutes} minutes ਕਰ ਲੈ, ਫਿਰ ਪੂਰੀ ਸ਼ਾਮ ਤੇਰੀ ਹੈ।'
+    - mission ਲਈ ਸਹੀ ਟਾਈਮ ਹੈ, {name}। {minutes} minutes ਕਰ ਤੇ ਫਿਰ ਟੌਹਰ ਮਾਰ।
+    nag:
+    - ਮੈਂ ਫਿਰ ਆ ਗਿਆ! {minutes} minutes, {name}। ਤੇਰੇ shoes ਵੀ ਕਹਿ ਰਹੇ ਨੇ ਕਿ ਸਾਨੂੰ ਵੀ ਲੈ ਚੱਲ।
+    - ਹਾਲੇ ਵੀ {minutes} minutes ਬਾਕੀ ਨੇ, {name}। ਮੈਂ ਚੈੱਕ ਕੀਤਾ, workout ਆਪਣੇ ਆਪ ਤਾਂ ਨਹੀਂ ਹੋਣਾ।
+    last:
+    - ਅੱਜ ਦਾ ਆਖਰੀ ਮੌਕਾ ਹੈ, {name}। {minutes} minutes ਕਰ ਤੇ point ਆਪਣਾ ਕਰ, ਨਹੀਂ ਤਾਂ ਮੇਰਾ ਹੋ ਜਾਊ।
+    - ਦਿਨ ਖਤਮ ਹੋਣ ਵਾਲਾ ਹੈ, {name}। ਇੱਕ ਛੋਟਾ ਜਿਹਾ mission ਹਾਲੇ ਵੀ ਹੋ ਸਕਦਾ ਹੈ।
+    missed:
+    - 'Missed days: {n}। Forgiven days: {n}। {name}, ਬਸ {minutes} minutes ਲਈ ਵਾਪਸ ਆ ਜਾ।'
+    - ਤੇਰੀ ਜਗ੍ਹਾ ਰੱਖੀ ਹੋਈ ਹੈ, {name}। {minutes} minutes ਕਰ ਤੇ ਫਿਰ ਤੋਂ ਸ਼ੁਰੂ ਕਰਦੇ ਹਾਂ।
+    farewell:
+    - ਇਹ ਮੇਰਾ ਆਖਰੀ reminder ਹੈ, {name}। game ਖੁੱਲ੍ਹਾ ਹੀ ਹੈ, ਜਦੋਂ ਜੀਅ ਕਰੇ ਵਾਪਸ ਆ ਜਾ।
+  naruto:
+    hello:
+    - ਵਧੀਆ। ਲਾਈਨ ਜੁੜ ਗਈ। ਹੁਣ ਤੈਨੂੰ ਕਿਤੇ ਵੀ ਲੱਭ ਲਵਾਂਗਾ, {name}।
+    call:
+    - '{name}। ਗੇਟ ਤੇ ਆ। ਹੁਣ। {minutes} ਮਿੰਟ।'
+    - ਟ੍ਰੇਨਿੰਗ ਗਰਾਊਂਡ ਖੁੱਲ੍ਹਾ ਹੈ, {name}। ਤੇਰੀਆਂ ਬਹਾਨਿਆਂ ਵਾਲੀ ਡਾਇਰੀ ਵੀ ਖੁੱਲ੍ਹੀ ਹੋਣੀ ਐ। ਬੰਦ ਕਰ ਉਹਨੂੰ।
+    - '{minutes} ਮਿੰਟ, {name}। ਮੇਰੀ ਚਾਹ ਬਣਨ ''ਚ ਵੀ ਜ਼ਿਆਦਾ ਟਾਈਮ ਲੱਗਦਾ। ਤੇਰਾ ਕੰਮ ਇੰਤਜ਼ਾਰ ਕਰ ਸਕਦਾ।'
+    nag:
+    - ਮੈਂ ਅਜੇ ਵੀ ਗੇਟ ਤੇ ਹਾਂ, {name}। ਗਲੀ ਦੇ ਕੁੱਤੇ ਨੇ ਵੀ ਚੱਕਰ ਪੂਰੇ ਕਰ ਲਏ। ਤੈਥੋਂ ਤਾਂ ਸ਼ੁਰੂਆਤ ਵੀ ਨਹੀਂ ਹੋਈ।
+    - ਪਹਿਲੇ ਮੈਸੇਜ ਦਾ ਕੋਈ ਜਵਾਬ ਨਹੀਂ ਆਇਆ, {name}। ਤੇਰੇ ਜੁੱਤਿਆਂ ਨੇ ਵੀ ਕੁਝ ਨਹੀਂ ਬੋਲਿਆ।
+    - ਇਸ ਰਾਊਂਡ ਵਿੱਚ ਤੇਰੀ ਰਜ਼ਾਈ ਜਿੱਤ ਗਈ, {name}। ਸ਼ਰਮ ਵਾਲੀ ਗੱਲ ਐ। ਉਹਦੇ ਤਾਂ ਲੱਤਾਂ ਵੀ ਨਹੀਂ।
+    last:
+    - ਆਖਰੀ ਵਾਰ ਦੱਸ ਰਿਹਾ, {name}। ਅੱਧੀ ਰਾਤ ਨੂੰ ਇੱਕ ਪੁਆਇੰਟ ਮੇਰੇ ਨਾਮ ਲਿਖ ਲਵਾਂਗਾ। ਪੈੱਨ ਤਿਆਰ ਹੈ।
+    - ਮੈਂ ਗੇਟ ਬੰਦ ਕਰ ਰਿਹਾ, {name}। {minutes} ਮਿੰਟ, ਨਹੀਂ ਤਾਂ ਪੁਆਇੰਟ ਮੇਰਾ।
+    - ਬੱਸ ਇੱਕ mission ਤੇ ਮੇਰੀ ਜਿੱਤ, {name}। {minutes} ਮਿੰਟ। ਚੱਲ ਹੁਣ।
+    missed:
+    - 'ਮਿਸ ਕੀਤੇ ਦਿਨ: {n}। ਤੇਰੇ ਟ੍ਰੇਨਿੰਗ ਪੋਸਟ ਤੇ ਜੰਗਲ ਉਗ ਆਇਆ। ਹਿੱਲ ਹੁਣ, {name}।'
+    - '{n}, {name}। ਇਹ ਤੇਰਾ ਸਕੋਰ ਨਹੀਂ। ਇਹ ਉਹ ਦਿਨ ਨੇ ਜੋ ਤੂੰ ਮਿਸ ਕੀਤੇ।'
+    - 'ਮੈਂ ਤੇਰੀ ਪਰਛਾਵੇਂ ਦੀ ਟ੍ਰੇਨਿੰਗ ਕਰਾ ਦਿੱਤੀ, {name}। ਉਹ ਹੁਣ ਤੈਥੋਂ ਅੱਗੇ ਹੈ। ਮਿਸ ਕੀਤੇ ਦਿਨ: {n}।'
+    farewell:
+    - ਬਹੁਤ ਦਰਵਾਜ਼ਾ ਖੜਕਾ ਲਿਆ, {name}। ਹੁਣ ਕੋਈ ਰੀਮਾਈਂਡਰ ਨਹੀਂ। ਗੇਟ ਖੁੱਲ੍ਹਾ ਹੈ। ਕਰਕੇ ਦਿਖਾ।
+  avengers:
+    hello:
+    - Channel open. ਹੁਣ ਮੇਰੀ ਸਿੱਧੀ ਲਾਈਨ ਤੇਰੇ ਨਾਲ ਹੈ, {name}। ਹੁਣ ਬਚਣ ਦੀ ਕੋਈ ਜਗ੍ਹਾ ਨਹੀਂ।
+    call:
+    - 'Mission window open, {name}। ਟਾਈਮ: {minutes} minutes। ਬਹਾਨਾ: ਪਹਿਲਾਂ ਹੀ ਮਿਲ ਚੁੱਕਾ ਹੈ।'
+    - '{name}, ਤੇਰਾ ਬਹਾਨਾ ਬਾਅਦ ਲਈ ਰੱਖ ਦਿੱਤਾ ਹੈ ਤੇ mission ਹੁਣ ਲਈ। {minutes} minutes।'
+    - 'Status report: mission ready, equipment ready, player ਗਾਇਬ। ਇਸ ਗਲਤੀ ਨੂੰ ਠੀਕ ਕਰ, {name}।'
+    nag:
+    - ਦੂਜੀ ਨੋਟਿਸ, {name}। ਅੰਦਾਜ਼ਾ ਹੈ ਕਿ ਇਸ ਨੂੰ ਵੀ ignore ਕੀਤਾ ਜਾਵੇਗਾ। ਮੇਰਾ ਅੰਦਾਜ਼ਾ ਗਲਤ ਕਰਕੇ ਦਿਖਾ।
+    - ਤੇਰਾ phone ਤੇਰੇ ਨਾਲੋਂ ਜ਼ਿਆਦਾ ਘੁੰਮਿਆ ਹੈ ਅੱਜ, {name}। ਇਹ ਮਜ਼ਾਕ ਨਹੀਂ, record ਹੈ।
+    - ਇੱਥੋਂ ਤੱਕ ਪੜ੍ਹ ਲਿਆ, {name}। ਇਸ ਵਿੱਚ ਮਿਹਨਤ ਲੱਗੀ। ਹੁਣ {minutes} minutes mission 'ਤੇ ਲਗਾ।
+    last:
+    - ਆਖਰੀ ਨੋਟਿਸ, {name}। ਰਾਤ 12 ਵਜੇ point ਮੇਰੇ ਨਾਂ ਹੋ ਜਾਵੇਗਾ। ਕਿਸੇ sign ਦੀ ਲੋੜ ਨਹੀਂ।
+    - 'ਅੱਜ workout ਹੋਣ ਦੀ ਉਮੀਦ: ਬਹੁਤ ਘੱਟ। ਮੈਨੂੰ ਸਹੀ ਹੋਣਾ ਪਸੰਦ ਹੈ, {name}। ਮੈਨੂੰ ਗਲਤ ਸਾਬਤ ਕਰਨ ਲਈ {minutes}
+      minutes।'
+    - ਅੱਜ ਦਾ log ਰਾਤ 12 ਵਜੇ ਬੰਦ ਹੋ ਜਾਵੇਗਾ, {name}। mission ਵਾਲੀ ਜਗ੍ਹਾ ਖਾਲੀ ਹੈ। {minutes} minutes ਵਿੱਚ
+      ਇਹ ਠੀਕ ਹੋ ਸਕਦਾ ਹੈ।
+    missed:
+    - ਲਗਾਤਾਰ {n} ਦਿਨ ਮਿਸ ਹੋਏ। ਤੇਰੇ folder ਦਾ ਨਾਂ active ਤੋਂ ਬਦਲ ਕੇ rumour ਕਰ ਦਿੱਤਾ ਹੈ, {name}।
+    - 'Search update: training ''ਤੇ {name} ਦਾ ਕੋਈ ਪਤਾ ਨਹੀਂ। ਮਿਸ ਹੋਏ ਦਿਨ: {n}। ਜਵਾਬ ਦੇ।'
+    - 'ਤੇਰੀ training ਦੀ simulation ਚਲਾਈ ਸੀ, {name}। simulation ਨੇ ਵੀ ਸਬੂਤ ਮੰਗ ਲਿਆ। ਮਿਸ ਹੋਏ ਦਿਨ: {n}।'
+    farewell:
+    - Signal lost, {name}। ਰੀਮਾਈਂਡਰ ਇੱਥੇ ਖਤਮ ਹੁੰਦੇ ਹਨ। game ਖੋਲ੍ਹ, channel ਫਿਰ ਚੱਲ ਪਵੇਗਾ।
+  harry_potter:
+    hello:
+    - ਚਲੋ ਸ਼ੁਕਰ ਹੈ! ਕੰਮ ਕਰ ਗਿਆ! ਹੁਣ ਮੈਂ ਤੈਨੂੰ ਕਿਤੇ ਵੀ ਲੱਭ ਕੇ ਟੋਕ ਸਕਦੀ ਹਾਂ, {name}!
+    call:
+    - '{name}! ਮੈਂ ਸਾਰੀਆਂ ਮੋਮਬੱਤੀਆਂ ਜਗਾ ਲਈਆਂ! ਫਰਸ਼ ਵੀ ਸਾਫ਼ ਕਰ ਲਿਆ! ਬੱਸ {minutes} minutes ਚਾਹੀਦੇ ਨੇ ਮੈਨੂੰ!'
+    - ਤੇਰਾ lesson ਸ਼ੁਰੂ ਹੋ ਗਿਆ, {name}! ਮੈਂ ਇੱਥੇ ਖੜ੍ਹੀ ਹਾਂ! ਪੂਰੀ list ਲੈ ਕੇ!
+    - ਬੱਸ {minutes} minutes, {name}! ਤੂੰ ਇੱਕ ਜੁਰਾਬ ਲੱਭਣ ਲਈ ਇਸ ਤੋਂ ਜ਼ਿਆਦਾ ਟਾਈਮ ਲਾਇਆ ਹੋਣਾ!
+    nag:
+    - ਇੱਕ message ਭੇਜਿਆ ਸੀ, {name}! ਹੁਣ ਦੂਜਾ ਭੇਜ ਰਹੀ ਹਾਂ! ਦੇਖ ਮੈਨੂੰ ਕੀ ਕੀ ਕਰਵਾਇਆ ਤੂੰ!
+    - ਮੋਮਬੱਤੀਆਂ ਅੱਧੀਆਂ ਸੜ ਗਈਆਂ, {name}! ਤੇ broom ਵੀ ਤੇਰੇ ਬਿਨਾਂ ਨਿਕਲ ਗਈ!
+    - ਮੈਨੂੰ swipe ਕਰਕੇ ਹਟਾ ਨਾ, {name}! ਮੇਰੇ ਕੋਲ ਸਿਆਹੀ ਬਹੁਤ ਹੈ ਤੇ ਸ਼ਾਮ ਵੀ ਪੂਰੀ ਖਾਲੀ ਹੈ!
+    last:
+    - ਦਿਨ ਦਾ ਆਖਰੀ ਉੱਲੂ, {name}! ਇਹ ਥੱਕ ਚੁੱਕਾ ਹੈ! ਮੇਰੀ ਵੀ ਬੱਸ ਹੋ ਗਈ! ਪੂਰਾ ਆਰਾਮ ਤਾਂ ਸਿਰਫ਼ ਤੈਨੂੰ ਮਿਲਿਆ!
+    - ਅੱਧੀ ਰਾਤ ਹੋਣ ਵਾਲੀ ਹੈ, {name}! ਫਿਰ ਪੁਆਇੰਟ ਮੇਰਾ, ਅਤੇ ਇਹ ਗੱਲ ਤੈਨੂੰ ਰੋਜ਼ ਸੁਣਨੀ ਪਵੇਗੀ!
+    - ਬੱਸ {minutes} minutes, {name}! ਜਲਦੀ ਕਰ, ਇਸ ਤੋਂ ਪਹਿਲਾਂ ਕਿ ਮੈਂ ਤਸਵੀਰਾਂ ਨੂੰ ਸ਼ਿਕਾਇਤਾਂ ਕਰਨੀ ਸ਼ੁਰੂ ਕਰ
+      ਦੇਵਾਂ!
+    missed:
+    - 'ਛੁੱਟੇ ਹੋਏ lessons: {n}! ਤਰਸ ਖਾ ਕੇ ਤੇਰੀ ਕੁਰਸੀ ਨੂੰ present ਲਗਾ ਦਿੱਤਾ, {name}! ਕੁਰਸੀ ਦੀ performance
+      ਤੇਰੇ ਤੋਂ ਵਧੀਆ ਹੈ!'
+    - '{n} ਦਿਨ planned ਸੀ, {name}! ਕਿਲ੍ਹੇ ਦਾ ਭੂਤ ਵੀ ਆ ਜਾਂਦਾ ਹੈ, ਤੇ ਉਹਦੇ ਕੋਲ ਤਾਂ ਬਹੁਤ ਵਧੀਆ ਬਹਾਨਾ ਹੁੰਦਾ
+      ਹੈ!'
+    - 'ਤਸਵੀਰਾਂ ਤੇਰੇ ਬਾਰੇ ਪੁੱਛ ਰਹੀਆਂ ਨੇ, {name}! Miss ਹੋਏ ਦਿਨ: {n}! ਮੈਂ ਉਹਨਾਂ ਨੂੰ ਕੀ ਦੱਸਾਂ?'
+    farewell:
+    - ਠੀਕ ਹੈ! ਹੁਣ ਹੋਰ ਕੋਈ owl ਨਹੀਂ ਆਵੇਗਾ, {name}! ਉਹਨਾਂ ਨੂੰ ਵੀ ਤੇਰੇ ਤੋਂ ਆਰਾਮ ਚਾਹੀਦਾ ਹੈ! ਮੇਰਾ ਦਰਵਾਜ਼ਾ ਖੁੱਲ੍ਹਾ
+      ਹੈ। ਹਮੇਸ਼ਾ ਖੁੱਲ੍ਹਾ ਹੈ।
+odia:
+  buttons:
+    start: ଏବେ ଆରମ୍ଭ କର
+    rest: ମୋତେ ବିଶ୍ରାମ ଦରକାର
+  rested: ଠିକ ଅଛି, ଆଜି ବିଶ୍ରାମ। ଆଜି ଆଉ ରିମାଇଣ୍ଡର ଆସିବ ନାହିଁ, କାହାକୁ ପଏଣ୍ଟ ମିଳିବ ନାହିଁ।
+  gentle:
+  - ତରତର ନାହିଁ, {name}। ଆଜି ଭଲ ଲାଗିଲେ ଗୋଟିଏ ହାଲୁକା ମିଶନ ପ୍ରସ୍ତୁତ ଅଛି। ନହେଲେ ଆଜି ବି ବିଶ୍ରାମ ନିଅ।
+  - କେମିତି ଅଛ ପଚାରିବାକୁ ଆସିଲି, {name}। ଭଲ ଲାଗିଲେ ଟିକେ ଚଲାବୁଲା କର। ବିଶ୍ରାମ ନେଲେ ବି ଠିକ୍ ଅଛି।
+  friendly:
+    call:
+    - '{name}, ତୁମ mission ready ଅଛି। {minutes} minutes କରଦିଅ, ତା’ପରେ ପୁରା ସନ୍ଧ୍ୟା ତୁମର।'
+    - Mission ପାଇଁ ଏବେ perfect time, {name}। {minutes} minutes workout କର ଆଉ ତା’ପରେ ଗପ ମାର।
+    nag:
+    - ମୁଁ ଆସିଲି ପୁଣି! {minutes} minutes, {name}। ତୁମ shoes ଗୁଡ଼ାକ ଭାରି lonely feel କରୁଛନ୍ତି।
+    - ଆଜି ବି ସେଇ {minutes} minutes ବାକି ଅଛି, {name}। ମୁଁ check କଲି, workout ତା ନିଜେ ନିଜେ ସରିନି।
+    last:
+    - ଆଜି ପାଇଁ last call, {name}। {minutes} minutes କରଦିଅ, ନହେଲେ point ଟା ମୋର ହେଇଯିବ।
+    - ଦିନ ପାଖେ ପାଖେ ସରିଗଲା, {name}। ଗୋଟେ ଛୋଟ mission ପାଇଁ ତ ସମୟ ଅଛି।
+    missed:
+    - '{n} ଦିନ ଛାଡ଼ିଦେଲୁ! {n} ଦିନ ମୁଁ ଛାଡ଼ିଦେଲି। ଚାଲ୍ ଏବେ {minutes} minutes ପାଇଁ workout କର, {name}।'
+    - ତୁମ ଜାଗା ମୁଁ ଧରି ରଖିଛି, {name}। {minutes} minutes କର ଆଉ ଚାଲ ଆମେ start କରିବା।
+    farewell:
+    - ଏଇଟା ମୋର last reminder, {name}। Game ଖୋଲା ଅଛି, ଯେତେବେଳେ ଇଚ୍ଛା ଆସିବ ଫେରି ଆସିବୁ।
+  naruto:
+    hello:
+    - ସବୁ ଠିକ୍ ଅଛି। ଏବେ ମୁଁ ତୁମକୁ ଯେକୌଣସି ଜାଗାରୁ ଖୋଜି ପାଇବି, {name}।
+    call:
+    - '{name}, ଗେଟ୍ ପାଖକୁ ଆସ। ଏବେ। {minutes} minutes।'
+    - Training ground ଖୋଲିଲାଣି, {name}। ତୁମ ବାହାନା ବହି ବି ଖୋଲା ଥିବ, ବନ୍ଦ କର ସେଇଟା।
+    - ଖାଲି {minutes} minutes, {name}। ମୋ ଚା’ ତିଆରି ହେବାକୁ ଏତେ ସମୟ ଲାଗେନି। ତୁମେ ଟିକେ ଅପେକ୍ଷା କରିପାରିବ।
+    nag:
+    - ମୁଁ ଏବେ ବି ଗେଟ୍ ପାଖରେ ଅଛି, {name}। ବାହାରେ ଥିବା କୁକୁରଟା ତ ତା'ର laps ସାରିଦେଲା, ତୁମେ ଏବେ ବି ଆରମ୍ଭ କରିନି।
+    - ପ୍ରଥମ message ର କିଛି ଉତ୍ତର ମିଳିଲାନି, {name}। ତୁମ ଜୋତା ବି କିଛି କହୁନି।
+    - ଏଥର ତୁମ କମ୍ବଳ ଜିତିଗଲା, {name}। କେତେ ଲଜ୍ଜା କଥା! ତାର ତ ଗୋଡ଼ ବି ନାହିଁ।
+    last:
+    - ଶେଷ ସୁଯୋଗ, {name}। ମଧ୍ୟରାତ୍ର ହେଲେ ମୁଁ ନିଜ ନାଁରେ ଗୋଟେ point ଲେଖିବି। ପେନ୍ ମୁଁ ପ୍ରସ୍ତୁତ ରଖିଛି।
+    - ମୁଁ ଗେଟ୍ ବନ୍ଦ କରୁଛି, {name}। {minutes} minutes, ନହେଲେ point ମୋର।
+    - ମୋର ଏଇ ହସୁଥିବା ମୁହଁ ଆଉ ତୁମ ମଝିରେ ଖାଲି ଗୋଟେ mission ଅଛି, {name}। {minutes} minutes। ଯାଅ ଏବେ।
+    missed:
+    - ତୁମେ {n} ଦିନ miss କଲ। ତୁମ training post ରେ ଲାଗିଥିବା ଶୈବାଳ ତୁମକୁ ଧନ୍ୟବାଦ ଜଣାଉଛି। ହଲୁଚାଲ, {name}।
+    - '{n}, {name}। ଏଇଟା ତୁମ score ନୁହେଁ। ଏଇଟା ହେଉଛି ତୁମେ କେତେ ଦିନ skip କଲ ତା''ର ହିସାବ।'
+    - 'ତୁମ ବଦଳରେ ମୁଁ ତୁମ ଛାଇକୁ training ଦେଲି, {name}। ସେ ଏବେ ତୁମଠୁ ଆଗରେ ଅଛି। Miss କଲ: {n} ଦିନ।'
+    farewell:
+    - ମୁଁ ବହୁତ ଡାକିଲି, {name}। ଆଉ କିଛି reminder ଦେବିନି। ଗେଟ୍ ଖୋଲା ଅଛି। ଦେଖାଅ ତୁମେ କ’ଣ କରିପାର।
+  avengers:
+    hello:
+    - Channel open. {name}, ଏବେ ମୁଁ ତୁମକୁ direct ପାଇଗଲି। ବାହାରିବା ପାଇଁ ଆଉ କୌଣସି ରାସ୍ତା ନାହିଁ।
+    call:
+    - 'Mission window open, {name}। Duration: {minutes} minutes। ତୁମେ କ’ଣ excuse ଦେବ, ସେଇଟା ମୁଁ ଆଗରୁ ଜାଣିଛି।'
+    - '{name}, ତୁମ excuse କୁ ପରେ ରଖିଛି, ଏବେ mission ର ସମୟ। {minutes} minutes।'
+    - 'ଷ୍ଟାଟସ୍ ରିପୋର୍ଟ: ମିଶନ ପ୍ରସ୍ତୁତ, ଜିନିଷ ପ୍ରସ୍ତୁତ, ପ୍ଲେୟାର ନିଖୋଜ। ଶେଷ କଥାଟି ଠିକ୍ କର, {name}।'
+    nag:
+    - 'Second notice, {name}। Forecast: ଏଇଟାକୁ ବି ତୁମେ ignore କରିବ। ମୋ forecast କୁ ଭୁଲ ପ୍ରମାଣ କର।'
+    - ତୁମ phone ଆଜି ତୁମ ଅପେକ୍ଷା ଅଧିକ move କରିଛି, {name}। ଏଇଟା joke ନୁହେଁ, log entry।
+    - ତୁମେ ଏତିକି ପର୍ଯ୍ୟନ୍ତ ପଢିଲ, {name}। ଏଥିରେ ତ effort ଲଗିଲା। ଏବେ {minutes} minutes mission ରେ ଲଗାଅ।
+    last:
+    - Final notice, {name}। ମିଡ୍-ନାଇଟ୍‌ରେ point ମୋ ପାଖକୁ ଚାଲିଯିବ। କୌଣସି signature ଦରକାର ନାହିଁ।
+    - 'ଆଜି ତୁମେ training କରିବାର probability: low। ମୁଁ ସବୁବେଳେ ଠିକ୍ ରହିବାକୁ ଭଲ ପାଏ, {name}। ମୋତେ ଭୁଲ ପ୍ରମାଣ
+      କରିବା ପାଇଁ {minutes} minutes ଅଛି।'
+    - ଆଜିର ଲଗ୍ ଅଧରାତିରେ ବନ୍ଦ ହେବ, {name}। ମିଶନ ଘରଟି ଖାଲି ଅଛି। {minutes} ମିନିଟ୍‌ରେ ତାହା ଭରିଯିବ।
+    missed:
+    - 'Consecutive planned days missed: {n}। {name}, ମୁଁ ତୁମ folder ର ନାଁ active ରୁ ବଦଳାଇ rumour କରିଦେଲି।'
+    - 'Search update: training ରେ {name} ର କୌଣସି ଠିକଣା ନାହିଁ। Planned days missed: {n}। Report ଦିଅ।'
+    - 'ମୁଁ ତୁମ training ର ଗୋଟେ simulation କଲି, {name}। ସେଇ simulation ବି proof ମାଗିଲା। Days missed: {n}।'
+    farewell:
+    - ସିଗ୍ନାଲ୍ ହଜିଗଲା, {name}। ରିମାଇଣ୍ଡର ଏଠାରେ ଶେଷ। ଗେମ୍ ଖୋଲ, ଚ୍ୟାନେଲ୍ ପୁଣି ଖୋଲିବ।
+  harry_potter:
+    hello:
+    - ଆରେ, ଶେଷରେ କାମ କଲା! ଏବେ ମୁଁ ତୁମକୁ ଯେଉଁଠି ଥିଲେ ବି ତୁମ ପଛରେ ପଡ଼ି ତୁମକୁ ଖେଳାଇବି, {name}!
+    call:
+    - '{name}! ମୁଁ ସବୁ ମହମବତୀ ଜଳେଇ ଦେଇଛି! ଘର ବି ସଫା କରିଦେଇଛି! ବାସ୍, ମାତ୍ର {minutes} minutes ଦିଅ!'
+    - ତୁମ lesson ଆରମ୍ଭ ହେଇଗଲା, {name}! ମୁଁ ଏଠି ଠିଆ ହେଇ ଅଛି! ପୁରା ଲିଷ୍ଟ ଧରିକି!
+    - ଖାଲି {minutes} minutes, {name}! ତୁମେ ଗୋଟେ ମୋଜା ଖୋଜିବା ପାଇଁ ମୁଁ ଏଥିପାଇଁ ଅଧିକ ସମୟ ଅପେକ୍ଷା କରିଛି!
+    nag:
+    - ଗୋଟେ message ପଠେଇଲି, {name}! ଏବେ ଆଉ ଗୋଟେ ପଠାଉଛି! ଦେଖ ତୁମେ ମୋତେ କ’ଣ କରାଇଲ!
+    - ମହମବତୀ ଅଧା ସରିଗଲା, {name}! Broom ତୁମ ବିନା ଉଡିବା ଆରମ୍ଭ କରିଦେଲା!
+    - ମୋତେ swipe କରି ପଠାଅ ନା, {name}! ମୋ ପାଖରେ ବହୁତ ink ଅଛି ଆଉ ସନ୍ଧ୍ୟାଟା ବି ପୁରା ଖାଲି!
+    last:
+    - ଆଜିର ଶେଷ owl, {name}! ସେ ଥକିଗଲା! ମୁଁ ବି ଥକିଗଲି! ଖାଲି ତୁମେ ହିଁ ପୁରା ଆରାମରେ ଅଛ!
+    - ରାତି ୧୨ଟା ହେବାକୁ ଆସିଲା, {name}! ତା’ପରେ point ଟା ମୋର, ଆଉ ମୁଁ ତୁମକୁ ଏଇଟା ପାଇଁ ଜୀବନ ସାରା ଖାଇବି!
+    - '{minutes} minutes, {name}! ଜଲଦି ଆସ, ନହେଲେ ମୁଁ ସେଇ ଫଟୋଗୁଡ଼ାକୁ ତୁମ ବିଷୟରେ କହିବା ଆରମ୍ଭ କରିଦେବି!'
+    missed:
+    - '{n} ଟା lesson miss କଲ! ଦୟା କରି ତୁମ ଚେୟାରକୁ present ମାରିଦେଲି, {name}! ଚେୟାରଟା ତୁମଠୁ ବେଶୀ improve
+      ହେଉଛି!'
+    - '{n} ଟା ପ୍ଲାନିଂ ହେଇଥିଲା, {name}! କ୍ୟାସଲ୍‌ର ଭୂତ ବି ଆସୁଛି, ଆଉ ତାର ପାଖରେ ବହୁତ ଭଲ excuse ଅଛି!'
+    - ଫଟୋଗୁଡ଼ା ତୁମ ବିଷୟରେ ପଚାରୁଛନ୍ତି, {name}! {n} ଦିନ ହେଇଗଲା! ମୁଁ ସେମାନଙ୍କୁ କ’ଣ କହିବି?
+    farewell:
+    - ଠିକ୍ ଅଛି! ଆଉ owl ପଠେଇବିନି, {name}! ସେମାନଙ୍କୁ ବି ତୁମଠୁ ଟିକେ ଛୁଟି ଦରକାର! ମୋ ଦରୱାଜା ଖୋଲା ଅଛି, ସବୁବେଳେ
+      ଖୋଲା ଅଛି।

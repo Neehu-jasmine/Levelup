@@ -79,7 +79,7 @@ If you say you are hurt, ill, exhausted or upset, the jokes stop at once.
 | A typical fitness app | LEVELUP |
 | --- | --- |
 | Shows you charts | Puts you in a world with a rank to earn |
-| Sends a polite reminder | Has a rival who scores when you skip |
+| Sends a polite reminder | Has a rival who scores when you skip, and [chases you with notifications](docs/features.md#-reminders-that-dont-give-up) until you train |
 | Accepts "maybe tomorrow" | Asks what happened to your goal |
 | Starts with a form or a menu | Starts with your voice |
 | Offers a library of workouts | Gives you one mission for today |
@@ -385,6 +385,7 @@ backend/
     live.py            the Live Mentor's voice orders during a workout
     recovery.py        the Recovery Lab's rules
     quests.py          the Quest Board and its unlockable effects
+    reminders.py       notifications: when they come, what they say, how they are sent
     scout.py           the Scout: real events and places, and the checks on what it finds
     challenges.py      the longer weekly and monthly quests
     guilds.py          squads, the shared monster, shared goals and privacy

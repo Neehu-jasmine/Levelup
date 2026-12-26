@@ -6,6 +6,8 @@ export default defineConfig({
   fullyParallel: true,
   use: {
     baseURL: "http://localhost:8765",
+    // The smaller test browser that is used otherwise refuses every notification.
+    channel: "chromium",
     permissions: ["microphone"],
     launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] },
   },

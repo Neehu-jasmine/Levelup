@@ -92,6 +92,13 @@ FORMAL = {
 
 # What the English alone does not tell a translator.
 NOTES = {
+    "Let {name} chase you": "heading: allow the mentor {name} to keep reminding you with notifications",
+    "Remind me": "button: turn on notifications",
+    "The call": "the first reminder of the day: the mentor calls the player to train",
+    "The nagging": "the second reminder of the day: the mentor nags",
+    "Last call": "the last reminder of the day",
+    "Sent. Send another": "button, after one test notification was sent",
+    "Midnight is close, and so is your rival’s point.": "at midnight the rival gets a point",
     "Walk.": "a short order to start walking",
     "End the walk": "button: stop counting this walk",
     "Take the bet": "button: the mentor bet that the player fails; the player accepts the bet",
