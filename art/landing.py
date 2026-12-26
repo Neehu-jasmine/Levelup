@@ -2,7 +2,8 @@
 
 import math
 
-from boy import boy, dog
+from boy import dog
+from player import boy
 from studio import Sculpt, bricks, group, mix, rgb, scatter, shade
 
 GRASS = ["#b8dc3c", "#94c832", "#6fae2c", "#4c8f2f", "#2f7038"]
@@ -102,7 +103,7 @@ def ledge():
 
     ground(height, -48, 6, -4, 6, 13, 3)
     bricks([((-37.5, 9, -10), (90, 1, 18), "#1b2350")])  # no sky between the stones
-    boy((-0.2, 1.6, -0.15), -38)
+    boy((-0.4, 1.6, -0.1))
     dog((5.6, 2.6, -0.1), -28, 0.98)
     pick = scatter(4)
     for x, y, z in ((-4.6, 0.3, -0.4), (-6.2, 1.2, -0.4), (-9.5, 0.6, -0.4), (-5.2, -2.2, -1.9), (-1.4, -2.3, -1.9), (-14, 0.5, -0.4), (-18.5, -2, -1.9), (-11, -4.4, -3.4), (-23, 0.6, -0.4), (6.4, 0.6, -0.4), (-29, -2, -1.9), (-34, 0.7, -0.4), (-8, 3.5, -0.4), (-16, 3.8, -0.4)):

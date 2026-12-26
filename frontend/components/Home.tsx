@@ -55,7 +55,7 @@ export function HomeStage({ data, exit = false }: { data: Dashboard; exit?: bool
   );
 }
 
-export function Home({ data, onStart, onGym, onVisit, onBoss, onSteps, onPromise, onDreams, onJourney, onChallenges }: MissionProps & { onGym: () => void; onVisit: () => void; onBoss: () => void; onSteps: () => void; onPromise: () => void; onDreams: () => void; onJourney: () => void; onChallenges: () => void }) {
+export function Home({ data, onStart, onGym, onVisit, onBoss, onSteps, onPromise, onDreams, onJourney, onChallenges, onSave }: MissionProps & { onGym: () => void; onVisit: () => void; onBoss: () => void; onSteps: () => void; onPromise: () => void; onDreams: () => void; onJourney: () => void; onChallenges: () => void; onSave: () => void }) {
   const Mission = MISSIONS[data.player.universe];
   return (
     <div className="relative z-10 -mt-3 grid gap-7 lg:mt-0">
@@ -68,6 +68,7 @@ export function Home({ data, onStart, onGym, onVisit, onBoss, onSteps, onPromise
       <TwistNote mission={data.mission} className="-mb-2" />
       {/* A new plan starts the card afresh, because it may have fewer exercises to point at. */}
       <Mission key={data.mission.twists.join()} data={data} onStart={onStart} />
+      {!data.player.login && data.progress.xp > 0 && <SaveStrip name={data.player.nickname} onOpen={onSave} />}
       <StepStrip data={data} onOpen={onSteps} />
       <VisitStrip data={data} onOpen={onVisit} />
       <GymStrip data={data} onOpen={onGym} />
@@ -77,6 +78,19 @@ export function Home({ data, onStart, onGym, onVisit, onBoss, onSteps, onPromise
         <FanNote />
       </footer>
     </div>
+  );
+}
+
+/** Guests are kept by a cookie, which a cleared browser forgets. A login name brings them back anywhere. */
+function SaveStrip({ name, onOpen }: { name: string; onOpen: () => void }) {
+  return (
+    <button type="button" onClick={onOpen} className="slate group grid gap-3 p-5 text-left">
+      <span className="flex items-center justify-between gap-4">
+        <span className="flex items-center gap-3 font-pixel text-xl leading-tight font-bold"><Icon name="save" /> {t("Keep {name} safe", { name })}</span>
+        <Icon name="send" className="size-5 shrink-0 transition-transform group-hover:translate-x-1" />
+      </span>
+      <span className="leading-snug">{t("Your progress is saved, but only this browser can open it. Add a login name and you can play from any phone.")}</span>
+    </button>
   );
 }
 

@@ -13,7 +13,7 @@ from mathutils import Euler, Vector
 from mathutils.bvhtree import BVHTree
 from PIL import Image
 
-KINDS = ("paint", "glow", "metal", "glass", "leaf", "water", "cloud")
+KINDS = ("paint", "glow", "metal", "glass", "leaf", "water", "cloud", "smooth")
 MATERIALS: dict[tuple, bpy.types.Material] = {}
 
 
@@ -196,6 +196,20 @@ def bricks(boxes, parent=None, texel=0.19, lean=0.0, bevel=0.04, power=1.15):
     corners = np.concatenate([centre[:, None] + (np.array(square)[None] - 0.5) * size[:, None] for _, square in SIDES])
     corners[..., 0] += lean * corners[..., 1]
     return quads(corners, np.tile(paint, (6, 1)), np.tile(which, 6), parent, texel, power, bevel)
+
+
+def solid(corners, faces, color, parent=None, soft=0.0, kind="smooth", texel=0.3):
+    """One hard-edged shape in one colour. `soft` rounds its edges so they catch the light."""
+    mesh = bpy.data.meshes.new("solid")
+    mesh.from_pydata([tuple(c) for c in corners], [], faces)
+    mesh.materials.append(material(kind, texel))
+    layer = mesh.color_attributes.new("paint", "FLOAT_COLOR", "CORNER")
+    layer.data.foreach_set("color", np.tile((*linear(color), 1.0), len(mesh.loops)).astype(np.float32))
+    made = place(bpy.data.objects.new("solid", mesh), parent)
+    if soft:
+        edge = made.modifiers.new("soft", "BEVEL")
+        edge.width, edge.segments, edge.limit_method, edge.angle_limit = soft, 2, "ANGLE", 0.5
+    return made
 
 
 class Sculpt:

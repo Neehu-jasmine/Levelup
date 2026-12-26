@@ -8,6 +8,7 @@ import { useVoice } from "@/lib/voice";
 import { DreamQuote } from "./Dreams";
 import { Icon } from "./Icon";
 import { Art } from "./Art";
+import { MicOrb } from "./MicOrb";
 import { MENTOR_ART } from "./Portrait";
 import { RoastCard } from "./RoastCard";
 import { SarvamSteps } from "./SarvamSteps";
@@ -92,7 +93,6 @@ export function Mentor({ data, onTrain }: { data: Dashboard; onTrain: () => void
 export function Mic({ onClip }: { onClip?: (clip: Blob) => Promise<void> }) {
   const { state, listen, send } = useVoice();
   const [pressedAt, setPressedAt] = useState(0);
-  const live = state === "recording" || state === "speaking";
 
   function press() {
     if (state === "recording") return send();
@@ -120,21 +120,9 @@ export function Mic({ onClip }: { onClip?: (clip: Blob) => Promise<void> }) {
       }}
       onKeyUp={(event) => [" ", "Enter"].includes(event.key) && letGo()}
       onContextMenu={(event) => event.preventDefault()}
-      className="grid touch-none justify-items-center gap-1 font-pixel text-lg font-semibold select-none [-webkit-touch-callout:none]"
+      className="orb-key grid touch-none justify-items-center font-pixel text-lg font-semibold select-none [-webkit-touch-callout:none]"
     >
-      <span className="relative grid size-36 place-items-center">
-        <svg viewBox="0 0 144 144" className={`rays absolute inset-0 size-full ${live ? "rays-live" : ""}`} stroke="var(--accent)" strokeWidth="1.500" aria-hidden>
-          {Array.from({ length: 72 }, (_, i) => {
-            const inner = 52, outer = 58 + ((i * 7) % 5) * (live ? 3 : 1.6);
-            const [sin, cos] = [Math.sin((i * Math.PI) / 36), Math.cos((i * Math.PI) / 36)];
-            const at = (radius: number) => [(72 + radius * sin).toFixed(2), (72 - radius * cos).toFixed(2)];
-            return <path key={i} d={`M${at(inner).join(" ")}L${at(outer).join(" ")}`} />;
-          })}
-        </svg>
-        <span className={`grid size-24 place-items-center mic ${state === "recording" ? "breathe mic-live" : ""}`}>
-          <Icon name={state === "recording" ? "send" : "mentor"} className="size-9" />
-        </span>
-      </span>
+      <MicOrb state={state} />
       {t(STATUS[state])}
     </button>
   );
