@@ -147,9 +147,9 @@ of what you want to do on your [Dream Wall](docs/features.md#%EF%B8%8F-dream-wal
 
 ## 🧭 One journey, six places
 
-![The home screen's map on a laptop and a phone, with a sample player](docs/home.webp)
+![The home screen on a laptop and a phone, with a sample player](docs/home.webp)
 
-The game's home screen is a map. Every place reads the same record of what you really did, so they push each other:
+The home screen starts with today's mission and your promise, above a map of six places. Every place reads the same record of what you really did, so they push each other:
 a bad night in the **Recovery Lab** makes today's mission lighter in the **Training Grounds**, finishing it wins a quest
 on the **Quest Board**, hits the squad's monster in the **Guild Hall**, moves **Your Progress**, and gives the
 **AI Mentor** something new to say about you.
