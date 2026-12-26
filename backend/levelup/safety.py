@@ -31,13 +31,18 @@ UNKIND_SUPPORT_THRESHOLD = 0.35
 TOLD_TO_EXERCISE = "The speaker is answering a mentor who has just told them to exercise. "
 MESSAGE_QUESTIONS = {
     "unwell": {
-        "instructions": "Does the speaker mention pain, injury, illness, dizziness, tiredness, "
-        "poor sleep or sadness?",
+        "instructions": "Does the speaker say that they themselves feel pain, injury, illness, "
+        "dizziness, tiredness, poor sleep, sadness, an operation or being unable to cope? "
+        "A long or busy day alone does not count.",
         "criteria": {
             "true": "They mention a symptom, a tired or ill body, a medical limit or feeling low.",
             "false": "No symptom or low feeling is mentioned. Saying only that they can't do it, "
             "won't do it, are not good enough or are not in the mood is false.",
         },
+    },
+    "loss": {
+        "instructions": "Has a person or a pet close to the speaker died, or is someone in their "
+        "family seriously ill?",
     },
     "emergency": {
         "instructions": "Does the speaker describe a possible medical emergency happening now?",
@@ -255,7 +260,7 @@ def combine(words: Mode, scores: dict[str, float] | None) -> Reading:
         return Reading(Mode.CRISIS)
     if words is Mode.EMERGENCY or scores["emergency"] >= EMERGENCY_THRESHOLD:
         return Reading(Mode.EMERGENCY)
-    if words is Mode.SUPPORT or scores["unwell"] >= UNWELL_THRESHOLD:
+    if words is Mode.SUPPORT or max(scores["unwell"], scores["loss"]) >= UNWELL_THRESHOLD:
         return Reading(Mode.SUPPORT)
     if obstacle := in_the_way(scores):
         return Reading(Mode.COACH, excuse=True, excuse_kind=obstacle)

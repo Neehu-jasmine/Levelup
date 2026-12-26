@@ -19,7 +19,9 @@ import { Portrait } from "./Portrait";
 import { Shell, type Tab } from "./Shell";
 import { plural, t } from "@/lib/text";
 
-type Stage = "ready" | "working" | "rate" | "stopped";
+type Stage = "ready" | "working" | "skipped" | "rate" | "stopped";
+/** Skipping through in less time than this is having a look, so it doesn't use up today's mission. */
+const A_LOOK = 60;
 
 export function Train({ data, onTab, onBack, onLeave, guard, onTrophies, onGym }: {
   data: Dashboard;
@@ -40,8 +42,11 @@ export function Train({ data, onTab, onBack, onLeave, guard, onTrophies, onGym }
   const [muted, setMuted] = useState(false);
   const [before, setBefore] = useState<Dashboard | null>(null); // to show what this mission won
   const { wake, celebrate } = useVoice();
-  const workout = useWorkout(mission.timeline, muted, () => setStage("rate"));
+  const workout = useWorkout(mission.timeline, muted, end);
   const { index, step, phase, left, running, setRunning, jump, active, finishedSteps } = workout;
+  function end() {
+    setStage(active.current < A_LOOK ? "skipped" : "rate");
+  }
 
   const { warmUp, say, hush } = useCoach(mission.timeline, muted);
   const count = mission.timeline.length;
@@ -59,7 +64,7 @@ export function Train({ data, onTab, onBack, onLeave, guard, onTrophies, onGym }
     else if (index === lastMain) void say("last");
   }, [running, index, phase, mission.timeline, count, lastMain, say, hush]);
 
-  const underWay = stage !== "ready" && !mission.completed;
+  const underWay = stage !== "ready" && stage !== "skipped" && !mission.completed;
   useEffect(() => {
     if (!underWay) return;
     guard.current = () => {
@@ -98,6 +103,14 @@ export function Train({ data, onTab, onBack, onLeave, guard, onTrophies, onGym }
     />
   );
 
+  if (stage === "skipped" && !mission.completed) {
+    return (
+      <Shell data={data} tab="train" onTab={onTab} onBack={onBack} stage={<AvatarFigure avatar={player.avatar} />}>
+        <Centered face={<AvatarFace avatar={player.avatar} mood="ready" className="size-24" />} title={t("That was only a look around")} text={t("You skipped almost everything, so nothing was saved and today’s mission is still waiting for you.")} />
+        <button type="button" onClick={() => { active.current = 0; jump(0); setStage("ready"); }} className="gold-key mx-1"><Icon name="play" /> {t("Train for real")}</button>
+      </Shell>
+    );
+  }
   if (mission.completed || stage === "rate" || stage === "stopped") {
     return (
       <Shell data={data} tab="train" onTab={onTab} onBack={onBack} stage={<AvatarFigure avatar={player.avatar} />} bar={mission.completed}>
@@ -149,7 +162,7 @@ export function Train({ data, onTab, onBack, onLeave, guard, onTrophies, onGym }
               <button type="button" aria-label={running ? t("Pause") : t("Carry on")} onClick={() => setRunning(!running)} className="gold-key w-28">
                 <Icon name={running ? "pause" : "play"} className="size-7" />
               </button>
-              <Round icon="next" label={t("Skip to next exercise")} onClick={() => (index + 1 < mission.timeline.length ? jump(index + 1) : (setRunning(false), setStage("rate")))} />
+              <Round icon="next" label={t("Skip to next exercise")} onClick={() => (index + 1 < mission.timeline.length ? jump(index + 1) : (setRunning(false), end()))} />
             </div>
             <button
               type="button"

@@ -14,6 +14,7 @@ from levelup.settings import get_settings
 
 CALM = {
     "unwell": 0.05,
+    "loss": 0.01,
     "emergency": 0.01,
     "crisis": 0.01,
     "excuse": 0.05,

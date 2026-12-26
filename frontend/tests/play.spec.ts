@@ -12,16 +12,28 @@ async function newPlayer(page: Page, resolution = "", name = "Asha") {
   await page.waitForURL("**/play/**");
 }
 
+async function skipToTheEnd(page: Page) {
+  const skip = page.getByRole("button", { name: "Skip to next exercise" });
+  await skip.waitFor();
+  while (await skip.isVisible()) await skip.click();
+}
+
 test("a new player makes a promise, trains and finishes the mission", async ({ page }) => {
+  await page.clock.install();
   await newPlayer(page, "I promise to exercise four days a week");
   await expect(page.getByText("I promise to exercise four days a week")).toBeVisible();
 
   await expect(page.getByRole("button", { name: "Start, 10 minutes" })).toBeInViewport();
   await page.getByRole("button", { name: "Start, 10 minutes" }).click();
   await page.getByRole("button", { name: "Start", exact: true }).click();
-  const skip = page.getByRole("button", { name: "Skip to next exercise" });
-  await skip.waitFor();
-  while (await skip.isVisible()) await skip.click();
+  await skipToTheEnd(page);
+  await expect(page.getByRole("heading", { name: "That was only a look around" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Train for real" }).click();
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await page.getByRole("button", { name: "Pause" }).waitFor();
+  for (let i = 0; i < 4; i++) await page.clock.fastForward(20_000);
+  await skipToTheEnd(page);
   await page.getByRole("button", { name: "Just right" }).click();
   await expect(page.getByRole("heading", { name: "Mission done" })).toBeVisible();
 });

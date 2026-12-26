@@ -101,3 +101,8 @@ def test_an_excuse_alongside_an_injury_is_not_an_excuse():
 
 def test_no_roast_when_prism_is_unavailable():
     assert combine(Mode.COACH, None).mode is Mode.SUPPORT
+
+
+def test_grief_is_never_roasted():
+    reading = combine(Mode.COACH, {**CALM, "loss": 0.9, "excuse": 0.99})
+    assert reading.mode is Mode.SUPPORT

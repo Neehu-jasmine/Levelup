@@ -28,6 +28,8 @@ No sign-up and no download. A microphone is best, but you can also type.
 4. Tap the gold **Prove … wrong** button and create your character. Write your 2027 resolution on the third
    page: your mentor keeps it.
 5. Tap **Start**. Your mentor explains every exercise out loud, in your language.
+6. In a hurry? Tell your mentor "I had no time" and the mission shrinks to four minutes. Train for at least half of it
+   and your mentor has to admit defeat.
 
 Prefer to watch? The [demo video](https://levelup-c8r2.onrender.com/how-to-play) shows the whole app in under three minutes.
 
@@ -499,7 +501,7 @@ Then open http://localhost:3000.
 
 [![Tests](https://github.com/Neehu-jasmine/Levelup/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Neehu-jasmine/Levelup/actions/workflows/tests.yml)
 
-Every push runs the 783 backend tests on a real PostgreSQL 16, the style check, the website's type check and its build. **All
+Every push runs the 784 backend tests on a real PostgreSQL 16, the style check, the website's type check and its build. **All
 passed on 26 December 2026.** They cover safety in every language, XP that can't be paid twice, what squad members can and
 can't see, recovery rules and the voice orders.
 
