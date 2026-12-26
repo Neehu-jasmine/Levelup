@@ -357,18 +357,3 @@ function Notes({ numbers, onChange }: { numbers: Numbers; onChange: (fresh: Numb
     </section>
   );
 }
-
-/** Recovery on the home screen. */
-export function RecoveryStrip({ data: { recovery }, onOpen }: { data: Dashboard; onOpen: () => void }) {
-  const { score, advice, resting } = recovery;
-  return (
-    <button type="button" onClick={onOpen} className="lab slate group grid gap-3 p-5 text-left">
-      <span className="flex items-center justify-between gap-4">
-        <span className="flex items-center gap-3 font-pixel text-xl leading-tight font-bold"><Icon name="moon" /> {advice ? t(ADVICE[advice].label) : t("How did you wake up?")}</span>
-        <Icon name="send" className="size-5 shrink-0 transition-transform group-hover:translate-x-1" />
-      </span>
-      {score !== null && <span aria-hidden className="grid grid-cols-10 gap-1.5">{Array.from({ length: 10 }, (_, n) => <span key={n} className={`stone ${n < Math.round(score / 10) ? "stone-lit" : ""}`} />)}</span>}
-      <span className="leading-snug">{resting ? t("You’re resting today. Your rival can’t score.") : advice ? t(ADVICE[advice].text) : t("Tell the Recovery Lab how you slept, and today’s workout fits how you feel.")}</span>
-    </button>
-  );
-}

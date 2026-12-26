@@ -32,6 +32,28 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run build
+  # Plays the built game on a phone and a laptop screen, with a stand-in for Sarvam.
+  browser:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: levelup, POSTGRES_PASSWORD: levelup, POSTGRES_DB: levelup }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    defaults:
+      run: { working-directory: frontend }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install uv
+      - run: uv sync --frozen
+        working-directory: backend
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
   # Render builds this image, in a smaller Linux than the one above.
   image:
     runs-on: ubuntu-latest

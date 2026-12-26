@@ -23,6 +23,7 @@ export function LetterMission({ data, onStart }: MissionProps) {
       <p className="text-lg font-semibold">{t("Dear {nickname},", { nickname: player.nickname })}</p>
       <h2 id="mission" className="font-pixel text-3xl leading-tight font-bold">{mission.title}</h2>
       <p className="text-lg leading-snug">{t(mission.briefing)}</p>
+      <StartButton data={data} onStart={onStart} />
       <p className="text-lg leading-relaxed">
         {before}
         {main.map((step, index) => (
@@ -37,7 +38,6 @@ export function LetterMission({ data, onStart }: MissionProps) {
         <p className="font-pixel text-xl font-semibold">{mentor.name}</p>
         <Seal />
       </div>
-      <StartButton data={data} onStart={onStart} />
     </motion.article>
   );
 }

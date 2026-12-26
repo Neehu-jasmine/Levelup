@@ -32,3 +32,6 @@ export const AREAS: Option<string>[] = [
   { value: "shoulder", label: "Shoulders" },
   { value: "wrist", label: "Wrists" },
 ];
+
+/** The server refuses longer ones. */
+export const LONGEST_PROMISE = 160;

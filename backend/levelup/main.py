@@ -1,3 +1,4 @@
+import asyncio
 import json
 import logging
 import secrets
@@ -7,6 +8,7 @@ from contextlib import asynccontextmanager
 from dataclasses import replace
 from functools import lru_cache
 from typing import Annotated, Literal
+from urllib.request import urlopen
 from uuid import UUID
 
 from fastapi import (
@@ -72,7 +74,23 @@ MAX_AUDIO_BYTES = 2_000_000
 PICTURE_TYPES = {"image/jpeg", "image/png"}
 MAX_PICTURE_BYTES = 4_000_000
 AUDIO_LIFETIME_SECONDS = 120
+AWAKE_SECONDS = 600
+"""Render's free server sleeps after 15 minutes without a visit, and takes a minute to wake."""
 WEBSITE = BACKEND_DIR.parent / "frontend" / "out"
+
+
+async def stay_awake(address: str) -> None:
+    while True:
+        await asyncio.sleep(AWAKE_SECONDS)
+        try:
+            await asyncio.to_thread(visit, f"{address}/api/v1/health")
+        except OSError as error:
+            log.warning("Could not visit %s: %s", address, error)
+
+
+def visit(address: str) -> None:
+    with urlopen(address, timeout=30):
+        pass
 
 
 @asynccontextmanager
@@ -81,7 +99,13 @@ async def lifespan(_: FastAPI):
     with get_pool().connection(timeout=60) as connection:
         for name in migrate(connection):
             log.info("Applied %s", name)
+    settings = get_settings()
+    awake = None
+    if settings.keep_awake and settings.render_external_url:
+        awake = asyncio.create_task(stay_awake(settings.render_external_url))
     yield
+    if awake:
+        awake.cancel()
 
 
 app = FastAPI(title="LEVELUP", lifespan=lifespan)

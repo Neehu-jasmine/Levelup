@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { skipToken, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import type { ComponentType } from "react";
 import { type Dashboard, feelBetter, type Slug } from "@/lib/api";
@@ -12,19 +12,16 @@ import { AvatarFace, AvatarFigure } from "./Avatar";
 import { BadgeArt, wornBadge } from "./Badge";
 import { BossStrip } from "./Boss";
 import { VisitStrip } from "./CheckIn";
-import { ChallengeStrip } from "./Challenges";
 import { DotNumber } from "./DotTimer";
 import { DreamStrip } from "./Dreams";
 import { FanNote } from "./FanNote";
-import { GuildStrip } from "./GuildHall";
-import { GymStrip } from "./Gym";
+import { InviteStrip } from "./GuildHall";
 import { Icon } from "./Icon";
 import { JourneyStrip } from "./Journey";
 import { Places } from "./Places";
 import { Portrait } from "./Portrait";
 import { PromiseStrip } from "./Promise";
 import { Air } from "./Quests";
-import { RecoveryStrip } from "./Recovery";
 import type { Tab } from "./Shell";
 import { StepStrip } from "./Steps";
 import { TwistNote } from "./Twist";
@@ -60,27 +57,30 @@ export function HomeStage({ data, exit = false }: { data: Dashboard; exit?: bool
   );
 }
 
-export function Home({ data, onStart, onGym, onVisit, onBoss, onSteps, onRecovery, onPromise, onDreams, onJourney, onChallenges, onGuild, onSave, onGo }: MissionProps & { onGym: () => void; onVisit: () => void; onBoss: () => void; onSteps: () => void; onRecovery: () => void; onPromise: () => void; onDreams: () => void; onJourney: () => void; onChallenges: () => void; onGuild: () => void; onSave: () => void; onGo: (tab: Tab) => void }) {
+type HomeProps = MissionProps & { onVisit: () => void; onSave: () => void; onGo: (tab: Tab) => void };
+
+export function Home({ data, onStart, onVisit, onSave, onGo }: HomeProps) {
   const Mission = MISSIONS[data.player.universe];
+  // Set by /start when the resolution written there could not be kept. It may be a safety message, so it goes first.
+  const { data: refused } = useQuery<string>({ queryKey: ["promise refused"], queryFn: skipToken });
+  const promise = <PromiseStrip data={data} refused={refused} onOpen={() => onGo("promise")} />;
   return (
     <div className="relative z-10 -mt-3 grid gap-7 lg:mt-0">
+      {refused && !data.promise && promise}
+      <InviteStrip data={data} onOpen={() => onGo("guild")} />
       {data.comeback && <Comeback data={data} />}
-      <Places data={data} onGo={onGo} />
-      <PromiseStrip data={data} onOpen={onPromise} />
-      <DreamStrip dreams={data.dreams} onOpen={onDreams} />
-      <Scoreboard data={data} />
-      <BossStrip data={data} onOpen={onBoss} />
-      <JourneyStrip journey={data.journey} onOpen={onJourney} />
       <TwistNote mission={data.mission} className="-mb-2" />
       {/* A new plan starts the card afresh, because it may have fewer exercises to point at. */}
       <Mission key={data.mission.twists.join()} data={data} onStart={onStart} />
+      {(!refused || data.promise) && promise}
+      <Places data={data} onGo={onGo} />
+      <Scoreboard data={data} />
+      <BossStrip data={data} onOpen={() => onGo("boss")} />
+      <JourneyStrip journey={data.journey} onOpen={() => onGo("journey")} />
       {!data.player.login && data.progress.xp > 0 && <SaveStrip name={data.player.nickname} onOpen={onSave} />}
-      <RecoveryStrip data={data} onOpen={onRecovery} />
-      <StepStrip data={data} onOpen={onSteps} />
+      <StepStrip data={data} onOpen={() => onGo("steps")} />
       <VisitStrip data={data} onOpen={onVisit} />
-      <GymStrip data={data} onOpen={onGym} />
-      <ChallengeStrip data={data} onOpen={onChallenges} />
-      <GuildStrip data={data} onOpen={onGuild} />
+      <DreamStrip dreams={data.dreams} onOpen={() => onGo("dreams")} />
       <Progress data={data} />
       <footer className="grid justify-items-start gap-2 px-1 text-[var(--soft)]">
         <FanNote />

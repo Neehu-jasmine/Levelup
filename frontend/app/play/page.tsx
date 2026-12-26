@@ -132,7 +132,7 @@ function Game({ data }: { data: Dashboard }) {
   }
   return (
     <Shell data={data} tab={tab} onTab={go} stage={<HomeStage data={data} exit />}>
-      <Home data={data} onStart={() => go("train")} onGym={() => go("gym")} onVisit={() => go("gym", "visit")} onBoss={() => go("boss")} onSteps={() => go("steps")} onRecovery={() => go("recovery")} onPromise={() => go("promise")} onDreams={() => go("dreams")} onJourney={() => go("journey")} onChallenges={() => go("quests")} onGuild={() => go("guild")} onSave={() => go("you", "settings")} onGo={go} />
+      <Home data={data} onStart={() => go("train")} onVisit={() => go("gym", "visit")} onSave={() => go("you", "settings")} onGo={go} />
     </Shell>
   );
 }

@@ -61,7 +61,8 @@ function CallScreen({ data, minutes, onTrain, onClose }: { data: Dashboard; minu
           onSpeaking: setTalking,
           onLine: (line) => setLines((before) => [...before, line].slice(-4)),
           onHelp: setHelp,
-          onEnd: () => {
+          onEnd: (silent) => {
+            if (silent) setProblem(t("Your mentor didn’t pick up. Try again in a moment."));
             setStage("over");
             void queries.invalidateQueries({ queryKey: ["calls"] });
             void queries.invalidateQueries({ queryKey: ["dashboard"] });
@@ -94,7 +95,7 @@ function CallScreen({ data, minutes, onTrain, onClose }: { data: Dashboard; minu
   }, [stage, minutes]);
 
   const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-  const now = { ringing: t("Ringing"), live: talking ? t("{name} is speaking", { name: mentor.name }) : muted ? t("You are muted") : t("Listening to you"), over: t("Call ended") };
+  const now = { ringing: t("Ringing"), live: talking ? t("{name} is speaking", { name: mentor.name }) : muted ? t("You are muted") : t("Listening to you"), over: problem ? t("No answer") : t("Call ended") };
   return (
     <dialog
       ref={dialog}

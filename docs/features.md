@@ -1,0 +1,183 @@
+# Every part of LEVELUP in detail
+
+The short version is in the [README](../README.md). Pictures show sample players.
+
+## 🎆 Around the 2027 promise
+
+### 🖼️ Dream Wall
+
+Pin a picture of something you want to **do**: a finish line, a mountain, a dance floor. Say why it matters.
+When you skip, your mentor brings it up, with the days it has been waiting. Your picture and reason appear beside the roast.
+
+- Only you can open your pictures, no AI model is shown them, and you can take them down at any time.
+- The mentor is not told your reason, because it is often about someone you love.
+- It is for things you do, not how you look. Words about looks, weight, pain or grief are not saved.
+- Your avatar earns gear on the way: a shaker, a mat, a dumbbell, a watch and a backpack.
+
+### 🌧️ Excuse-proof workouts
+
+The excuse changes the mission, so it stops being an excuse:
+
+| You say | The mission becomes |
+| --- | --- |
+| "I have no time" | Four minutes |
+| "I have no gym" | Moves that need a wall, a chair and the floor |
+| "Everyone is asleep" | Quiet moves that fit in one corner |
+| "It's raining" | The same mission, because every mission is indoors |
+
+Rules in code pick the new exercises, never a model, and they still leave out your sore places. One tap
+brings the full mission back. "My knee hurts" and "I'm exhausted" are not excuses: those switch to support mode.
+
+### 🃏 Roast cards
+
+After a roast, turn your excuse into a picture for WhatsApp or Instagram. The mentor writes a new one-liner
+from the excuse alone, so your goal, promise and dreams never appear on it. The picture is drawn on your own
+device, you see it first, and nothing is sent until you share it. Excuses that mention illness, family trouble,
+money trouble or someone's name never become a card. Visitors can make one from "Roast me now" too.
+
+## 🧭 The places
+
+### 🎧 Live Mentor: train without touching the phone
+
+![Saving a set by voice, asking for the next exercise, and fair swaps](live-mentor.webp)
+
+During a gym workout, talk to your mentor in any of the 12 languages. "Twelve reps with ten kilos" fills in the
+log, "what's next?" answers from your real plan, and "start my rest" starts the timer. Excuses still get roasted.
+
+- **Saaras** hears it, **Sarvam 105B** turns the words into one order, and code carries it out.
+- **Nothing is saved or deleted before you say yes.** "My shoulder hurts" is handled before any order.
+- Hands-free listening is off until you switch it on, says that it is on, and stops by itself after a few noises that aren't speech.
+
+### 🏋️ Equipment
+
+Tick what your gym has once, and what is taken at the moment. Say "the bench is taken" or tap **Swap**, and
+you get the same movement or a very close one with sets, repetitions and a starting weight. Swaps leave out your sore
+places, and if nothing fair is free the app says so. You tick the list yourself; no camera recognises machines.
+
+### 🌙 Recovery Lab and the way back
+
+![The Recovery Lab with its reasons, and the comeback screen, with sample players](recovery.webp)
+
+Say how you slept, how tired you are and what is sore. You get a number out of 100 with **every reason and its
+points**, and the day changes with it: a full workout, a lighter one, or a recovery mission and rest.
+On Android, sleep can come from Health Connect. It is a rule of thumb, not a medical measurement. The mentor hears only
+the advice, never your numbers, and checking in pays no XP, so nobody gains by saying they are fine.
+
+Missed several planned days? You get a comeback chapter, not a lecture: everything you earned is still there, then three
+short missions, each a little longer than the last.
+
+### 📌 Quest Board
+
+![The Quest Board, and quests won](quests.webp)
+
+Quests for today, this week and this month, picked from your training days, goal, level and step goal. They are counted
+from your real log and each one pays once. A rest day has no quests, and rest days make the longer ones smaller. Every win
+gives a star, and stars unlock fireflies, petals, embers and northern lights for your home screen.
+
+### 🐙 Guild Hall
+
+![A squad's monster, and its members on a phone, with sample players](guild.webp)
+
+Start a private squad and invite up to seven friends by link or code. You fight one sea monster together: every
+workout you really finish hits it, and when it sinks **everybody in the squad is paid**. There are shared weekly goals too.
+
+- **You choose what friends see:** your training, your level, your steps. Nothing is shown until you have answered.
+- **Never shown to anyone:** sleep, recovery, injuries, rest days, age, dreams, photos and your gym. The monster's health
+  doesn't change when somebody rests, so it can't give them away.
+- Only what you do after joining counts, and nobody loses anything if the monster escapes.
+
+## 🏋️ Your gym plan and workout log
+
+Answer four short pages about your goal, level, equipment, days and sore places, and you get a weekly plan with sets,
+repetitions and starting weights. Every exercise is shown by your training character.
+
+![The gym interview, the plan, the mentor's verdict and the log, with a sample player](gym.webp)
+
+- **Log each set** with its weight and repetitions, with a rest timer between sets.
+- **The plan adapts** to what you logged and how hard it felt. Miss a day and it waits for you. You can swap
+  exercises or edit the plan yourself.
+- **Records, strength charts and muscle balance** come only from sets you really logged.
+- **Your mentor reads the log.** Skip a gym day or leave sets behind and you hear about it. Finish everything and
+  the mentor has to admit defeat. Stop because something hurts, and there are no jokes and the day becomes a rest day.
+
+Fixed rules in code build the plans, not a model. They are general fitness guidance, not medical advice.
+
+### 🚪 Gym check-in and check-out
+
+Check in with one live photo at the gym door and check out with another. The server's clock counts
+the time between. Leave after four minutes and your mentor will bring it up.
+
+- **What earns XP:** a visit of 15 minutes to 5 hours, once a day. Sharing your location is optional
+  and worth 10 XP more (30 instead of 20). A visit far from your saved gym earns nothing.
+- **What is refused:** a photo older than three minutes, one that is too dark, and one that was used
+  before.
+- **What it does not do:** no face recognition, and no claim that a photo proves you trained. It makes
+  cheating more work than going.
+- **Privacy:** photos are shrunk, lose their hidden details, are shown only to you and are deleted
+  after 30 days, or at once if you ask. Your gym's place is saved until you delete it.
+  Each visit keeps only its distance from there.
+
+If you stop early because something hurts, there is no joke. The day becomes a rest day.
+
+### 👟 Steps
+
+![Today's steps, the mentor's opinion, the last week, a live walk, the goal and the link to a phone](steps.webp)
+
+Pick a daily goal and your mentor bets on the sofa. Steps come from three places:
+
+1. **The LEVELUP Steps app for Android** (in [`android/`](../android)) reads Health Connect, where your
+   phone already keeps its count, and sends the last seven days. Websites cannot read Health Connect
+   themselves. Get a code on the Steps screen and open the app with it.
+2. **The walk counter** in the browser counts live with the phone's motion sensor, on Android and iPhone.
+3. **Typing a number in.** It shows in your history but earns nothing.
+
+- **Rewards:** 20 XP for a day's goal, 15 for a walking mission, 60 for the week's walk, a badge for
+  seven goals, and damage to the boss. Each pays once.
+- **Fair play:** the biggest source counts, never the sum. Steps typed into a health app earn nothing,
+  a lower goal starts tomorrow, and numbers nobody could walk are refused. No sensor can prove who
+  carried the phone, so the prizes stay small.
+- **Rest:** on a rest day the goal is paused, the streak is safe and nobody jokes.
+- **Privacy:** the app asks for steps, and for sleep only if you switch that on. Its key can send those and nothing
+  else, and you can unlink it or delete every number at any time.
+
+Distance and calories are estimates from an average step. Apple Health needs an app from the App Store,
+which LEVELUP does not have.
+
+### 👹 The weekly boss
+
+![The Sofa Oni, its health, the hits, and the level-up screen](boss.webp)
+
+Every Monday an enemy made of your excuses wakes up: the Sofa Oni, the Snooze Nine or the Duvet
+Dragon, one for each universe. Only real training hurts it, and your mentor commentates.
+
+| Hit | Damage |
+|---|---|
+| Mission or gym workout finished | 100 |
+| Mission partly done | 40 |
+| Step goal reached | 40 |
+| Gym visit, or a new personal record | 30 |
+| Walking mission done | 20 |
+
+Its health is 100 for each day you planned, up to five, so keeping your plan always wins. One day can
+take 200 at most. A rest day for pain or illness makes it weaker. Winning pays 100 XP once, and if it
+escapes you lose nothing.
+
+The **leaderboard** is only for players who join. Others see an invented name, your avatar and your
+damage, never your nickname.
+
+## 🗺️ The Workout Journey
+
+Your first four days are a small adventure with 17 missions and 450 bonus XP, on top of the XP every
+workout pays.
+
+| Day | Chapter | Missions | Bonus XP |
+| --- | --- | --- | --- |
+| 0 | **The Awakening**: a short first workout to find your baseline | 2 | 50 |
+| 1 | **Ignition**: beginner-friendly strength and endurance | 5 | 100 |
+| 2 | **The Training Grounds**: strength, mobility and cardio | 6 | 120 |
+| 3 | **First Breakthrough**: a challenge, then a look back at your progress | 4 | 180 |
+
+The dates count from your own first day. A mission ticks only after you have done it: each part of a
+workout has its own mission, and so does talking to your mentor. The next day opens once you have done
+at least half of the workout. If you miss a day or need to rest, the journey waits and the dates move
+along.

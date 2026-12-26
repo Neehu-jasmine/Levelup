@@ -13,6 +13,10 @@ class Settings(BaseSettings):
     database_url: str = "postgresql://levelup:levelup@localhost:5432/levelup"
     secure_cookies: bool = False
     """Set to true when the app is served over HTTPS."""
+    render_external_url: str = ""
+    """Set by Render itself. The app visits this address to stay awake."""
+    keep_awake: bool = True
+    """Uses about 744 of Render's 750 free hours a month, so only one free service can do it."""
     turns_per_player_per_day: int = 40
     turns_per_day: int = 400
     """Every player together. At about ₹0.75 a turn this caps a day near ₹300."""

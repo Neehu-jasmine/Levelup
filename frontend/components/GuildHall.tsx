@@ -384,27 +384,21 @@ function Sure({ label, question, yes, busy, onYes }: { label: string; question: 
 
 // Elsewhere in the game
 
-export function GuildStrip({ data: { guild }, onOpen }: { data: Dashboard; onOpen: () => void }) {
+/** On the home screen, only while a friend's invite waits. The map of places leads to the hall otherwise. */
+export function InviteStrip({ data: { guild }, onOpen }: { data: Dashboard; onOpen: () => void }) {
   const [invited, setInvited] = useState(false);
   useEffect(() => setInvited(keptInvite() !== null), []);
+  if (guild || !invited) return null;
   return (
     <button type="button" onClick={onOpen} className="slate group grid grid-cols-[auto_1fr_auto] items-center gap-4 p-5 text-left">
-      <Art name="boss-squad" className={`w-20 ${guild?.boss.beaten ? "opacity-50 grayscale" : ""}`} />
+      <Art name="boss-squad" className="w-20" />
       <span className="grid gap-2">
-        <span className="font-pixel text-xl leading-tight font-bold">{guild?.name ?? t("Guild Hall")}</span>
-        {guild?.boss.awake && !guild.boss.beaten && <span className="h-5 bg-[#0006] p-1 shadow-[0_0_0_2px_#0008]"><span className="block h-full bg-[#2fd6bd]" style={{ width: `${(guild.boss.left / guild.boss.health) * 100}%` }} /></span>}
-        <span className="leading-snug">{line(guild, invited)}</span>
+        <span className="font-pixel text-xl leading-tight font-bold">{t("Guild Hall")}</span>
+        <span className="leading-snug">{t("A friend’s invite is waiting for you.")}</span>
       </span>
       <Icon name="send" className="size-5 shrink-0 transition-transform group-hover:translate-x-1" />
     </button>
   );
-}
-
-function line(guild: GuildBrief | null, invited: boolean) {
-  if (!guild) return invited ? t("A friend’s invite is waiting for you.") : t("Fight a sea monster with your friends.");
-  if (!guild.boss.awake) return t("The hall is ready. Invite a friend to wake the monster.");
-  if (guild.boss.beaten) return t("Your squad sank the monster this week.");
-  return plural(guild.boss.days_left, "Last day to sink the monster together.", "{n} days left to sink the monster together.");
 }
 
 const WON: { value: GoalKind | "boss"; label: string }[] = [{ value: "boss", label: "The monster is sunk" }, ...GOALS];

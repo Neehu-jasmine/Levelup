@@ -23,6 +23,7 @@ export function CommandMission({ data, onStart }: MissionProps) {
         <h2 id="mission" className="font-pixel text-3xl leading-tight font-bold">{mission.title}</h2>
         <p className="mt-1.5 text-lg leading-snug">{t(mission.briefing)}</p>
       </div>
+      <StartButton data={data} onStart={onStart} />
       <div className="grid grid-cols-[2fr_3fr] items-center gap-4">
         <svg viewBox="0 0 400 400" className="w-full" aria-hidden>
           <circle cx="200" cy="200" r="118" fill="none" stroke="#3d5260" strokeWidth="2" />
@@ -58,7 +59,6 @@ export function CommandMission({ data, onStart }: MissionProps) {
           </button>
         ))}
       </div>
-      <StartButton data={data} onStart={onStart} />
     </section>
   );
 }

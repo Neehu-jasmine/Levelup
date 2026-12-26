@@ -1,0 +1,52 @@
+import { expect, type Page, test } from "@playwright/test";
+
+async function newPlayer(page: Page, resolution = "") {
+  await page.goto("/start?world=naruto");
+  await page.getByLabel("Nickname").fill("Asha");
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByText("18 or over").click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByLabel("What’s your 2027 resolution?").fill(resolution);
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.locator("form .gold-key").click();
+  await page.waitForURL("**/play/**");
+}
+
+test("a new player makes a promise, trains and finishes the mission", async ({ page }) => {
+  await newPlayer(page, "I promise to exercise four days a week");
+  await expect(page.getByText("I promise to exercise four days a week")).toBeVisible();
+
+  await expect(page.getByRole("button", { name: "Start, 10 minutes" })).toBeInViewport();
+  await page.getByRole("button", { name: "Start, 10 minutes" }).click();
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  const skip = page.getByRole("button", { name: "Skip to next exercise" });
+  await skip.waitFor();
+  while (await skip.isVisible()) await skip.click();
+  await page.getByRole("button", { name: "Just right" }).click();
+  await expect(page.getByRole("heading", { name: "Mission done" })).toBeVisible();
+});
+
+test("an excuse gets a roast, and pain stops the jokes", async ({ page }) => {
+  await newPlayer(page);
+  await page.getByRole("button", { name: "Mentor", exact: true }).click();
+  await page.getByLabel("Type to your mentor").fill("I will start tomorrow");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByText("Tomorrow has resigned. Shoes on!")).toBeVisible();
+
+  await page.getByLabel("Type to your mentor").fill("I have chest pain");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByText("112").first()).toBeVisible();
+});
+
+test("a dangerous resolution is not kept, and the help comes before the workout", async ({ page }) => {
+  await newPlayer(page, "I will run even though I have chest pain");
+  const help = page.getByRole("alert").filter({ hasText: "112" });
+  await expect(help).toBeInViewport();
+});
+
+test("a call that never connects says so", async ({ page }) => {
+  await newPlayer(page);
+  await page.getByRole("button", { name: "Mentor", exact: true }).click();
+  await page.getByRole("button", { name: "Call Captain Goro" }).click();
+  await expect(page.getByText("Your mentor didn’t pick up. Try again in a moment.")).toBeVisible({ timeout: 20_000 });
+});

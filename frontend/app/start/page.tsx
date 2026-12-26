@@ -13,7 +13,7 @@ import { Island } from "@/components/landing/Island";
 import { Particles } from "@/components/landing/Particles";
 import { Portrait } from "@/components/Portrait";
 import { Stage } from "@/components/Stage";
-import { createPlayer, getDashboard, type NewPlayer, type Slug } from "@/lib/api";
+import { createPlayer, getDashboard, makePromise, type NewPlayer, type Slug } from "@/lib/api";
 import type { AvatarSlug } from "@/lib/avatar";
 import { WORLDS, type WorldCard } from "@/lib/worlds";
 import { t, useLanguage } from "@/lib/text";
@@ -42,9 +42,16 @@ export default function Start() {
     if (chosen) setWorld(chosen);
   }, []);
 
-  async function create(answers: Omit<NewPlayer, "universe">) {
+  async function create(answers: Omit<NewPlayer, "universe">, resolution: string) {
     const dashboard = await createPlayer({ ...answers, universe: world!.slug });
     queries.setQueryData(["dashboard"], dashboard);
+    if (resolution) {
+      // The character is safe by now, so a refused promise is explained on the home screen instead.
+      await makePromise({ words: resolution, by: null, training_days: answers.training_days }).then(
+        (promised) => queries.setQueryData(["dashboard"], promised),
+        (error: Error) => queries.setQueryData(["promise refused"], error.message),
+      );
+    }
     router.push("/play");
   }
 

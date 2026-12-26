@@ -5,6 +5,7 @@ import { type ReactNode, useState } from "react";
 import { type Dashboard, dropPromise, hearPromise, type Idea, type Ideas, makePromise, type Promised, readPromise } from "@/lib/api";
 import { longDay } from "@/lib/dates";
 import { PAGE, shrink } from "@/lib/picture";
+import { LONGEST_PROMISE } from "@/lib/options";
 import { useVoice } from "@/lib/voice";
 import { Choices, TrainingDays } from "./Choices";
 import { Icon } from "./Icon";
@@ -12,13 +13,12 @@ import { Mic } from "./Mentor";
 import { SarvamSteps } from "./SarvamSteps";
 import { plural, t } from "@/lib/text";
 
-const LONGEST = 160;
 /** Evenly spread days for "four days a week", as weekdays where Monday is 0. */
 const SPREAD: Record<number, number[]> = { 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 5], 5: [0, 1, 2, 3, 4], 6: [0, 1, 2, 3, 4, 5], 7: [0, 1, 2, 3, 4, 5, 6] };
 const BLANK: Idea = { words: "", days_per_week: null, by: null, exercise: true };
 
 /** On the home screen: the promise and how it is going, or the invitation to make one. */
-export function PromiseStrip({ data: { promise, mentor }, onOpen }: { data: Dashboard; onOpen: () => void }) {
+export function PromiseStrip({ data: { promise, mentor }, refused, onOpen }: { data: Dashboard; refused?: string; onOpen: () => void }) {
   return (
     <button type="button" onClick={onOpen} className="slate group grid gap-2.5 p-5 text-left">
       <span className="flex items-center justify-between gap-4">
@@ -30,6 +30,8 @@ export function PromiseStrip({ data: { promise, mentor }, onOpen }: { data: Dash
           <span className="text-lg leading-snug font-medium break-words">{promise.words}</span>
           <span className="leading-snug text-[var(--soft)]">{tally(promise)}</span>
         </>
+      ) : refused ? (
+        <span role="alert" className="leading-snug font-bold">{refused}</span>
       ) : (
         <span className="leading-snug">{t("Say it, write it or photograph your list. {name} will hold you to it.", { name: mentor.name })}</span>
       )}
@@ -214,7 +216,7 @@ function Confirm({ data, idea, steps, onBack, onDone }: { data: Dashboard; idea:
       <Panel>
         <label className="grid gap-2 text-lg font-bold">
           {t("I promise {name}", { name: data.mentor.name })}
-          <textarea value={words} onChange={(event) => setWords(event.target.value.replace(/\n/g, " "))} maxLength={LONGEST} rows={3} autoFocus={!idea.words} placeholder={t("I will exercise four days a week")} className="field resize-none py-3 leading-snug" />
+          <textarea value={words} onChange={(event) => setWords(event.target.value.replace(/\n/g, " "))} maxLength={LONGEST_PROMISE} rows={3} autoFocus={!idea.words} placeholder={t("I will exercise four days a week")} className="field resize-none py-3 leading-snug" />
         </label>
         <label className="grid gap-2 text-lg font-bold">
           {t("By when, if there’s a date")}

@@ -16,7 +16,8 @@ type Listener = {
   onLine: (line: CallLine) => void;
   /** Something the player said needs real help, which stays on the screen. */
   onHelp: (help: string) => void;
-  onEnd: () => void;
+  /** `silent` when the line closed before anybody said a word, so it never was a call. */
+  onEnd: (silent: boolean) => void;
 };
 export type LiveCall = { hangUp: () => void; mute: (muted: boolean) => void };
 
@@ -56,6 +57,7 @@ export async function callMentor(language: Language, on: Listener): Promise<Live
     call("/calls", { method: "POST" }).then((answer): Promise<Started> => answer.json()),
   ]);
   let over = false;
+  let spoken = false;
 
   const check = async (text: string) => {
     const answer = await call(`/calls/${id}/heard`, {
@@ -85,20 +87,24 @@ export async function callMentor(language: Language, on: Listener): Promise<Live
       initial_language_name: SPOKEN[language] as never,
       initial_bot_message: opening(language, resting, facts.player_name, facts.mentor_name),
     },
-    stateCallback: (state) => on.onSpeaking(state === AgentState.SPEAKING),
+    stateCallback: (state) => {
+      spoken ||= state === AgentState.SPEAKING;
+      on.onSpeaking(state === AgentState.SPEAKING);
+    },
     transcriptCallback: async ({ role, content }) => {
       if (!content?.trim()) return;
+      spoken = true;
       const from = role === "user" ? "you" : "mentor";
       on.onLine({ from, text: content.trim() });
       if (from === "you") void check(content.trim());
     },
   });
 
-  const end = () => {
+  const end = (hungUp: boolean) => {
     if (over) return;
     over = true;
     void agent.stop().catch(() => {});
-    on.onEnd();
+    on.onEnd(!spoken && !hungUp);
   };
   try {
     await agent.start();
@@ -109,6 +115,6 @@ export async function callMentor(language: Language, on: Listener): Promise<Live
     throw problem;
   }
   on.onAnswer();
-  void agent.waitForDisconnect().then(() => setTimeout(end, over ? 0 : LAST_WORDS));
-  return { hangUp: end, mute: (muted) => (muted ? agent.mute() : agent.unmute()) };
+  void agent.waitForDisconnect().then(() => setTimeout(() => end(false), spoken ? LAST_WORDS : 0));
+  return { hangUp: () => end(true), mute: (muted) => (muted ? agent.mute() : agent.unmute()) };
 }

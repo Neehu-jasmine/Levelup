@@ -1,13 +1,14 @@
 "use client";
 
 import { motion } from "motion/react";
-import { t } from "@/lib/text";
+import { plural, t } from "@/lib/text";
 import type { MissionProps } from "@/components/Home";
 import { amount, StartButton } from "@/components/StartButton";
 
 /** A mission scroll that unrolls. */
 export function ScrollMission({ data, onStart }: MissionProps) {
   const { mission } = data;
+  const main = mission.steps.filter((step) => step.part === "main");
   return (
     <section aria-labelledby="mission">
       <Rod />
@@ -22,14 +23,17 @@ export function ScrollMission({ data, onStart }: MissionProps) {
           <p className="mt-2 text-lg leading-snug">{t(mission.briefing)}</p>
         </div>
         <StartButton data={data} onStart={onStart} />
-        <ol className="grid">
-          {mission.steps.filter((step) => step.part === "main").map((step) => (
-            <li key={step.name} className="flex justify-between gap-4 border-t border-[#2a1d2b33] py-2.5">
-              <span className="font-bold">{t(step.name)}</span>
-              <span className="shrink-0 tabular-nums">{amount(step)}</span>
-            </li>
-          ))}
-        </ol>
+        <details>
+          <summary className="min-h-11 cursor-pointer py-2.5 font-bold">{plural(main.length, "{n} exercise", "{n} exercises")}</summary>
+          <ol className="grid">
+            {main.map((step) => (
+              <li key={step.name} className="flex justify-between gap-4 border-t border-[#2a1d2b33] py-2.5">
+                <span className="font-bold">{t(step.name)}</span>
+                <span className="shrink-0 tabular-nums">{amount(step)}</span>
+              </li>
+            ))}
+          </ol>
+        </details>
       </motion.div>
       <Rod />
     </section>

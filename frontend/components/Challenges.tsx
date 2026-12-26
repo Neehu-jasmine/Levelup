@@ -1,6 +1,5 @@
-import type { Challenge, Dashboard } from "@/lib/api";
-import { Icon } from "./Icon";
-import { locale, numbered, t } from "@/lib/text";
+import type { Challenge } from "@/lib/api";
+import { locale, numbered } from "@/lib/text";
 
 /** One square for each step, or a plain bar when there are too many to count. */
 export function Meter({ challenge: { done, target, objective } }: { challenge: Pick<Challenge, "done" | "target" | "objective"> }) {
@@ -17,20 +16,5 @@ export function Meter({ challenge: { done, target, objective } }: { challenge: P
       </div>
       <p className="shrink-0 font-bold tabular-nums">{done.toLocaleString(locale())} / {target.toLocaleString(locale())}</p>
     </div>
-  );
-}
-
-/** On the home screen: this week's training challenge, and the way to the rest. */
-export function ChallengeStrip({ data, onOpen }: { data: Dashboard; onOpen: () => void }) {
-  const challenge = data.challenges[0];
-  return (
-    <button type="button" onClick={onOpen} className="slate group grid gap-3 p-5 text-left">
-      <span className="flex items-center justify-between gap-4">
-        <span className="font-pixel text-xl leading-tight font-bold">{challenge.title}</span>
-        <Icon name="send" className="size-5 shrink-0 transition-transform group-hover:translate-x-1" />
-      </span>
-      <span className="leading-snug">{challenge.complete ? t("Won for this week. See the rest of the Quest Board.") : t("{objective} for {xp} XP", { objective: numbered(challenge.objective), xp: challenge.xp })}</span>
-      <Meter challenge={challenge} />
-    </button>
   );
 }

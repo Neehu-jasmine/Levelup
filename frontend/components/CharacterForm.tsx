@@ -4,7 +4,7 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import type { NewPlayer } from "@/lib/api";
 import type { AvatarSlug } from "@/lib/avatar";
 import { LANGUAGES } from "@/lib/languages";
-import { AGES, GOALS, LEVELS, MINUTES, ROASTS } from "@/lib/options";
+import { AGES, GOALS, LEVELS, LONGEST_PROMISE, MINUTES, ROASTS } from "@/lib/options";
 import type { WorldCard } from "@/lib/worlds";
 import { AvatarChoice } from "./Avatar";
 import { Choices, Limits, TrainingDays } from "./Choices";
@@ -17,7 +17,7 @@ export function CharacterForm({ world, avatar, onAvatar, onBack, onCreate }: {
   avatar: AvatarSlug;
   onAvatar: (avatar: AvatarSlug) => void;
   onBack: () => void;
-  onCreate: (answers: Omit<NewPlayer, "universe">) => Promise<void>;
+  onCreate: (answers: Omit<NewPlayer, "universe">, resolution: string) => Promise<void>;
 }) {
   const [step, setStep] = useState(0);
   const [nickname, setNickname] = useState("");
@@ -25,7 +25,7 @@ export function CharacterForm({ world, avatar, onAvatar, onBack, onCreate }: {
   const [age, setAge] = useState<string | null>(null);
   const [roast, setRoast] = useState(3);
   const [goal, setGoal] = useState("habit");
-  const [dream, setDream] = useState("");
+  const [resolution, setResolution] = useState("");
   const [level, setLevel] = useState("beginner");
   const [minutes, setMinutes] = useState(10);
   const [days, setDays] = useState<number[]>([0, 1, 2, 3, 4, 5, 6]);
@@ -58,14 +58,14 @@ export function CharacterForm({ world, avatar, onAvatar, onBack, onCreate }: {
         language,
         roast_level: roast,
         goal,
-        dream: dream.trim(),
+        dream: "",
         fitness_level: level,
         session_minutes: minutes,
         age_band: age!,
         training_days: days,
         limits,
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      });
+      }, resolution.trim());
     } catch (error) {
       setProblem((error as Error).message);
       setSending(false);
@@ -128,22 +128,22 @@ export function CharacterForm({ world, avatar, onAvatar, onBack, onCreate }: {
       )}
       {step === 2 && (
         <>
-          <Choices legend={t("Goal")} name="goal" options={GOALS} value={goal} onChange={setGoal} columns={2} />
           <label className="grid gap-2 text-lg font-bold">
-            {t("What do you really want? (optional)")}
+            {t("What’s your 2027 resolution?")}
             <input
-              value={dream}
-              onChange={(event) => setDream(event.target.value)}
-              maxLength={80}
+              value={resolution}
+              onChange={(event) => setResolution(event.target.value)}
+              maxLength={LONGEST_PROMISE}
               autoComplete="off"
-              placeholder={t("Run a 10K in March")}
-              aria-describedby="dream-note"
+              placeholder={t("I will exercise four days a week")}
+              aria-describedby="resolution-note"
               className="field"
             />
-            <span id="dream-note" className="text-base font-normal text-[var(--soft)]">
-              {t("Your mentor will throw this back at you when you skip.")}
+            <span id="resolution-note" className="text-base font-normal text-[var(--soft)]">
+              {t("Optional. {name} will bring it up every time you skip.", { name: world.mentor })}
             </span>
           </label>
+          <Choices legend={t("Goal")} name="goal" options={GOALS} value={goal} onChange={setGoal} columns={2} />
           <Choices legend={t("How often do you exercise now?")} name="level" options={LEVELS} value={level} onChange={setLevel} />
           <Choices legend={t("Time for each mission")} name="minutes" options={MINUTES} value={minutes} onChange={setMinutes} columns={4} />
           <TrainingDays value={days} onChange={setDays} />
