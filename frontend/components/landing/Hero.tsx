@@ -4,6 +4,7 @@ import { animate, motion, type MotionValue, useMotionValue, useReducedMotion, us
 import Link from "next/link";
 import { type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode, useRef, useState } from "react";
 import { Art, type ArtName } from "@/components/Art";
+import { Icon } from "@/components/Icon";
 import type { Slug } from "@/lib/api";
 import { WORLDS, type WorldCard } from "@/lib/worlds";
 import { Island } from "./Island";
@@ -80,15 +81,17 @@ export function Hero() {
             </svg>
             {t("Create your character")}
           </Link>
-          <div className="mt-1.5 flex items-center gap-x-6">
-            <a href="#try" className="stone-key">{t("Roast me now")}</a>
-            <div className="grid justify-items-start">
-              {([["/play", t("Continue playing")], ["/how-to-play", t("How to play")]] as const).map(([href, name]) => (
-                <Link key={href} href={href} className="hero-continue min-h-9 content-center font-pixel leading-tight font-semibold underline decoration-2 underline-offset-6">
-                  {name}
-                </Link>
-              ))}
+          <div className="mt-1.5 grid justify-items-start gap-3.5">
+            <div className="flex gap-x-5">
+              <a href="#try" className="stone-key text-center leading-tight">{t("Roast me now")}</a>
+              <Link href="/how-to-play" className="stone-key text-center leading-tight">
+                <Icon name="play" className="size-5 shrink-0" />
+                {t("Demo video")}
+              </Link>
             </div>
+            <Link href="/play" className="hero-continue min-h-9 content-center font-pixel leading-tight font-semibold underline decoration-2 underline-offset-6">
+              {t("Continue playing")}
+            </Link>
           </div>
         </div>
       </div>

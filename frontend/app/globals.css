@@ -172,14 +172,14 @@
 
 /* The landing page is one scene. --u is one step of its plan, which is 1366 wide or, on a phone, 390. */
 .hero { --u: min(100vw / 390, 1.35px); height: calc(var(--u) * 946); }
-.hero-words { display: grid; width: min(100%, calc(var(--u) * 390)); margin-inline: auto; padding: calc(var(--u) * 34) calc(var(--u) * 20); gap: calc(var(--u) * 16); }
+.hero-words { display: grid; width: min(100%, calc(var(--u) * 390)); margin-inline: auto; padding: calc(var(--u) * 18) calc(var(--u) * 20); gap: calc(var(--u) * 11); }
 .hero-logo { width: calc(var(--u) * 350); filter: drop-shadow(0 8px 14px #0a1a4a80); }
 .hero-line { font-size: calc(var(--u) * 33); text-shadow: 0 .12em 0 #0b1a4d; }
 .hero-text { font-size: max(1.063rem, var(--u) * 17); line-height: 1.38; font-weight: 500; text-shadow: 0 1px 6px #0b1a4dcc; }
 .hero-continue { font-size: max(1.063rem, var(--u) * 18); text-shadow: 0 2px 0 #0b1a4d; }
 /* Indian languages need more room for the same words, and the islands stay where they are. */
 @media (max-width: 899px) {
-  html:not([lang="en"]) .hero-words { padding-top: calc(var(--u) * 22); gap: calc(var(--u) * 11); }
+  html:not([lang="en"]) .hero-words { padding-top: calc(var(--u) * 12); gap: calc(var(--u) * 8); }
   html:not([lang="en"]) .hero-logo { width: calc(var(--u) * 285); }
   html:not([lang="en"]) .hero-line { font-size: calc(var(--u) * 27); }
   html:not([lang="en"]) .hero-text { font-size: max(1rem, var(--u) * 16); line-height: 1.3; }
