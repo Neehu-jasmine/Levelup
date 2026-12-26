@@ -8,6 +8,7 @@ const NAMES: Record<string, string> = {
   gemma4: "Gemma 4 on Token Factory",
   "sarvam-dictate": "Sarvam Dictate",
   "sarvam-document-ai": "Sarvam Document AI",
+  "sarvam-translate:v1": "Sarvam Translate",
   "bulbul:v3": "Bulbul v3",
   "bulbul:v4-flash": "Bulbul v4 Flash",
 };
@@ -40,6 +41,7 @@ function told(step: ModelStep): string {
   if (step.step === "wrote") return step.tries === 1 ? t("{model} wrote the line.", { model }) : t("{model} wrote the line, on try {n}.", { model, n: step.tries ?? 1 });
   if (step.step === "checked") return step.safe ? t("{model} checked that it was safe to say.", { model }) : t("{model} stopped the line, so a prepared one was used.", { model });
   if (step.step === "spoke") return t("{model} said it out loud.", { model });
+  if (step.step === "translated") return t("{model} put it into your friend’s language.", { model });
   return `${heard(step, model)} ${step.mode === "coach" ? (step.intent === "excuse" ? t("Roast allowed.") : t("No roast needed.")) : t("Jokes off.")}`;
 }
 

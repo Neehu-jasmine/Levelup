@@ -47,7 +47,7 @@ from levelup import (
 from levelup.accounts import Login, TooManyTries
 from levelup.companion import Companion, Reply, step
 from levelup.db import get_pool, migrate
-from levelup.languages import LanguageCode
+from levelup.languages import LANGUAGES, LanguageCode
 from levelup.packs import Pack, load_packs
 from levelup.players import Avatar, Buddy, NewPlayer, Player, Preferences, UniverseSlug
 from levelup.safety import FIXED_MODES, Mode, stored_reply
@@ -712,6 +712,27 @@ def try_voice(
 def roast_card(turn: TextTurn, player: PlayerDep, companion: CompanionDep) -> dict:
     """The words for a picture the player may share. Nothing is saved or posted here."""
     return card(companion, turn.text, player.language, pack_of(player))
+
+
+class Translation(TextTurn):
+    text: str = Field(min_length=1, max_length=1000)
+    to: LanguageCode
+
+
+@app.post("/api/v1/companion/translate", dependencies=[Depends(spend_turn)])
+def translate_reply(ask: Translation, player: PlayerDep, companion: CompanionDep) -> dict:
+    """What the mentor just said, for a friend who reads another language. Nothing is saved."""
+    if LANGUAGES[ask.to].code == LANGUAGES[player.language].code:
+        raise HTTPException(422, "Your mentor said it in that language already.")
+    try:
+        line, done = companion.for_a_friend(ask.text, player.language, ask.to)
+    except SarvamError as error:
+        raise HTTPException(
+            502, problem(error, "Your mentor couldn't translate that. Try again.")
+        ) from error
+    if line is None:
+        raise HTTPException(422, "That one doesn't survive translation. Try another language.")
+    return {"line": line, "step": done}
 
 
 @app.post("/api/v1/try/card", dependencies=[Depends(spend_guest_turn)])

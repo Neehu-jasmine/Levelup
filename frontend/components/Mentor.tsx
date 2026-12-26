@@ -11,6 +11,7 @@ import { Art } from "./Art";
 import { MENTOR_ART } from "./Portrait";
 import { RoastCard } from "./RoastCard";
 import { SarvamSteps } from "./SarvamSteps";
+import { Translated } from "./Translated";
 import { TwistNote } from "./Twist";
 import { t } from "@/lib/text";
 
@@ -69,6 +70,7 @@ export function Mentor({ data, onTrain }: { data: Dashboard; onTrain: () => void
           </div>
         )}
         {reply && mode === "coach" && intent === "excuse" && <RoastCard key={heard} universe={universe} mentor={mentor.name} excuse={heard} />}
+        {reply && mode === "coach" && state !== "thinking" && <Translated key={reply} line={reply} spoken={player.language} />}
       </div>
 
       <SarvamSteps steps={steps} />

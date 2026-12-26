@@ -27,7 +27,14 @@ from levelup.prompts import (
     what_to_throw,
 )
 from levelup.safety import Mode, Reading
-from levelup.sarvam import JUDGE_MODEL, REPORT_MODEL, TALK_MODEL, Sarvam, SarvamError
+from levelup.sarvam import (
+    JUDGE_MODEL,
+    REPORT_MODEL,
+    TALK_MODEL,
+    TRANSLATE_MODEL,
+    Sarvam,
+    SarvamError,
+)
 from levelup.student import Student
 
 log = logging.getLogger(__name__)
@@ -280,6 +287,16 @@ class Companion:
             return self._sarvam.talk(TO_ENGLISH, spoken)
         except SarvamError:
             return None
+
+    def for_a_friend(self, line: str, language: str, target: str) -> tuple[str | None, dict]:
+        """What the mentor said, in a friend's language. None if that would not be safe."""
+        began = time.perf_counter()
+        told = self._sarvam.translate(line, LANGUAGES[language], LANGUAGES[target])
+        done = step("translated", TRANSLATE_MODEL, time.perf_counter() - began)
+        told = self._without_guessing(clean(told), target)
+        # The line comes back from the browser, so it is checked like any other.
+        safe = told and safety.reply_is_safe(self._sarvam.judge(told, safety.REPLY_QUESTIONS))
+        return (told if safe else None), done
 
     def _without_guessing(self, line: str, language: str) -> str:
         """Nobody asked if the player is a man or a woman, so the grammar must not say."""
