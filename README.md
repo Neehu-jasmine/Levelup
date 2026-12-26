@@ -381,7 +381,7 @@ flowchart LR
 
 **Why Sarvam is essential here.** Take it away and there is no game: the player talks, the mentor talks back, and both
 happen in the language people really make excuses in. One conversation can start in Telugu, slip into English and still
-be understood, judged for safety, answered and spoken. Nine Sarvam products do real work in LEVELUP.
+be understood, judged for safety, answered and spoken. Ten Sarvam products do real work in LEVELUP.
 
 The New Year promise adds three more:
 
@@ -391,12 +391,18 @@ The New Year promise adds three more:
 | Read a photographed resolution list | **Document AI**, Extract |
 | Write the weekly promise report | **Gemma 4 on Token Factory**, checked by **Sarvam Prism** |
 
-Two more work outside the conversation:
+Three more work outside the conversation:
 
 | What happens | Sarvam product |
 | --- | --- |
 | Put the mentor's reply into any of the other languages, to send to a friend | **Sarvam Translate**, checked by **Sarvam Prism** |
+| Send the Scout to find real runs and free places to train in your city | An agent on **Managed Agents** (Cowork), running **Sarvam 105B** with web search |
 | Dub the mentors in our trailer into Hindi and Telugu, with `backend/scripts/dub_trailer.py` | **Dubbing**, from Content Studio |
+
+**The Scout is a real agent.** It decides what to search for, reads the results and answers in the player's language in about
+half a minute. `backend/scripts/make_scout.py` creates and updates it. Code then throws away every link that the search did
+not really return and every event that is already over. Dates and prices still come from other people's pages, so the app asks
+the player to check them.
 
 The app shows these steps, with their real times, under every reply. A reply in another language also
 gets an English version from **Sarvam 105B**.
@@ -500,6 +506,8 @@ Checked against the code on 26 December 2026.
 | Equipment and fair swaps | ✅ Implemented | Ticked by hand. No camera recognition |
 | Recovery Lab | ✅ Implemented | Sleep, tiredness and soreness change the day's workout. Not a medical measurement |
 | Quest Board | ✅ Implemented | Daily, weekly and monthly, counted from real activity, paid once |
+| The Scout | ✅ Implemented | Finds real events and free places in five tested cities. The mentor knows the date you train for. No XP, because nobody can check that you ran |
+| Call your mentor | ✅ Implemented | A live call through Sarvam's Voice Agents. Tested by text and with a stand-in line, not yet with a real spoken call |
 | Guild Hall | ✅ Implemented | Private squads of up to eight, invites, shared goals and monster, privacy choices. Not yet tried by a real group |
 | Gym roasts | ✅ Implemented | About skipped days and unfinished sets, from your real log. Never about pain |
 | Gym check-in and check-out | ✅ Implemented | Live photos, server time, optional location. Tested with a simulated camera, not yet on a real phone |
@@ -582,6 +590,7 @@ backend/
     live.py            the Live Mentor's voice orders during a workout
     recovery.py        the Recovery Lab's rules
     quests.py          the Quest Board and its unlockable effects
+    scout.py           the Scout: real events and places, and the checks on what it finds
     challenges.py      the longer weekly and monthly quests
     guilds.py          squads, the shared monster, shared goals and privacy
     protection.py      security headers and limits on new characters
@@ -665,6 +674,8 @@ All of them live on the backend, in `backend/.env` or in your host's settings. T
 | `TURNS_PER_PLAYER_PER_DAY`, `TURNS_PER_DAY` | No | Mentor replies for one player (40) and for everybody (400) |
 | `LIVE_TURNS_PER_PLAYER_PER_DAY`, `LIVE_TURNS_PER_DAY` | No | Live Mentor orders for one player (120) and for everybody (600) |
 | `TURNS_PER_GUEST_PER_DAY`, `GUEST_TURNS_PER_DAY` | No | Replies for one visitor without a character (10) and for all of them (150) |
+| `SARVAM_AGENTS_KEY`, `SARVAM_COWORK_KEY` | No | Keys for Voice Agents and for the Scout, when the first key doesn't work for them |
+| `SCOUTS_PER_PLAYER_PER_DAY`, `SCOUTS_PER_DAY` | No | New Scout searches for one player (3) and for everybody (30) |
 | `CHARACTERS_PER_ADDRESS_PER_DAY`, `CHARACTERS_PER_DAY` | No | New characters from one network (40) and in total (2000) |
 
 ## ▶️ Running the application
@@ -695,7 +706,7 @@ Then open http://localhost:3000.
 
 [![Tests](https://github.com/Neehu-jasmine/Levelup/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Neehu-jasmine/Levelup/actions/workflows/tests.yml)
 
-Every push runs the 756 backend tests on a real PostgreSQL 16, the style check, the website's type check and its build. **All
+Every push runs the 780 backend tests on a real PostgreSQL 16, the style check, the website's type check and its build. **All
 passed on 26 December 2026.** They cover safety in every language, XP that can't be paid twice, what squad members can and
 can't see, recovery rules and the voice orders. The website has no automatic screen tests; its screens were tried
 by hand in Chromium at phone and laptop size.
