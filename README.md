@@ -36,7 +36,7 @@ The mentor replies in these pictures are real.
 
 | Question | Short answer | Proof |
 | --- | --- | --- |
-| **Does it work?** | Yes, it is live. Every push plays the game in a real browser, from a new character to a finished mission | [Play it](https://levelup-c8r2.onrender.com) · [Browser tests](frontend/tests/play.spec.ts) |
+| **Does it work?** | Yes, it is live. Every code change is tested by playing the game in a real browser, from a new character to a finished mission | [Play it](https://levelup-c8r2.onrender.com) · [Browser tests](frontend/tests/play.spec.ts) |
 | **How deep is Sarvam?** | It hears, judges, writes, checks and speaks the mentor's replies. Without it there is no game | [Eleven products](#-eleven-sarvam-products-each-with-a-job) |
 | **Is it useful?** | Resolutions die at the first good excuse. LEVELUP answers that excuse with your own promise and a workout short enough to do now | [Your 2027 promise](#your-2027-promise) |
 | **Is it original?** | Your coach is also your rival. It scores when you skip, and has to admit defeat when you train | [Prove Me Wrong](#prove-me-wrong) |
@@ -264,7 +264,7 @@ npm run dev
 
 [![Tests](https://github.com/Neehu-jasmine/Levelup/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Neehu-jasmine/Levelup/actions/workflows/tests.yml)
 
-Every push runs **825 backend tests** and **14 browser tests**, at phone and laptop size. All passed on 26 December 2026. They
+Every code change runs **825 backend tests** and **14 browser tests**, at phone and laptop size. All passed on 26 December 2026. They
 use a fake Sarvam, so they cost nothing. With the database running:
 
 ```bash
