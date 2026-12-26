@@ -104,7 +104,7 @@ function Game({ data }: { data: Dashboard }) {
     );
   }
   return (
-    <Shell data={data} tab={tab} onTab={go} stage={<HomeStage data={data} />}>
+    <Shell data={data} tab={tab} onTab={go} stage={<HomeStage data={data} exit />}>
       <Home data={data} onStart={() => go("train")} onGym={() => go("gym")} onVisit={() => go("gym", "visit")} onBoss={() => go("boss")} onSteps={() => go("steps")} onPromise={() => go("promise")} onDreams={() => go("dreams")} onJourney={() => go("journey")} onChallenges={() => go("you", "challenges")} />
     </Shell>
   );
