@@ -1,6 +1,6 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -13,7 +13,7 @@ import { Island } from "@/components/landing/Island";
 import { Particles } from "@/components/landing/Particles";
 import { Portrait } from "@/components/Portrait";
 import { Stage } from "@/components/Stage";
-import { createPlayer, type NewPlayer, type Slug } from "@/lib/api";
+import { createPlayer, getDashboard, type NewPlayer, type Slug } from "@/lib/api";
 import type { AvatarSlug } from "@/lib/avatar";
 import { WORLDS, type WorldCard } from "@/lib/worlds";
 import { t, useLanguage } from "@/lib/text";
@@ -30,6 +30,10 @@ export default function Start() {
   const [avatar, setAvatar] = useState<AvatarSlug>("headband");
   const router = useRouter();
   const queries = useQueryClient();
+  // Asked under its own name, so a new visitor's "no character yet" is never shown as an error.
+  const { data: before } = useQuery({ queryKey: ["before"], queryFn: () => getDashboard().catch(() => null), staleTime: 0 });
+  const [again, setAgain] = useState(false);
+  const atRisk = before && !before.player.login && !again ? before.player.nickname : null;
 
   // A link from the landing page can arrive with the universe already chosen.
   useEffect(() => {
@@ -44,6 +48,7 @@ export default function Start() {
     router.push("/play");
   }
 
+  if (atRisk) return <AlreadyPlaying name={atRisk} onAgain={() => setAgain(true)} />;
   return (
     <main className="min-h-dvh">
       <AnimatePresence mode="wait" initial={false}>
@@ -100,6 +105,21 @@ export default function Start() {
           </motion.div>
         )}
       </AnimatePresence>
+    </main>
+  );
+}
+
+/** A second character would take the first one's place in this browser, so ask before that happens. */
+function AlreadyPlaying({ name, onAgain }: { name: string; onAgain: () => void }) {
+  return (
+    <main className="grid min-h-dvh content-center justify-items-center bg-[url(/art/sky.webp)] bg-cover bg-bottom p-6" data-world="naruto">
+      <section className="slate grid max-w-lg gap-5 p-6 text-[var(--ink)]">
+        <h1 className="font-pixel text-4xl leading-none font-bold">{t("{name} is still here", { name })}</h1>
+        <p className="text-lg leading-snug">{t("This browser remembers one character. If you start a new one now, {name} and everything you earned together will be lost.", { name })}</p>
+        <Link href="/play" className="gold-key mx-1 justify-center">{t("Continue playing")}</Link>
+        <p className="leading-snug text-[var(--soft)]">{t("To keep both, give {name} a login name in Settings first.", { name })}</p>
+        <button type="button" onClick={onAgain} className="min-h-11 justify-self-start font-bold underline underline-offset-4">{t("Start again and lose {name}", { name })}</button>
+      </section>
     </main>
   );
 }

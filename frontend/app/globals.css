@@ -24,9 +24,32 @@
 @keyframes pulse { 50% { transform: scale(1.09); } }
 @keyframes speak { 35% { transform: translateX(-50%) scaleY(1.025) rotate(-.6deg); } 70% { transform: translateX(-50%) scaleY(.99) rotate(.6deg); } }
 
-.rays { transform-origin: center; transform-box: fill-box; animation: rays 40s linear infinite; }
-.rays-live { animation: rays 6s linear infinite; }
 .breathe { animation: pulse 1.3s ease-in-out infinite; }
+
+/* The talk button: a dark glass orb with neon rings. Green when it is ready, pink while it listens. */
+.orb { --orb: #8dff4a; --orb-low: #17a34a; --orb-side: #d45cff; --orb-top: #2c3a78; --orb-sign: #d8ffc0; transition: transform .2s cubic-bezier(.2, .8, .3, 1.4); }
+.orb-recording { --orb: #ff5c8a; --orb-low: #b3125a; --orb-side: #ffb84d; --orb-top: #6a1d4a; --orb-sign: #ffe3ec; }
+.orb-thinking { --orb: #5ce1ff; --orb-low: #1e6fd6; --orb-top: #1d4a7a; --orb-sign: #d9f8ff; }
+.orb-key:hover:enabled .orb { transform: scale(1.04); }
+.orb-key:active:enabled .orb { transform: scale(.95); }
+.orb-key:focus-visible { outline: none; }
+.orb-key:focus-visible .orb-halo { box-shadow: 0 0 0 4px #fff; }
+.orb-halo { border-radius: 50%; background: radial-gradient(closest-side, transparent 58%, color-mix(in srgb, var(--orb) 42%, transparent) 64%, transparent 100%); animation: orb-glow 3.2s ease-in-out infinite; }
+.orb-ring, .orb-ticks, .orb-bar, .orb-dot { transform-box: view-box; transform-origin: center; }
+.orb-ring { filter: drop-shadow(0 0 3px var(--orb)); animation: rays 14s linear infinite; }
+.orb-ticks { animation: rays 60s linear infinite reverse; }
+.orb-sign { filter: drop-shadow(0 0 4px var(--orb)); }
+.orb-ripple { border: 2px solid var(--orb); border-radius: 50%; opacity: 0; }
+.orb-recording .orb-ripple, .orb-speaking .orb-ripple { animation: orb-ripple 1.8s ease-out infinite; }
+.orb-recording .orb-ripple-late, .orb-speaking .orb-ripple-late { animation-delay: .9s; }
+.orb-recording .orb-ring, .orb-speaking .orb-ring { animation-duration: 5s; }
+.orb-thinking .orb-ring { animation-duration: 1.6s; }
+.orb-bar { animation: orb-bar .9s ease-in-out infinite; }
+.orb-dot { animation: orb-dot 1s ease-in-out infinite; }
+@keyframes orb-glow { 50% { opacity: .55; } }
+@keyframes orb-ripple { from { transform: scale(.9); opacity: .8; } to { transform: scale(1.45); opacity: 0; } }
+@keyframes orb-bar { 50% { transform: scaleY(.35); } }
+@keyframes orb-dot { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-7px); } }
 
 /* Each universe sets its own colours for the panels. The components only use these names. */
 [data-world] {
