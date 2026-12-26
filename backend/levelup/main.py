@@ -50,6 +50,7 @@ from levelup.db import get_pool, migrate
 from levelup.languages import LANGUAGES, LanguageCode
 from levelup.packs import Pack, load_packs
 from levelup.players import Avatar, Buddy, NewPlayer, Player, Preferences, UniverseSlug
+from levelup.protection import Protected
 from levelup.safety import FIXED_MODES, Mode, stored_reply
 from levelup.sarvam import DICTATE, HEAR_MODEL, READ_PAGES, Sarvam, SarvamError
 from levelup.settings import BACKEND_DIR, get_settings
@@ -77,6 +78,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="LEVELUP", lifespan=lifespan)
+app.add_middleware(Protected)
 waiting_audio: dict[str, tuple[Reply, str, float]] = {}
 
 
@@ -151,12 +153,18 @@ class GuestTurn(Guest):
     text: str = Field(min_length=1, max_length=500)
 
 
-def spend_guest_turn(request: Request) -> None:
-    settings = get_settings()
-    # Hosts put the visitor's address first in this header. It can be faked, so there is also a
-    # limit for all visitors together.
+def address_of(request: Request) -> str:
+    """Hosts put the visitor's address first in this header. It can be faked, so every limit that
+    uses it has another one for all visitors together."""
     forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
-    address = forwarded or (request.client.host if request.client else "")
+    return forwarded or (request.client.host if request.client else "")
+
+
+AddressDep = Annotated[str, Depends(address_of)]
+
+
+def spend_guest_turn(address: AddressDep) -> None:
+    settings = get_settings()
     with get_pool().connection() as connection:
         allowed = guests.take_turn(
             connection, address, settings.turns_per_guest_per_day, settings.guest_turns_per_day
@@ -171,7 +179,17 @@ def health() -> dict[str, str]:
 
 
 @app.post("/api/v1/players", status_code=201)
-def create_player(new: NewPlayer, response: Response, connection: ConnectionDep) -> dict:
+def create_player(
+    new: NewPlayer, address: AddressDep, response: Response, connection: ConnectionDep
+) -> dict:
+    settings = get_settings()
+    if not guests.may_join(
+        connection,
+        address,
+        settings.characters_per_address_per_day,
+        settings.characters_per_day,
+    ):
+        raise HTTPException(429, "Too many new characters today. Come back tomorrow.")
     player, token = players.create(connection, new)
     remember_session(response, token)
     return dashboard(player, connection)

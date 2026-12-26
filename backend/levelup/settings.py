@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     turns_per_guest_per_day: int = 10
     guest_turns_per_day: int = 150
     """Every visitor without a character together."""
+    characters_per_address_per_day: int = 40
+    """A whole classroom behind one college connection still fits."""
+    characters_per_day: int = 2000
 
 
 @lru_cache

@@ -5,7 +5,7 @@ import psycopg
 import pytest
 from fastapi.testclient import TestClient
 
-from levelup import main, players
+from levelup import guests, main, players
 from levelup.companion import Companion
 from levelup.db import get_pool
 from levelup.sarvam import SarvamError
@@ -122,6 +122,7 @@ def database():
 @pytest.fixture
 def client(database, companion):
     main.waiting_audio.clear()
+    guests.newcomers.clear()
     main.app.dependency_overrides[main.get_companion] = lambda: companion
     with TestClient(main.app) as client:
         with get_pool().connection() as connection:
