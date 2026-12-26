@@ -22,6 +22,15 @@ class Settings(BaseSettings):
     turns_per_guest_per_day: int = 10
     guest_turns_per_day: int = 150
     """Every visitor without a character together."""
+    sarvam_agents_key: str = ""
+    """Only needed when the key above does not work for Voice Agents."""
+    sarvam_agents_org: str = "01a2a245-44ed-73e9-9b8d-0367f7b17819"
+    sarvam_agents_space: str = "01a2a245-44f2-71af-906d-a7d2daf0aee3"
+    sarvam_agents_app: str = "LEVELUP-Men-c8fd51a1-2125"
+    """Where the mentor's agent lives. They are addresses, not secrets."""
+    calls_per_player_per_day: int = 2
+    calls_per_day: int = 12
+    """Live calls cost ₹3.50 a started minute, so a day stays under ₹130."""
     characters_per_address_per_day: int = 40
     """A whole classroom behind one college connection still fits."""
     characters_per_day: int = 2000

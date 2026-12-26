@@ -8,6 +8,7 @@ import { useVoice } from "@/lib/voice";
 import { DreamQuote } from "./Dreams";
 import { Icon } from "./Icon";
 import { Art } from "./Art";
+import { MentorCall } from "./MentorCall";
 import { MicOrb } from "./MicOrb";
 import { MENTOR_ART } from "./Portrait";
 import { RoastCard } from "./RoastCard";
@@ -76,6 +77,7 @@ export function Mentor({ data, onTrain }: { data: Dashboard; onTrain: () => void
 
       <SarvamSteps steps={steps} />
       <Mic />
+      <MentorCall data={data} onTrain={onTrain} />
 
       <div className="-mx-4 flex w-screen gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none] lg:mx-0 lg:w-full lg:flex-wrap lg:justify-center lg:px-0">
         {[...chips, ask].map((chip) => (
