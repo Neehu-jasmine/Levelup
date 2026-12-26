@@ -428,6 +428,19 @@ def suggest(exercise: dict, past: list[dict], *, days_away: int, tired: bool) ->
     return {**exercise, "weight": weight, "why": "same"}
 
 
+def ease(size: dict, planned: int, why: str, *, lighter: bool = False) -> dict:
+    """The same exercise on a day that should be easier: one set less than planned and no step up.
+    Lighter also takes weight off and leaves two sets."""
+    lift = BY_NAME[size["name"]]
+    weight, sets = size["weight"], max(2, planned - 1)
+    if size["why"] == "up" and weight and lift.step:
+        weight -= lift.step
+    if lighter:
+        sets = 2
+        weight = rounded(weight * LIGHTER, lift) if weight else 0
+    return {**size, "sets": min(size["sets"], sets), "weight": weight, "why": why}
+
+
 def missed(session: dict, low: int) -> bool:
     return sum(reps < low for reps, _ in session["sets"]) * 2 > len(session["sets"])
 

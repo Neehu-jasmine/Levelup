@@ -4,9 +4,11 @@ import android.content.Context
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.permission.HealthPermission
+import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
+import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import java.time.LocalDate
@@ -16,7 +18,10 @@ import java.time.ZoneId
 
 private const val DAYS = 7L
 
-/** Reads steps from Health Connect, which adds up the phone's own counter and other apps. */
+/** A night runs from six in the evening to six in the evening, and belongs to the day it ends on. */
+private const val EVENING = 18
+
+/** Reads steps and sleep from Health Connect, which adds up the phone's own counter and other apps. */
 class Health(private val context: Context) {
     private val client by lazy { HealthConnectClient.getOrCreate(context) }
 
@@ -29,11 +34,13 @@ class Health(private val context: Context) {
 
     fun wanted(): Set<String> = buildSet {
         add(STEPS)
+        add(SLEEP)
         if (background) add(HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND)
     }
 
     private suspend fun granted() = client.permissionController.getGrantedPermissions()
     suspend fun mayRead() = STEPS in granted()
+    suspend fun mayReadSleep() = SLEEP in granted()
     suspend fun mayReadAlone() = HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND in granted()
 
     /** Today and the six days before it. Days without a number are left out, not sent as zero. */
@@ -67,7 +74,20 @@ class Health(private val context: Context) {
         return found
     }
 
+    /** Sleep for today and the six days before it. Nights without a number are left out. */
+    suspend fun nights(): List<Night> {
+        if (!mayReadSleep()) return emptyList()
+        val today = LocalDate.now()
+        return (0 until DAYS).mapNotNull { back ->
+            val date = today.minusDays(back)
+            val range = TimeRangeFilter.between(date.minusDays(1).atTime(EVENING, 0), date.atTime(EVENING, 0))
+            val slept = client.aggregate(AggregateRequest(setOf(SleepSessionRecord.SLEEP_DURATION_TOTAL), range))
+            slept[SleepSessionRecord.SLEEP_DURATION_TOTAL]?.let { Night(date.toString(), it.toMinutes()) }
+        }
+    }
+
     companion object {
         val STEPS = HealthPermission.getReadPermission(StepsRecord::class)
+        val SLEEP = HealthPermission.getReadPermission(SleepSessionRecord::class)
     }
 }

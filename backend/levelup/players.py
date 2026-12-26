@@ -22,6 +22,7 @@ from levelup import (
     missions,
     progression,
     promises,
+    recovery,
     training,
     visits,
 )
@@ -149,7 +150,7 @@ def as_student(connection: Connection, player: Player) -> Student:
         days_since_training=(today - since).days if since else 0,
         unfinished_mission=None if mission["completed"] else mission["title"],
         mission_minutes=mission["minutes"],
-        resting=row["resting"],
+        resting=row["resting"] or recovery.today(connection, player).advice == "rest",
         memory=memory.recall(connection, player.id, today),
         report=report(connection, player, mission),
         promise=promises.find(connection, player),
@@ -172,6 +173,7 @@ def report(connection: Connection, player: Player, mission: dict) -> str:
     ]
     if record["next_rank"]:
         facts.append(f"The next rank is {record['next_rank']['name']}.")
+    facts += recovery.facts(recovery.today(connection, player))
     facts += training.facts(connection, player)
     facts.append(visits.facts(connection, player, now()))
     return " ".join(filter(None, facts))
@@ -304,7 +306,7 @@ def todays_mission(connection: Connection, player: Player) -> dict:
 
 def plan_mission(connection: Connection, player: Player, today: date) -> None:
     level, minutes = player.fitness_level, player.session_minutes
-    comeback.begin_if_due(connection, player.id, player.joined(), today)
+    comeback.begin_if_due(connection, player.id, player.joined(), today, player.training_days)
     returning = comeback.active(connection, player.id)
     if returning:
         level, minutes = comeback.easier(returning["done"], level, minutes)
@@ -348,6 +350,24 @@ def reshape_mission(connection: Connection, player: Player, twist: missions.Twis
         "twists = twists || %s::text, started_at = null where id = %s",
         [Jsonb(plan), twist, row["id"]],
     )
+
+
+def lighten_mission(connection: Connection, player: Player) -> bool:
+    """Half of today's mission, on a day when they are not fully recovered."""
+    if recovery.today(connection, player).advice not in ("easy", "rest"):
+        return False
+    row = connection.execute(
+        "select id, plan from missions where player_id = %s and for_date = %s "
+        "and completed_at is null and not 'easy' = any(twists) for update",
+        [player.id, player.today()],
+    ).fetchone()
+    if row:
+        connection.execute(
+            "update missions set full_plan = coalesce(full_plan, plan), plan = %s, "
+            "twists = twists || 'easy'::text, started_at = null where id = %s",
+            [Jsonb(missions.lighten(row["plan"])), row["id"]],
+        )
+    return True
 
 
 def restore_mission(connection: Connection, player: Player, mission_id: UUID) -> None:

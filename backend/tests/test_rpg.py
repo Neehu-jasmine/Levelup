@@ -191,6 +191,7 @@ def test_three_easy_days_bring_someone_back(asha, sarvam, clock):
         "done": 0,
         "of": 3,
         "after_rest": False,
+        "welcome": True,
         "title": "Return to the Training Ground",
     }
     assert "Weeds" in body["mentor"]["greeting"]

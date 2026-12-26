@@ -1,6 +1,7 @@
 package app.levelup.steps
 
 import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.metadata.Device
 import androidx.health.connect.client.records.metadata.Metadata
@@ -47,8 +48,21 @@ class HealthTest {
     }
 
     @Test
+    fun givesANightToTheDayItEndsOn() = runBlocking {
+        val health = Health(context)
+        assertTrue(health.mayReadSleep())
+        val woke = LocalDate.now().minusDays(1)
+        val from = woke.minusDays(1).atTime(23, 0).atZone(ZoneId.systemDefault())
+        val until = woke.atTime(6, 30).atZone(ZoneId.systemDefault())
+        HealthConnectClient.getOrCreate(context).insertRecords(
+            listOf(SleepSessionRecord(from.toInstant(), from.offset, until.toInstant(), until.offset, Metadata.autoRecorded(phone))),
+        )
+        assertEquals(listOf(Night(woke.toString(), 450)), health.nights())
+    }
+
+    @Test
     fun sendsTheFormatTheServerReads() {
-        val body = syncBody(listOf(Day("2026-12-25", 2000, 300)), "permission")
-        assertEquals("""{"days":[{"day":"2026-12-25","count":2000,"typed":300}],"problem":"permission"}""", body.toString())
+        val body = syncBody(listOf(Day("2026-12-25", 2000, 300)), listOf(Night("2026-12-25", 450)), "permission")
+        assertEquals("""{"days":[{"day":"2026-12-25","count":2000,"typed":300}],"nights":[{"day":"2026-12-25","minutes":450}],"problem":"permission"}""", body.toString())
     }
 }

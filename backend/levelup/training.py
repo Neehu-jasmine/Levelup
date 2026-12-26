@@ -10,7 +10,7 @@ from psycopg import Connection
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from levelup import awards, coach, gym, progression
+from levelup import awards, coach, comeback, gym, progression, recovery
 from levelup.gym import BY_NAME, Needs
 from levelup.missions import FEWEST_TRAINING_DAYS, Area, Weekday
 
@@ -27,6 +27,8 @@ FASTEST_SET = 15
 RECORD_XP = 20
 MOST_RECORDS_PAID = 3
 WEEKS = 8
+FRESH = recovery.Today()
+"""Nothing is known about today, so the plan stays as it is."""
 
 
 class Profile(BaseModel):
@@ -273,8 +275,16 @@ def next_day(days: list[dict], past: list[dict]) -> int:
     return 0 if last is None else (last + 1) % len(days)
 
 
-def prepare(day: dict, needs: Needs, past: list[dict], today: date) -> list[dict]:
-    """One day of the plan with weights, sized by what the player did last time."""
+def prepare(
+    day: dict,
+    needs: Needs,
+    past: list[dict],
+    today: date,
+    state: recovery.Today = FRESH,
+    returning: bool = False,
+) -> list[dict]:
+    """One day of the plan with weights, sized by what the player did last time, by how recovered
+    they are today and by whether they are only just back."""
     yesterday = {
         BY_NAME[name].muscle
         for session in past
@@ -300,8 +310,28 @@ def prepare(day: dict, needs: Needs, past: list[dict], today: date) -> list[dict
             for session in past
             if lift.name in session["sets"]
         ]
-        ready.append(gym.suggest(exercise, history, days_away=away, tired=lift.muscle in yesterday))
+        size = gym.suggest(exercise, history, days_away=away, tired=lift.muscle in yesterday)
+        very_sore = state.sore.get(lift.muscle, 0) == 2
+        if state.advice == "rest" or very_sore:
+            size = gym.ease(size, exercise["sets"], "sore" if very_sore else "easy", lighter=True)
+        elif state.advice == "easy" or state.sore.get(lift.muscle):
+            size = gym.ease(size, exercise["sets"], "easy" if state.advice == "easy" else "sore")
+        elif returning:
+            size = gym.ease(size, exercise["sets"], "back")
+        ready.append(size)
     return ready
+
+
+def coming_day(days: list[dict], past: list[dict], state: recovery.Today = FRESH) -> int:
+    """The next day of the plan. If that trains something very sore and another day doesn't, the
+    other day comes first today."""
+    first = next_day(days, past)
+    for n in range(len(days)):
+        at = (first + n) % len(days)
+        trained = {BY_NAME[exercise["name"]].muscle for exercise in days[at]["exercises"]}
+        if not any(state.sore.get(muscle) == 2 for muscle in trained):
+            return at
+    return first
 
 
 def described(exercise: dict, how: dict[str, str]) -> dict:
@@ -328,12 +358,16 @@ def overview(connection: Connection, player, now: datetime) -> dict:
     past = sessions(connection, player)
     today = player.today()
     how = coach.instructions(player.language)
-    at = next_day(plan["days"], past)
+    state = recovery.today(connection, player)
+    returning = comeback.under_way(connection, player.id)
+    at = coming_day(plan["days"], past, state)
     days = [
         {
             "key": day["key"],
             "name": day["name"],
-            "exercises": [described(e, how) for e in prepare(day, needs, past, today)],
+            "exercises": [
+                described(e, how) for e in prepare(day, needs, past, today, state, returning)
+            ],
         }
         for day in plan["days"]
     ]
@@ -356,6 +390,7 @@ def overview(connection: Connection, player, now: datetime) -> dict:
         "open": open_workout(connection, player, how),
         "done_today": next((s["name"] for s in past if s["for_date"] == today), None),
         "resting": resting(connection, player),
+        "recovery": {"advice": state.advice, "sore": state.sore},
         "log": log(past, today),
     }
 
@@ -366,7 +401,7 @@ def brief(connection: Connection, player) -> dict | None:
     if plan is None:
         return None
     past = sessions(connection, player)
-    day = plan["days"][next_day(plan["days"], past)]
+    day = plan["days"][coming_day(plan["days"], past, recovery.today(connection, player))]
     today = player.today()
     under_way = connection.execute(
         "select name from workouts where player_id = %s and for_date = %s and finished_at is null",
@@ -450,7 +485,14 @@ def start(connection: Connection, player, day_key: str, moment: datetime) -> str
     if day is None:
         return "That day isn’t in your plan."
     profile = find_profile(connection, player)
-    exercises = prepare(day, needs_of(player, profile), sessions(connection, player), today)
+    exercises = prepare(
+        day,
+        needs_of(player, profile),
+        sessions(connection, player),
+        today,
+        recovery.today(connection, player),
+        comeback.under_way(connection, player.id),
+    )
     if not exercises:
         return "Nothing in this day is safe for your sore places. Try another day."
     connection.execute(
@@ -706,7 +748,11 @@ def verdict(connection: Connection, player) -> Verdict | None:
     past, today = sessions(connection, player), player.today()
     if past and past[0]["for_date"] == today:
         return on_todays(past[0], player)
-    coming = plan["days"][next_day(plan["days"], past)]
+    state = recovery.today(connection, player)
+    if state.advice == "rest":
+        # A body that has not recovered is a reason, not an excuse.
+        return Verdict(*recovery.opinion(state))
+    coming = plan["days"][coming_day(plan["days"], past, state)]
     lines = [f"Their next gym workout is {coming['name']}. They have not done it."]
     missed = missed_days(connection, player, past)
     if today.weekday() not in player.training_days:
@@ -744,7 +790,7 @@ def facts(connection: Connection, player) -> list[str]:
     if plan is None:
         return []
     past, today = sessions(connection, player), player.today()
-    coming = plan["days"][next_day(plan["days"], past)]
+    coming = plan["days"][coming_day(plan["days"], past, recovery.today(connection, player))]
     if any(session["for_date"] == today for session in past):
         lines = [f"Today they finished the gym workout {past[0]['name']}."]
     else:

@@ -197,6 +197,13 @@ def shorten(plan: list[dict]) -> list[dict]:
     return [*parts["warm-up"][:1], *picked, *parts["cool-down"][-1:]]
 
 
+def lighten(plan: list[dict]) -> list[dict]:
+    """The same mission with half of its main part, for a day when the body needs less."""
+    main = [n for n, step in enumerate(plan) if step["part"] == "main"]
+    dropped = set(main[max(SHORT_ROUNDS, (len(main) + 1) // 2) :])
+    return [step for n, step in enumerate(plan) if n not in dropped]
+
+
 def swap(plan: list[dict], places: tuple[Place, ...], level: Level, limits: set[Area]) -> list:
     """Trade the exercises that need another place for ones of the same kind that don't."""
     known = {exercise.name: exercise for exercise in EXERCISES}
