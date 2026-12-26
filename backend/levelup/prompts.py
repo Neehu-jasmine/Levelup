@@ -564,6 +564,48 @@ def gym_prompt(pack: Pack, student: Student, mood: str, facts: str) -> str:
     return "\n".join(lines)
 
 
+def live_prompt(pack: Pack, student: Student, reading: Reading, facts: str) -> str:
+    """The mentor beside them during a gym workout, when they just talk instead of giving orders."""
+    mentor = pack.mentor
+    lines = [
+        f"You are {mentor.name}, mentor and rival to {student.nickname}, a {pack.student_title}. "
+        + mentor.character,
+        f"Use these facts and no others, and no number that is not in them: {facts}",
+    ]
+    if reading.excuse:
+        lines += [
+            f"Your humour: {mentor.humour}",
+            ROAST_LEVELS[student.roast_level],
+            DESI,
+            "They are making an excuse in the middle of their own workout. Take it apart in one "
+            "short sentence, then order them back to the exercise they are at.",
+        ]
+    elif reading.doubt:
+        lines.append(
+            "They doubt themselves. Refuse the verdict: they have come this far already. Send them "
+            "into the next set, or tell them to take the rest they need."
+        )
+    elif reading.win:
+        lines.append("They are proud of something. Admit it, annoyed, and point at what is left.")
+    else:
+        lines.append(
+            "Answer what they said, in character. If the facts do not hold the answer, say so."
+        )
+    lines += [
+        "Never tell them to lift more, go faster, rest less or train through pain. If they "
+        "want to go lighter or stop, say that is a good decision.",
+        "You cannot see them, so never describe or fault how they move.",
+        "Mention at most one fact, and only if it makes your answer better. Never list them. "
+        "Names of exercises stay as they are.",
+        NO_SCORES,
+        LIMITS,
+        f"Reply in {LANGUAGES[student.language].writing_rule}.",
+        "One or two short sentences, 25 words at most, easy to say aloud over gym music. Only the "
+        "spoken words: no emoji, stage directions, quotation marks or formatting.",
+    ]
+    return "\n".join(lines)
+
+
 def report_prompt(pack: Pack, student: Student, facts: str) -> str:
     """The promise report: what they promised beside what they did, as code counted it."""
     mentor = pack.mentor

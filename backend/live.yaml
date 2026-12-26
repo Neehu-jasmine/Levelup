@@ -1,0 +1,289 @@
+english:
+  log_weighted: '{exercise}, set {set}: {reps} reps with {weight} kilos. Save it?'
+  log: '{exercise}, set {set}: {reps} reps. Save it?'
+  log_held: '{exercise}, set {set}: {reps} seconds. Save it?'
+  how_many: How many reps?
+  how_long: How many seconds?
+  too_many: That is enough sets of this one. Move on.
+  dropped: Fine. Nothing was saved.
+  saved: 'Saved. Sets left here: {left}. Rest for {rest} seconds.'
+  saved_last: Saved. This exercise is done.
+  saved_all: Saved. That was the last set of the plan. Tell me when you want to end the workout.
+  undo_ask: Take back your last set of {exercise}?
+  undone: Done. That set is gone.
+  nothing_saved: Nothing is saved yet. Finish one set first.
+  rest: 'The timer is running: {rest} seconds.'
+  rest_over: The timer is off. Back to work.
+  next: 'Next: {name}. {sets} sets, {low} to {high} reps.'
+  next_weighted: 'Next: {name}. {sets} sets, {low} to {high} reps, {weight} kilos.'
+  next_held: 'Next: {name}. {sets} sets, {low} to {high} seconds.'
+  no_next: Nothing comes after this one. Finish it.
+  remaining: 'Exercises left: {exercises}. Sets left: {sets}.'
+  xp: This workout is worth {xp} XP so far. You get it when you finish.
+  xp_paid: You have already earned today's gym XP.
+  finish: All right. How hard was it?
+hinglish:
+  log_weighted: '{exercise}, set {set}: {reps} reps, {weight} kilos। save करूँ?'
+  log: '{exercise}, set {set}: {reps} reps। save करूँ?'
+  log_held: '{exercise}, set {set}: {reps} seconds। save करूँ?'
+  how_many: कितने reps?
+  how_long: कितने seconds?
+  too_many: इसके इतने sets काफी हैं। आगे बढ़ो।
+  dropped: ठीक है। कुछ save नहीं हुआ।
+  saved: save हो गया। यहाँ {left} sets बचे हैं। {rest} seconds rest लो।
+  saved_last: save हो गया। ये exercise खत्म।
+  saved_all: save हो गया। plan का last set था। workout ख़त्म करना हो तो बताना।
+  undo_ask: '{exercise} का last set वापस लेना है?'
+  undone: Done। वो set हटा दिया।
+  nothing_saved: अभी कुछ save नहीं हुआ। पहले एक set finish करो।
+  rest: 'timer चल रहा है: {rest} seconds।'
+  rest_over: timer off हो गया। वापस काम पर लगो।
+  next: 'Next: {name}। {sets} sets, {low} से {high} reps।'
+  next_weighted: 'Next: {name}। {sets} sets, {low} से {high} reps, {weight} kilos।'
+  next_held: 'Next: {name}। {sets} sets, {low} से {high} seconds।'
+  no_next: इसके बाद कुछ नहीं है। इसको finish करो।
+  remaining: 'बची हुई exercises: {exercises}। बचे हुए sets: {sets}।'
+  xp: अभी तक इस workout के {xp} XP बने हैं। finish करने पर मिलेंगे।
+  xp_paid: आज का gym XP पहले ही मिल चुका है।
+  finish: ठीक है। कितना tough था?
+hindi:
+  log_weighted: '{exercise}, set {set}: {reps} reps, {weight} किलो। save करूँ?'
+  log: '{exercise}, set {set}: {reps} reps। save करूँ?'
+  log_held: '{exercise}, set {set}: {reps} seconds। save करूँ?'
+  how_many: कितने reps?
+  how_long: कितने seconds?
+  too_many: इसके इतने sets काफी हैं। आगे बढ़ो।
+  dropped: ठीक है। कुछ भी save नहीं हुआ।
+  saved: save हो गया। यहाँ {left} sets बचे हैं। {rest} seconds आराम करो।
+  saved_last: save हो गया। यह exercise हो गई।
+  saved_all: save हो गया। यह plan का आखिरी set था। workout खत्म करना हो तो बताना।
+  undo_ask: '{exercise} का पिछला set वापस लें?'
+  undone: हो गया। वह set हट गया।
+  nothing_saved: अभी कुछ save नहीं हुआ। पहले एक set पूरा करो।
+  rest: 'timer चल रहा है: {rest} seconds।'
+  rest_over: timer बंद है। वापस काम पर लगो।
+  next: 'अगला: {name}। {sets} sets, {low} से {high} reps।'
+  next_weighted: 'अगला: {name}। {sets} sets, {low} से {high} reps, {weight} किलो।'
+  next_held: 'अगला: {name}। {sets} sets, {low} से {high} seconds।'
+  no_next: इसके बाद कुछ नहीं है। इसे खत्म करो।
+  remaining: 'बची exercises: {exercises}। बचे sets: {sets}।'
+  xp: अभी तक इस workout के {xp} XP बने हैं। खत्म करने पर मिलेंगे।
+  xp_paid: आज का gym XP पहले ही मिल चुका है।
+  finish: ठीक है। यह कितना मुश्किल था?
+telugu:
+  log_weighted: '{exercise}, set {set}: {reps} reps, {weight} kilos. సేవ్ చేయాలా?'
+  log: '{exercise}, set {set}: {reps} reps. సేవ్ చేయాలా?'
+  log_held: '{exercise}, set {set}: {reps} seconds. సేవ్ చేయాలా?'
+  how_many: ఎన్ని reps?
+  how_long: ఎన్ని seconds?
+  too_many: దీనికి ఇన్ని sets చాలు, ఇంకో దానికి వెళ్ళు.
+  dropped: ఓకే. ఏమీ సేవ్ అవ్వలేదు.
+  saved: 'సేవ్ అయింది. ఇక్కడ మిగిలిన sets: {left}. {rest} seconds రెస్ట్ తీసుకో.'
+  saved_last: సేవ్ అయింది. ఈ exercise అయిపోయింది.
+  saved_all: సేవ్ అయింది. ప్లాన్‌లో ఇదే లాస్ట్ set. workout ఎండ్ చేయాలంటే నాకు చెప్పు.
+  undo_ask: '{exercise} లాస్ట్ set తీసేయాలా?'
+  undone: అయిపోయింది. ఆ set పోయింది.
+  nothing_saved: ఇంకా ఏమీ సేవ్ అవ్వలేదు. ముందు ఒక set పూర్తి చెయ్.
+  rest: 'timer నడుస్తోంది: {rest} seconds.'
+  rest_over: timer ఆఫ్ అయింది. మళ్ళీ వర్క్ స్టార్ట్ చెయ్.
+  next: 'నెక్స్ట్: {name}. {sets} sets, {low} నుంచి {high} reps.'
+  next_weighted: 'నెక్స్ట్: {name}. {sets} sets, {low} నుంచి {high} reps, {weight} kilos.'
+  next_held: 'నెక్స్ట్: {name}. {sets} sets, {low} నుంచి {high} seconds.'
+  no_next: దీని తర్వాత ఏమీ లేదు. దీన్ని పూర్తి చెయ్.
+  remaining: 'మిగిలిన exercises: {exercises}. మిగిలిన sets: {sets}.'
+  xp: ఇప్పటివరకు ఈ workout కి {xp} XP. పూర్తి చేశాక వస్తాయి.
+  xp_paid: ఈ రోజు gym XP నీకు ఆల్రెడీ వచ్చేశాయి.
+  finish: సరే. ఇది ఎంత కష్టం అనిపించింది?
+tamil:
+  log_weighted: '{exercise}, set {set}: {reps} reps, {weight} கிலோ. save பண்ணட்டுமா?'
+  log: '{exercise}, set {set}: {reps} reps. save பண்ணட்டுமா?'
+  log_held: '{exercise}, set {set}: {reps} seconds. save பண்ணட்டுமா?'
+  how_many: எத்தனை reps?
+  how_long: எத்தனை seconds?
+  too_many: இந்த exercise-க்கு அவ்ளோ set போதும். அடுத்தது பண்ணு.
+  dropped: சரி. எதுவும் save ஆகல.
+  saved: 'Save ஆயிடுச்சு. இங்க மீதி இருக்குற set: {left}. {rest} seconds rest எடு.'
+  saved_last: Save ஆயிடுச்சு. இந்த exercise முடிஞ்சது.
+  saved_all: Save ஆயிடுச்சு. plan-ல இதுதான் last set. workout எப்போ முடிக்கணும்னு சொல்லு.
+  undo_ask: கடைசி {exercise} set-அ undo பண்ணிக்கிறியா?
+  undone: முடிஞ்சது. அந்த set போச்சு.
+  nothing_saved: இன்னும் எதுவுமே save ஆகல. முதல்ல ஒரு set-அ முடி.
+  rest: 'timer ஓடிக்கிட்டு இருக்கு: {rest} seconds.'
+  rest_over: timer off ஆயிடுச்சு. திரும்ப work-க்கு போ.
+  next: 'அடுத்தது: {name}. {sets} sets, {low} to {high} reps.'
+  next_weighted: 'அடுத்தது: {name}. {sets} sets, {low} to {high} reps, {weight} kilos.'
+  next_held: 'அடுத்தது: {name}. {sets} sets, {low} to {high} seconds.'
+  no_next: இதுக்கு அப்புறம் எதுவும் இல்ல. இத முடிச்சிடு.
+  remaining: 'மீதி இருக்குற exercises: {exercises}. மீதி இருக்குற sets: {sets}.'
+  xp: இதுவரைக்கும் இந்த workout-க்கு {xp} XP. முடிச்சதும் கிடைக்கும்.
+  xp_paid: இன்னைக்கு gym XP நீ ஏற்கனவே earn பண்ணிட்ட.
+  finish: சரி. எவ்ளோ கஷ்டமா இருந்துச்சு?
+kannada:
+  log_weighted: '{exercise}, set {set}: {reps} reps, {weight} kilos. save ಮಾಡ್ಲಾ?'
+  log: '{exercise}, set {set}: {reps} reps. save ಮಾಡ್ಲಾ?'
+  log_held: '{exercise}, set {set}: {reps} seconds. save ಮಾಡ್ಲಾ?'
+  how_many: ಎಷ್ಟು reps?
+  how_long: ಎಷ್ಟು seconds?
+  too_many: ಇದಕ್ಕೆ ಇಷ್ಟು sets ಸಾಕು. ಮುಂದೆ ಹೋಗು.
+  dropped: ಆಯ್ತು. ಏನೂ save ಆಗಿಲ್ಲ.
+  saved: save ಆಗಿದೆ. ಇಲ್ಲಿ {left} sets ಉಳಿದಿದೆ. {rest} seconds rest ತಗೋ.
+  saved_last: save ಆಗಿದೆ. ಈ exercise ಮುಗೀತು.
+  saved_all: save ಆಗಿದೆ. plan-ನ last set ಅಷ್ಟೇ. workout ಯಾವಾಗ ಮುಗಿಸಬೇಕು ಅಂತ ಹೇಳು.
+  undo_ask: '{exercise} last set ತೆಗೀಲಾ?'
+  undone: ಆಯ್ತು. ಆ set ಹೋಯ್ತು.
+  nothing_saved: ಇನ್ನೂ ಏನೂ save ಆಗಿಲ್ಲ. ಮೊದಲು ಒಂದು set ಮುಗಿಸು.
+  rest: 'timer ಓಡ್ತಾ ಇದೆ: {rest} seconds.'
+  rest_over: timer ಆಫ್ ಆಗಿದೆ. ಮತ್ತೆ work ಮಾಡು.
+  next: 'next: {name}. {sets} sets, {low} ಇಂದ {high} reps.'
+  next_weighted: 'next: {name}. {sets} sets, {low} ಇಂದ {high} reps, {weight} kilos.'
+  next_held: 'next: {name}. {sets} sets, {low} ಇಂದ {high} seconds.'
+  no_next: ಇದರ ಆಮೇಲೆ ಏನೂ ಇಲ್ಲ. ಇದನ್ನ ಮುಗಿಸು.
+  remaining: 'ಉಳಿದ exercises: {exercises}. ಉಳಿದ sets: {sets}.'
+  xp: ಇಲ್ಲಿವರೆಗೂ ಈ workout-ಗೆ {xp} XP. ಮುಗಿಸಿದಾಗ ಸಿಗುತ್ತೆ.
+  xp_paid: ಇವತ್ತಿನ gym XP ನೀನು ಆಲ್ರೆಡಿ earn ಮಾಡಿದ್ದೀಯಾ.
+  finish: ಸರಿ. ಎಷ್ಟು ಕಷ್ಟ ಇತ್ತು?
+malayalam:
+  log_weighted: '{exercise}, set {set}: {reps} reps, {weight} കിലോ. save ചെയ്യട്ടെ?'
+  log: '{exercise}, set {set}: {reps} reps. save ചെയ്യട്ടെ?'
+  log_held: '{exercise}, set {set}: {reps} seconds. save ചെയ്യട്ടെ?'
+  how_many: എത്ര reps?
+  how_long: എത്ര seconds?
+  too_many: ഇതിന്റെ sets മതി. അടുത്തതിലേക്ക് പൊക്കോ.
+  dropped: ശരി. ഒന്നും save ആയിട്ടില്ല.
+  saved: 'save ആയി. ഇവിടെ ബാക്കിയുള്ള sets: {left}. {rest} seconds rest എടുത്തോ.'
+  saved_last: save ആയി. ഈ exercise കഴിഞ്ഞു.
+  saved_all: save ആയി. plan-ലെ അവസാനത്തെ set ആയിരുന്നു അത്. workout എപ്പോഴാ അവസാനിപ്പിക്കേണ്ടത് എന്ന്
+    പറഞ്ഞാൽ മതി.
+  undo_ask: '{exercise}-ന്റെ അവസാനത്തെ set തിരിച്ച് എടുക്കണോ?'
+  undone: ആയി. ആ set പോയി.
+  nothing_saved: ഇതുവരെ ഒന്നും save ആയിട്ടില്ല. ആദ്യം ഒരു set തീർത്തോ.
+  rest: 'timer ഓടുന്നുണ്ട്: {rest} seconds.'
+  rest_over: timer ഓഫ് ആയി. തിരിച്ചു work തുടങ്ങിക്കോ.
+  next: 'അടുത്തത്: {name}. {sets} sets, {low} മുതൽ {high} reps വരെ.'
+  next_weighted: 'അടുത്തത്: {name}. {sets} sets, {low} മുതൽ {high} reps വരെ, {weight} കിലോ.'
+  next_held: 'അടുത്തത്: {name}. {sets} sets, {low} മുതൽ {high} seconds വരെ.'
+  no_next: ഇതിന് ശേഷം ഒന്നുമില്ല. ഇത് തീർത്തോ.
+  remaining: 'ബാക്കിയുള്ള exercises: {exercises}. ബാക്കിയുള്ള sets: {sets}.'
+  xp: ഇതുവരെ ഈ workout-ന് {xp} XP. തീർക്കുമ്പോൾ കിട്ടും.
+  xp_paid: ഇന്നത്തെ gym XP നേരത്തെ കിട്ടി കഴിഞ്ഞു.
+  finish: ശരി. എത്ര ബുദ്ധിമുട്ടായിരുന്നു?
+marathi:
+  log_weighted: '{exercise}, set {set}: {reps} reps, {weight} kilos. save करू का?'
+  log: '{exercise}, set {set}: {reps} reps. save करू का?'
+  log_held: '{exercise}, set {set}: {reps} seconds. save करू का?'
+  how_many: किती reps?
+  how_long: किती seconds?
+  too_many: याचे एवढे sets झालेत. पुढचं कर.
+  dropped: ठीक आहे. काहीच save झालं नाही.
+  saved: save झालं. इथे {left} sets शिल्लक आहेत. {rest} seconds rest घे.
+  saved_last: save झालं. ही exercise संपली.
+  saved_all: save झालं. प्लॅनचा शेवटचा set होता तो. workout कधी संपवायचंय ते सांग.
+  undo_ask: '{exercise} चा मागचा set परत घ्यायचा आहे?'
+  undone: झालं. तो set गेला.
+  nothing_saved: अजून काही save झालं नाहीये. आधी एक set पूर्ण कर.
+  rest: 'timer चालू आहे: {rest} seconds.'
+  rest_over: timer बंद झालाय. परत कामाला लाग.
+  next: 'पुढचं: {name}. {sets} sets, {low} ते {high} reps.'
+  next_weighted: 'पुढचं: {name}. {sets} sets, {low} ते {high} reps, {weight} kilos.'
+  next_held: 'पुढचं: {name}. {sets} sets, {low} ते {high} seconds.'
+  no_next: यानंतर काहीच नाहीये. हे पूर्ण कर.
+  remaining: 'उरलेल्या exercises: {exercises}. उरलेले sets: {sets}.'
+  xp: आतापर्यंत या workout चे {xp} XP झालेत. पूर्ण केल्यावर मिळतील.
+  xp_paid: आजचे gym XP आधीच मिळालेत.
+  finish: ठीक आहे. किती कठीण होतं हे?
+bengali:
+  log_weighted: '{exercise}, set {set}: {reps} reps, {weight} kilos। save করব?'
+  log: '{exercise}, set {set}: {reps} reps। save করব?'
+  log_held: '{exercise}, set {set}: {reps} seconds। save করব?'
+  how_many: কতগুলো reps?
+  how_long: কত সেকেন্ড?
+  too_many: এটার set যথেষ্ট হয়েছে। পরেরটায় যাও।
+  dropped: ঠিক আছে। কিছু save হয়নি।
+  saved: save হয়েছে। এখানে {left} set বাকি। {rest} seconds rest নাও।
+  saved_last: save হয়েছে। এই exercise টা শেষ।
+  saved_all: save হয়েছে। এটাই plan-এর শেষ set। workout শেষ করতে চাইলে আমাকে বলো।
+  undo_ask: '{exercise}-এর শেষ set টা বাদ দেব?'
+  undone: হয়ে গেছে। ওই set টা গেল।
+  nothing_saved: এখনো কিছু save হয়নি। আগে একটা set শেষ করো।
+  rest: 'timer চলছে: {rest} seconds।'
+  rest_over: timer বন্ধ। কাজে ফিরে যাও।
+  next: 'next: {name}। {sets} set, {low} থেকে {high} reps।'
+  next_weighted: 'next: {name}। {sets} set, {low} থেকে {high} reps, {weight} kilos।'
+  next_held: 'next: {name}। {sets} set, {low} থেকে {high} seconds।'
+  no_next: এর পরে আর কিছু নেই। এটা শেষ করো।
+  remaining: 'exercise বাকি আছে: {exercises}। set বাকি আছে: {sets}।'
+  xp: এখন পর্যন্ত এই workout-এ {xp} XP হয়েছে। শেষ করলে পাবে।
+  xp_paid: আজকের gym XP তুমি আগেই পেয়ে গেছো।
+  finish: ঠিক আছে। কতটা কঠিন ছিল?
+gujarati:
+  log_weighted: '{exercise}, set {set}: {reps} reps, {weight} kilos. save કરું?'
+  log: '{exercise}, set {set}: {reps} reps. save કરું?'
+  log_held: '{exercise}, set {set}: {reps} seconds. save કરું?'
+  how_many: કેટલા reps?
+  how_long: કેટલી seconds?
+  too_many: આના આટલા sets બસ છે. આગળ વધ.
+  dropped: સારું. કંઈ save નથી થયું.
+  saved: 'save થઈ ગયું. બાકીના sets અહીં: {left}. {rest} seconds આરામ કર.'
+  saved_last: save થઈ ગયું. આ exercise પૂરી થઈ ગઈ.
+  saved_all: save થઈ ગયું. આ plan નું એ છેલ્લું set હતું. workout પૂરું કરવું હોય ત્યારે કહેજે.
+  undo_ask: '{exercise} નો છેલ્લો set કાઢી નાખું?'
+  undone: થઈ ગયું. એ set ગયું.
+  nothing_saved: હજી કંઈ save નથી થયું. પહેલાં એક set પૂરો કર.
+  rest: 'timer ચાલુ છે: {rest} seconds.'
+  rest_over: timer બંધ છે. ચાલ, પાછું કામ ચાલુ કર.
+  next: 'હવે: {name}. {sets} sets, {low} થી {high} reps.'
+  next_weighted: 'હવે: {name}. {sets} sets, {low} થી {high} reps, {weight} kilos.'
+  next_held: 'હવે: {name}. {sets} sets, {low} થી {high} seconds.'
+  no_next: આની પછી કંઈ નથી. આ પૂરું કર.
+  remaining: 'બાકી રહેલી exercises: {exercises}. બાકીના sets: {sets}.'
+  xp: અત્યાર સુધી આ workout ના {xp} XP થયા છે. પૂરું કરીશ એટલે મળશે.
+  xp_paid: આજે gym ના XP તો તને મળી જ ગયા છે.
+  finish: બરાબર. કેટલું અઘરું હતું?
+punjabi:
+  log_weighted: '{exercise}, set {set}: {reps} reps, {weight} kilos. save ਕਰਾਂ?'
+  log: '{exercise}, set {set}: {reps} reps. save ਕਰਾਂ?'
+  log_held: '{exercise}, set {set}: {reps} seconds. save ਕਰਾਂ?'
+  how_many: ਕਿੰਨੇ reps ਨੇ?
+  how_long: ਕਿੰਨੇ seconds ਨੇ?
+  too_many: ਇਸਦੇ ਇੰਨੇ sets ਕਾਫ਼ੀ ਨੇ। ਅੱਗੇ ਵਧ।
+  dropped: ਠੀਕ। ਕੁਝ save ਨਹੀਂ ਹੋਇਆ।
+  saved: 'save ਹੋ ਗਿਆ। ਇੱਥੇ ਬਾਕੀ sets: {left}। {rest} seconds ਆਰਾਮ ਕਰ।'
+  saved_last: save ਹੋ ਗਿਆ। ਇਹ exercise ਹੋ ਗਈ।
+  saved_all: save ਹੋ ਗਿਆ। ਇਹ plan ਦਾ last set ਸੀ। ਜਦੋਂ workout ਖਤਮ ਕਰਨਾ ਹੋਵੇ, ਦੱਸ ਦੇਈਂ।
+  undo_ask: '{exercise} ਦਾ last set ਵਾਪਸ ਲਵਾਂ?'
+  undone: ਹੋ ਗਿਆ। ਉਹ set ਹਟ ਗਿਆ।
+  nothing_saved: ਹਾਲੇ ਕੁਝ save ਨਹੀਂ ਹੋਇਆ। ਪਹਿਲਾਂ ਇੱਕ set ਖਤਮ ਕਰ।
+  rest: 'timer ਚੱਲ ਰਿਹਾ ਹੈ: {rest} seconds.'
+  rest_over: timer ਬੰਦ ਹੈ। ਵਾਪਸ ਕੰਮ 'ਤੇ ਲੱਗ ਜਾ।
+  next: 'ਅਗਲਾ: {name}. {sets} sets, {low} ਤੋਂ {high} reps.'
+  next_weighted: 'ਅਗਲਾ: {name}. {sets} sets, {low} ਤੋਂ {high} reps, {weight} kilos.'
+  next_held: 'ਅਗਲਾ: {name}. {sets} sets, {low} ਤੋਂ {high} seconds.'
+  no_next: ਇਸਤੋਂ ਬਾਅਦ ਕੁਝ ਨਹੀਂ ਆਉਣਾ। ਇਸਨੂੰ ਖਤਮ ਕਰ।
+  remaining: 'exercises ਬਚੇ ਨੇ: {exercises}. sets ਬਚੇ ਨੇ: {sets}.'
+  xp: ਹੁਣ ਤੱਕ ਇਸ workout ਦੇ {xp} XP ਬਣੇ ਨੇ। ਖਤਮ ਕਰਨ 'ਤੇ ਮਿਲਣਗੇ।
+  xp_paid: ਅੱਜ ਦਾ gym XP ਪਹਿਲਾਂ ਹੀ ਮਿਲ ਚੁੱਕਾ ਹੈ।
+  finish: ਠੀਕ। ਕਿੰਨਾ ਔਖਾ ਸੀ?
+odia:
+  log_weighted: '{exercise}, set {set}: {reps} reps, {weight} kilos। Save କରିବି?'
+  log: '{exercise}, set {set}: {reps} reps। Save କରିବି?'
+  log_held: '{exercise}, set {set}: {reps} seconds। Save କରିବି?'
+  how_many: କେତେ reps?
+  how_long: କେତେ seconds?
+  too_many: ଏତିକି sets ଏଇଟା ପାଇଁ ଯଥେଷ୍ଟ। ଆଗକୁ ବଢ।
+  dropped: ଠିକ୍ ଅଛି। କିଛି save ହେଇନି।
+  saved: 'Save ହେଇଗଲା। ଏଇଠି ବାକି sets: {left}। {rest} seconds rest ନେ।'
+  saved_last: Save ହେଇଗଲା। ଏଇ exercise ସରିଗଲା।
+  saved_all: Save ହେଇଗଲା। ଏଇଟା plan ର last set ଥିଲା। Workout କେବେ ସାରିବୁ ମତେ କହିବୁ।
+  undo_ask: '{exercise} ର last set ଟା ହଟେଇବି?'
+  undone: ହେଇଗଲା। ସେଇ set ଟା ହଟିଗଲା।
+  nothing_saved: ଏଯାଏଁ କିଛି save ହେଇନି। ଆଗେ ଗୋଟେ set finish କର୍।
+  rest: 'Timer ଚାଲିଚି: {rest} seconds।'
+  rest_over: Timer off ଅଛି। ପୁଣି କାମ start କର୍।
+  next: 'Next: {name}। {sets} sets, {low} ରୁ {high} reps।'
+  next_weighted: 'Next: {name}। {sets} sets, {low} ରୁ {high} reps, {weight} kilos।'
+  next_held: 'Next: {name}। {sets} sets, {low} ରୁ {high} seconds।'
+  no_next: ଏହା ପରେ ଆଉ କିଛି ନାହିଁ। ଏଇଟା finish କର୍।
+  remaining: 'ବାକି exercises: {exercises}। ବାକି sets: {sets}।'
+  xp: ଏପର୍ଯ୍ୟନ୍ତ ଏଇ workout ର {xp} XP ହେଇଛି। ଶେଷ କଲେ ପାଇବୁ।
+  xp_paid: ଆଜିର gym XP ତୁ ଆଗରୁ earn କରିସାରିଛୁ।
+  finish: ଠିକ୍ ଅଛି। ଏଇଟା କେତେ କଷ୍ଟ ଥିଲା?

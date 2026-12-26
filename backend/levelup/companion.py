@@ -5,12 +5,13 @@ import random
 import re
 import time
 from collections.abc import Callable, Iterator, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from datetime import date
 
 from psycopg import Connection
 
-from levelup import cards, coach, dreams, neutral, promises, safety
+from levelup import cards, coach, dreams, live, neutral, promises, safety
 from levelup.languages import LANGUAGES, well_formed
 from levelup.memory import DREAM, Dream
 from levelup.missions import SHORT_MINUTES, TWISTS
@@ -20,6 +21,7 @@ from levelup.prompts import (
     coach_prompt,
     gym_facts,
     gym_prompt,
+    live_prompt,
     pick_angle,
     report_prompt,
     support_prompt,
@@ -197,6 +199,66 @@ class Companion:
             spoken=draft.line,
             voice=pack.voices[student.language],
             stored=False,
+            steps=draft.steps(),
+        )
+
+    def understand(
+        self, text: str, scene: live.Scene, language: str
+    ) -> tuple[Reading, live.Order, tuple[dict, ...]]:
+        """What somebody said during a workout: whether they are well, and what they want done.
+
+        Both questions are asked at the same moment, because nobody waits between two sets.
+        """
+
+        def ask() -> tuple[str, float]:
+            began = time.perf_counter()
+            answer = self._sarvam.talk(live.orders(scene, language), text, temperature=0)
+            return answer, time.perf_counter() - began
+
+        with ThreadPoolExecutor(1) as other:
+            asked = other.submit(ask)
+            began = time.perf_counter()
+            scores = self._scores(text)
+            judged = time.perf_counter() - began
+            answer, thought = asked.result()
+        reading = safety.combine(safety.read_words(text), scores)
+        order = live.read_order(answer)
+        if reading.excuse and order.do == "undo":
+            # "I can't be bothered with the last set" is no wish to delete one.
+            order = live.NOT_CLEAR
+        steps = (
+            step("decided", JUDGE_MODEL, judged, mode=reading.mode, intent=reading.intent),
+            step("understood", TALK_MODEL, thought, order=order.do),
+        )
+        return reading, order, steps
+
+    def beside(self, text: str, student: Student, pack: Pack, reading: Reading, scene: live.Scene):
+        """An answer to somebody who talks during a workout. Raises without a safe line."""
+        facts = live.facts(scene, coach.instructions("english"))
+        coaching = reading.mode is Mode.COACH
+        if coaching:
+            prompt = live_prompt(pack, student, reading, facts)
+        else:
+            prompt = support_prompt(pack, student.language, student.nickname)
+        voice = pack.voices[student.language]
+        draft = self._write(
+            prompt,
+            text,
+            scene.talk if coaching else (),
+            safety.questions_for_reply(reading),
+            student.language,
+            fits=lambda line: not coaching or promises.only_true_numbers(line, f"{facts} {text}"),
+        )
+        if draft.line is None and coaching:
+            raise SarvamError("answer that")
+        return Reply(
+            mode=reading.mode,
+            excuse=reading.excuse,
+            spoken=draft.line or safety.stored_reply(Mode.SUPPORT, student.language),
+            voice=voice if coaching else voice.softened(),
+            stored=draft.line is None,
+            intent=reading.intent,
+            checked=reading.checked,
             steps=draft.steps(),
         )
 

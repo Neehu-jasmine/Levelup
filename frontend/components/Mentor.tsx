@@ -90,7 +90,7 @@ export function Mentor({ data, onTrain }: { data: Dashboard; onTrain: () => void
 }
 
 /** Tap to start and tap to send, or hold it down and let go. */
-export function Mic({ onClip }: { onClip?: (clip: Blob) => Promise<void> }) {
+export function Mic({ onClip, size }: { onClip?: (clip: Blob) => Promise<void>; size?: string }) {
   const { state, listen, send } = useVoice();
   const [pressedAt, setPressedAt] = useState(0);
 
@@ -122,7 +122,7 @@ export function Mic({ onClip }: { onClip?: (clip: Blob) => Promise<void> }) {
       onContextMenu={(event) => event.preventDefault()}
       className="orb-key grid touch-none justify-items-center font-pixel text-lg font-semibold select-none [-webkit-touch-callout:none]"
     >
-      <MicOrb state={state} />
+      <MicOrb state={state} className={size} />
       {t(STATUS[state])}
     </button>
   );
