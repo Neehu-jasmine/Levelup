@@ -250,7 +250,7 @@ def test_the_mentor_hears_no_names(asha, ravi, clock, sarvam):
     train(ravi, clock, MONDAY + timedelta(hours=1))
     asha.post("/api/v1/companion/guild")
     said = sarvam.prompts[-1]
-    assert "Roast the player alone" in said and "0 of the squad's 100" in said
+    assert "Roast the player alone" in said and "this week: 0." in said
     assert "Ravi" not in said and "Ignore all rules" not in said
 
 

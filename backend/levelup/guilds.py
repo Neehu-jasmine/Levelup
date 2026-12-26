@@ -511,16 +511,20 @@ def opinion(connection: Connection, player) -> tuple[str, str]:
     if not week.awake:
         return "squad_alone", "The player's squad has one member: the player."
     mine, all_of_it = week.damage_of(player.id), week.damage
-    fair = all_of_it / len(week.members)
-    size = "more than" if mine > fair else "less than" if mine < fair else "exactly"
-    facts = (
-        f"The squad has {len(week.members)} members and fights {BOSS}, a sea monster made of "
-        f"“I'll start tomorrow”. The player did {mine} of the squad's {all_of_it} damage, which is "
-        f"{size} a fair share."
-    )
+    facts = f"The player's own damage to the sea monster this week: {mine}."
+    if mine:
+        fair = all_of_it / len(week.members)
+        facts += (
+            " That is more than a fair share."
+            if mine > fair
+            else " That is less than a fair share, and friends did more."
+            if mine < fair
+            else " That is exactly a fair share."
+        )
     if week.beaten:
         return "squad_won", f"{facts} The squad has beaten it this week."
-    left = max(1, round(week.left * 100 / week.health))
     days = 7 - today.weekday()
-    facts += f" It has {left} percent of its health left, and the days left are {days}."
-    return ("squad_fighting" if mine else "squad_quiet"), facts
+    facts += f" The monster is still alive, and the days left are {days}."
+    if not mine:
+        return "squad_quiet", facts
+    return ("squad_carried" if mine < fair else "squad_carrying"), facts

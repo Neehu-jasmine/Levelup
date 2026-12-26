@@ -490,10 +490,16 @@ GYM_MOODS = {
         "slept through the ride; if it is big, say so with annoyed respect.",
         "End by telling them that the next one comes on Monday and is not afraid.",
     ],
-    "squad_fighting": [
-        "The player trains in a squad of friends against one shared enemy, and it is hurt. "
-        "Compare the player's own share of the work with a fair share. Roast a small share as "
-        "being carried, and grumble with respect about a big one. Never blame the friends.",
+    "squad_carrying": [
+        "The player and some friends fight one sea monster together by training. "
+        "The player has done more than enough of the work. Grumble about it with annoyed "
+        "respect, and say the number once.",
+        "End by daring them to land the next hit.",
+    ],
+    "squad_carried": [
+        "The player and some friends fight one sea monster together by training. "
+        "The friends do the work and the player rides along. Roast that, "
+        "and say the number once. Never blame the friends.",
         "End by daring them to land the next hit.",
     ],
     "squad_quiet": [
