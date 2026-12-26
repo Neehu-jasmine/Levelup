@@ -51,6 +51,7 @@ async def phone_line(socket: WebSocket) -> None:
 if __name__ == "__main__":
     get_settings().database_url = fresh_database()
     get_settings().calls_per_day = 1000
+    get_settings().characters_per_address_per_day = 1000
     companion = Companion(Sarvam())
     main.app.dependency_overrides[main.get_companion] = lambda: companion
     calls.address = lambda settings: {

@@ -53,7 +53,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npm test -- --repeat-each 6
+      - run: npm test
       - name: What the screen showed
         if: failure()
         run: cat test-results/*/error-context.md

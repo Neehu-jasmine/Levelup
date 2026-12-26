@@ -501,7 +501,7 @@ Then open http://localhost:3000.
 
 [![Tests](https://github.com/Neehu-jasmine/Levelup/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Neehu-jasmine/Levelup/actions/workflows/tests.yml)
 
-Every push runs the 784 backend tests on a real PostgreSQL 16, the style check, the website's type check and its build. **All
+Every push runs the 785 backend tests on a real PostgreSQL 16, the style check, the website's type check and its build. **All
 passed on 26 December 2026.** They cover safety in every language, XP that can't be paid twice, what squad members can and
 can't see, recovery rules and the voice orders.
 

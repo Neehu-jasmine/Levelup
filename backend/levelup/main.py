@@ -124,13 +124,15 @@ def get_connection() -> Iterator[Connection]:
         yield connection
 
 
-ConnectionDep = Annotated[Connection, Depends(get_connection)]
+# "function" saves everything before the answer leaves. Otherwise a quick next request, such as the
+# promise straight after a new character, can arrive before the player exists.
+ConnectionDep = Annotated[Connection, Depends(get_connection, scope="function")]
 
 
 def current_player(
     session: Annotated[str | None, Cookie(alias=SESSION_COOKIE)] = None,
 ) -> Player:
-    # Uses its own short connection: ConnectionDep stays open until a streamed reply has finished.
+    # Uses its own short connection, because streamed replies don't hold one while they are sent.
     player = None
     if session:
         with get_pool().connection() as connection:
