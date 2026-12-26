@@ -1,7 +1,7 @@
 name: Tests
 on:
   push:
-    paths: ["backend/**", "frontend/**", ".github/workflows/tests.yml"]
+    paths: ["backend/**", "frontend/**", "Dockerfile", ".github/workflows/tests.yml"]
 permissions:
   contents: read
 jobs:
@@ -32,3 +32,9 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run build
+  # Render builds this image, in a smaller Linux than the one above.
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t levelup .
