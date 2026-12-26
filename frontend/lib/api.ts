@@ -117,7 +117,9 @@ export type Dashboard = {
   gym: { name: string; minutes: number; exercises: number; under_way: string | null; done_today: string | null } | null;
   visit: { since: string | null; done_today: boolean };
   steps: { count: number; goal: number; met: boolean; paused: boolean };
-  comeback: { title: string; done: number; of: number; after_rest: boolean } | null;
+  recovery: { score: number | null; advice: "ready" | "easy" | "rest" | null; resting: boolean };
+  /** `welcome` until they have seen the screen that greets them. */
+  comeback: { title: string; done: number; of: number; after_rest: boolean; welcome: boolean } | null;
   boss: {
     name: string;
     story: string;
@@ -141,7 +143,8 @@ export type Dashboard = {
     minutes: number;
     steps: Step[];
     timeline: TimelineStep[];
-    twists: TwistKind[];
+    /** What excuses changed, and “easy” when the player was not recovered. */
+    twists: (TwistKind | "easy")[];
     completed: boolean;
     xp_earned: number | null;
   };
@@ -247,6 +250,7 @@ export async function pinDream({ words, why, picture }: { words: string; why: st
 export const takeDreamDown = async (id: string): Promise<Dashboard> => (await call(`/dreams/${id}`, { method: "DELETE" })).json();
 export const hearAboutGym = () => call("/companion/gym", { method: "POST" });
 export const hearAboutBoss = () => call("/companion/boss", { method: "POST" });
+export const hearAboutRecovery = () => call("/companion/recovery", { method: "POST" });
 export const hearAboutSteps = () => call("/companion/steps", { method: "POST" });
 export const getBoard = async (): Promise<Board> => (await call("/board")).json();
 export const joinBoard = async (): Promise<Board> => (await call("/board", { method: "PUT" })).json();

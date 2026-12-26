@@ -31,6 +31,8 @@ const REASONS: Record<Why, string> = {
   down: "A little lighter, so every rep is a good one.",
   back: "Lighter after your break. It comes back fast.",
   recover: "Kept easy so you recover from last time.",
+  easy: "Less than planned, because you’re not fully recovered.",
+  sore: "Less than planned, because this muscle is still sore.",
 };
 
 /** The gym: the interview, the plan, the workout under way and everything that was logged. */
@@ -112,6 +114,7 @@ function Plan({ data, gym, onPage, onWork }: { data: Dashboard; gym: PlannedGym;
               <h2 id="gym-day" className="font-pixel text-3xl leading-tight font-bold">{t(day.name)}</h2>
               <p className="font-bold text-[var(--soft)]">{t("About {minutes} min", { minutes: day.minutes })}</p>
             </div>
+            {(gym.recovery.advice === "easy" || gym.recovery.advice === "rest") && <p className="border-l-4 border-[#7be8cf] pl-4 leading-snug font-bold">{gym.recovery.advice === "rest" ? t("Your recovery is low today. Resting is the better plan, and this workout is down to two light sets each.") : t("You’re not fully recovered, so this workout is a little shorter today.")}</p>}
             <Lifts day={day} data={data} />
             {gym.done_today && <p className="leading-snug">{t("You’ve finished {name} today. One workout a day earns XP, so rest up.", { name: t(gym.done_today) })}</p>}
             {gym.resting ? (
@@ -159,7 +162,7 @@ function Lifts({ day, data }: { day: ReadyDay; data: Dashboard }) {
           {open === lift.name && (
             <div className="grid gap-2 px-4 pb-4 leading-snug">
               <p>{t(lift.how)}</p>
-              {lift.weight > 0 && <p className="text-[var(--soft)]">{t(REASONS[lift.why])}</p>}
+              {(lift.weight > 0 || lift.why === "easy" || lift.why === "sore") && <p className="text-[var(--soft)]">{t(REASONS[lift.why])}</p>}
               <p className="text-[var(--soft)]">{t("Rest {seconds} seconds between sets.", { seconds: lift.rest })}</p>
             </div>
           )}

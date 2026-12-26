@@ -1,4 +1,5 @@
 import { call, type Dashboard } from "./api";
+import type { Advice, Sore } from "./recovery";
 
 export type Focus = "muscle" | "fat_loss" | "strength" | "endurance" | "general";
 export type Kit = "dumbbells" | "barbell" | "bench" | "machines" | "bands" | "bar";
@@ -27,7 +28,7 @@ export type Answers = Profile & { training_days: number[]; limits: string[] };
 /** `low` to `high` is the range of repetitions, or of seconds for an exercise that is held. */
 export type Planned = { name: string; sets: number; low: number; high: number; rest: number };
 export type PlanDay = { key: string; name: string; exercises: Planned[] };
-export type Why = "first" | "up" | "same" | "down" | "back" | "recover";
+export type Why = "first" | "up" | "same" | "down" | "back" | "recover" | "easy" | "sore";
 export type Lift = Planned & {
   how: string;
   /** Its name in the coach's recordings. */
@@ -80,6 +81,7 @@ export type Gym =
       open: OpenWorkout | null;
       done_today: string | null;
       resting: boolean;
+      recovery: { advice: Advice | null; sore: Sore };
       log: GymLog;
     };
 export type PlannedGym = Extract<Gym, { profile: Profile }>;

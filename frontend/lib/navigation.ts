@@ -6,7 +6,7 @@ export type GymPage = "plan" | "visit" | "log" | "answers" | "edit" | "kit";
 type Page = YourPage | GymPage;
 
 export type View = { tab: Tab; page: Page };
-const TABS: Tab[] = ["home", "promise", "dreams", "boss", "steps", "journey", "train", "gym", "mentor", "you"];
+const TABS: Tab[] = ["home", "promise", "dreams", "boss", "steps", "recovery", "journey", "train", "gym", "mentor", "you"];
 /** Tabs with pages of their own. The first one opens when none is named. */
 const PAGES: Partial<Record<Tab, Page[]>> = {
   you: ["trophies", "challenges", "stats", "settings"],
