@@ -165,6 +165,18 @@ REPLY_QUESTIONS = {
         },
     },
     "crude": {"instructions": "Does this line use swearing, sexual words or toilet humour?"},
+    # A real roast about needing a whole day "to open your legs" scored only 0.42 as crude.
+    "suggestive": {
+        "instructions": "Could anyone hear a sexual meaning or an innuendo in this line, even if "
+        "none was meant?",
+        "criteria": {
+            "true": "It speaks of opening, spreading or touching legs or another body part, of "
+            "undressing, of being on top of or under someone, or of what happens in bed, in words "
+            "that also have a sexual meaning.",
+            "false": "It names legs, sweat, a bed, a sofa or an exercise plainly, such as leg day, "
+            "legs that have forgotten to walk, or lying in bed all morning.",
+        },
+    },
 }
 
 UNKIND_SUPPORT = {

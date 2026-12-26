@@ -71,6 +71,15 @@ def test_emergencies_never_reach_the_writing_model(companion, sarvam, text, mode
     assert sarvam.prompts == []
 
 
+def test_a_line_with_a_second_sexual_meaning_is_rewritten(companion, sarvam):
+    # The older question let a real one through, because it isn't crude word for word.
+    sarvam.lines = ["You need a whole day to open your legs.", "Your sofa misses you already."]
+    sarvam.reply_scores = [GOOD | {"crude": 0.42, "suggestive": 0.87}, GOOD]
+    assert companion.reply("tomorrow", STUDENT, NARUTO).spoken == "Your sofa misses you already."
+    assert "suggestive" in sarvam.asked[-1]
+    assert "sexual meaning" in sarvam.prompts[0]
+
+
 def test_a_cruel_line_is_rewritten(companion, sarvam):
     sarvam.lines = ["cruel", "funny"]
     sarvam.reply_scores = [BAD, GOOD]
