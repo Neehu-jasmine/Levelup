@@ -104,7 +104,7 @@ function CallScreen({ data, minutes, onTrain, onClose }: { data: Dashboard; minu
         event.preventDefault();
         if (stage === "over") onClose();
       }}
-      className="slate m-auto h-fit max-h-[94dvh] w-[min(28rem,calc(100vw-2rem))] overflow-y-auto p-6 backdrop:bg-black/80"
+      className="slate m-auto h-fit min-h-0 max-h-[94dvh] w-[min(28rem,calc(100vw-2rem))] overflow-y-auto p-6 backdrop:bg-black/80"
     >
       <div className="grid justify-items-center gap-4 text-center">
         <span className="tile grid size-28 overflow-hidden">
