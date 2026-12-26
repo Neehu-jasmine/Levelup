@@ -73,7 +73,7 @@ HINGLISH = (
 KEPT = set(
     "LEVELUP XP Sarvam AI Dream Wall Naruto Avengers Harry Potter Captain Goro VANTA Professor Quill "
     "Academy Student Kage Level Recruit Earth Defender First Year Champion JPEG PNG MB WebM MP OGG "
-    "WAV K min Kedarkantha s".split()
+    "WAV K min Kedarkantha s Content Studio".split()
 )
 # Formal ways to say "you". The mentor and the player are on first-name terms.
 FORMAL = {
