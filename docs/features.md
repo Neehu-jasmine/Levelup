@@ -2,6 +2,14 @@
 
 The short version is in the [README](../README.md). Pictures show sample players.
 
+## 👉 The 30-second dare
+
+![A roast, thirty seconds of marching, and the mentor admitting defeat](dare.webp)
+
+On the front page, without a character: make an excuse, get roasted, then tap **Prove it. 30 seconds** and march on the spot.
+When the clock runs out, your mentor admits defeat out loud. It earns nothing, so nobody checks that you marched, and it isn't
+offered to anybody who said they are hurt.
+
 ## 🎆 Around the 2027 promise
 
 ### 🖼️ Dream Wall
@@ -36,6 +44,9 @@ device, you see it first, and nothing is sent until you share it. Excuses that m
 money trouble or someone's name never become a card. Visitors can make one from "Roast me now" too.
 
 ## 🧭 The places
+
+The home screen has a map of nine places: the Quest Board, Training Grounds, Recovery Lab, Guild Hall, AI Mentor, Your Progress,
+Steps, Gym visit and Dream Wall.
 
 ### 🎧 Live Mentor: train without touching the phone
 
