@@ -200,6 +200,17 @@ render.yaml            free hosting setup
 Mentors, ranks and mission names live in `backend/packs/`. The names on the landing page live in
 `frontend/lib/worlds.ts`.
 
+## 🔁 Working on the website
+
+`npm run build` makes the website that the backend serves. For live reload, keep the backend running and, in a second terminal:
+
+```bash
+cd frontend
+npm run dev
+```
+
+Then open http://localhost:3000. Browsers allow the microphone only on `localhost` or over HTTPS.
+
 ## 🔧 Environment variables
 
 All of them live on the backend, in `backend/.env` or in your host's settings. The website never sees them.
@@ -224,11 +235,11 @@ All of them live on the backend, in `backend/.env` or in your host's settings. T
 
 [![Tests](https://github.com/Neehu-jasmine/Levelup/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Neehu-jasmine/Levelup/actions/workflows/tests.yml)
 
-Every code change runs the 843 backend tests on a real PostgreSQL 16, the style check, the website's type check and its build. **All
+Every code change runs the 846 backend tests on a real PostgreSQL 16, the style check, the website's type check and its build. **All
 passed on 27 December 2026.** They cover safety in every language, XP that can't be paid twice, what squad members can and
 can't see, recovery rules and the voice orders.
 
-Twenty-four browser tests then play the built game in Chromium at phone and laptop size: a new player makes a promise and finishes a
+Twenty-six browser tests then play the built game in Chromium at phone and laptop size: a new player makes a promise and finishes a
 mission, an excuse gets a roast, a visitor finishes the 30-second dare, chest pain brings up 112, the mentor answers a call, and a call
 that never connects says so.
 
