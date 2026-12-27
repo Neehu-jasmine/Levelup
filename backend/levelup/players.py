@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from levelup import (
     accounts,
+    achievements,
     awards,
     challenges,
     coach,
@@ -483,6 +484,7 @@ def settle(connection: Connection, player: Player) -> None:
     guilds.settle(connection, player, now())
     habits.settle(connection, player)
     awards.settle(connection, player, player.joined(), player.today(), pack)
+    achievements.settle(connection, player, pack.ranks)
 
 
 def celebrate(connection: Connection, player: Player) -> bool:

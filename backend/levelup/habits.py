@@ -123,6 +123,7 @@ class Habit:
     """Oldest first."""
     amounts: dict[date, int] = field(default_factory=dict)
     rested: set[date] = field(default_factory=set)
+    archived_on: date | None = None
 
     @property
     def kind(self) -> Kind:
@@ -140,6 +141,19 @@ class Habit:
         """True on a day that was picked. A number of times a week leaves the day open."""
         days = self.plan_on(day).days
         return day >= self.created_on and days is not None and day.weekday() in days
+
+    def missed_on(self, day: date, today: date) -> bool:
+        """True on a day that is over and asked for something. A number of times a week is asked
+        for on Sunday, unless they rested that week. A removed habit asks for nothing more."""
+        if day >= (self.archived_on or today):
+            return False
+        if self.plan_on(day).days is not None:
+            return self.state(day, today) == "missed"
+        week = {day - timedelta(days=n) for n in range(WEEK)}
+        last = day == bosses.monday_of(day) + timedelta(days=WEEK - 1)
+        return (
+            day >= self.created_on and last and not self.week(day).full and not week & self.rested
+        )
 
     def state(self, day: date, today: date) -> State:
         if day < self.created_on:
@@ -194,12 +208,14 @@ class Week:
 # Reading
 
 
-def find_all(connection: Connection, player, first: date, last: date) -> list[Habit]:
-    """The player's habits, with what was done on these days."""
+def find_all(
+    connection: Connection, player, first: date, last: date, removed: bool = False
+) -> list[Habit]:
+    """The player's habits, with what was done on these days. `removed` adds the old ones."""
     rows = connection.execute(
-        "select id, category, name, created_on from habits "
-        "where player_id = %s and archived_on is null order by created_at, id",
-        [player.id],
+        "select id, category, name, created_on, archived_on from habits "
+        "where player_id = %s and (%s or archived_on is null) order by created_at, id",
+        [player.id, removed],
     ).fetchall()
     if not rows:
         return []

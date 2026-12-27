@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Awakening } from "@/components/Awakening";
 import { Boss, BossStage, Celebration } from "@/components/Boss";
+import { CardReveal } from "@/components/CardReveal";
 import { Dreams } from "@/components/Dreams";
 import { Gym } from "@/components/Gym";
 import { GuildHall, GuildWins } from "@/components/GuildHall";
@@ -62,7 +63,11 @@ export default function Play() {
 }
 
 function Game({ data }: { data: Dashboard }) {
-  const { view: { tab, page }, go, back, leave, guard } = useView();
+  const nav = useView();
+  return <><Screen data={data} nav={nav} /><CardReveal data={data} onCollection={() => nav.go("you", "trophies")} /></>;
+}
+
+function Screen({ data, nav: { view: { tab, page }, go, back, leave, guard } }: { data: Dashboard; nav: ReturnType<typeof useView> }) {
   const hush = useVoice((voice) => voice.hush);
   useEffect(() => void setLanguage(data.player.language), [data.player.language]);
   useEffect(() => {

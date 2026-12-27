@@ -3,7 +3,8 @@
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { getCardLine, type Slug } from "@/lib/api";
-import { canShare, drawCard, shareCard } from "@/lib/card";
+import { drawCard, shareCard } from "@/lib/card";
+import { canShare } from "@/lib/picture-file";
 import { useVoice } from "@/lib/voice";
 import { Icon } from "./Icon";
 import { t } from "@/lib/text";

@@ -1,5 +1,6 @@
 import { MENTOR_ART } from "@/components/Portrait";
 import type { Slug } from "./api";
+import { asFile, canShare, download, share } from "./picture-file";
 import { t } from "./text";
 
 const [WIDTH, HEIGHT] = [1080, 1350];
@@ -80,14 +81,14 @@ export async function drawCard({ universe, mentor, excuse, line }: Card): Promis
   return new Promise((done, fail) => canvas.toBlob((blob) => (blob ? done(blob) : fail(new Error(t("The picture couldn’t be drawn.")))), "image/png"));
 }
 
-async function load(name: string): Promise<HTMLImageElement> {
+export async function load(name: string): Promise<HTMLImageElement> {
   const image = new Image();
   image.src = `/art/${name}.webp`;
   await image.decode();
   return image;
 }
 
-function wrap(pen: CanvasRenderingContext2D, text: string, width: number): string[] {
+export function wrap(pen: CanvasRenderingContext2D, text: string, width: number): string[] {
   const rows: string[] = [];
   let row = "";
   for (const word of text.split(/\s+/)) {
@@ -102,18 +103,7 @@ function wrap(pen: CanvasRenderingContext2D, text: string, width: number): strin
 
 /** Opens the phone's own share sheet, or saves the picture where there is none. */
 export async function shareCard(picture: Blob): Promise<void> {
-  const file = new File([picture], "levelup-roast.png", { type: "image/png" });
-  if (canShare(file)) {
-    await navigator.share({ files: [file] }).catch((error: Error) => {
-      if (error.name !== "AbortError") throw error; // They closed the share sheet.
-    });
-    return;
-  }
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(file);
-  link.download = file.name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  const file = asFile(picture, "levelup-roast.png");
+  if (canShare(file)) await share(file);
+  else download(file);
 }
-
-export const canShare = (file = new File([""], "roast.png", { type: "image/png" })) => Boolean(navigator.canShare?.({ files: [file] }));
