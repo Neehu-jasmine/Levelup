@@ -976,7 +976,6 @@
  "Settings": "செட்டிங்ஸ்",
  "Psst. What do you think of LEVELUP?": "ஏய், LEVELUP பத்தி என்ன நினைக்கிற?",
  "We got your note. Thank you, you made our day!": "நோட் கிடைச்சது. தேங்க்ஸ், மனசுக்கு ரொம்ப சந்தோஷமா இருக்கு!",
- "Write what’s on your mind, no sign-up needed. Only the maker of LEVELUP can read it.": "மனசுல என்ன இருக்கோ அதை எழுது, சைன்-அப் பண்ண வேண்டாம். LEVELUP உருவாக்குனவங்க மட்டும் தான் இதை படிக்க முடியும்.",
  "Your name, if you like": "உன் பெயர், விருப்பம் இருந்தா",
  "I’m 18 or over, and you may show this in public with the name I wrote.": "எனக்கு 18 வயசோ அல்லது அதற்கு மேலோ ஆகிடுச்சு, நான் கொடுத்த பெயரோட இதை பப்ளிக்ல காட்டலாம்.",
  "The three universes": "மூன்று யுனிவர்ஸ்கள்",
@@ -1457,5 +1456,12 @@
  "Upper body": "அப்பர் பாடி",
  "Lower body": "லோயர் பாடி",
  "Full body A": "ஃபுல் பாடி ஏ",
- "Full body B": "ஃபுல் பாடி பீ"
+ "Full body B": "ஃபுல் பாடி பீ",
+ "Write what’s on your mind, no sign-up needed. Only the maker of LEVELUP can read it, unless you tick the box below.": "மனசுல என்ன இருக்கோ அதை எழுது, சைன்-அப் பண்ண வேண்டாம். கீழ இருக்கிற பாக்ஸை டிக் பண்ணலன்னா, LEVELUP உருவாக்குனவங்க மட்டும் தான் இதை படிக்க முடியும்.",
+ "What people say": "மத்தவங்க சொல்றது",
+ "Previous note": "முந்தைய நோட்",
+ "Next note": "அடுத்த நோட்",
+ "Play the slideshow": "ஸ்லைடுஷோ-வை ப்ளே பண்ணு",
+ "Pause the slideshow": "ஸ்லைடுஷோ-வை பாஸ் பண்ணு",
+ "Its writer did not agree to show this.": "இதை காட்ட எழுதினவங்க ஒத்துக்கல."
 }

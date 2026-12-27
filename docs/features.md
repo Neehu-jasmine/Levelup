@@ -187,6 +187,7 @@ Switch them on from the home screen or in Settings, and your mentor chases you w
 A note at the end of the main page, for anybody, and **Write feedback** on the You page send a message to the maker of the game: something you like, something
 broken or an idea. Only the maker can read it, no AI model sees it, and players can delete
 theirs again. It is shown in public only if the writer ticked that box, and nobody under 18 is quoted.
+Messages with that tick can appear in the slideshow on the main page, once the maker has picked them.
 
 ## 🗺️ The Workout Journey
 

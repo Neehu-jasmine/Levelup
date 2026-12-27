@@ -976,7 +976,6 @@
  "Settings": "సెట్టింగ్స్",
  "Psst. What do you think of LEVELUP?": "హే, LEVELUP గురించి నీకు ఏమనిపిస్తుంది?",
  "We got your note. Thank you, you made our day!": "నీ నోట్ మాకు అందింది. థాంక్యూ, మమ్మల్ని చాలా సంతోషపెట్టావు!",
- "Write what’s on your mind, no sign-up needed. Only the maker of LEVELUP can read it.": "నీ మనసులో ఏముందో రాయి, సైన్-అప్ అవసరం లేదు. దీనిని LEVELUP మేకర్ మాత్రమే చదవగలరు.",
  "Your name, if you like": "నీకు ఇష్టమైతే నీ పేరు రాయి",
  "I’m 18 or over, and you may show this in public with the name I wrote.": "నాకు 18 ఏళ్లు లేదా అంతకంటే ఎక్కువ, నేను రాసిన పేరుతో దీనిని పబ్లిక్‌గా చూపించవచ్చు.",
  "The three universes": "మూడు యూనివర్స్‌లు",
@@ -1457,5 +1456,12 @@
  "Upper body": "అప్పర్ బాడీ",
  "Lower body": "లోయర్ బాడీ",
  "Full body A": "ఫుల్ బాడీ ఏ",
- "Full body B": "ఫుల్ బాడీ బి"
+ "Full body B": "ఫుల్ బాడీ బి",
+ "Write what’s on your mind, no sign-up needed. Only the maker of LEVELUP can read it, unless you tick the box below.": "నీ మనసులో ఏముందో రాయి, సైన్-అప్ అవసరం లేదు. కింద ఉన్న బాక్స్‌ని టిక్ చేయకపోతే, దీనిని LEVELUP మేకర్ మాత్రమే చదవగలరు.",
+ "What people say": "జనం ఏమంటున్నారో చూడు",
+ "Previous note": "ముందు నోట్",
+ "Next note": "తర్వాతి నోట్",
+ "Play the slideshow": "స్లైడ్‌షో ప్లే చెయ్",
+ "Pause the slideshow": "స్లైడ్‌షో పాజ్ చెయ్",
+ "Its writer did not agree to show this.": "దీన్ని చూపించడానికి రైటర్ ఒప్పుకోలేదు."
 }
