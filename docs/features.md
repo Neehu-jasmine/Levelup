@@ -182,6 +182,12 @@ Switch them on from the home screen or in Settings, and your mentor chases you w
 - The lines were written in advance and the exact words are in [reminders.yaml](../backend/reminders.yaml). They never mention your goal, promise, dreams or health, because anybody can read a locked screen.
 - Friendly Teasing players get friendly lines. The other levels get their mentor's own.
 
+## ✍️ Feedback
+
+A note at the end of the main page, for anybody, and **Write feedback** on the You page send a message to the maker of the game: something you like, something
+broken or an idea. Only the maker can read it, no AI model sees it, and players can delete
+theirs again. It is shown in public only if the writer ticked that box, and nobody under 18 is quoted.
+
 ## 🗺️ The Workout Journey
 
 Your first four days are a small adventure with 17 missions and 450 bonus XP, on top of the XP every

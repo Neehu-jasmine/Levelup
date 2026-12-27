@@ -60,5 +60,6 @@ Checked against the code on 26 December 2026.
 | Settings | ✅ Implemented | Roast level, language, goal, training days, time, sore areas, no jumping and avatar |
 | User accounts | ✅ Implemented | Play as a guest, or save a login name and password to use another device. A forgotten password cannot be reset, because we never ask for an email |
 | Reminders | ✅ Implemented | Notifications from your mentor on training days until you train, in all 12 choices. Tested in Chromium with a stand-in for Google's push service, not yet on a real phone. On an iPhone, LEVELUP has to be on the Home Screen first |
+| Feedback in the app | ✅ Implemented | Visitors write on the main page, players on the You page too. Only the maker can read it all, at `/inbox` with a private key |
 | Stays awake on free hosting | ✅ Implemented | Visits itself every ten minutes, so Render's free server doesn't fall asleep |
 | Public live version | ✅ Implemented | [levelup-c8r2.onrender.com](https://levelup-c8r2.onrender.com). Not yet tested on real phones |

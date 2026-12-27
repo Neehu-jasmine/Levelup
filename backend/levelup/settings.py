@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     """Set by Render itself. The app visits this address to stay awake."""
     keep_awake: bool = True
     """Uses about 744 of Render's 750 free hours a month, so only one free service can do it."""
+    feedback_key: str = ""
+    """Opens /inbox, where the maker reads the players' feedback. Without one it stays shut."""
     turns_per_player_per_day: int = 40
     turns_per_day: int = 400
     """Every player together. At about ₹0.75 a turn this caps a day near ₹300."""

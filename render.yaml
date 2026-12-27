@@ -9,6 +9,8 @@ services:
     envVars:
       - key: SARVAM_API_KEY
         sync: false # Render asks for this and keeps it private
+      - key: FEEDBACK_KEY
+        generateValue: true # Render makes it up. It opens /inbox, where you read players' feedback
       - key: SECURE_COOKIES
         value: "true"
       - key: DATABASE_URL

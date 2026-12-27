@@ -52,6 +52,7 @@ if __name__ == "__main__":
     get_settings().database_url = fresh_database()
     get_settings().calls_per_day = 1000
     get_settings().characters_per_address_per_day = 1000
+    get_settings().feedback_key = "the-key-of-the-browser-tests"
     companion = Companion(Sarvam())
     main.app.dependency_overrides[main.get_companion] = lambda: companion
     calls.address = lambda settings: {

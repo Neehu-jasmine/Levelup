@@ -215,6 +215,7 @@ All of them live on the backend, in `backend/.env` or in your host's settings. T
 | `SARVAM_AGENTS_KEY`, `SARVAM_COWORK_KEY` | No | Keys for Voice Agents and for the Scout, when the first key doesn't work for them |
 | `CALLS_PER_PLAYER_PER_DAY`, `CALLS_PER_DAY` | No | Live calls for one player (2) and for everybody (12) |
 | `SARVAM_AGENTS_ORG`, `SARVAM_AGENTS_SPACE`, `SARVAM_AGENTS_APP`, `SARVAM_SCOUT` | No | Which Voice Agents mentor and which Scout to use. The defaults belong to this project's Sarvam account, so set your own to use live calls or the Scout |
+| `FEEDBACK_KEY` | No | Opens `/inbox`, where the maker reads the feedback players write. At least 16 characters; without one the inbox stays shut. Render makes it up by itself |
 | `KEEP_AWAKE` | No | On Render the app visits itself so the free server doesn't sleep. It uses about 744 of the 750 free hours a month, so turn it off (`false`) if you run a second free service |
 | `SCOUTS_PER_PLAYER_PER_DAY`, `SCOUTS_PER_DAY` | No | New Scout searches for one player (3) and for everybody (30) |
 | `CHARACTERS_PER_ADDRESS_PER_DAY`, `CHARACTERS_PER_DAY` | No | New characters from one network (40) and in total (2000) |

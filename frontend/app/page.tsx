@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { FanNote } from "@/components/FanNote";
+import { FeedbackNote } from "@/components/landing/FeedbackNote";
 import { Hero } from "@/components/landing/Hero";
 import { TryIt } from "@/components/landing/TryIt";
 import { WorldSection } from "@/components/landing/WorldSection";
@@ -20,6 +21,7 @@ export default function Landing() {
       ))}
       <JourneyPreview />
       <Rules />
+      <FeedbackNote />
     </main>
   );
 }

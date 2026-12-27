@@ -37,6 +37,7 @@ from levelup import (
     coach,
     comeback,
     dreams,
+    feedback,
     guests,
     guilds,
     gym,
@@ -61,7 +62,7 @@ from levelup.languages import LANGUAGES, LanguageCode
 from levelup.packs import Pack, load_packs
 from levelup.players import Avatar, Buddy, NewPlayer, Player, Preferences, UniverseSlug
 from levelup.protection import Protected
-from levelup.safety import FIXED_MODES, Mode, stored_reply
+from levelup.safety import FIXED_MODES, Mode, read_words, stored_reply
 from levelup.sarvam import DICTATE, HEAR_MODEL, READ_PAGES, Sarvam, SarvamError
 from levelup.settings import BACKEND_DIR, get_settings
 from levelup.student import Student
@@ -853,6 +854,54 @@ def try_a_reminder(player: PlayerDep) -> None:
         raise HTTPException(409, reminders.NO_DEVICE)
     if not reminders.send(get_pool(), [message], sender()):
         raise HTTPException(502, "The reminder didn't get through. Try again in a minute.")
+
+
+@app.get("/api/v1/feedback")
+def my_feedback(player: PlayerDep, connection: ConnectionDep) -> list[dict]:
+    return feedback.mine(connection, player)
+
+
+@app.post("/api/v1/feedback", status_code=201)
+def send_feedback(
+    new: feedback.NewFeedback, player: PlayerDep, connection: ConnectionDep
+) -> dict[str, str | None]:
+    if not feedback.save(connection, player, new):
+        raise HTTPException(429, feedback.ENOUGH)
+    return help_for(new.words, player.language)
+
+
+@app.post("/api/v1/feedback/visitor", status_code=201)
+def send_note(
+    note: feedback.Note, address: AddressDep, connection: ConnectionDep
+) -> dict[str, str | None]:
+    """From the end of the main page, where nobody needs a character."""
+    if not feedback.save_note(connection, address, note):
+        raise HTTPException(429, feedback.ENOUGH)
+    return help_for(note.words, note.language)
+
+
+def help_for(words: str, language: str) -> dict[str, str | None]:
+    """Nobody may read feedback for hours, so someone in danger gets the help lines at once."""
+    danger = read_words(words)
+    return {"help": stored_reply(danger, language) if danger in FIXED_MODES else None}
+
+
+@app.delete("/api/v1/feedback/{feedback_id}", status_code=204)
+def take_feedback_back(feedback_id: UUID, player: PlayerDep, connection: ConnectionDep) -> None:
+    feedback.take_back(connection, player, feedback_id)
+
+
+@app.get("/api/v1/inbox")
+def feedback_inbox(
+    response: Response,
+    connection: ConnectionDep,
+    given: Annotated[HTTPAuthorizationCredentials | None, Depends(HTTPBearer(auto_error=False))],
+) -> list[dict]:
+    """Everybody's feedback, for the maker of LEVELUP alone."""
+    if not given or not feedback.opens(get_settings().feedback_key, given.credentials):
+        raise HTTPException(403, "That key does not open the inbox.")
+    response.headers["Cache-Control"] = "no-store"
+    return feedback.everything(connection)
 
 
 @app.get("/api/v1/stats")
