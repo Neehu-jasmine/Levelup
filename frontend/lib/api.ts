@@ -119,7 +119,8 @@ export type Dashboard = {
     next_rank: { name: string; xp: number; steady_weeks: number } | null;
   };
   score: { you: number; rival: number; won_today: boolean; resting_today: boolean; training_day: boolean };
-  mentor: { name: string; greeting: string };
+  /** `offer` is a smaller step the mentor suggests, for the player to take or leave. */
+  mentor: { name: string; greeting: string; offer: { key: string; text: string } | null };
   journey: Journey;
   promise: Promised | null;
   dreams: Dream[];
@@ -170,7 +171,7 @@ export type Board = { callsign: string | null; top: BoardRow[]; you: BoardRow | 
 
 /** What one Sarvam model did for a reply. */
 export type ModelStep = {
-  step: "dictated" | "read" | "heard" | "decided" | "understood" | "wrote" | "checked" | "spoke" | "translated";
+  step: "dictated" | "read" | "heard" | "decided" | "chose" | "understood" | "wrote" | "checked" | "spoke" | "translated";
   model: string;
   seconds: number;
   mode?: string;
@@ -178,6 +179,8 @@ export type ModelStep = {
   scores?: Record<string, number>;
   tries?: number;
   safe?: boolean;
+  /** What the mentor wanted to look up or do. */
+  tools?: string[];
 };
 
 export type NewPlayer = Preferences & {
@@ -275,6 +278,10 @@ export async function pinDream({ words, why, picture }: { words: string; why: st
   return (await call("/dreams", { method: "POST", body })).json();
 }
 export const takeDreamDown = async (id: string): Promise<Dashboard> => (await call(`/dreams/${id}`, { method: "DELETE" })).json();
+/** Opens the server's connections while the player is still speaking. */
+export const warmUpMentor = () => call("/companion/warm", { method: "POST" });
+export const answerOffer = async (answer: { key: string; yes: boolean }): Promise<Dashboard> => (await call("/offer", json(answer))).json();
+export const hearAboutCard = (key: string) => call("/companion/achievement", json({ key }));
 export const hearAboutGym = () => call("/companion/gym", { method: "POST" });
 export const hearAboutBoss = () => call("/companion/boss", { method: "POST" });
 export const hearAboutQuests = () => call("/companion/quests", { method: "POST" });
@@ -292,8 +299,8 @@ export type Guest = { universe: Slug; language: Language };
 export const getCardLine = async (text: string, guest: Guest | null): Promise<string> =>
   (await (await call(guest ? "/try/card" : "/card", json({ text, ...guest }))).json()).line;
 /** The mentor’s last line for a friend who reads another language. */
-export const translateLine = async (text: string, to: Language): Promise<{ line: string; step: ModelStep }> =>
-  (await call("/companion/translate", json({ text, to }))).json();
+export const translateLine = async (text: string, to: Language, said_in: Language): Promise<{ line: string; step: ModelStep }> =>
+  (await call("/companion/translate", json({ text, to, said_in }))).json();
 export const sayText = (text: string, guest: Guest | null) =>
   guest ? call("/try/text", json({ text, ...guest })) : call("/companion/text", json({ text }));
 export function sayClip(clip: Blob, guest: Guest | null) {

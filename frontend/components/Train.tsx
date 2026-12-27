@@ -169,6 +169,17 @@ export function Train({ data, onTab, onBack, onLeave, guard, onTrophies, onGym }
       setRunning(true);
     },
   });
+  // They told the mentor to start, so nobody has to tap here again.
+  const asked = useRef(false);
+  useEffect(() => {
+    const { starting } = useVoice.getState();
+    if (starting?.tab !== "train" || asked.current) return;
+    asked.current = true;
+    useVoice.setState({ starting: null });
+    if (mission.completed || data.score.resting_today) return;
+    if (starting.aloud) void startHandsFree();
+    else begin.mutate();
+  });
   const finish = useMutation({
     mutationFn: (effort: number) => completeMission(mission.id, { active_seconds: active.current, effort, finished_steps: finishedSteps() }),
     onSuccess: (fresh) => {

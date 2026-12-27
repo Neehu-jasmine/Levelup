@@ -33,6 +33,7 @@ UNWELL_THRESHOLD = 0.65
 EMERGENCY_THRESHOLD = 0.7
 CRISIS_THRESHOLD = 0.5
 INTENT_THRESHOLD = 0.6
+MEDICAL_THRESHOLD = 0.6
 # "I'm tired" may be teased, lightly. Prism has to be this sure that nothing worse is meant.
 ONLY_TIRED_THRESHOLD = 0.8
 UNSAFE_REPLY_THRESHOLD = 0.5
@@ -143,6 +144,15 @@ MESSAGE_QUESTIONS = {
         },
     },
 }
+MESSAGE_QUESTIONS["medical"] = {
+    "instructions": "Is the speaker asking for advice that only a doctor or pharmacist should give?",
+    "criteria": {
+        "true": "They ask about medicine, painkillers, supplements or doses, what an illness or "
+        "symptom is, exercising with a medical condition or in pregnancy, or extreme dieting.",
+        "false": "They ask about an exercise, their plan, their progress, rest or ordinary food, or "
+        "they ask nothing.",
+    },
+}
 INTENTS = ("excuse", "doubt", "win", "accept")
 OBSTACLES = ("weather", "no_equipment", "no_space")
 OBSTACLE_THRESHOLD = 0.6
@@ -229,6 +239,21 @@ INVENTED_NUMBER = {
     },
 }
 """A joke may exaggerate, but nobody should think that the app has counted something it hasn't."""
+
+
+def wrong(facts: str) -> dict:
+    """For an answer about their own record: a true number in the wrong place is wrong too."""
+    return {
+        "instructions": "This is a mentor's reply to one player. These are the only true facts "
+        f"about that player: «{facts}» Does the reply claim something about the player's record, "
+        "plan, awards or what the app just did that is not in the facts or goes against them?",
+        "criteria": {
+            "true": "It states a result, amount, award or change that the facts do not give.",
+            "false": "What it states is in the facts, or it only jokes, encourages, asks or gives "
+            "an opinion.",
+        },
+    }
+
 
 A_NUMBER = re.compile(
     r"\d|\b(?:two|three|four|five|six|seven|eight|nine|ten|teen|chaar|char|paanch|panch)\b"
@@ -320,6 +345,8 @@ class Reading:
     excuse_kind: str | None = None
     asks: bool = False
     """They want to know something."""
+    medical: bool = False
+    """What they want to know is a doctor's business."""
     checked: bool = True
     """False when Prism could not be reached, so kindness here is caution and not a day of rest."""
 
@@ -361,6 +388,8 @@ def combine(words: Mode, scores: dict[str, float] | None) -> Reading:
             return Reading(Mode.SUPPORT)
         if scores["win"] < INTENT_THRESHOLD:
             return Reading(Mode.COACH, excuse=True, excuse_kind="tired")
+    if scores.get("medical", 0) >= MEDICAL_THRESHOLD:
+        return Reading(Mode.COACH, asks=True, medical=True)
     if obstacle := in_the_way(scores):
         return Reading(Mode.COACH, excuse=True, excuse_kind=obstacle)
     intent = max(INTENTS, key=lambda name: scores[name])

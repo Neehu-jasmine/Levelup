@@ -3,6 +3,7 @@
 Run from backend/: python -m tests.play_server
 """
 
+import json
 import os
 
 import psycopg
@@ -25,7 +26,21 @@ class Sarvam(FakeSarvam):
         # Browsers play at the same time, so nothing may be remembered between two calls.
         if "unwell" not in questions:
             return super().judge(text, questions)
-        return CALM if "promise" in text else {**CALM, "excuse": 0.95, "later": 0.9}
+        if "promise" in text or self.wanted(text):
+            return CALM
+        return {**CALM, "excuse": 0.95, "later": 0.9}
+
+    def pick_tools(self, system, user, tools, earlier=()):
+        return [(name, json.dumps(arguments)) for name, arguments in self.wanted(user)]
+
+    @staticmethod
+    def wanted(text):
+        picks = {
+            "glasses": ("log_habit", {"habit": "water", "amount": 3}),
+            "wrong": ("undo", {}),
+            "Start my workout": ("start_workout", {"which": "mission"}),
+        }
+        return [pick for word, pick in picks.items() if word in text]
 
 
 def fresh_database() -> str:

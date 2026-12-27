@@ -304,3 +304,52 @@ def test_music_orders_reach_the_app(asha, sarvam, workout):
     answer = say(asha, workout, sarvam, {"do": "music_next"})
     assert (answer["action"]["do"], answer["action"]["change"]) == ("music", "next")
     assert "audio" not in answer
+
+
+def test_a_clear_set_is_saved_at_once(asha, sarvam, workout):
+    first = workout["exercises"][0]
+    done = say(asha, workout, sarvam, {"do": "log", "reps": 12}, "I completed 12 reps")
+    assert done["action"]["do"] == "saved"
+    assert done["reply"]["text"].startswith("12 reps")
+    assert "Saved. Sets left here" in done["reply"]["text"]
+    assert [(name, reps) for name, _, reps, _ in saved(asha)] == [(first["name"], 12)]
+
+
+def test_number_words_count_as_said(asha, sarvam, workout):
+    for n, words in enumerate(("twelve reps done", "बारह reps हो गए", "పన్నెండు reps అయ్యాయి"), 1):
+        done = say(asha, workout, sarvam, {"do": "log", "reps": 12}, words)
+        assert done["action"]["do"] == "saved"
+        assert len(saved(asha)) == n
+
+
+def test_weight_first_and_then_the_repetitions(asha, sarvam, workout):
+    weight = next(one for one in workout["exercises"] if one["weight"])
+    kilos = int(weight["weight"])
+    log20 = {"do": "log", "weight": kilos}
+    asked = say(asha, workout, sarvam, log20, f"Log {kilos} kilograms", weight["name"])
+    assert asked["reply"]["text"] == "How many reps?"
+    done = say(asha, workout, sarvam, {"do": "log", "reps": 10}, "10", weight["name"])
+    assert done["action"]["do"] == "saved"
+    assert saved(asha) == [(weight["name"], 1, 10, kilos)]
+
+
+@pytest.mark.parametrize(
+    "order, words",
+    [
+        ({"reps": 12}, "I did 20 reps"),
+        ({"reps": 120}, "I did 120 reps"),
+        ({"reps": 12, "weight": 400}, "12 reps with 400 kilos"),
+        ({"reps": 12, "weight": 30}, "12 reps with 13 kilos"),
+    ],
+)
+def test_a_doubtful_number_is_asked_about_first(asha, sarvam, workout, order, words):
+    asked = say(asha, workout, sarvam, {"do": "log", **order}, words)
+    assert asked["action"]["do"] == "ask"
+    assert saved(asha) == []
+
+
+def test_a_bare_order_needs_no_model(asha, sarvam, workout):
+    sarvam.broken = {"talk", "judge"}
+    assert say(asha, workout, sarvam, {}, "Start rest timer.")["action"]["do"] == "rest"
+    assert say(asha, workout, sarvam, {}, "Skip")["action"]["do"] == "open"
+    assert "XP" in say(asha, workout, sarvam, {}, "How much XP did I earn?")["reply"]["text"]

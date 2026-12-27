@@ -11,6 +11,7 @@ from typing import Literal
 from psycopg import Connection
 from pydantic import BaseModel, Field
 
+from levelup import progression
 from levelup.languages import LANGUAGES
 from levelup.live import HURT_ORDER, MUSIC, MUSIC_ORDERS, RATING, Line, Order, Outcome, script
 
@@ -34,6 +35,7 @@ with one line of JSON and nothing else:
 - "repeat": they ask how the exercise is done, or what they have to do now.
 - "remaining": they ask how much is left, or how long.
 - "next": they ask what comes after this one.
+- "xp": they ask how much XP or how many points this earns.
 - "finish": they want to end the whole workout now. Complaining, or putting the rest off until \
 later, is "chat".
 {music}
@@ -48,8 +50,9 @@ PLAIN = {
     "skip": "next|next one|next exercise|done|skip|skip it|नेक्स्ट|अगला|నెక్స్ట్|తర్వాత",
     "pause": "pause|wait|stop|hold on|रुको|పాజ్|ఆగు",
     "resume": "resume|continue|carry on|ready|i am ready|i'm ready",
-    "finish": "end the workout|stop the workout|finish the workout|i want to end the workout"
-    "|i want to stop the workout",
+    "xp": "how much xp|how much xp did i earn",
+    "finish": "end the workout|end my workout|stop the workout|finish the workout"
+    "|i want to end the workout|i want to stop the workout",
     "music_off": "music off|stop the music|stop music",
     "music_on": "music on|play music|play the music",
     "music_next": "change the music|change music|next song|change the song",
@@ -184,6 +187,10 @@ def carry_out(scene: Scene, order: Order) -> Outcome:
         if not scene.later:
             return Outcome({"do": "none"}, (Line("no_next"),))
         return Outcome({"do": "none"}, (Line("then", {"name": scene.later[0]["name"]}),))
+    if what == "xp":
+        planned = sum(step["seconds"] + step["rest"] for step in scene.steps)
+        xp = progression.mission_xp(planned, planned)
+        return Outcome({"do": "none"}, (Line("mission_xp", {"xp": xp}),))
     if what == "finish":
         return Outcome({"do": "finish"}, (Line("finish"),))
     return Outcome({"do": "none"})

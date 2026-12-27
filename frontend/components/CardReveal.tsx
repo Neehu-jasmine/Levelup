@@ -6,12 +6,15 @@ import { type AchievementCard, cardsSeen, messageOf } from "@/lib/achievements";
 import { THEMES } from "@/lib/achievement-art";
 import type { Dashboard } from "@/lib/api";
 import { beep } from "@/lib/sound";
+import { useVoice } from "@/lib/voice";
 import { t } from "@/lib/text";
 import { CardFace, CardTools, ownerOf } from "./Achievement";
 import { Art } from "./Art";
 import { big } from "./Wins";
 
 const AFTER_OTHERS = 500;
+const AFTER_FANFARE = 1300;
+const SILENT = "cards-silent";
 
 /** Opens by itself when a card was unlocked. It waits for other windows, and for a day without pain. */
 export function CardReveal({ data, onCollection }: { data: Dashboard; onCollection: () => void }) {
@@ -21,6 +24,10 @@ export function CardReveal({ data, onCollection }: { data: Dashboard; onCollecti
   const [cards, setCards] = useState<AchievementCard[]>([]);
   const [at, setAt] = useState(0);
   const done = useRef(new Set<string>());
+  const handOver = useVoice((voice) => voice.handOver);
+  const [silent, setSilent] = useState(() => localStorage.getItem(SILENT) !== null);
+  /** The mentor's own words for the card with this key. */
+  const [words, setWords] = useState({ key: "", said: "" });
   const { mutate } = useMutation({
     mutationFn: cardsSeen,
     onSuccess: (fresh) => {
@@ -63,6 +70,21 @@ export function CardReveal({ data, onCollection }: { data: Dashboard; onCollecti
       // Some browsers allow sound only after a tap.
     }
   }, [card]);
+  const key = card?.key;
+  useEffect(() => {
+    if (!key || silent) return;
+    let stop: (() => void) | undefined;
+    const timer = setTimeout(() => (stop = handOver(key, (said) => setWords({ key, said }))), AFTER_FANFARE);
+    return () => {
+      clearTimeout(timer);
+      stop?.();
+    };
+  }, [key, silent, handOver]);
+  const turnVoice = () => {
+    if (silent) localStorage.removeItem(SILENT);
+    else localStorage.setItem(SILENT, "1");
+    setSilent(!silent);
+  };
   const close = () => {
     dialog.current!.close();
     mutate(cards.map(({ key }) => key));
@@ -86,12 +108,13 @@ export function CardReveal({ data, onCollection }: { data: Dashboard; onCollecti
             </div>
           )} />
           <section className="unlock-words slate grid w-full gap-1.5 px-5 py-4">
-            <p className="text-lg leading-snug font-bold">{messageOf(card)} {t("Keep going, Champion!")}</p>
+            <p className="text-lg leading-snug font-bold">{words.key === card.key ? words.said : `${messageOf(card)} ${t("Keep going, Champion!")}`}</p>
             {card.xp > 0 && <p className="font-pixel text-2xl font-bold text-[var(--accent)]">+{big(card.xp)} XP</p>}
             <p className="text-sm leading-snug text-[var(--soft)]">{t("Nobody sees this card until you send it.")}</p>
             <div className="mt-1 flex flex-wrap items-center justify-center gap-x-6">
               {!last && <button type="button" onClick={() => setAt(at + 1)} className="min-h-11 font-bold underline underline-offset-4">{t("Next card, {n} of {total}", { n: at + 2, total: cards.length })}</button>}
               <button type="button" onClick={() => { close(); onCollection(); }} className="min-h-11 font-bold underline underline-offset-4">{t("See my cards")}</button>
+              <button type="button" onClick={turnVoice} className="min-h-11 font-bold underline underline-offset-4">{silent ? t("Turn sound on") : t("Turn sound off")}</button>
               <button type="button" onClick={close} className="min-h-11 font-bold underline underline-offset-4">{t("Carry on")}</button>
             </div>
           </section>

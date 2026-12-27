@@ -1,12 +1,13 @@
 """The mentor beside a player during a gym workout: spoken orders in, real changes out.
 
 Sarvam 105B only works out what somebody meant. Code decides what happens, keeps the log and picks
-the fixed words that answer an order. Nothing is written to the log before the player says yes.
+the fixed words that answer an order. A set is saved at once when its numbers were really said and
+make sense for this exercise. Otherwise the player is asked for a yes first.
 """
 
 import json
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from functools import lru_cache
 from typing import Literal
@@ -37,6 +38,38 @@ MUSIC = {
 PENDING_LASTS = timedelta(minutes=3)
 REMEMBERED = 3
 MOST_SETS = 12
+MOST_REPS = 2
+MOST_WEIGHT = 1.5
+"""Times what is planned. Beyond this it was probably misheard, so the app asks."""
+
+NUMBER_WORDS = {
+    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
+    "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14,
+    "fifteen": 15, "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19, "twenty": 20,
+    "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60,
+    "एक": 1, "दो": 2, "तीन": 3, "चार": 4, "पांच": 5, "पाँच": 5, "छह": 6, "छः": 6, "सात": 7,
+    "आठ": 8, "नौ": 9, "दस": 10, "ग्यारह": 11, "बारह": 12, "तेरह": 13, "चौदह": 14, "पंद्रह": 15,
+    "पन्द्रह": 15, "सोलह": 16, "सत्रह": 17, "अठारह": 18, "उन्नीस": 19, "बीस": 20, "पच्चीस": 25,
+    "तीस": 30, "चालीस": 40, "पचास": 50, "साठ": 60,
+    "ఒకటి": 1, "ఒక": 1, "రెండు": 2, "మూడు": 3, "నాలుగు": 4, "ఐదు": 5, "ఆరు": 6, "ఏడు": 7,
+    "ఎనిమిది": 8, "తొమ్మిది": 9, "పది": 10, "పదకొండు": 11, "పన్నెండు": 12, "పదమూడు": 13,
+    "పద్నాలుగు": 14, "పదిహేను": 15, "పదహారు": 16, "ఇరవై": 20, "ముప్పై": 30, "నలభై": 40,
+    "యాభై": 50, "అరవై": 60,
+}  # fmt: skip
+"""Saaras mostly writes digits. In other languages a number word only means one more question."""
+TENS = (20, 30, 40, 50, 60)
+
+PLAIN = {
+    "rest": "rest|start rest|start rest timer|start the rest timer|start my rest timer"
+    "|start timer|start the timer|रेस्ट|रेस्ट टाइमर|టైమర్|రెస్ట్",
+    "stop_rest": "stop timer|stop the timer|stop the rest timer|i am ready|i'm ready",
+    "skip": "skip|skip it|skip this|skip this exercise|skip exercise",
+    "next": "next exercise|what's next|what is next",
+    "repeat": "repeat|repeat that|repeat instructions|repeat the instructions",
+    "xp": "how much xp did i earn|how much xp",
+    "finish": "end my workout|end the workout|finish my workout|finish the workout",
+}
+"""Bare orders that can only mean one thing. They need no model, so they work at once."""
 
 MUSIC_ORDERS = """- "music_on", "music_off": they want the app's music to play, or to stop.
 - "music_next": they want other music.
@@ -196,6 +229,28 @@ def in_words(pending: dict) -> str:
     return f"{pending['exercise']}, {pending['reps']} {unit}{weight}"
 
 
+def plain(text: str, scene: Scene) -> Order | None:
+    """An order in so few words that it needs no model. Never while a question is open."""
+    if scene.pending:
+        return None
+    bare = re.sub(r"[.,!?।]+", "", text).strip().lower()
+    return next((Order(do=do) for do, said in PLAIN.items() if bare in said.split("|")), None)
+
+
+def numbers_in(said: str) -> set[float]:
+    """Every number somebody really said, in digits or in words."""
+    found = {float(number) for number in re.findall(r"\d+(?:\.\d+)?", said)}
+    before = None
+    for word in re.split(r"[\s,.!?।-]+", said.lower()):
+        number = NUMBER_WORDS.get(word)
+        if number:
+            found.add(number)
+            if before in TENS and number < 10:
+                found.add(before + number)
+        before = number
+    return found
+
+
 def read_order(answer: str) -> Order:
     """The model's answer, or plain talk if it isn't an order that can be carried out."""
     found = re.search(r"\{.*\}", answer, re.S)
@@ -246,9 +301,15 @@ def remember(connection: Connection, workout_id, **changes) -> None:
 
 
 def carry_out(
-    connection: Connection, player, workout_id, scene: Scene, order: Order, now: datetime
+    connection: Connection,
+    player,
+    workout_id,
+    scene: Scene,
+    order: Order,
+    now: datetime,
+    said: str = "",
 ) -> Outcome:
-    """Does what was asked. Only a yes ever changes the log."""
+    """Does what was asked. Only a clear set or a yes ever changes the log."""
     what = order.do
     rating = bool(scene.pending and scene.pending["kind"] == "rate")
     if what in MUSIC:
@@ -266,7 +327,7 @@ def carry_out(
         line = "swap_no" if scene.pending["kind"] == "swap" else "dropped"
         return Outcome({"do": "dropped"}, (Line(line),))
     if what == "log":
-        return ask_to_log(connection, player, workout_id, scene, order, now)
+        return log(connection, player, workout_id, scene, order, now, said)
     if what == "busy":
         return around(connection, player, workout_id, scene, order, now)
     if what == "undo":
@@ -347,10 +408,16 @@ def worth(connection: Connection, player, scene: Scene) -> Line:
     return Line("xp", {"xp": progression.mission_xp(round(expected * share), expected)})
 
 
-def ask_to_log(
-    connection: Connection, player, workout_id, scene: Scene, order: Order, now: datetime
+def log(
+    connection: Connection,
+    player,
+    workout_id,
+    scene: Scene,
+    order: Order,
+    now: datetime,
+    said: str,
 ) -> Outcome:
-    """Puts together what was said now and a moment ago, then asks for a yes."""
+    """Puts together what was said now and a moment ago. Saves it, or asks for a yes if in doubt."""
     before = scene.pending if scene.pending and scene.pending["kind"] == "log" else None
     if before and order.exercise not in (None, before["exercise"]):
         before = None
@@ -366,7 +433,7 @@ def ask_to_log(
     elif weight is None and reps:
         # They often say only the repetitions. Then it is the weight of the set before.
         same = scene.last and scene.last["exercise"] == lift.name
-        weight = float(scene.last["weight_kg"]) if same else exercise["weight"]
+        weight = before_that(scene, lift.name) if same else exercise["weight"]
     pending = {
         "kind": "log",
         "exercise": lift.name,
@@ -374,6 +441,15 @@ def ask_to_log(
         "weight": weight,
         "at": now.isoformat(),
     }
+    usual = max(exercise["weight"] or 0, before_that(scene, lift.name))
+    here = exercise["name"] == scene.current["name"]
+    if reps and here and heard_right(order, exercise, usual, weight, said):
+        done = confirm(connection, player, workout_id, replace(scene, pending=pending), now)
+        if done.action["do"] == "saved":
+            key = "held_done" if lift.held else "weighted_done" if weight else "reps_done"
+            words = Line(key, {"reps": reps, "weight": f"{weight:g}"})
+            return replace(done, lines=(words, *done.lines))
+        return done
     remember(connection, workout_id, pending=pending)
     shown = {name: pending[name] for name in ("kind", "exercise", "reps", "weight")}
     action = {"do": "ask", **shown, "number": number, "held": lift.held}
@@ -382,6 +458,22 @@ def ask_to_log(
     values = {"set": number, "reps": reps, "weight": f"{weight:g}", "exercise": lift.name}
     key = "log_held" if lift.held else "log_weighted" if weight else "log"
     return Outcome(action, (Line(key, values),))
+
+
+def before_that(scene: Scene, exercise: str) -> float:
+    """The weight of the set before, if it was the same exercise."""
+    same = scene.last and scene.last["exercise"] == exercise
+    return float(scene.last["weight_kg"]) if same else 0
+
+
+def heard_right(order: Order, exercise: dict, usual: float, weight: float, said: str) -> bool:
+    """The numbers were really said, and somebody could really have done that."""
+    numbers = numbers_in(said)
+    if order.reps not in numbers or order.reps > MOST_REPS * exercise["high"]:
+        return False
+    if order.weight is not None and order.weight not in numbers:
+        return False
+    return not weight or weight <= MOST_WEIGHT * usual
 
 
 def confirm(connection: Connection, player, workout_id, scene: Scene, now: datetime) -> Outcome:

@@ -1,13 +1,17 @@
 "use client";
 
 import { create } from "zustand";
-import { ApiError, type Guest, hearAboutBoss, hearAboutGym, hearAboutQuests, hearAboutRecovery, hearAboutSquad, hearAboutSteps, hearReport, hearVictory, sayClip, sayText, type ModelStep } from "./api";
+import { ApiError, type Guest, hearAboutBoss, hearAboutCard, hearAboutGym, hearAboutQuests, hearAboutRecovery, hearAboutSquad, hearAboutSteps, hearReport, hearVictory, sayClip, sayText, warmUpMentor, type ModelStep } from "./api";
 import type { LiveAction } from "./gym";
+import type { Language } from "./languages";
 import { t } from "./text";
 
 export type VoiceState = "idle" | "recording" | "thinking" | "speaking";
 type Mode = "coach" | "support" | "emergency" | "crisis";
 type Intent = "excuse" | "doubt" | "win" | "accept" | "talk";
+
+/** What the app has to do after a talk. `open` waits until the mentor has finished speaking. */
+export type TalkAction = { do: "open"; tab: "train" | "gym"; start: boolean } | { do: "refresh"; undo?: boolean };
 
 type Voice = {
   state: VoiceState;
@@ -21,6 +25,14 @@ type Voice = {
   cheer: boolean;
   /** The mentor changed today's mission because of this excuse. */
   twist: string | null;
+  /** The language of the reply. It follows the player, so it can differ from the settings. */
+  language: Language | null;
+  /** The reply ended with a smaller step the player can take or leave. */
+  offered: boolean;
+  /** Something was changed for the player, or a screen has to open now. */
+  action: TalkAction | null;
+  /** The workout that starts by itself when its screen opens, and whether they asked for it aloud. */
+  starting: { tab: "train" | "gym"; aloud: boolean } | null;
   /** The dream the mentor just threw back, to show beside the reply. */
   dream: string | null;
   problem: string;
@@ -51,6 +63,8 @@ type Voice = {
   /** The mentor reads out how the promise is going. */
   report: () => Promise<void>;
   /** An order during a gym workout. The app does what comes back in `act` before the mentor speaks. */
+  /** The mentor hands over a card, once nobody is speaking. The words go to `told`. */
+  handOver: (key: string, told: (words: string) => void) => () => void;
   order: (ask: () => Promise<Response>, act: (action: LiveAction) => void, muted: boolean) => Promise<void>;
   hush: () => void;
 };
@@ -61,21 +75,38 @@ const SHORTEST_CLIP = 400;
 let recorder: MediaRecorder | null = null;
 let wanted = false;
 let player: HTMLAudioElement | null = null;
+/** Goes up with every talk, so that an old one can't open a screen any more. */
+let talk = 0;
 
 export const useVoice = create<Voice>((set, get) => {
-  const quiet = { heard: "", reply: "", english: "", mode: null, intent: null, cheer: false, twist: null, dream: null, problem: "", steps: [] };
+  const quiet = { heard: "", reply: "", english: "", mode: null, intent: null, cheer: false, twist: null, dream: null, language: null, offered: false, action: null, problem: "", steps: [] };
   let voiceDelay = 0; // seconds from asking for the voice to hearing it
   const timed = (steps: ModelStep[]) => steps.map((step) => (step.step === "spoke" ? { ...step, seconds: voiceDelay } : step));
 
-  async function converse(ask: () => Promise<Response>) {
+  /** Ends when nobody is speaking or thinking. */
+  const silence = () =>
+    new Promise<void>((resolve) => {
+      if (get().state === "idle") return resolve();
+      const stop = useVoice.subscribe(({ state }) => {
+        if (state !== "idle") return;
+        stop();
+        resolve();
+      });
+    });
+
+  async function converse(ask: () => Promise<Response>, aloud = false) {
+    const mine = ++talk;
+    let voice: Promise<void> | undefined;
+    let action: TalkAction | null = null;
     voiceDelay = 0;
     set({ ...quiet, state: "thinking" });
     try {
       const response = await ask();
       for await (const { name, data } of readEvents(response)) {
         if (name === "transcript") set({ heard: data.text });
-        if (name === "audio") void speak(data.url);
-        if (name === "reply") set({ reply: data.text, mode: data.mode as Mode, intent: data.intent as Intent, cheer: Boolean(data.cheer), twist: data.twist, dream: data.dream });
+        if (name === "action") action = data as unknown as TalkAction;
+        if (name === "audio") voice = speak(data.url);
+        if (name === "reply") set({ reply: data.text, mode: data.mode as Mode, intent: data.intent as Intent, cheer: Boolean(data.cheer), twist: data.twist, dream: data.dream, language: data.language as Language, offered: Boolean(data.offer), action: action?.do === "refresh" ? action : null });
         if (name === "steps") set({ steps: timed((data as unknown as { steps: ModelStep[] }).steps) });
         if (name === "english") set({ english: data.text });
         if (name === "error") set({ problem: t(data.message) });
@@ -84,7 +115,12 @@ export const useVoice = create<Voice>((set, get) => {
       // 409: this mission has been celebrated already, so there is nothing to say.
       if (!(error instanceof ApiError && error.status === 409)) set({ problem: (error as Error).message });
     }
-    if (get().state === "thinking") set({ state: "idle" });
+    if (action?.do === "open") {
+      await voice;
+      if (get().state === "speaking") await silence();
+      if (mine === talk) set({ state: "idle", action, starting: action.start ? { tab: action.tab, aloud } : null });
+    }
+    if (mine === talk && get().state === "thinking") set({ state: "idle" });
   }
 
   async function speak(url: string) {
@@ -140,11 +176,13 @@ export const useVoice = create<Voice>((set, get) => {
     state: "idle",
     ...quiet,
     guest: null,
+    starting: null,
 
     async listen(then) {
       if (recorder || get().state === "thinking") return;
       wanted = true;
       wakePlayer();
+      if (!get().guest) void warmUpMentor().catch(() => {});
       let mic: MediaStream;
       try {
         mic = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -173,7 +211,7 @@ export const useVoice = create<Voice>((set, get) => {
           return;
         }
         const clip = new Blob(chunks, { type: current.mimeType });
-        if (!then) return void converse(() => sayClip(clip, get().guest));
+        if (!then) return void converse(() => sayClip(clip, get().guest), true);
         set({ state: "thinking" });
         void then(clip).finally(() => get().state === "thinking" && set({ state: "idle" }));
       };
@@ -193,6 +231,28 @@ export const useVoice = create<Voice>((set, get) => {
     },
 
     wake: wakePlayer,
+
+    handOver(key, told) {
+      let gone = false;
+      void (async () => {
+        await silence();
+        if (gone) return;
+        player ??= new Audio();
+        try {
+          for await (const { name, data } of readEvents(await hearAboutCard(key))) {
+            if (gone) return;
+            if (name === "audio") void speak(data.url).then(() => !gone || player?.pause());
+            if (name === "reply") told(data.text);
+          }
+        } catch {
+          // The card speaks for itself.
+        }
+      })();
+      return () => {
+        gone = true;
+        if (get().state === "speaking") player?.pause();
+      };
+    },
     order,
     celebrate: () => converse(() => hearVictory(get().guest)),
     async aboutGym() {
@@ -232,6 +292,7 @@ export const useVoice = create<Voice>((set, get) => {
         recorder = null;
       }
       player?.pause();
+      talk++;
       set({ ...quiet, state: "idle" });
     },
   };

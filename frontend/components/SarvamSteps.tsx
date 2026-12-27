@@ -38,6 +38,7 @@ function told(step: ModelStep): string {
   if (step.step === "dictated") return t("{model} wrote down your promise without the ums and changes of mind.", { model });
   if (step.step === "read") return t("{model} read your handwriting.", { model });
   if (step.step === "heard") return t("{model} turned your voice into text.", { model });
+  if (step.step === "chose") return step.tools?.includes("look_up") ? t("{model} asked the app for your real numbers.", { model }) : t("{model} worked out what you want done.", { model });
   if (step.step === "wrote") return step.tries === 1 ? t("{model} wrote the line.", { model }) : t("{model} wrote the line, on try {n}.", { model, n: step.tries ?? 1 });
   if (step.step === "checked") return step.safe ? t("{model} checked that it was safe to say.", { model }) : t("{model} stopped the line, so a prepared one was used.", { model });
   if (step.step === "understood") return t("{model} worked out what you want done.", { model });

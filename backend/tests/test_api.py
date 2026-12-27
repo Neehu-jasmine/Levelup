@@ -299,9 +299,9 @@ def failing(*outcomes):
 def test_busy_answers_are_retried_and_others_are_not(monkeypatch):
     monkeypatch.setattr(sarvam_module, "time", SimpleNamespace(sleep=lambda _: None))
     request, _ = failing(ApiError(status_code=429), httpx.ConnectError("down"), "ok")
-    assert Sarvam._call("talk", request) == "ok"
+    assert Sarvam._retry("talk", request) == "ok"
 
     request, left = failing(ApiError(status_code=402), "never reached")
     with pytest.raises(SarvamError) as error:
-        Sarvam._call("talk", request)
+        Sarvam._retry("talk", request)
     assert error.value.out_of_credits and left == ["never reached"]
