@@ -3,10 +3,14 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import { Figure } from "@/figure/Figure";
-import { completeMission, type Dashboard, startMission } from "@/lib/api";
+import { completeMission, type Dashboard, type MissionPlace, speakInMission, startMission } from "@/lib/api";
 import { moodOf } from "@/lib/avatar";
 import { nameOf, useCoach } from "@/lib/coach";
+import type { LiveAction } from "@/lib/gym";
+import { useMusic } from "@/lib/music";
 import { EFFORTS } from "@/lib/options";
+import { beep } from "@/lib/sound";
+import { useHandsFree } from "@/lib/useHandsFree";
 import { useVoice } from "@/lib/voice";
 import { useWorkout } from "@/lib/workout";
 import { AvatarFace, AvatarFigure } from "./Avatar";
@@ -14,7 +18,9 @@ import { BadgeArt } from "./Badge";
 import { Buddies } from "./Buddies";
 import { DotTimer } from "./DotTimer";
 import { GymStrip } from "./Gym";
+import { HandsFree, Listening } from "./HandsFree";
 import { Icon, type IconName } from "./Icon";
+import { MusicKeys } from "./MusicKeys";
 import { Portrait } from "./Portrait";
 import { Shell, type Tab } from "./Shell";
 import { plural, t } from "@/lib/text";
@@ -22,6 +28,8 @@ import { plural, t } from "@/lib/text";
 type Stage = "ready" | "working" | "skipped" | "rate" | "stopped";
 /** Skipping through in less time than this is having a look, so it doesn't use up today's mission. */
 const A_LOOK = 60;
+/** The mentor explains hands-free this often on a device, then takes it as known. */
+const EXPLAINED = 3;
 
 export function Train({ data, onTab, onBack, onLeave, guard, onTrophies, onGym }: {
   data: Dashboard;
@@ -41,14 +49,14 @@ export function Train({ data, onTab, onBack, onLeave, guard, onTrophies, onGym }
   const [stage, setStage] = useState<Stage>("ready");
   const [muted, setMuted] = useState(false);
   const [before, setBefore] = useState<Dashboard | null>(null); // to show what this mission won
-  const { wake, celebrate } = useVoice();
+  const { wake, celebrate, order } = useVoice();
   const workout = useWorkout(mission.timeline, muted, end);
-  const { index, step, phase, left, running, setRunning, jump, active, finishedSteps } = workout;
+  const { index, step, phase, left, running, setRunning, jump, extend, active, finishedSteps } = workout;
   function end() {
     setStage(active.current < A_LOOK ? "skipped" : "rate");
   }
 
-  const { warmUp, say, explain, hush } = useCoach(mission.timeline, muted, true);
+  const { warmUp, say, explain, tell, hush, talking } = useCoach(mission.timeline, muted, true);
   const count = mission.timeline.length;
 
   const lastMain = mission.timeline.findLastIndex((step) => step.part === "main");
@@ -74,6 +82,85 @@ export function Train({ data, onTab, onBack, onLeave, guard, onTrophies, onGym }
     return () => void (guard.current = null);
   }, [underWay, guard, setRunning]);
 
+  const over = stage === "rate" || stage === "stopped";
+  const place: MissionPlace = { at: index, phase: over ? "over" : phase, left, running };
+  const hands = useHandsFree({
+    hear: (clip) => order(() => speakInMission(mission.id, place, clip), obey, muted),
+    noisy: talking,
+    onTooLoud: () => void explain("too-loud"),
+  });
+  const { start: startMusic, stop: stopMusic, rest: calmMusic, change: changeMusic } = useMusic();
+  const [explaining, setExplaining] = useState(false);
+  const rated = useRef(false); // Whether the mentor has asked how hard it was.
+
+  useEffect(() => stopMusic, [stopMusic]);
+  useEffect(() => calmMusic(phase === "rest" || !running), [calmMusic, phase, running]);
+  // Nobody looks at the clock, so the last three seconds can be heard.
+  useEffect(() => {
+    if (hands.open && running && !muted && left > 0 && left <= 3) beep(587, 0.08);
+  }, [hands.open, running, muted, left]);
+  useEffect(() => {
+    if (!over || !hands.open || rated.current) return;
+    rated.current = true;
+    void explain("how-hard");
+  }, [over, hands.open, explain]);
+
+  const skip = () => (index + 1 < count ? jump(index + 1) : (setRunning(false), end()));
+  const skipWhatHurts = () => {
+    if (index + 1 < count) {
+      jump(index + 1);
+      setRunning(true);
+    } else setStage("stopped");
+  };
+
+  /** Does what the player said. */
+  function obey(action: LiveAction) {
+    const inPain = hurt.current?.open;
+    if (action.do === "music") changeMusic(action.change!);
+    if (action.do === "hurt") {
+      setRunning(false);
+      stopMusic();
+      if (!over && !inPain) hurt.current?.showModal();
+    }
+    if (action.do === "rate" && !finish.isPending) finish.mutate(action.effort!);
+    if (over) return;
+    if (action.do === "finish") {
+      hurt.current?.close();
+      rated.current = true; // The answer to this order asks already.
+      setRunning(false);
+      if (inPain) setStage("stopped");
+      else end();
+    }
+    // While something hurts, going on always means leaving that exercise out.
+    if (inPain) {
+      if (action.do !== "skip" && action.do !== "resume") return;
+      hurt.current!.close();
+      return skipWhatHurts();
+    }
+    if (action.do === "skip") skip();
+    if (action.do === "previous") jump(resting ? index : Math.max(0, index - 1));
+    if (action.do === "again") jump(index);
+    if (action.do === "more_time") extend(action.seconds!);
+    if (action.do === "pause") setRunning(false);
+    if (["resume", "skip", "previous", "again"].includes(action.do) && !(action.do === "skip" && index + 1 >= count)) setRunning(true);
+  }
+
+  async function startHandsFree() {
+    wake();
+    warmUp();
+    setMuted(false);
+    startMusic(player.universe);
+    if (!(await hands.listen())) return stopMusic();
+    const told = Number(localStorage.getItem("hands-free-told") ?? 0);
+    if (told < EXPLAINED) {
+      setExplaining(true);
+      await tell("hands-free");
+      setExplaining(false);
+      localStorage.setItem("hands-free-told", String(told + 1));
+    }
+    begin.mutate();
+  }
+
   const begin = useMutation({
     mutationFn: () => startMission(mission.id),
     onSuccess: () => {
@@ -86,6 +173,8 @@ export function Train({ data, onTab, onBack, onLeave, guard, onTrophies, onGym }
     mutationFn: (effort: number) => completeMission(mission.id, { active_seconds: active.current, effort, finished_steps: finishedSteps() }),
     onSuccess: (fresh) => {
       setBefore(data);
+      hands.close();
+      stopMusic();
       queries.setQueryData(["dashboard"], fresh);
       window.scrollTo(0, 0);
       if (fresh.score.won_today) void celebrate();
@@ -136,6 +225,7 @@ export function Train({ data, onTab, onBack, onLeave, guard, onTrophies, onGym }
                 </button>
               ))}
               <p role="alert" className="font-bold">{finish.error?.message}</p>
+              {hands.open && <Listening speaking={hands.speaking} />}
             </div>
             <LeaveDialog dialog={leaving} onLeave={onLeave} />
           </>
@@ -164,12 +254,12 @@ export function Train({ data, onTab, onBack, onLeave, guard, onTrophies, onGym }
         {started ? (
           <>
             <div className="mt-4 flex items-center gap-5">
-              <Round icon={muted ? "muted" : "sound"} label={muted ? t("Turn sound on") : t("Turn sound off")} onClick={() => setMuted(!muted)} />
+              <Round icon={muted ? "muted" : "sound"} label={muted ? t("Turn sound on") : t("Turn sound off")} onClick={() => { setMuted(!muted); if (!muted) stopMusic(); }} />
               <Round icon="back" label={t("Previous exercise")} disabled={index === 0} onClick={() => jump(index - 1)} />
               <button type="button" aria-label={running ? t("Pause") : t("Carry on")} onClick={() => setRunning(!running)} className="gold-key w-28">
                 <Icon name={running ? "pause" : "play"} className="size-7" />
               </button>
-              <Round icon="next" label={t("Skip to next exercise")} onClick={() => (index + 1 < mission.timeline.length ? jump(index + 1) : (setRunning(false), end()))} />
+              <Round icon="next" label={t("Skip to next exercise")} onClick={skip} />
             </div>
             <button
               type="button"
@@ -181,25 +271,51 @@ export function Train({ data, onTab, onBack, onLeave, guard, onTrophies, onGym }
             >
               {t("This hurts")}
             </button>
+            {!hands.open && <MusicKeys universe={player.universe} className="justify-center" />}
+            <button type="button" disabled={hands.opening} onClick={() => { wake(); void hands.listen(); }} className="flex min-h-11 items-center gap-2 font-bold underline underline-offset-4">
+              <Icon name="mentor" className="size-5" /> {t("Go hands-free")}
+            </button>
           </>
         ) : (
-          <button type="button" disabled={begin.isPending} onClick={() => { warmUp(); begin.mutate(); }} className="gold-key mt-3 px-12">
-            <Icon name="play" /> {t("Start")}
-          </button>
+          <>
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-5">
+              <button type="button" disabled={begin.isPending || hands.opening || explaining} onClick={() => { warmUp(); begin.mutate(); }} className="gold-key px-8">
+                <Icon name="play" /> {t("Start")}
+              </button>
+              <button type="button" disabled={begin.isPending || hands.opening || explaining} onClick={() => void startHandsFree()} className="stone-key px-5">
+                <Icon name="mentor" /> {explaining ? t("Listen to your mentor") : t("Hands-free")}
+              </button>
+            </div>
+            <p className="max-w-sm text-sm leading-snug text-[var(--soft)]">{t("Put the phone down. Your mentor leads, music plays and you answer by voice. What you say goes to Sarvam AI.")} {t("Switch on Do Not Disturb first: a website can’t silence other apps.")}</p>
+          </>
         )}
-        <p role="alert" className="font-bold">{begin.error?.message}</p>
+        <p role="alert" className="font-bold">{hands.note || begin.error?.message}</p>
         {!started && <Buddies value={player.buddy} />}
       </div>
       {!started && <div className="mt-9 grid"><GymStrip data={data} onOpen={onGym} /></div>}
+      {started && hands.open && (
+        <HandsFree
+          data={data}
+          figure={stageView}
+          place={`${index + 1} / ${count}`}
+          name={t(shown.name)}
+          left={left}
+          resting={resting}
+          running={running}
+          speaking={hands.speaking}
+          onPause={() => setRunning(!running)}
+          onHurt={() => {
+            setRunning(false);
+            stopMusic();
+            hurt.current!.showModal();
+          }}
+          onEnd={() => hands.close()}
+        />
+      )}
       <LeaveDialog dialog={leaving} onLeave={onLeave} />
       <HurtDialog
         dialog={hurt}
-        onSkip={() => {
-          if (index + 1 < mission.timeline.length) {
-            jump(index + 1);
-            setRunning(true);
-          } else setStage("stopped");
-        }}
+        onSkip={skipWhatHurts}
         onStop={() => setStage("stopped")}
       />
     </Shell>

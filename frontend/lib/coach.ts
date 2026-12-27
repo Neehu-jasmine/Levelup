@@ -69,7 +69,21 @@ export function useCoach(timeline: TimelineStep[], muted: boolean, namesFirst = 
     [say],
   );
 
+  /** Says a line and waits until it is over, or was cut short. */
+  const tell = useCallback(
+    async (line: string) => {
+      await explain(line);
+      const speaker = audio.current;
+      if (!speaker || speaker.paused) return;
+      await new Promise((over) => {
+        speaker.addEventListener("pause", over, { once: true });
+        speaker.addEventListener("error", over, { once: true });
+      });
+    },
+    [explain],
+  );
+
   const hush = useCallback(() => audio.current?.pause(), []);
   const talking = useCallback(() => Boolean(audio.current && !audio.current.paused), []);
-  return { warmUp, say, explain, hush, talking };
+  return { warmUp, say, explain, tell, hush, talking };
 }

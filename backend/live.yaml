@@ -26,6 +26,14 @@ english:
   swap_no: Fine. Wait for it, or move on.
   do_later: Don't wait for it. Come back to it later.
   no_swap: There is nothing fair to swap it with. Wait, or move on.
+  hands_free: Put the phone down. I lead, you move. Say next, pause, or music off. And if something hurts,
+    tell me.
+  too_loud: It is too loud to hear you. I will keep counting. Tap the screen if you need me.
+  more_time: '{seconds} more seconds. Breathe.'
+  paused: Paused. Say resume when you are ready.
+  resumed: Go!
+  mission_left: 'Exercises left: {exercises}. Minutes left: {minutes}.'
+  then: 'After this: {name}.'
 hinglish:
   log_weighted: '{exercise}, set {set}: {reps} reps, {weight} kilos। save करूँ?'
   log: '{exercise}, set {set}: {reps} reps। save करूँ?'
@@ -54,6 +62,14 @@ hinglish:
   swap_no: ठीक है। इसकी wait करो, या आगे बढ़ो।
   do_later: इसकी wait मत करो। बाद में इस पर वापस आना।
   no_swap: इसकी जगह लेने वाला अभी कुछ नहीं है। Wait करो, या आगे बढ़ो।
+  hands_free: Phone नीचे रखो। आवाज़ मेरी, मेहनत तुम्हारी। next, pause या music off बोलो। और कहीं दर्द
+    हो, तो मुझे बताओ।
+  too_loud: बहुत शोर है, तुम्हारी आवाज़ नहीं आ रही। गिनती चलती रहेगी। ज़रूरत हो तो screen tap करो।
+  more_time: '{seconds} seconds और। साँस लो।'
+  paused: Pause कर दिया। Ready हो, तो resume बोलो।
+  resumed: गो!
+  mission_left: 'बची हुई exercises: {exercises}। बचे हुए minutes: {minutes}।'
+  then: 'इसके बाद: {name}।'
 hindi:
   log_weighted: '{exercise}, set {set}: {reps} reps, {weight} किलो। save करूँ?'
   log: '{exercise}, set {set}: {reps} reps। save करूँ?'
@@ -82,6 +98,14 @@ hindi:
   swap_no: ठीक है। इंतज़ार करो, या आगे बढ़ो।
   do_later: इसका इंतज़ार मत करो। बाद में इस पर वापस आना।
   no_swap: इसकी जगह लेने वाला अभी कुछ नहीं है। इंतज़ार करो, या आगे बढ़ो।
+  hands_free: फोन नीचे रख दो। आवाज़ मेरी, मेहनत तुम्हारी। अगला, पॉज़ या म्यूज़िक ऑफ बोलो। और कहीं दर्द
+    हो, तो मुझे बताओ।
+  too_loud: बहुत शोर है, तुम्हारी आवाज़ नहीं आ रही। गिनती चलती रहेगी। ज़रूरत हो तो स्क्रीन टैप करो।
+  more_time: '{seconds} सेकंड और। साँस लो।'
+  paused: पॉज़ कर दिया। तैयार हो, तो रेज़्यूम बोलो।
+  resumed: चलो!
+  mission_left: 'बचे हुए एक्सरसाइज़: {exercises}. बचे हुए मिनट: {minutes}.'
+  then: 'इसके बाद: {name}.'
 telugu:
   log_weighted: '{exercise}, set {set}: {reps} reps, {weight} kilos. సేవ్ చేయాలా?'
   log: '{exercise}, set {set}: {reps} reps. సేవ్ చేయాలా?'
@@ -110,6 +134,15 @@ telugu:
   swap_no: సరే. దాని కోసం వెయిట్ చెయ్, లేదా నెక్స్ట్ దానికి వెళ్ళిపో.
   do_later: దాని కోసం వెయిట్ చేయకు. తర్వాత మళ్ళీ దీనికి వద్దాం.
   no_swap: దీనికి బదులు చేయడానికి సరైనది ఏమీ లేదు. వెయిట్ చెయ్, లేదా నెక్స్ట్ దానికి వెళ్ళు.
+  hands_free: Phone కింద పెట్టు. నేను చెప్తే నువ్వు చెయ్. next, pause, లేదా music off అని చెప్పు. ఏదైనా
+    నొప్పిగా ఉంటే నాకు చెప్పు.
+  too_loud: నీ మాట వినపడట్లేదు, మరీ సౌండ్ ఎక్కువ ఉంది. నేను లెక్కపెడుతూ ఉంటా. నాకు కావాలంటే screen tap
+    చెయ్.
+  more_time: ఇంకా {seconds} seconds. ఊపిరి పీల్చుకో.
+  paused: Pause చేశాను. నువ్వు ready అయ్యాక resume అని చెప్పు.
+  resumed: Go!
+  mission_left: 'మిగిలిన exercises: {exercises}. మిగిలిన minutes: {minutes}.'
+  then: 'ఆ తర్వాత: {name}.'
 tamil:
   log_weighted: '{exercise}, set {set}: {reps} reps, {weight} கிலோ. save பண்ணட்டுமா?'
   log: '{exercise}, set {set}: {reps} reps. save பண்ணட்டுமா?'
@@ -138,6 +171,15 @@ tamil:
   swap_no: சரி. அதுக்காக wait பண்ணு, இல்லனா அடுத்ததுக்கு போ.
   do_later: Wait பண்ணாத. அப்புறமா வந்து பண்ணிக்கலாம்.
   no_swap: மாத்தி வைக்க வேற எதுவுமே இல்ல. Wait பண்ணு, இல்லனா அடுத்ததுக்கு போ.
+  hands_free: Phone-அ கீழ வை. நான் lead பண்றேன், நீ move பண்ணு. Next, pause இல்ல music off-னு சொல்லு.
+    ஏதாவது வலிச்சா, என்கிட்ட சொல்லு.
+  too_loud: உன் voice கேக்க ரொம்ப சத்தமா இருக்கு. நான் count பண்ணிக்கிட்டே இருப்பேன். உனக்கு நான் வேணும்னா
+    screen-அ tap பண்ணு.
+  more_time: இன்னும் {seconds} seconds. மூச்சு விடு.
+  paused: Pause பண்ணிட்டேன். Ready ஆனதும் resume-னு சொல்லு.
+  resumed: Go!
+  mission_left: 'மீதி இருக்குற exercise: {exercises}. மீதி இருக்குற minutes: {minutes}.'
+  then: 'இதுக்கு அப்புறம்: {name}.'
 kannada:
   log_weighted: '{exercise}, set {set}: {reps} reps, {weight} kilos. save ಮಾಡ್ಲಾ?'
   log: '{exercise}, set {set}: {reps} reps. save ಮಾಡ್ಲಾ?'
@@ -166,6 +208,15 @@ kannada:
   swap_no: ಸರಿ. ಅದಕ್ಕೆ ಕಾಯಿ, ಇಲ್ಲಾಂದ್ರೆ ಮುಂದೆ ಹೋಗು.
   do_later: ಅದಕ್ಕೆ ಕಾಯಬೇಡ. ಆಮೇಲೆ ಅದನ್ನ ಮಾಡೋಣ.
   no_swap: ಅದರ ಬದಲು ಮಾಡೋಕೆ ಸರಿಯಾದದ್ದು ಏನೂ ಇಲ್ಲ. ಕಾಯಿ, ಇಲ್ಲಾಂದ್ರೆ ಮುಂದೆ ಹೋಗು.
+  hands_free: ಫೋನ್ ಕೆಳಗಿಡು. ನಾನು lead ಮಾಡ್ತೀನಿ, ನೀನು ಮಾಡು. next, pause, ಅಥವಾ music off ಅಂತ ಹೇಳು. ಏನಾದ್ರೂ
+    ನೋವು ಬಂದ್ರೆ, ನನಗೆ ಹೇಳು.
+  too_loud: ನಿನ್ನ ವಾಯ್ಸ್ ಕೇಳಿಸೋಕೆ ತುಂಬಾ ಜೋರಾಗಿ ಇದೆ. ನಾನೇ count ಮಾಡ್ತಾ ಇರ್ತೀನಿ. ನಿನಗೆ ನನ್ನ ಅಗತ್ಯ ಇದ್ರೆ
+    screen tap ಮಾಡು.
+  more_time: ಇನ್ನಷ್ಟು {seconds} seconds. ಉಸಿರು ತಗೋ.
+  paused: Pause ಮಾಡ್ದೆ. ರೆಡಿ ಆದಾಗ resume ಅಂತ ಹೇಳು.
+  resumed: Go!
+  mission_left: 'ಉಳಿದ exercises: {exercises}. ಉಳಿದ minutes: {minutes}.'
+  then: 'ಆಮೇಲೆ: {name}.'
 malayalam:
   log_weighted: '{exercise}, set {set}: {reps} reps, {weight} കിലോ. save ചെയ്യട്ടെ?'
   log: '{exercise}, set {set}: {reps} reps. save ചെയ്യട്ടെ?'
@@ -195,6 +246,15 @@ malayalam:
   swap_no: ശരി. അതിന് wait ചെയ്യ്, അല്ലെങ്കിൽ അടുത്തതിലേക്ക് പോ.
   do_later: അതിന് wait ചെയ്യണ്ട. അത് പിന്നെ ചെയ്യാം.
   no_swap: അതിന് പകരം ചെയ്യാൻ പറ്റിയ വേറൊന്നുമില്ല. ഒന്ന് wait ചെയ്യ്, അല്ലെങ്കിൽ അടുത്തതിലേക്ക് പോ.
+  hands_free: ഫോൺ താഴെ വെക്ക്. ഞാൻ പറയാം, നീ ചെയ്യ്. next, pause, അല്ലെങ്കിൽ music off എന്ന് പറ. എവിടെയെങ്കിലും
+    വേദനയുണ്ടെങ്കിൽ എന്നോട് പറ.
+  too_loud: നിന്റെ ശബ്ദം കേൾക്കാൻ വലിയ ബഹളമാണ്. ഞാൻ കൗണ്ട് ചെയ്തോളാം. എന്നെ ആവശ്യമുണ്ടെങ്കിൽ സ്ക്രീനിൽ
+    tap ചെയ്യ്.
+  more_time: '{seconds} second കൂടി. ശ്വാസം എടുക്ക്.'
+  paused: Pause ചെയ്തു. റെഡി ആകുമ്പോൾ resume എന്ന് പറ.
+  resumed: ഗോ!
+  mission_left: 'ബാക്കിയുള്ള exercises: {exercises}. ബാക്കിയുള്ള minutes: {minutes}.'
+  then: 'ഇതിനു ശേഷം: {name}.'
 marathi:
   log_weighted: '{exercise}, set {set}: {reps} reps, {weight} kilos. save करू का?'
   log: '{exercise}, set {set}: {reps} reps. save करू का?'
@@ -223,6 +283,14 @@ marathi:
   swap_no: ठीक आहे. त्याची वाट बघ, किंवा पुढे चल.
   do_later: वाट बघू नकोस. ते नंतर करू.
   no_swap: त्याऐवजी करण्यासारखं दुसरं काही नाहीये. थांब, किंवा पुढे चल.
+  hands_free: Phone खाली ठेव. आवाज माझा, मेहनत तुझी. next, pause किंवा music off म्हण. आणि कुठे दुखलं
+    तर मला सांग.
+  too_loud: खूप आवाज आहे, तुझं बोलणं ऐकू येत नाही. count चालू राहील. गरज पडली तर screen tap कर.
+  more_time: '{seconds} seconds उरलेत. श्वास घे.'
+  paused: Pause केलं. Ready असशील तेव्हा resume म्हण.
+  resumed: Go!
+  mission_left: 'उरलेले exercises: {exercises}. उरलेले minutes: {minutes}.'
+  then: 'यानंतर: {name}.'
 bengali:
   log_weighted: '{exercise}, set {set}: {reps} reps, {weight} kilos। save করব?'
   log: '{exercise}, set {set}: {reps} reps। save করব?'
@@ -251,6 +319,14 @@ bengali:
   swap_no: ঠিক আছে। এর জন্য wait করো, বা পরেরটায় যাও।
   do_later: এর জন্য wait কোরো না। এটা পরে কোরো।
   no_swap: এর বদলে করার মতো ঠিকঠাক কিছু নেই। Wait করো, বা পরেরটায় যাও।
+  hands_free: ফোনটা নিচে রাখো। আমি বলি তুমি করো। নেক্সট, পজ, বা মিউজিক অফ বলো। আর কিছু ব্যথা পেলে আমাকে
+    বলো।
+  too_loud: তোমার কথা শুনতে খুব বেশি আওয়াজ হচ্ছে। আমি গুনতে থাকছি। দরকার হলে screen-এ tap করো।
+  more_time: আর {seconds} সেকেন্ড। শ্বাস নাও।
+  paused: পজ করা হয়েছে। রেডি হলে resume বলো।
+  resumed: শুরু!
+  mission_left: 'বাকি exercise: {exercises}। বাকি মিনিট: {minutes}।'
+  then: 'এরপর: {name}।'
 gujarati:
   log_weighted: '{exercise}, set {set}: {reps} reps, {weight} kilos. save કરું?'
   log: '{exercise}, set {set}: {reps} reps. save કરું?'
@@ -279,6 +355,15 @@ gujarati:
   swap_no: બરાબર. રાહ જો, અથવા આગળ વધ.
   do_later: એની રાહ ના જો. એ પછી કરીશું.
   no_swap: એના બદલે કરવા જેવું બીજું કંઈ નથી. રાહ જો, અથવા આગળ વધ.
+  hands_free: Phone નીચે મૂક. અવાજ મારો, મહેનત તારી. next, pause કે music off બોલ. અને ક્યાંય દુખે તો
+    મને કહે.
+  too_loud: તારું સંભળાય એવું નથી, બહુ અવાજ આવે છે. હું counting ચાલુ રાખું છું. જો મારી જરૂર પડે તો screen
+    પર tap કરજે.
+  more_time: '{seconds} seconds બાકી છે. શ્વાસ લે.'
+  paused: Pause કર્યું. તૈયાર થાય એટલે resume કહેજે.
+  resumed: Go!
+  mission_left: 'બાકીExercises: {exercises}. બાકીMinutes: {minutes}.'
+  then: 'આ પછી: {name}.'
 punjabi:
   log_weighted: '{exercise}, set {set}: {reps} reps, {weight} kilos. save ਕਰਾਂ?'
   log: '{exercise}, set {set}: {reps} reps. save ਕਰਾਂ?'
@@ -307,6 +392,14 @@ punjabi:
   swap_no: ਠੀਕ ਏ। wait ਕਰ ਲੈ, ਜਾਂ ਅੱਗੇ ਵਧ।
   do_later: ਇਸਦੀ wait ਨਾ ਕਰ। ਇਹ ਬਾਅਦ ਵਿੱਚ ਕਰਾਂਗੇ।
   no_swap: ਇਸਦੀ ਥਾਂ ਕਰਨ ਲਈ ਕੁਝ ਵੀ ਠੀਕ ਨਹੀਂ ਹੈ। wait ਕਰ, ਜਾਂ ਅੱਗੇ ਵਧ।
+  hands_free: ਫੋਨ ਥੱਲੇ ਰੱਖ। ਆਵਾਜ਼ ਮੇਰੀ, ਮਿਹਨਤ ਤੇਰੀ। next, pause ਜਾਂ music off ਬੋਲ। ਤੇ ਜੇ ਕਿਤੇ ਦਰਦ ਹੋਵੇ,
+    ਤਾਂ ਮੈਨੂੰ ਦੱਸ।
+  too_loud: ਬਹੁਤ ਰੌਲਾ ਹੈ, ਤੇਰੀ ਆਵਾਜ਼ ਨਹੀਂ ਆ ਰਹੀ। ਗਿਣਤੀ ਚੱਲਦੀ ਰਹੇਗੀ। ਲੋੜ ਪਵੇ ਤਾਂ screen tap ਕਰ।
+  more_time: '{seconds} ਸੈਕਿੰਡ ਹੋਰ। ਸਾਹ ਲੈ।'
+  paused: Pause ਹੋ ਗਿਆ। ਜਦੋਂ ਤੂੰ ਤਿਆਰ ਹੋਵੇਂ, resume ਬੋਲ।
+  resumed: Go!
+  mission_left: 'ਬਚੀਆਂ exercises: {exercises}। ਬਚਿਆ time: {minutes} ਮਿੰਟ।'
+  then: 'ਇਸ ਤੋਂ ਬਾਅਦ: {name}।'
 odia:
   log_weighted: '{exercise}, set {set}: {reps} reps, {weight} kilos। Save କରିବି?'
   log: '{exercise}, set {set}: {reps} reps। Save କରିବି?'
@@ -335,3 +428,11 @@ odia:
   swap_no: ଠିକ୍ ଅଛି। ଏଥିପାଇଁ wait କର, ନହେଲେ ଆଗକୁ ବଢ଼।
   do_later: ଏଥିପାଇଁ wait କରନି। ଏଇଟା ପରେ କରିବା।
   no_swap: ଏହା ବଦଳରେ କରିବାକୁ ଠିକ୍ କିଛି ନାହିଁ। wait କର, ନହେଲେ ଆଗକୁ ବଢ଼।
+  hands_free: ଫୋନ୍ ତଳେ ରଖ। ମୁଁ ଗାଇଡ୍ କରିବି, ତୁମେ କରିବ। next, pause କିମ୍ବା music off କୁହ। ଆଉ କିଛି ବି ଦରଜ
+    ହେଲେ ମୋତେ କୁହ।
+  too_loud: ତୋର କଥା ଶୁଭିବା ଟିକେ କଷ୍ଟ, ତେଣୁ ମୁଁ ଗଣୁଥିବି। ଦରକାର ହେଲେ screen ରେ tap କରିଦେବୁ।
+  more_time: ଆଉ {seconds} seconds। ନିଶ୍ୱାସ ନେ।
+  paused: Pause ହେଲା। ରେଡି ହେଲେ resume କହିବୁ।
+  resumed: ଗୋ!
+  mission_left: 'ବାକି exercises: {exercises}। ବାକି minutes: {minutes}।'
+  then: 'ଏହାପରେ: {name}।'
