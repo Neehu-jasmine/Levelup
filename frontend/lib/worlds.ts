@@ -21,7 +21,7 @@ export const WORLDS: WorldCard[] = [
     mentor: "Captain Goro",
     manner: "Gruff. Blunt. Hides how much he believes in you.",
     sample: {
-      text: "మూడ్ లేదా? మూడ్‌కి శుభలేఖ పంపాలా? బొట్టు పెట్టి పిలవాలా? కుక్కర్ కూడా ఈరోజు నీకంటే ఎక్కువ కష్టపడింది! లే ముందు!",
+      text: "మూడ్ లేదా? మూడ్‌ని ఎవరు అడిగారు? నిన్ను అడిగా. లే.",
       lang: "te",
     },
     enter: "Walk through the gate",
@@ -34,7 +34,7 @@ export const WORLDS: WorldCard[] = [
     mentor: "VANTA",
     manner: "Cold. Calm. Has already logged your excuse.",
     sample: {
-      text: "Analysis complete. You have said Monday eleven times. The aunty next door has opened a betting pool on it, and she is now a rich woman. Stand up. Ruin her investment.",
+      text: "Monday. Interesting. I had already typed that in for you. Surprise me. Stand up.",
       lang: "en",
     },
     enter: "Begin the protocol",
@@ -47,7 +47,7 @@ export const WORLDS: WorldCard[] = [
     mentor: "Professor Quill",
     manner: "High-pitched. Exasperated. Has reheated your chai twice.",
     sample: {
-      text: "Mood nahi hai? Maine tumhare liye chai banayi, thandi ho gayi! Phir banayi, phir thandi! Woh chai tumse zyada baar present hui hai! Utho, utho!",
+      text: "Mood nahi hai? Maine chai banayi! Do baar! Chai bhi time par aa gayi! Utho, utho!",
       lang: "hi-Latn",
     },
     enter: "Take your seat",

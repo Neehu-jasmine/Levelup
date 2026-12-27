@@ -63,7 +63,7 @@ Take Sarvam away and there is no game. This is what happens every time you speak
 ```mermaid
 flowchart LR
     A[Saaras v4<br/>hears you] --> B{Prism<br/>roast or support?}
-    B -->|excuse| C[Sarvam 105B<br/>writes the roast]
+    B -->|excuse| C[Gemma 4 on Token Factory<br/>writes the roast]
     B -->|hurt or unwell| D[Sarvam 105B<br/>writes support]
     B -->|emergency| E[Fixed helpline<br/>message]
     C --> F[Prism<br/>checks the line]
@@ -86,7 +86,7 @@ Eleven Sarvam products have a real job here:
 | **Voice Agents** | A live call with your mentor that you can interrupt | [calls.py](backend/levelup/calls.py) |
 | **Dictate** | Turns a spoken resolution into a clean promise | [promises.py](backend/levelup/promises.py) |
 | **Document AI** | Reads a photo of your resolution list | [promises.py](backend/levelup/promises.py) |
-| **Token Factory** (Gemma 4) | Writes your weekly promise report | [promises.py](backend/levelup/promises.py) |
+| **Token Factory** (Gemma 4) | Writes the roasts, admits defeat and writes your weekly promise report | [companion.py](backend/levelup/companion.py) |
 | **Translate** | Puts a roast into a friend's language | [companion.py](backend/levelup/companion.py) |
 | **Cowork** (Managed Agents) | Finds real runs and free places to train in your city | [scout.py](backend/levelup/scout.py) |
 | **Content Studio** (Dubbing) | Dubbed our videos into Hindi and Telugu | [dub_trailer.py](backend/scripts/dub_trailer.py) |

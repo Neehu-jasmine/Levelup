@@ -164,16 +164,16 @@ mentor:
       - "ମୁଡ୍ ନାହିଁ? ତୁମ ପାଇଁ ଚା' କଲି, ଥଣ୍ଡା ହୋଇଗଲା! ପୁଣି କଲି, ପୁଣି ଥଣ୍ଡା ହୋଇଗଲା! ତୁମଠାରୁ ସେ ଚା' ଅଧିକ ଥର ହାଜର ହୋଇଛି! ଉଠ, ଉଠ!"
       - "କାଲିଠୁ, କାଲିଠୁ! ପରୀକ୍ଷା ଆଗରୁ ସମସ୍ତେ ଏହା କୁହନ୍ତି! ସେମାନେ ଅନ୍ତତଃ ଶେଷ ରାତିରେ ବହି ଖୋଲନ୍ତି! ତୁମେ ତ ଜୋତା ବାକ୍ସ ବି ଖୋଲିନ!"
 voices:
-  english: {model: "bulbul:v4-flash", speaker: ritu_en_reels, pitch: 0.3, pace: 1.15, loudness: 1.4}
-  hindi: {model: "bulbul:v4-flash", speaker: simran_hi_social_excited, pitch: 0.3, pace: 1.15, loudness: 1.4}
-  telugu: {model: "bulbul:v4-flash", speaker: harika_te_stories_dramatic, pitch: 0.3, pace: 1.15, loudness: 1.4}
-  hinglish: {model: "bulbul:v4-flash", speaker: simran_hi_social_excited, pitch: 0.3, pace: 1.15, loudness: 1.4}
-  tamil: {model: "bulbul:v3", speaker: ritu, pitch: 0.3, pace: 1.15, loudness: 1.4}
-  kannada: {model: "bulbul:v4-flash", speaker: chaitra_kn_conversation, pitch: 0.3, pace: 1.15, loudness: 1.4}
-  malayalam: {model: "bulbul:v3", speaker: ritu, pitch: 0.3, pace: 1.15, loudness: 1.4}
-  marathi: {model: "bulbul:v4-flash", speaker: rupali_mr_stories, pitch: 0.3, pace: 1.15, loudness: 1.4}
-  bengali: {model: "bulbul:v4-flash", speaker: roopa_bn_conversational, pitch: 0.3, pace: 1.15, loudness: 1.4}
-  gujarati: {model: "bulbul:v4-flash", speaker: pooja_gu_conversational, pitch: 0.3, pace: 1.15, loudness: 1.4}
-  punjabi: {model: "bulbul:v3", speaker: ritu, pitch: 0.3, pace: 1.15, loudness: 1.4}
-  odia: {model: "bulbul:v3", speaker: ritu, pitch: 0.3, pace: 1.15, loudness: 1.4}
+  english: {model: "bulbul:v4-flash", speaker: ritu_en_reels, pitch: 0.05, pace: 1.2, loudness: 1.4}
+  hindi: {model: "bulbul:v4-flash", speaker: simran_hi_social_energetic, pitch: -0.1, pace: 1.2, loudness: 1.4}
+  telugu: {model: "bulbul:v4-flash", speaker: harika_te_stories_dramatic, pitch: -0.1, pace: 1.2, loudness: 1.4}
+  hinglish: {model: "bulbul:v4-flash", speaker: simran_hi_social_energetic, pitch: -0.1, pace: 1.2, loudness: 1.4}
+  tamil: {model: "bulbul:v3", speaker: ritu, pitch: 0.05, pace: 1.2, loudness: 1.4}
+  kannada: {model: "bulbul:v4-flash", speaker: chaitra_kn_conversation, pitch: 0.05, pace: 1.2, loudness: 1.4}
+  malayalam: {model: "bulbul:v3", speaker: ritu, pitch: 0.05, pace: 1.2, loudness: 1.4}
+  marathi: {model: "bulbul:v4-flash", speaker: rupali_mr_stories, pitch: 0.05, pace: 1.2, loudness: 1.4}
+  bengali: {model: "bulbul:v4-flash", speaker: roopa_bn_conversational, pitch: 0.05, pace: 1.2, loudness: 1.4}
+  gujarati: {model: "bulbul:v4-flash", speaker: pooja_gu_conversational, pitch: 0.05, pace: 1.2, loudness: 1.4}
+  punjabi: {model: "bulbul:v3", speaker: ritu, pitch: 0.05, pace: 1.2, loudness: 1.4}
+  odia: {model: "bulbul:v3", speaker: ritu, pitch: 0.05, pace: 1.2, loudness: 1.4}
 keyterms: [Hogwarts, Quidditch, prefect, house points, professor]

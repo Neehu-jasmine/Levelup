@@ -15,8 +15,10 @@ flowchart LR
     G -->|excuse, doubt, win, talk| R[Code picks angle and mission]
     G -->|hurt or unwell| K[Support prompt, no roast material]
     G -->|emergency or crisis| F[Fixed helpline message]
-    R --> L[Sarvam 105B]
+    R -->|excuse, win| M[Gemma 4 on Token Factory]
+    R -->|doubt, talk| L[Sarvam 105B]
     K --> L
+    M --> C
     L --> C{Prism checks the line}
     C -->|safe| B[Bulbul]
     C -->|unsafe twice| X[Stored line] --> B
@@ -62,7 +64,7 @@ flowchart LR
     end
     subgraph every["Every conversation"]
         A1[Saaras v4<br/>hears 12 language choices] --> A2[Prism<br/>roast, support or emergency?]
-        A2 --> A3[Sarvam 105B<br/>writes the line]
+        A2 --> A3[Gemma 4 or Sarvam 105B<br/>writes the line]
         A3 --> A4[Prism<br/>is the line safe?]
         A4 --> A5[Bulbul v3 and v4 Flash<br/>speaks as the mentor]
     end
