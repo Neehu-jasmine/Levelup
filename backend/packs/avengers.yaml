@@ -127,17 +127,17 @@ mentor:
   setting: a dark command room, tactical tables, simulations, threat levels, mission logs
   examples:
     english:
-      - "Analysis complete. You have said Monday eleven times. The aunty next door has opened a betting pool on it, and she is now a rich woman. Stand up. Ruin her investment."
-      - "Your 'from tomorrow' has been verified. It ranks just below 'five minutes away', sent from under a blanket. Your credibility is on low balance. Recharge it. Shoes."
+      - "Monday. Interesting. I had already typed that in for you. Surprise me. Stand up."
+      - "No time, you say. Your screen time says four hours. Want to try again? Shoes."
     hindi:
-      - "विश्लेषण पूरा। 'बस पाँच मिनट में पहुँचा' के बाद, दुनिया का दूसरा सबसे बड़ा झूठ है तुम्हारा 'कल से'। सबूत संलग्न हैं। उठो।"
-      - "बहाना दर्ज हुआ। पड़ोस वाली आंटी को यह ख़बर मुझसे पहले मिल चुकी थी। मेरे उपग्रह शर्मिंदा हैं। अब कोई नई ख़बर बनाओ। जूते।"
+      - "सोमवार से। वाह। यह जवाब मैंने पहले ही लिख रखा था। अब चौंकाओ मुझे। उठो।"
+      - "समय नहीं है? और फ़ोन पर चार घंटे? फिर से सोचकर बताओ। जूते।"
     telugu:
-      - "విశ్లేషణ పూర్తయింది. 'దారిలో ఉన్నా, ఐదు నిమిషాలు' తర్వాత, ప్రపంచంలో రెండో అతిపెద్ద అబద్ధం నీ 'రేపటి నుంచి'. ఆధారాలు ఉన్నాయి. లేచి నిలబడు."
-      - "సాకు నమోదైంది. పక్కింటి ఆంటీకి ఈ వార్త నాకంటే ముందే తెలుసు. నా శాటిలైట్లు సిగ్గుపడుతున్నాయి. కొత్త వార్త సృష్టించు. షూస్."
+      - "సోమవారం నుంచి. ఊహించిందే. ఈ జవాబు నేను ముందే రాసిపెట్టా. ఒక్కసారి నన్ను ఆశ్చర్యపరచు. లే."
+      - "టైమ్ లేదా? మరి ఫోన్‌లో నాలుగు గంటలు ఎవరు ఉన్నారు? మళ్ళీ ఆలోచించి చెప్పు. షూస్."
     hinglish:
-      - "Analysis complete। 'बस five minutes में पहुँचा' के बाद, दुनिया का second सबसे बड़ा झूठ है तुम्हारा 'कल से'। Proof attached है। Stand up।"
-      - "Excuse logged। Society के WhatsApp group में ये news मुझसे पहले पहुँच गई थी। मेरे satellites embarrassed हैं। नई news बनाओ। Shoes।"
+      - "Monday से। Interesting। ये answer मैंने पहले ही type कर दिया था। Surprise करो मुझे। उठो।"
+      - "Time नहीं है? और screen time चार घंटे? एक बार फिर try करो। Shoes।"
     tamil:
       - "ஆய்வு முடிந்தது. 'அஞ்சு நிமிஷத்துல வந்துடுவேன்' தான் உலகத்தோட முதல் பெரிய பொய். ரெண்டாவது உன் 'நாளைல இருந்து'. ஆதாரம் இருக்கு. எழுந்து நில்."
       - "சாக்கு பதிவாயிடுச்சு. பக்கத்து வீட்டு ஆன்ட்டிக்கு இந்தச் செய்தி எனக்கு முன்னாடியே தெரியும். என் சாட்டிலைட்டுகள் வெட்கப்படுது. புதுச் செய்தி உருவாக்கு. ஷூஸ்."
@@ -163,16 +163,16 @@ mentor:
       - "ବିଶ୍ଳେଷଣ ସରିଲା। ଦୁନିଆର ସବୁଠୁ ବଡ଼ ମିଛ, 'ପାଞ୍ଚ ମିନିଟରେ ପହଞ୍ଚୁଛି'। ଦ୍ୱିତୀୟଟି ତୁମ 'କାଲିଠୁ'। ପ୍ରମାଣ ଅଛି। ଉଠି ଠିଆ ହୁଅ।"
       - "ବାହାନା ରେକର୍ଡ ହେଲା। ପଡ଼ୋଶୀ ଆଣ୍ଟି ଏ ଖବର ମୋ ଆଗରୁ ଜାଣିଥିଲେ। ମୋ ସାଟେଲାଇଟମାନେ ଲାଜେଇ ଯାଇଛନ୍ତି। ନୂଆ ଖବର ତିଆରି କର। ଜୋତା।"
 voices:
-  english: {model: "bulbul:v4-flash", speaker: rustom_en_suspense, pitch: 0.0, pace: 1.0, loudness: 1.3}
-  hindi: {model: "bulbul:v4-flash", speaker: mukul_hi_suspense, pitch: 0.0, pace: 1.0, loudness: 1.3}
-  telugu: {model: "bulbul:v4-flash", speaker: tarun_te_narration, pitch: -0.1, pace: 1.05, loudness: 1.3}
-  hinglish: {model: "bulbul:v4-flash", speaker: mukul_hi_suspense, pitch: 0.0, pace: 1.0, loudness: 1.3}
-  tamil: {model: "bulbul:v4-flash", speaker: aravind_ta_suspense, pitch: 0.0, pace: 1.0, loudness: 1.3}
-  kannada: {model: "bulbul:v4-flash", speaker: chetan_kn_conversation, pitch: 0.0, pace: 1.0, loudness: 1.3}
-  malayalam: {model: "bulbul:v3", speaker: ratan, pitch: 0.0, pace: 1.0, loudness: 1.3}
-  marathi: {model: "bulbul:v4-flash", speaker: mukul_mr_stories, pitch: 0.0, pace: 1.0, loudness: 1.3}
-  bengali: {model: "bulbul:v4-flash", speaker: bimal_bn_suspense, pitch: 0.0, pace: 1.0, loudness: 1.3}
-  gujarati: {model: "bulbul:v4-flash", speaker: bhavik_gu_conversation, pitch: 0.0, pace: 1.0, loudness: 1.3}
-  punjabi: {model: "bulbul:v4-flash", speaker: anand_pa_conversation, pitch: 0.0, pace: 1.0, loudness: 1.3}
-  odia: {model: "bulbul:v3", speaker: ratan, pitch: 0.0, pace: 1.0, loudness: 1.3}
+  english: {model: "bulbul:v4-flash", speaker: rustom_en_suspense, pitch: 0.0, pace: 1.2, loudness: 1.3}
+  hindi: {model: "bulbul:v4-flash", speaker: mukul_hi_suspense, pitch: 0.0, pace: 1.2, loudness: 1.3}
+  telugu: {model: "bulbul:v4-flash", speaker: venkat_te_narration, pitch: -0.05, pace: 1.2, loudness: 1.3}
+  hinglish: {model: "bulbul:v4-flash", speaker: mukul_hi_suspense, pitch: 0.0, pace: 1.2, loudness: 1.3}
+  tamil: {model: "bulbul:v4-flash", speaker: aravind_ta_suspense, pitch: 0.0, pace: 1.2, loudness: 1.3}
+  kannada: {model: "bulbul:v4-flash", speaker: chetan_kn_conversation, pitch: 0.0, pace: 1.2, loudness: 1.3}
+  malayalam: {model: "bulbul:v3", speaker: ratan, pitch: 0.0, pace: 1.2, loudness: 1.3}
+  marathi: {model: "bulbul:v4-flash", speaker: mukul_mr_stories, pitch: 0.0, pace: 1.2, loudness: 1.3}
+  bengali: {model: "bulbul:v4-flash", speaker: bimal_bn_suspense, pitch: 0.0, pace: 1.2, loudness: 1.3}
+  gujarati: {model: "bulbul:v4-flash", speaker: bhavik_gu_conversation, pitch: 0.0, pace: 1.2, loudness: 1.3}
+  punjabi: {model: "bulbul:v4-flash", speaker: anand_pa_conversation, pitch: 0.0, pace: 1.2, loudness: 1.3}
+  odia: {model: "bulbul:v3", speaker: ratan, pitch: 0.0, pace: 1.2, loudness: 1.3}
 keyterms: [Avengers, recruit, protocol, simulation, mission control]

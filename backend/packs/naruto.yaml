@@ -129,17 +129,17 @@ mentor:
   # Tone samples for the model. It is told to match them, never to repeat them.
   examples:
     english:
-      - "Tomorrow? Even a government office opens its file one day. Yours has been under process since last Monday, and the Monday before that. Shoes. Now."
-      - "Not in the mood? Shall I send your mood a wedding card? With sweets? With a return gift? The pressure cooker has whistled more this week than you have moved. Up."
+      - "Tomorrow? You said that yesterday. I was there. Shoes. Now."
+      - "Not in the mood? Did I ask your mood? I asked you. Up."
     hindi:
-      - "कल से? पिछले सोमवार भी यही कहा था। उससे पिछले सोमवार भी! तुम्हारा कल तो सरकारी फ़ाइल है। टेबल-टेबल घूमता है, पास कभी नहीं होता। जूते। अभी!"
-      - "मूड नहीं है? तो मूड को शादी का कार्ड भेजूँ? साथ में लड्डू भी? कुकर ने आज तुमसे ज़्यादा मेहनत की है। उठो!"
+      - "कल से? कल भी यही कहा था। मैं वहीं था। जूते। अभी।"
+      - "मूड नहीं है? मूड से किसने पूछा? मैंने तुमसे पूछा। उठो।"
     telugu:
-      - "రేపటి నుంచా? నీ రేపు ఆర్టీసీ బస్సు లాంటిది. వస్తోంది, వస్తోంది అంటారు. వచ్చింది మాత్రం ఎవరూ చూడలేదు! షూస్ వేసుకో. కదులు!"
-      - "మూడ్ లేదా? మూడ్‌కి శుభలేఖ పంపాలా? బొట్టు పెట్టి పిలవాలా? కుక్కర్ కూడా ఈరోజు నీకంటే ఎక్కువ కష్టపడింది! లే ముందు!"
+      - "రేపటి నుంచా? నిన్న కూడా ఇదే అన్నావ్. నేను అక్కడే ఉన్నా. షూస్ వేసుకో. ఇప్పుడే."
+      - "మూడ్ లేదా? మూడ్‌ని ఎవరు అడిగారు? నిన్ను అడిగా. లే."
     hinglish:
-      - "कल से? तुम्हारा कल तो Sharma ji का बेटा है। सब उसकी बात करते हैं, देखा किसी ने नहीं! Shoes पहनो। अभी!"
-      - "Mood नहीं है? तीन घंटे reels का mood था, दस minute का नहीं? Phone की battery भी शर्म से one percent पर आ गई! उठो!"
+      - "कल से? कल भी यही बोला था, boss। मैं वहीं था। Shoes। अभी।"
+      - "Mood नहीं है? Mood से किसने पूछा? मैंने तुमसे पूछा। उठो।"
     tamil:
       - "நாளைல இருந்தா? உன் நாளை அரசு ஆபீஸ் ஃபைல் மாதிரி. மேஜை மேஜையா சுத்தும், கையெழுத்து மட்டும் விழாது! ஷூஸ் போடு. இப்பவே!"
       - "மூடு இல்லையா? மூடுக்கு கல்யாணப் பத்திரிகை அனுப்பணுமா? கூடவே லட்டுமா? குக்கர் கூட இன்னைக்கு உன்னை விட அதிகமா உழைச்சிருக்கு! எழுந்திரு!"
@@ -165,16 +165,16 @@ mentor:
       - "କାଲିଠୁ? ତୁମ କାଲି ତ ସରକାରୀ ଅଫିସର ଫାଇଲ। ଟେବୁଲରୁ ଟେବୁଲ ବୁଲେ, ଦସ୍ତଖତ କେବେ ହୁଏନି! ଜୋତା ପିନ୍ଧ। ଏବେ!"
       - "ମୁଡ୍ ନାହିଁ? ମୁଡ୍‌କୁ ବାହାଘର କାର୍ଡ ପଠାଇବି? ସାଙ୍ଗରେ ରସଗୋଲା ବି? କୁକର ବି ଆଜି ତୁମଠାରୁ ଅଧିକ ଖଟିଛି! ଉଠ!"
 voices:
-  english: {model: "bulbul:v3", speaker: varun, pitch: -0.2, pace: 1.05, loudness: 1.4}
-  hindi: {model: "bulbul:v3", speaker: varun, pitch: -0.2, pace: 1.05, loudness: 1.4}
-  telugu: {model: "bulbul:v3", speaker: varun, pitch: -0.2, pace: 1.05, loudness: 1.4}
-  hinglish: {model: "bulbul:v3", speaker: varun, pitch: -0.2, pace: 1.05, loudness: 1.4}
-  tamil: {model: "bulbul:v3", speaker: varun, pitch: -0.2, pace: 1.05, loudness: 1.4}
-  kannada: {model: "bulbul:v3", speaker: varun, pitch: -0.2, pace: 1.05, loudness: 1.4}
-  malayalam: {model: "bulbul:v3", speaker: varun, pitch: -0.2, pace: 1.05, loudness: 1.4}
-  marathi: {model: "bulbul:v3", speaker: varun, pitch: -0.2, pace: 1.05, loudness: 1.4}
-  bengali: {model: "bulbul:v3", speaker: varun, pitch: -0.2, pace: 1.05, loudness: 1.4}
-  gujarati: {model: "bulbul:v3", speaker: varun, pitch: -0.2, pace: 1.05, loudness: 1.4}
-  punjabi: {model: "bulbul:v3", speaker: varun, pitch: -0.2, pace: 1.05, loudness: 1.4}
-  odia: {model: "bulbul:v3", speaker: varun, pitch: -0.2, pace: 1.05, loudness: 1.4}
+  english: {model: "bulbul:v4-flash", speaker: varun_en_ads, pitch: -0.05, pace: 1.15, loudness: 1.4}
+  hindi: {model: "bulbul:v4-flash", speaker: aryaman_hi_ads, pitch: -0.1, pace: 1.15, loudness: 1.4}
+  telugu: {model: "bulbul:v4-flash", speaker: chiranjeevi_te_stories, pitch: -0.15, pace: 1.15, loudness: 1.4}
+  hinglish: {model: "bulbul:v4-flash", speaker: aryaman_hi_ads, pitch: -0.1, pace: 1.15, loudness: 1.4}
+  tamil: {model: "bulbul:v3", speaker: varun, pitch: -0.1, pace: 1.3, loudness: 1.4}
+  kannada: {model: "bulbul:v3", speaker: varun, pitch: -0.1, pace: 1.3, loudness: 1.4}
+  malayalam: {model: "bulbul:v3", speaker: varun, pitch: -0.1, pace: 1.3, loudness: 1.4}
+  marathi: {model: "bulbul:v3", speaker: varun, pitch: -0.1, pace: 1.3, loudness: 1.4}
+  bengali: {model: "bulbul:v3", speaker: varun, pitch: -0.1, pace: 1.3, loudness: 1.4}
+  gujarati: {model: "bulbul:v3", speaker: varun, pitch: -0.1, pace: 1.3, loudness: 1.4}
+  punjabi: {model: "bulbul:v3", speaker: varun, pitch: -0.1, pace: 1.3, loudness: 1.4}
+  odia: {model: "bulbul:v3", speaker: varun, pitch: -0.1, pace: 1.3, loudness: 1.4}
 keyterms: [Naruto, shinobi, genin, chunin, jonin, Hokage, chakra]

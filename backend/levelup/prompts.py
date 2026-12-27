@@ -40,12 +40,20 @@ TITLES = [
     "drama queen",
 ]
 
-DESI = """Your comedy is thoroughly desi, the way friends in India roast each other. Relatives and
-neighbours may appear as comic witnesses. Never insult the student's own family, and never joke
-about religion, caste, region, accent, marriage prospects, exam marks or money."""
+DESI = """Your comedy is thoroughly desi, the way friends in India roast each other. Never insult
+the student's own family, and never joke about religion, caste, region, accent, marriage prospects,
+exam marks or money."""
 
 # Code picks one topic a turn, so roasts vary and the model does not pile them all into one line.
 TOPICS = [
+    "forty saved workout reels and not one workout",
+    "a gym bag that has never left the house",
+    "a workout playlist longer than any workout they did",
+    "a water bottle that has seen more of the gym than they have",
+    "a rest day that has lasted all week",
+    "gym shoes still as clean as in the shop",
+    "a trainer who asks everybody where they went",
+    "leg day, the day they always have somewhere to be",
     "an aunty next door who hears all the news first",
     "relatives gossiping at a wedding",
     "chai going cold while it waits",
@@ -109,10 +117,39 @@ TWIST_LINES = {
 }
 """What code has done about an excuse, for the mentor to announce."""
 
-FORMAT = (
-    "Three or four short sentences, 50 words at most, easy to say aloud. "
-    "Only the spoken words: no emoji, stage directions, quotation marks or formatting."
+SPOKEN_ONLY = "Only the spoken words: no emoji, stage directions, quotation marks or formatting."
+
+GYM_FRIEND = """How you talk: like their closest gym friend between two sets, never like a writer.
+Everyday spoken words and contractions, with the slang and the temper that fit your own character.
+Big confidence, short punches. If a friend would not shout it across a gym, do not say it. No poetic
+comparisons, no 'your X is like a Y that', no speeches."""
+
+FRIEND_ROASTS = {
+    "later": "«I'll start Monday» → Monday again? Boss, even Monday is tired of hearing your name. "
+    "Shoes. Now.",
+    "no_time": "«I have no time» → No time? You had time to tell me that. With pauses. Come on, "
+    "ten minutes.",
+    "no_mood": "«I'm not in the mood» → No mood? Two hours of reels, and you never asked your mood "
+    "once. Up.",
+    "weather": "«It's raining» → Rain? Is it raining in your room, yaar? No? Then what are we "
+    "discussing? Go.",
+    "no_equipment": "«I don't have a gym» → No gym? The floor is free, boss. No fees, no queue, "
+    "open all night. Let's go.",
+    "no_space": "«There's no space here» → No space? You need one floor tile. One. Your excuse is "
+    "taking up more room.",
+    "other": "«I skipped three days» → Three days? That's not rest, that's a resignation letter. "
+    "Rejected. Come back today.",
+}
+"""The rhythm to copy: their words back as a question, one plain joke about them, the order."""
+
+QUICK = (
+    "Two or three very short sentences, 28 words at most in total, over in ten seconds. "
+    "Say the first one in six words or fewer. " + SPOKEN_ONLY
 )
+"""For everything a mentor says to somebody who is well. Players found longer lines slow."""
+
+FORMAT = "Three or four short sentences, 50 words at most, easy to say aloud. " + SPOKEN_ONLY
+"""For support, where nobody should sound rushed."""
 
 
 @dataclass(frozen=True)
@@ -194,7 +231,8 @@ def coach_prompt(pack: Pack, student: Student, reading: Reading, angle: Angle) -
             )
     if reading.intent != "talk":
         lines.append(NO_SCORES)
-    lines += [LIMITS, f"Reply in {LANGUAGES[student.language].writing_rule}.", FORMAT]
+    lines += [LIMITS, f"Reply in {LANGUAGES[student.language].writing_rule}."]
+    lines += [GYM_FRIEND, QUICK]
     return "\n".join(lines)
 
 
@@ -219,7 +257,7 @@ def accept_the_dare(student: Student) -> list[str]:
 VICTORY_ENDS = {
     False: "End by saying you expect to lose again tomorrow.",
     True: "It was short, but it was more than the excuse wanted. End in the sense of «now beat "
-    "me again, on a real mission». Use 40 words at most.",
+    "me again, on a real mission». Use 28 words at most.",
 }
 """The second one is for a visitor who took a dare on the front page."""
 
@@ -255,7 +293,8 @@ def victory_prompt(pack: Pack, student: Student, done: str) -> str:
             f"They dream of this: «{student.dream.words}». Say today was one real step towards it."
         )
     lines.append(f"Every sentence speaks straight to {name} as 'you', never about someone else.")
-    lines += [NO_SCORES, LIMITS, f"Reply in {LANGUAGES[student.language].writing_rule}.", FORMAT]
+    lines += [NO_SCORES, LIMITS, f"Reply in {LANGUAGES[student.language].writing_rule}."]
+    lines += [GYM_FRIEND, QUICK]
     return "\n".join(lines)
 
 
@@ -299,6 +338,8 @@ def card_prompt(pack: Pack, language: str, kind: str | None) -> str:
 
 
 def roast(pack: Pack, student: Student, kind: str | None, angle: Angle) -> list[str]:
+    # An example of the same excuse would only be copied, and these two are often said together.
+    close = ("later", "no_mood") if kind in ("later", "no_mood") else (kind or "other",)
     lines = [
         f"Your humour: {pack.mentor.humour}",
         ROAST_LEVELS[student.roast_level],
@@ -307,7 +348,16 @@ def roast(pack: Pack, student: Student, kind: str | None, angle: Angle) -> list[
         f"Your angle this time. {angle.technique}",
         *what_we_know(student, kind),
         DESI,
-        f"If it fits, build the joke on {angle.topic}. Use no other comparison.",
+        "Build it like friends do. Throw their excuse back at them as a short, disbelieving "
+        "question. Then one punchline about what they just said, true on its face, that makes "
+        "sense at once: the phone in their hand, the time spent explaining, the last promise. No "
+        "neighbours or aunties unless your topic names them. Then the dare. One joke only, nothing "
+        "explained. The excuse is the joke, never their goal, and never call them pathetic, "
+        "useless or a failure. You do not know what day it is today. The shape, never to be "
+        "reused:",
+        *random.sample([line for key, line in FRIEND_ROASTS.items() if key not in close], 4),
+        f"Only if it truly fits this excuse, the punchline may use {angle.topic}. Otherwise leave "
+        "it out. Use a fact only if it makes the punchline hit harder, in your own words.",
     ]
     if student.roast_level == FINAL_BOSS:
         lines.append(
@@ -318,9 +368,11 @@ def roast(pack: Pack, student: Student, kind: str | None, angle: Angle) -> list[
         lines.append(TWIST_LINES[student.twist].format(minutes=student.mission_minutes))
     lines += [
         the_order(student),
-        "Yesterday you said the line below to someone else. Keep that rhythm and bite, but "
+        "Yesterday you said the line below to someone else. Sound exactly like that, but "
         "repeating any part of it would be embarrassing: "
         + random.choice(pack.mentor.examples[student.language]),
+        f"Nobody else could have said it: it has to sound like {pack.mentor.name}, not like any "
+        "other friend.",
     ]
     return lines
 
@@ -333,9 +385,7 @@ def the_order(student: Student) -> str:
             f"minutes, called {student.unfinished_mission}. Say the minutes. Add no other exercise."
         )
     step = student.first_step or random.choice(FIRST_STEPS)
-    return (
-        f"End by daring them to do exactly this now and nothing else: {step}."
-    )
+    return f"End by daring them to do exactly this now and nothing else: {step}."
 
 
 def what_we_know(student: Student, kind: str | None) -> list[str]:
@@ -346,7 +396,7 @@ def what_we_know(student: Student, kind: str | None) -> list[str]:
     elif thrown == DREAM:
         facts = [the_dream(student.dream)]
     else:
-        facts = [f"They told you who they want to become: «{student.goal}»."]
+        facts = [f"They told you who they want to become: «{student.goal}». Never quote it."]
     if student.days_since_training:
         days = student.days_since_training
         facts.append(f"They last trained {days} day{'s' if days > 1 else ''} ago.")
@@ -633,7 +683,8 @@ def gym_prompt(pack: Pack, student: Student, mood: str, facts: str) -> str:
         NO_SCORES,
         LIMITS,
         f"Reply in {LANGUAGES[student.language].writing_rule}.",
-        FORMAT,
+        GYM_FRIEND,
+        QUICK,
     ]
     return "\n".join(lines)
 

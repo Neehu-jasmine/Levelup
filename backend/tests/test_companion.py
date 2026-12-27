@@ -6,9 +6,9 @@ from levelup.companion import clean, repeats_itself
 from levelup.languages import LANGUAGES
 from levelup.memory import Memory
 from levelup.packs import load_packs
-from levelup.prompts import LIMITS
+from levelup.prompts import FORMAT, LIMITS, QUICK
 from levelup.safety import Mode, stored_reply
-from levelup.sarvam import Sarvam
+from levelup.sarvam import BANTER_MODEL, TALK_MODEL, Sarvam
 from levelup.student import Student
 from tests.conftest import CALM
 
@@ -144,19 +144,28 @@ def test_stage_directions_are_not_spoken():
     assert clean('*slams table* "Up!" (sighs) **Now**') == "Up! Now"
 
 
-def test_captain_goros_sentences_are_sent_on_their_own_lines(monkeypatch):
+def test_sentences_for_bulbul_v3_are_sent_on_their_own_lines(monkeypatch):
     sent = []
     sarvam = Sarvam("key")
     speech = SimpleNamespace(
         convert_stream=lambda **call: sent.append(call["text"]) or iter([b"a"])
     )
     monkeypatch.setattr(sarvam, "_client", SimpleNamespace(text_to_speech=speech))
-    voice = load_packs()["naruto"].voices["telugu"]
-    b"".join(sarvam.speak("లే! ఇప్పుడే. సరే?", LANGUAGES["telugu"], voice))
-    assert sent == ["లే!\nఇప్పుడే.\nసరే?"]
+    voice = load_packs()["naruto"].voices["tamil"]
+    b"".join(sarvam.speak("எழு! இப்போ. சரியா?", LANGUAGES["tamil"], voice))
+    assert sent == ["எழு!\nஇப்போ.\nசரியா?"]
 
 
 def test_a_reply_that_corrects_itself_aloud_is_written_again():
     twice = "तुम्हारा हिस्सा सबसे बड़ा है। इसे ऐसे लिखो: तुम्हारा हिस्सा सबसे बड़ा है। अगली चोट करो।"
     assert repeats_itself(twice)
     assert not repeats_itself("Do it now. You did 40 of the squad's 100 damage. Do it now.")
+
+
+def test_a_roast_is_short_and_support_is_never_hurried(companion, sarvam):
+    companion.reply("I will start tomorrow", STUDENT, NARUTO)
+    companion.reply("my knee hurts", STUDENT, NARUTO)
+    roast, support = sarvam.prompts
+    assert QUICK in roast and FORMAT not in roast
+    assert FORMAT in support and QUICK not in support
+    assert sarvam.models == [BANTER_MODEL, TALK_MODEL]

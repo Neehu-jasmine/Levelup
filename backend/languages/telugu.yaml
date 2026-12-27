@@ -6,6 +6,8 @@ writing_rule: casual spoken Telugu in Telugu script, as friends in Hyderabad tal
 gendered:
   - '\S*ురాలి(?:గా|వి)'
   - '\S*ురాలవు'
+  # Only said to a man or a boy.
+  - 'ఎందుకురా|ఏంట్రా|ఏంటిరా|పదరా|చెయ్యరా|చెయ్‌?రా|ఒరేయ్|ఒరే|రేయ్'
 words:
   crisis:
   - ఆత్మహత్య

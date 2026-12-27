@@ -30,6 +30,7 @@ from levelup.prompts import (
 )
 from levelup.safety import Mode, Reading
 from levelup.sarvam import (
+    BANTER_MODEL,
     JUDGE_MODEL,
     REPORT_MODEL,
     TALK_MODEL,
@@ -138,7 +139,12 @@ class Companion:
                     thrown = what_to_throw(student)
                     used = angle.used + ((thrown,) if thrown else ())
             draft = self._write(
-                prompt, text, earlier, safety.questions_for_reply(reading), student.language
+                prompt,
+                text,
+                earlier,
+                safety.questions_for_reply(reading),
+                student.language,
+                model=BANTER_MODEL if reading.excuse or reading.win else TALK_MODEL,
             )
             spoken = draft.line or stored_line(student, pack, reading)
             stored, written = draft.line is None, draft.steps()
@@ -167,6 +173,7 @@ class Companion:
             (),
             safety.questions_for_reply(won),
             student.language,
+            model=BANTER_MODEL,
         )
         return Reply(
             mode=Mode.COACH,
