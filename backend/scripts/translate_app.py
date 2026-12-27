@@ -95,6 +95,7 @@ NOTES = {
     "Let {name} chase you": "heading: allow the mentor {name} to keep reminding you with notifications",
     "Prove it. {n} seconds": "button: exercise for that many seconds now, to prove the mentor wrong",
     "Set a goal": "small label: choose how many steps to walk each day",
+    "Gym visit": "a place in the menu: show that you are at the gym",
     "Take a photo": "small label: prove a gym visit with a photo",
     "Pin a dream": "small label: put a picture of a dream on the wall",
     "{n} dream": "how many dreams are on the wall",

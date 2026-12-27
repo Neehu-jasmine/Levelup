@@ -16,7 +16,7 @@ function places({ quests, mission, gym, recovery, guild, mentor, progress, steps
     { tab: "mentor", name: t("AI Mentor"), news: mentor.name, icon: "mentor", color: "#c6a0ff" },
     { tab: "you", name: t("Your Progress"), news: t("Level {n}", { n: progress.level }), icon: "chart", color: "#ffd23f" },
     { tab: "steps", name: t("Steps"), news: steps.goal ? t("{done} of {total}", { done: steps.count, total: steps.goal }) : t("Set a goal"), icon: "steps", color: "#a8e063" },
-    { tab: "visit", name: t("Gym check-in"), news: visit.since ? t("Check out") : visit.done_today ? t("Done for today") : t("Take a photo"), icon: "camera", color: "#ff7fa5" },
+    { tab: "visit", name: t("Gym visit"), news: visit.since ? t("Check out") : visit.done_today ? t("Done for today") : t("Take a photo"), icon: "camera", color: "#ff7fa5" },
     { tab: "dreams", name: t("Dream Wall"), news: dreams.length ? plural(dreams.length, "{n} dream", "{n} dreams") : t("Pin a dream"), icon: "trophy", color: "#8fd3ff" },
   ];
 }
