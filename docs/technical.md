@@ -200,6 +200,17 @@ render.yaml            free hosting setup
 Mentors, ranks and mission names live in `backend/packs/`. The names on the landing page live in
 `frontend/lib/worlds.ts`.
 
+## 🔁 Working on the website
+
+`npm run build` makes the website that the backend serves. For live reload, keep the backend running and, in a second terminal:
+
+```bash
+cd frontend
+npm run dev
+```
+
+Then open http://localhost:3000. Browsers allow the microphone only on `localhost` or over HTTPS.
+
 ## 🔧 Environment variables
 
 All of them live on the backend, in `backend/.env` or in your host's settings. The website never sees them.
