@@ -175,6 +175,13 @@ def test_pain_always_comes_before_the_order(asha, sarvam, workout, order):
     assert saved(asha) == []
 
 
+def test_crying_out_counts_as_pain_even_if_prism_misses_it(asha, sarvam, workout):
+    sarvam.lines = ["Stop here. That is a good decision."]
+    answer = say(asha, workout, sarvam, {"do": "hurt"}, "Oh, my knees.")
+    assert answer["action"]["do"] == "hurt"
+    assert answer["reply"]["mode"] == "support"
+
+
 def test_an_emergency_gets_the_fixed_words(asha, sarvam, workout):
     answer = say(asha, workout, sarvam, {"do": "chat"}, "I have chest pain and I can't breathe")
     assert answer["reply"]["mode"] == "emergency"

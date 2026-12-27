@@ -74,7 +74,7 @@ export function useCoach(timeline: TimelineStep[], muted: boolean, namesFirst = 
     async (line: string) => {
       await explain(line);
       const speaker = audio.current;
-      if (!speaker || speaker.paused) return;
+      if (!speaker || speaker.paused || speaker.error) return;
       await new Promise((over) => {
         speaker.addEventListener("pause", over, { once: true });
         speaker.addEventListener("error", over, { once: true });
@@ -84,6 +84,7 @@ export function useCoach(timeline: TimelineStep[], muted: boolean, namesFirst = 
   );
 
   const hush = useCallback(() => audio.current?.pause(), []);
-  const talking = useCallback(() => Boolean(audio.current && !audio.current.paused), []);
+  // A recording that can't be played never pauses either, and must not keep the microphone waiting.
+  const talking = useCallback(() => Boolean(audio.current && !audio.current.paused && !audio.current.error), []);
   return { warmUp, say, explain, tell, hush, talking };
 }

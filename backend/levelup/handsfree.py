@@ -12,7 +12,7 @@ from psycopg import Connection
 from pydantic import BaseModel, Field
 
 from levelup.languages import LANGUAGES
-from levelup.live import MUSIC, MUSIC_ORDERS, RATING, Line, Order, Outcome, script
+from levelup.live import HURT_ORDER, MUSIC, MUSIC_ORDERS, RATING, Line, Order, Outcome, script
 
 LINES = {"hands-free": "hands_free", "how-hard": "finish", "too-loud": "too_loud"}
 """What the mentor says without being asked, by its name in the coach's recordings."""
@@ -37,7 +37,8 @@ with one line of JSON and nothing else:
 - "finish": they want to end the whole workout now. Complaining, or putting the rest off until \
 later, is "chat".
 {music}
-{rating}- "chat": anything else said to their coach: an excuse, a complaint, a question or \
+{rating}{hurt}
+- "chat": anything else said to their coach: an excuse, a complaint, a question or \
 a feeling.
 - "noise": a fragment, song or somebody else's talk that is not meant for the coach.
 
@@ -131,6 +132,7 @@ def orders(scene: Scene, language: str) -> str:
     return ORDERS.format(
         language=f"{language} ({LANGUAGES[language].code})",
         music=MUSIC_ORDERS,
+        hurt=HURT_ORDER,
         rating=f"{RATING}\n" if over else "",
         current=scene.current["name"],
         state=state,
