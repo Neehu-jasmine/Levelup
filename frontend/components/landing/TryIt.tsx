@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Face, Pill } from "@/components/Choices";
 import { Icon } from "@/components/Icon";
 import { Mic, TypeInstead } from "@/components/Mentor";
@@ -26,7 +26,8 @@ export function TryIt() {
   const mentor = WORLDS.find((world) => world.slug === universe)!.mentor;
   const busy = state === "thinking" || state === "recording" || daring;
 
-  useEffect(() => {
+  // Before the page can be tapped, or a very quick tap is taken for a player who is not signed in.
+  useLayoutEffect(() => {
     useVoice.setState({ guest: { universe, language } });
   }, [universe, language]);
   useEffect(() => {
