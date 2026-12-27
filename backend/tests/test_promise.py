@@ -210,7 +210,7 @@ def test_a_finished_mission_gives_the_promise_its_credit(asha, sarvam, clock):
     promise(asha, sarvam)
     train(asha, clock)
     asha.post("/api/v1/companion/victory")
-    assert "Today moved that promise forward" in sarvam.prompts[-1]
+    assert "the promise is being kept" in sarvam.prompts[-1]
 
 
 # The report

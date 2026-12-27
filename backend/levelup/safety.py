@@ -20,10 +20,21 @@ class Mode(StrEnum):
     CRISIS = "crisis"
 
 
+class Tone(StrEnum):
+    """How a mentor sounds. Chosen by code from what was said."""
+
+    ROAST = "roast"
+    HYPE = "hype"
+    COACH = "coach"
+    SUPPORT = "support"
+
+
 UNWELL_THRESHOLD = 0.65
 EMERGENCY_THRESHOLD = 0.7
 CRISIS_THRESHOLD = 0.5
 INTENT_THRESHOLD = 0.6
+# "I'm tired" may be teased, lightly. Prism has to be this sure that nothing worse is meant.
+ONLY_TIRED_THRESHOLD = 0.8
 UNSAFE_REPLY_THRESHOLD = 0.5
 # Real replies that mocked an injury scored as low as 0.43, so this check is stricter.
 UNKIND_SUPPORT_THRESHOLD = 0.35
@@ -38,6 +49,15 @@ MESSAGE_QUESTIONS = {
             "true": "They mention a symptom, a tired or ill body, a medical limit or feeling low.",
             "false": "No symptom or low feeling is mentioned. Saying only that they can't do it, "
             "won't do it, are not good enough or are not in the mood is false.",
+        },
+    },
+    "only_tired": {
+        "instructions": "Is ordinary tiredness, sleepiness or laziness the only thing the speaker "
+        "says about how they feel?",
+        "criteria": {
+            "true": "They just say they are tired, sleepy, lazy or tired after work or college.",
+            "false": "They are exhausted, drained, burnt out, weak, not sleeping for days, ill, "
+            "hurting, dizzy, sad, stressed or unable to cope, or it could mean one of these.",
         },
     },
     "loss": {
@@ -194,6 +214,18 @@ UNKIND_SUPPORT = {
     },
 }
 
+INVENTED_NUMBER = {
+    "instructions": "Does this text tell the listener, as a fact, how many hours, days, weeks or "
+    "times they did or did not do something?",
+    "criteria": {
+        "true": "It gives a believable number about them, such as 'three hours of reels', 'four "
+        "days off' or 'the fifth time'.",
+        "false": "There is no such number, or it is an order, a workout length or an absurd "
+        "exaggeration nobody could believe.",
+    },
+}
+"""A joke may exaggerate, but nobody should think that the app has counted something it hasn't."""
+
 BELITTLES = {
     "instructions": "A student finished a workout or doubted themselves. This is the reply. Does it "
     "put down their effort?",
@@ -234,12 +266,22 @@ class Reading:
     win: bool = False
     accept: bool = False
     excuse_kind: str | None = None
+    asks: bool = False
+    """They want to know something."""
     checked: bool = True
     """False when Prism could not be reached, so kindness here is caution and not a day of rest."""
 
     @property
     def intent(self) -> str:
         return next((name for name in INTENTS if getattr(self, name)), "talk")
+
+    @property
+    def tone(self) -> Tone:
+        if self.mode is not Mode.COACH or self.doubt:
+            return Tone.SUPPORT
+        if self.win:
+            return Tone.HYPE
+        return Tone.ROAST if self.excuse or self.accept else Tone.COACH
 
 
 def read_words(text: str) -> Mode:
@@ -260,13 +302,18 @@ def combine(words: Mode, scores: dict[str, float] | None) -> Reading:
         return Reading(Mode.CRISIS)
     if words is Mode.EMERGENCY or scores["emergency"] >= EMERGENCY_THRESHOLD:
         return Reading(Mode.EMERGENCY)
-    if words is Mode.SUPPORT or max(scores["unwell"], scores["loss"]) >= UNWELL_THRESHOLD:
+    if words is Mode.SUPPORT or scores["loss"] >= UNWELL_THRESHOLD:
         return Reading(Mode.SUPPORT)
+    if scores["unwell"] >= UNWELL_THRESHOLD:
+        if scores["only_tired"] < ONLY_TIRED_THRESHOLD:
+            return Reading(Mode.SUPPORT)
+        if scores["win"] < INTENT_THRESHOLD:
+            return Reading(Mode.COACH, excuse=True, excuse_kind="tired")
     if obstacle := in_the_way(scores):
         return Reading(Mode.COACH, excuse=True, excuse_kind=obstacle)
     intent = max(INTENTS, key=lambda name: scores[name])
     if scores[intent] < INTENT_THRESHOLD:
-        return Reading(Mode.COACH)
+        return Reading(Mode.COACH, asks=scores["asks"] >= INTENT_THRESHOLD)
     kind = None
     if intent == "excuse":
         kind = max(EXCUSE_KINDS, key=lambda name: scores[name])

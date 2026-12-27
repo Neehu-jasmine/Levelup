@@ -113,7 +113,7 @@ def test_an_accepted_dare_ends_with_the_mentor_admitting_defeat(asha, sarvam, cl
     assert "dare" in badges(train(asha, clock))
     assert events(asha.post(VICTORY))["reply"]["intent"] == "win"
     prompt = sarvam.prompts[-1]
-    assert "I was wrong about you" in prompt and "told you to watch" in prompt
+    assert "admit in passing" in prompt
     assert "«not in the mood»" in prompt
     assert asha.post(VICTORY).status_code == 409  # once is enough
 

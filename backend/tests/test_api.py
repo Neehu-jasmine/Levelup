@@ -232,11 +232,10 @@ def test_the_mentor_is_told_the_real_goal_and_the_real_gap(player, sarvam, monke
     player.post(f"/api/v1/missions/{mission}/complete", json={"active_seconds": 5, "effort": 3})
     later = players.now() + timedelta(days=4)
     monkeypatch.setattr(players, "now", lambda: later)
-    title = player.get("/api/v1/dashboard").json()["mission"]["title"]
     player.post(TEXT, json={"text": "tomorrow"})
     prompt = sarvam.prompts[0]
     assert "«climb Kalsubai and win»" in prompt
-    assert "last trained 4 days ago" in prompt and f"10 minutes, called {title}" in prompt
+    assert "last trained 4 days ago" in prompt
 
 
 def test_a_typed_turn(player):
@@ -271,8 +270,8 @@ def test_silence_and_failures_are_explained(player, sarvam):
 
 
 def test_a_voice_failure_points_to_the_caption(player, sarvam):
-    url = events(voice(player))["audio"]["url"]
     sarvam.broken = {"speak"}
+    url = events(voice(player))["audio"]["url"]
     response = player.get(url)
     assert response.status_code == 502 and "caption" in response.json()["detail"]
 

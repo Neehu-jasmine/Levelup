@@ -29,6 +29,8 @@ READ_PAGES = "sarvam-document-ai"
 """Names for the screen. Dictate and Document AI choose their own model."""
 SENTENCE_END = re.compile(r"(?<=[.!?।])\s+")
 RETRY_WAITS = (0.4, 1.2)
+KEEP_OPEN = 50
+"""Seconds."""
 PAGE_SECONDS = 45
 PAGE_DONE = {"completed", "partially_completed"}
 PAGE_FAILED = {"failed", "rejected"}
@@ -46,7 +48,16 @@ class SarvamError(Exception):
 
 class Sarvam:
     def __init__(self, api_key: str):
-        self._client = SarvamAI(api_subscription_key=api_key, timeout=20)
+        self._client = SarvamAI(
+            api_subscription_key=api_key,
+            # Without this the connection closes after five quiet seconds, and the next turn waits
+            # for a new one.
+            httpx_client=httpx.Client(
+                timeout=20,
+                follow_redirects=True,
+                limits=httpx.Limits(max_keepalive_connections=20, keepalive_expiry=KEEP_OPEN),
+            ),
+        )
 
     def hear(self, audio: bytes, mime: str, language: Language, keyterms: list[str]) -> str:
         extension = mime.split("/")[-1]
@@ -190,6 +201,7 @@ class Sarvam:
                 pitch=voice.pitch,
                 pace=voice.pace,
                 loudness=voice.loudness,
+                temperature=voice.temperature,
                 output_audio_codec="mp3",
                 request_options={"max_retries": 0},
             )

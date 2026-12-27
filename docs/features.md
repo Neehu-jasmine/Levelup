@@ -34,7 +34,7 @@ The excuse changes the mission, so it stops being an excuse:
 | "It's raining" | The same mission, because every mission is indoors |
 
 Rules in code pick the new exercises, never a model, and they still leave out your sore places. One tap
-brings the full mission back. "My knee hurts" and "I'm exhausted" are not excuses: those switch to support mode.
+brings the full mission back. "My knee hurts" and "I'm exhausted" are not excuses: those switch to support mode. A plain "I'm tired" gets a light tease and an easy start.
 
 ### 🃏 Roast cards
 

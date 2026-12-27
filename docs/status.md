@@ -13,7 +13,7 @@ Checked against the code on 26 December 2026.
 | Try it without a character | ✅ Implemented | On the front page. Twenty turns a day for each visitor, and nothing said there is kept |
 | Thirty-second dare | ✅ Implemented | On the front page, without a character. March until the clock runs out and the mentor admits defeat. It earns nothing, so nobody checks that you marched |
 | Sarvam steps on screen | ✅ Implemented | What each model did for a reply, with times |
-| Spoken workout coaching | ✅ Implemented | Every exercise in all 12 choices. Not yet checked by native speakers |
+| Spoken workout coaching | ✅ Implemented | The name of every exercise, and how to do it when you tap **Hear how**, in all 12 choices. Not yet checked by native speakers |
 | Universe-specific mentors | ✅ Implemented | Three |
 | Roast/support classification | ✅ Implemented | Word list and Sarvam Prism |
 | Safety checks | ✅ Implemented | On the message and on the reply |

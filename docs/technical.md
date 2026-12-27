@@ -15,12 +15,13 @@ flowchart LR
     G -->|excuse, doubt, win, talk| R[Code picks angle and mission]
     G -->|hurt or unwell| K[Support prompt, no roast material]
     G -->|emergency or crisis| F[Fixed helpline message]
-    R -->|excuse, win| M[Gemma 4 on Token Factory]
-    R -->|doubt, talk| L[Sarvam 105B]
+    R -->|roast, hype| M[Gemma 4 on Token Factory]
+    R -->|coach, doubt| L[Sarvam 105B]
     K --> L
     M --> C
     L --> C{Prism checks the line}
-    C -->|safe| B[Bulbul]
+    M & L -.->|starts speaking early| B[Bulbul]
+    C -->|safe, so it plays| B
     C -->|unsafe twice| X[Stored line] --> B
     F --> B
     B --> W
@@ -36,7 +37,7 @@ flowchart LR
 | How recovered you are and what that changes | |
 | What is written to the workout log | What the player meant |
 | What the mentor is reminded of | |
-| The roast's angle and closing dare | |
+| The roast's angle, its length and how the voice sounds | |
 
 - **Frontend:** Next.js 16, React 19, TypeScript, Tailwind CSS 4, Motion, TanStack Query and Zustand,
   exported as static files.
@@ -91,8 +92,11 @@ the lines that came out wrong. Each one is spoken by Bulbul once and then kept.
 | Universe personalities | ✅ | Each mentor is a separate config file, with example lines written for each language |
 | Four intensity levels | ✅ | Chosen when you create your character, and changed at any time in Settings |
 | Response diversity | ✅ | Code varies the angle, comedy topic and title each turn, and avoids the ones used in your last few roasts |
-| Roast-to-mission conversion | ✅ | Every roast ends in today's real mission or one small safe step, chosen by code |
-| Recovery and support mode | ✅ | Pain, illness, exhaustion or distress switches off roasting until the next day, or until you say you feel better |
+| Four ways of talking | ✅ | Prism's scores pick roast, hype, coach or support. Each has its own length, model and voice settings (pace, pitch, loudness and temperature, the only ones Bulbul has) |
+| Short answers | ✅ | Roasts are asked for in 5 to 9 words. How to do an exercise is only spoken when you ask |
+| Early voice | ✅ | Bulbul starts on a line while Prism is still checking it. The app gets the sound only if the line is safe |
+| Roast-to-mission conversion | ✅ | Every roast comes with a button to today's real mission, or to one small safe step |
+| Recovery and support mode | ✅ | Pain, illness, exhaustion or distress switches off roasting. Being a little tired after work gets a light tease, and only when Prism is sure. Support lasts until the next day, or until you say you feel better |
 | Behaviour patterns | ✅ | Counts how often you use each kind of excuse, spots a "tomorrow" that never came, and remembers a dare you accepted but did not finish |
 | Conversation memory | ✅ | Follows the last few turns, and recalls 30 days of excuses and promises. Words about pain, illness or distress are never saved |
 
@@ -137,6 +141,14 @@ the clip to the first sound of the reply. **Medians are 2.4 to 2.9 seconds in ev
 | Gujarati | 2.5 s | 3.5 s |
 | Punjabi | 2.5 s | 3.2 s |
 | Odia | 2.5 s | 3.5 s |
+
+On 27 December 2026 we sent the same twelve typed messages, in English, Hinglish and Telugu, to the version before
+the four ways of talking and to the new one, at the same time. This is the median time from the text to the first sound:
+
+| | Before | New |
+| --- | --- | --- |
+| First sound of the voice | 2.3 s | 1.6 s |
+| Length of the spoken reply | 7.1 s | 3.1 s |
 
 Real microphones, background noise and phone networks have not been measured yet.
 
@@ -237,7 +249,7 @@ All of them live on the backend, in `backend/.env` or in your host's settings. T
 
 [![Tests](https://github.com/Neehu-jasmine/Levelup/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Neehu-jasmine/Levelup/actions/workflows/tests.yml)
 
-Every code change runs the 846 backend tests on a real PostgreSQL 16, the style check, the website's type check and its build. **All
+Every code change runs the 884 backend tests on a real PostgreSQL 16, the style check, the website's type check and its build. **All
 passed on 27 December 2026.** They cover safety in every language, XP that can't be paid twice, what squad members can and
 can't see, recovery rules and the voice orders.
 

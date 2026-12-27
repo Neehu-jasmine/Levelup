@@ -15,7 +15,7 @@ SALT = secrets.token_bytes(16)
 ROAST_LEVEL = 3
 """Final Boss is for adults, and nobody has told us their age yet."""
 DARE = "march on the spot for thirty seconds"
-"""The front page counts these seconds down, so every roast there has to end on this dare."""
+"""The front page shows this dare on a button under every roast and counts its seconds down."""
 DARE_DONE = "your dare, thirty seconds of marching on the spot, right after making an excuse"
 
 

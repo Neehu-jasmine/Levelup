@@ -57,7 +57,7 @@ def overview(connection: Connection, player, joined: date, today: date) -> dict:
         "efforts": [
             {"date": row["for_date"].isoformat(), "effort": row["effort"]} for row in done[-10:]
         ],
-        "excuses": {kind: talks.get(kind, 0) for kind in (*EXCUSE_KINDS, "other")},
+        "excuses": {kind: talks.get(kind, 0) for kind in (*EXCUSE_KINDS, "tired", "other")},
         "dares": {"accepted": talks.get("accept", 0), "kept": dares_kept},
         "rest_days": len(rested),
     }

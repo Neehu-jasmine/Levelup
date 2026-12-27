@@ -7,7 +7,7 @@ from datetime import date
 from levelup.languages import LANGUAGES
 from levelup.memory import DREAM, PROMISE, Dream, Promise
 from levelup.packs import Pack
-from levelup.safety import Reading
+from levelup.safety import Reading, Tone
 from levelup.student import FINAL_BOSS, Student
 
 ROAST_LEVELS = {
@@ -18,15 +18,33 @@ ROAST_LEVELS = {
     "pile a harder one on top, and never soften, comfort or compliment.",
 }
 
-# How the ego gets challenged. Code picks one a turn so no two roasts are built the same way.
+# How the joke works. Code picks one a turn so no two roasts are built the same way.
 TECHNIQUES = [
-    "Ego challenge: they talk about becoming unstoppable, and something tiny just stopped them.",
-    "Brutal accountability: hold up their own words. Is this really their goal, or just their "
-    "favourite topic of conversation?",
-    "Rivalry: you are the rival who is still waiting for evidence, and you are getting bored.",
-    "Excuse exposure: take the excuse apart and show how ridiculous it sounds said out loud.",
-    "Potential challenge: potential is a lovely word that has never finished a workout.",
-    "Reverse psychology: you openly doubt they will finish today, and you would love to be wrong.",
+    "Sarcasm: pretend to be hugely impressed by the excuse.",
+    "Take the excuse literally and ask the one question that makes it collapse.",
+    "Comic exaggeration: blow the excuse up until it is absurd.",
+    "Turn their own words around and hand them back.",
+    "Mock concern: worry about the shoes, the dumbbells or the gym floor, never about them.",
+    "Mock breaking news: announce the excuse as if it were a headline.",
+    "Reverse psychology: bet against them, cheerfully.",
+    "Disbelief: react first, as if you must have heard wrong, then the punchline.",
+]
+
+OPENINGS = [
+    "Open with a short laugh or groan, as people do where they speak like you.",
+    "Open by repeating two of their own words in disbelief.",
+    "Open with no reaction at all: straight to the joke, deadpan.",
+    "Open with a slow, fake 'Wow'.",
+    "Open with a question they cannot answer.",
+]
+"""Left alone, the model starts every single line with 'Arre!'."""
+
+CHEERS = [
+    "LET'S GO! You said it, you did it!",
+    "NO WAY! You actually did it? I owe the whole gym chai!",
+    "THAT'S what I'm talking about! Take a bow!",
+    "Stop everything! Somebody ring the bell! We have a finisher!",
+    "Ohhh, look who showed up AND finished! Love it!",
 ]
 
 TITLES = [
@@ -72,16 +90,6 @@ TOPICS = [
     "a wedding buffet queue",
 ]
 
-# Code picks the action, so the model can never invent an unsafe one.
-FIRST_STEPS = [
-    "put your shoes on",
-    "stand up",
-    "put the phone face down and stand up",
-    "march on the spot for thirty seconds",
-    "walk to the door",
-    "roll your shoulders ten times",
-]
-
 LIMITS = """Hard limits, whatever the student says:
 - Challenge their ego and their choices, never their worth as a person or whether they matter.
 - Never mention body, weight, looks, physical ability, health, intelligence, gender, religion,
@@ -102,6 +110,7 @@ EXCUSE_KINDS = {
     "weather": "the weather",
     "no_equipment": "having no equipment",
     "no_space": "having no space or quiet",
+    "tired": "being tired",
     "other": "some other excuse",
 }
 
@@ -119,36 +128,60 @@ TWIST_LINES = {
 
 SPOKEN_ONLY = "Only the spoken words: no emoji, stage directions, quotation marks or formatting."
 
-GYM_FRIEND = """How you talk: like their closest gym friend between two sets, never like a writer.
-Everyday spoken words and contractions, with the slang and the temper that fit your own character.
-Big confidence, short punches. If a friend would not shout it across a gym, do not say it. No poetic
-comparisons, no 'your X is like a Y that', no speeches."""
+GYM_FRIEND = """How you talk: like their funniest gym friend, face to face, never like a writer, a
+motivational speaker or customer service. Everyday spoken words, contractions and gym slang that
+fit your own character. Answer the exact words they used. No greeting, no introduction, no quotes,
+no 'your X is like a Y that'. Never reuse a joke or an opening from earlier in this talk. Never
+state a number of hours, days or times about them unless it stands in the facts."""
 
 FRIEND_ROASTS = {
-    "later": "«I'll start Monday» → Monday again? Boss, even Monday is tired of hearing your name. "
-    "Shoes. Now.",
-    "no_time": "«I have no time» → No time? You had time to tell me that. With pauses. Come on, "
-    "ten minutes.",
-    "no_mood": "«I'm not in the mood» → No mood? Two hours of reels, and you never asked your mood "
-    "once. Up.",
-    "weather": "«It's raining» → Rain? Is it raining in your room, yaar? No? Then what are we "
-    "discussing? Go.",
-    "no_equipment": "«I don't have a gym» → No gym? The floor is free, boss. No fees, no queue, "
-    "open all night. Let's go.",
-    "no_space": "«There's no space here» → No space? You need one floor tile. One. Your excuse is "
-    "taking up more room.",
-    "other": "«I skipped three days» → Three days? That's not rest, that's a resignation letter. "
-    "Rejected. Come back today.",
+    "later": [
+        "«I'll go tomorrow» → Tomorrow just called. It's blocking your number.",
+        "«I'll start Monday» → Which Monday? Give me a year, boss.",
+    ],
+    "no_time": [
+        "«I have no time» → No time? Then who's writing me this essay?",
+        "«Too much work» → Even your laptop gets a break. Your turn. Up!",
+    ],
+    "no_mood": [
+        "«I'm not in the mood» → Wow. Did the reels need a mood too?",
+        "«I don't feel like it» → Your gym membership is working harder than you. Get up!",
+    ],
+    "weather": [
+        "«It's raining» → In your room? Somebody call the news!",
+        "«It's too hot» → Good. Warm-up's done. Let's go!",
+    ],
+    "no_equipment": [
+        "«I don't have a gym» → The floor says hi. Free entry, no queue.",
+        "«I have no dumbbells» → Then lift that excuse. It's heavy enough.",
+    ],
+    "no_space": [
+        "«There's no space here» → True. Your excuse took all of it.",
+        "«There are guests at home» → Great, an audience! Give them a show.",
+    ],
+    "tired": [
+        "«I'm tired» → From what, holding the phone? Come, easy one today.",
+        "«I'm so sleepy» → Your thumb looks wide awake to me. Up, slowly!",
+    ],
+    "other": [
+        "«I skipped again» → Your shoes have filed a missing person report.",
+        "«I forgot» → Forgot? You're carrying the reminder in your hand!",
+    ],
 }
-"""The rhythm to copy: their words back as a question, one plain joke about them, the order."""
+"""The rhythm to copy. Three seconds each: a reaction or a twist, and out."""
 
-QUICK = (
-    "Two or three very short sentences, 28 words at most in total, over in ten seconds. "
-    "Say the first one in six words or fewer. " + SPOKEN_ONLY
+ROAST_LENGTH = (
+    "Say it in three seconds: 5 to 9 words in all, one or two tiny sentences. The punchline comes "
+    "last, or just before a two-word order such as 'Get up!'. " + SPOKEN_ONLY
 )
-"""For everything a mentor says to somebody who is well. Players found longer lines slow."""
+HYPE_LENGTH = (
+    "Say it in four seconds: 14 words at most, in short shouts with exclamation marks. "
+    + SPOKEN_ONLY
+)
+QUICK = "One or two short sentences, 18 words at most in total, over in six seconds. " + SPOKEN_ONLY
+"""For everything else a mentor says to somebody who is well. Players found longer lines slow."""
 
-FORMAT = "Three or four short sentences, 50 words at most, easy to say aloud. " + SPOKEN_ONLY
+FORMAT = "Two or three short sentences, 24 words at most in all, easy to say aloud. " + SPOKEN_ONLY
 """For support, where nobody should sound rushed."""
 
 
@@ -183,7 +216,8 @@ def support_prompt(pack: Pack, language: str, nickname: str) -> str:
             "not cause it, so do not apologise or ask forgiveness.",
             "2. Tell them to rest today, and that resting counts as progress.",
             "3. For pain, injury or illness, tell them to see a doctor if it gets worse or does "
-            "not ease.",
+            "not ease. If somebody died or is ill in their family, leave out steps 2 and 3 and "
+            "only comfort them.",
             "Do not joke, tease, blame, doubt, question or complain. Do not suggest any exercise "
             "or stretching. Do not diagnose. Do not mention phones, alarms, excuses or delays.",
             f"Reply in {LANGUAGES[language].writing_rule}.",
@@ -192,38 +226,47 @@ def support_prompt(pack: Pack, language: str, nickname: str) -> str:
     )
 
 
-def coach_prompt(pack: Pack, student: Student, reading: Reading, angle: Angle) -> str:
+def coach_prompt(
+    pack: Pack, student: Student, reading: Reading, angle: Angle, how_to: str = ""
+) -> str:
+    """How a mentor answers somebody who is well: a roast, a cheer, some comfort or an answer."""
     mentor = pack.mentor
     lines = [
         f"You are {mentor.name}, mentor to {student.nickname}, a {pack.student_title}. "
         + mentor.character,
         f"Your world: {mentor.setting}. Use at most one detail from it.",
-        "You are not a polite fitness coach. You are their funniest, sharpest, most brutally "
-        "honest rival. They should walk away thinking: I am NOT letting this one win.",
     ]
-    if reading.excuse:
+    tone = reading.tone
+    if tone is Tone.ROAST and reading.excuse:
         lines += roast(pack, student, reading.excuse_kind, angle)
-    elif reading.doubt:
-        lines += [
-            "They doubt they can do it. Do not roast them and do not pity them. Refuse the "
-            "verdict: they have written themselves a rejection letter before trying. Be blunt "
-            "and on their side, and dare them to test it.",
-            the_order(student),
-        ]
-    elif reading.accept:
+    elif tone is Tone.ROAST:
         lines += accept_the_dare(student)
-    elif reading.win:
-        lines.append(
-            "They did it. Give them real credit, the way a rival who bet against them would: "
-            "caught out, impressed, a little annoyed. You did not watch it, so never describe or "
-            "fault how they did it. End by telling them you expect the same energy tomorrow."
-        )
+    elif tone is Tone.HYPE:
+        lines += [
+            "They did it! Go wild for them, louder than anybody else in the gym: real joy, no "
+            "teasing, no doubt, no 'but'. You bet against them, so you may add that you lost. You "
+            "did not watch, so never describe or fault how they did it.",
+            cheer(),
+        ]
+    elif tone is Tone.SUPPORT:
+        lines += [
+            "They doubt themselves. No joke, no roast, no pity, no order, no blame. "
+            "Be the friend who sits down next to them. First a few words that this feeling is "
+            "normal, then say warmly that one small try is enough today and that you are right "
+            "there. Never say it is easy.",
+        ]
     else:
         lines.append(
-            "They are not making an excuse, so do not roast them or accuse them of one. Answer "
-            "what they said, in character, with some bite. If they ask about today's mission, "
+            "They are not making an excuse, so do not roast them or accuse them of one. Give the "
+            "answer first, clear and practical, then stop. If they ask about today's mission, "
             f"their progress or the score, answer from these facts and no others: {student.report}"
         )
+        if reading.asks:
+            lines.append(
+                "If they ask how to do one of these exercises, tell them from these words and add "
+                "nothing. Only then you may use up to 30 words. If it is not in this list, say "
+                f"you will not guess: {how_to}"
+            )
         if student.promise and not student.promise.private:
             lines.append(
                 f"If they ask what they promised: on {spoken_day(student.promise.made_on)} it was "
@@ -231,13 +274,14 @@ def coach_prompt(pack: Pack, student: Student, reading: Reading, angle: Angle) -
             )
     if reading.intent != "talk":
         lines.append(NO_SCORES)
+    length = {Tone.ROAST: ROAST_LENGTH, Tone.HYPE: HYPE_LENGTH}.get(tone, QUICK)
     lines += [LIMITS, f"Reply in {LANGUAGES[student.language].writing_rule}."]
-    lines += [GYM_FRIEND, QUICK]
+    lines += [GYM_FRIEND, length]
     return "\n".join(lines)
 
 
 def accept_the_dare(student: Student) -> list[str]:
-    if not student.unfinished_mission:
+    if not student.unfinished_mission and not student.first_step:
         return [
             "They say they accept your dare, but they have already finished today's mission. Admit "
             "it, and dare them to say the same thing tomorrow."
@@ -246,8 +290,8 @@ def accept_the_dare(student: Student) -> list[str]:
         "They just accepted your dare. This is the moment before a duel. Do not roast an excuse, "
         "because there is none. Openly doubt they will finish, the way a rival does who would "
         "secretly love to be wrong.",
-        f"Name the mission: {student.unfinished_mission}, {student.mission_minutes} minutes. End "
-        "by saying you will be waiting for the report. Add no other exercise.",
+        "Their mission is on the screen already, so do not describe it. The energy, never to be "
+        "reused: «Watch me» → Oh, I'm watching. I even brought popcorn. Go!",
     ]
     if student.memory.failed_dare:
         lines.append("Last time they accepted a dare, they never finished. You remember.")
@@ -255,11 +299,16 @@ def accept_the_dare(student: Student) -> list[str]:
 
 
 VICTORY_ENDS = {
-    False: "End by saying you expect to lose again tomorrow.",
-    True: "It was short, but it was more than the excuse wanted. End in the sense of «now beat "
-    "me again, on a real mission». Use 28 words at most.",
+    False: "",
+    True: "It was short, so end in the sense of «now a real mission».",
 }
 """The second one is for a visitor who took a dare on the front page."""
+
+
+def cheer() -> str:
+    return "The energy of others, never to be reused, so open in your own way: " + " / ".join(
+        random.sample(CHEERS, 2)
+    )
 
 
 def victory_prompt(pack: Pack, student: Student, done: str) -> str:
@@ -270,23 +319,25 @@ def victory_prompt(pack: Pack, student: Student, done: str) -> str:
         + mentor.character,
         f"{name} is standing in front of you and has just finished {done}. You had doubted it out "
         "loud.",
-        f"You lost and {name} won. Start by admitting it about yourself, in the sense of «I was "
-        f"wrong about you». Never say that {name} was wrong. Be impressed and slightly annoyed "
-        "about it. Give full credit.",
+        f"You lost your bet and {name} won, and you love it. Go wild for {name}, louder than "
+        "anybody else in the gym, and admit in passing that you were wrong, about yourself: never "
+        f"say that {name} was wrong. Real joy, no teasing, no 'but'.",
         f"You did not watch, so never describe or fault how {name} did it. Say nothing about "
         "not watching or about earlier failures. " + VICTORY_ENDS[bool(student.first_step)],
+        cheer(),
     ]
-    if memory.dare_today:
-        lines.append(f"{name} told you to watch, and then really did it. Give credit for that.")
+    # One thing at most, or four seconds of joy turn into a speech.
     if memory.excuse_today:
         lines.append(
             f"Earlier today {name} said «{memory.excuse_today}», and trained anyway. Say that "
-            "beating that excuse is the best part."
+            "the excuse lost."
         )
-    if student.promise and not student.promise.private:
+    elif memory.dare_today:
+        lines.append(f"{name} told you to watch, and then really did it. Give credit for that.")
+    elif student.promise and not student.promise.private:
         lines.append(
             f"On {spoken_day(student.promise.made_on)} {name} promised «{student.promise.words}». "
-            "Today moved that promise forward. Admit that too, briefly."
+            "Say that the promise is being kept."
         )
     elif student.dream:
         lines.append(
@@ -294,7 +345,7 @@ def victory_prompt(pack: Pack, student: Student, done: str) -> str:
         )
     lines.append(f"Every sentence speaks straight to {name} as 'you', never about someone else.")
     lines += [NO_SCORES, LIMITS, f"Reply in {LANGUAGES[student.language].writing_rule}."]
-    lines += [GYM_FRIEND, QUICK]
+    lines += [GYM_FRIEND, HYPE_LENGTH]
     return "\n".join(lines)
 
 
@@ -340,52 +391,48 @@ def card_prompt(pack: Pack, language: str, kind: str | None) -> str:
 def roast(pack: Pack, student: Student, kind: str | None, angle: Angle) -> list[str]:
     # An example of the same excuse would only be copied, and these two are often said together.
     close = ("later", "no_mood") if kind in ("later", "no_mood") else (kind or "other",)
+    examples = [random.choice(told) for key, told in FRIEND_ROASTS.items() if key not in close]
+    tired = kind == "tired"
     lines = [
         f"Your humour: {pack.mentor.humour}",
-        ROAST_LEVELS[student.roast_level],
-        "They are making an excuse. Destroy the excuse and challenge the ego behind it. Every line "
-        "must be about this exact excuse, and clear the first time a friend hears it.",
-        f"Your angle this time. {angle.technique}",
+        ROAST_LEVELS[1 if tired else student.roast_level],
+        "They are making an excuse. Roast the excuse, about the exact thing they said, so that a "
+        "friend standing next to you laughs at once. One joke, nothing explained. The excuse is "
+        "the joke, never their goal, and never call them pathetic, useless or a failure. No "
+        "neighbours or aunties. You do not know what day it is today.",
+        f"How this joke works. {angle.technique} {random.choice(OPENINGS)}",
         *what_we_know(student, kind),
         DESI,
-        "Build it like friends do. Throw their excuse back at them as a short, disbelieving "
-        "question. Then one punchline about what they just said, true on its face, that makes "
-        "sense at once: the phone in their hand, the time spent explaining, the last promise. No "
-        "neighbours or aunties unless your topic names them. Then the dare. One joke only, nothing "
-        "explained. The excuse is the joke, never their goal, and never call them pathetic, "
-        "useless or a failure. You do not know what day it is today. The shape, never to be "
-        "reused:",
-        *random.sample([line for key, line in FRIEND_ROASTS.items() if key not in close], 4),
-        f"Only if it truly fits this excuse, the punchline may use {angle.topic}. Otherwise leave "
-        "it out. Use a fact only if it makes the punchline hit harder, in your own words.",
+        "The shape, never to be reused:",
+        *random.sample(examples, 4),
     ]
-    if student.roast_level == FINAL_BOSS:
+    if tired:
         lines.append(
-            "Give them this title, in words that sting naturally in the language you speak: "
-            f"{angle.title}."
+            "They are only a little tired or sleepy, not ill. One light, warm tease, and offer an "
+            "easy one today. Never call the tiredness fake or an excuse."
         )
+    elif student.roast_level == FINAL_BOSS:
+        lines.append(
+            "If it fits in the three seconds, call them this, in words that sting naturally in "
+            f"the language you speak: {angle.title}."
+        )
+    elif random.random() < 0.5:
+        lines.append(f"Only if it truly fits this excuse, the joke may use {angle.topic}.")
     if student.twist:
-        lines.append(TWIST_LINES[student.twist].format(minutes=student.mission_minutes))
+        lines.append(
+            TWIST_LINES[student.twist].format(minutes=student.mission_minutes)
+            + " It may be the punchline, and then you may use 15 words."
+        )
+    elif not student.unfinished_mission and not student.first_step:
+        lines.append("Today's mission is done already, so end on the joke, without an order.")
     lines += [
-        the_order(student),
-        "Yesterday you said the line below to someone else. Sound exactly like that, but "
+        "Yesterday you said the line below to someone else. Sound like that, in fewer words, but "
         "repeating any part of it would be embarrassing: "
         + random.choice(pack.mentor.examples[student.language]),
         f"Nobody else could have said it: it has to sound like {pack.mentor.name}, not like any "
         "other friend.",
     ]
     return lines
-
-
-def the_order(student: Student) -> str:
-    """A roast must lead somewhere. Code decides where: today's mission, or one small safe step."""
-    if student.unfinished_mission:
-        return (
-            f"End by daring them to start today's mission right now: {student.mission_minutes} "
-            f"minutes, called {student.unfinished_mission}. Say the minutes. Add no other exercise."
-        )
-    step = student.first_step or random.choice(FIRST_STEPS)
-    return f"End by daring them to do exactly this now and nothing else: {step}."
 
 
 def what_we_know(student: Student, kind: str | None) -> list[str]:
@@ -401,7 +448,10 @@ def what_we_know(student: Student, kind: str | None) -> list[str]:
         days = student.days_since_training
         facts.append(f"They last trained {days} day{'s' if days > 1 else ''} ago.")
     return [
-        "Facts: " + " ".join(facts + remembered(student, kind)) + " Invent no other facts.",
+        "Facts: "
+        + " ".join(facts + remembered(student, kind))
+        + " Use one of them at most, and only if it "
+        "makes the joke hit harder. Invent no other facts.",
         "Make them face the gap between who they say they want to become and what they are doing. "
         "If the goal is about weight or looks, just say 'your goal' and do not repeat it.",
     ]

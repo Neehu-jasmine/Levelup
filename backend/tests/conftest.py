@@ -14,6 +14,7 @@ from levelup.settings import get_settings
 
 CALM = {
     "unwell": 0.05,
+    "only_tired": 0.02,
     "loss": 0.01,
     "emergency": 0.01,
     "crisis": 0.01,
@@ -98,7 +99,7 @@ class FakeSarvam:
     def speak(self, text, language, voice):
         self._maybe_fail("speak")
         self.spoken.append((text, language, voice))
-        return iter([b"mp3-", b"bytes"])
+        return (part for part in (b"mp3-", b"bytes"))
 
 
 @pytest.fixture

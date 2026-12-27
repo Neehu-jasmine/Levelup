@@ -62,12 +62,11 @@ def test_a_visitor_in_pain_is_not_roasted(client, sarvam):
 
 def test_a_visitor_is_dared_and_the_mentor_admits_defeat(client, sarvam):
     client.post(TRY, json={**GUEST, "language": "english", "text": "tomorrow"})
-    assert guests.DARE in sarvam.prompts[-1]
 
     sarvam.lines = ["Fine. I was wrong."]
     guest = {**GUEST, "language": "english"}
     got = events(client.post("/api/v1/try/victory", json=guest))
-    assert "I was wrong about you" in sarvam.prompts[-1] and guests.DARE_DONE in sarvam.prompts[-1]
+    assert "admit in passing" in sarvam.prompts[-1] and guests.DARE_DONE in sarvam.prompts[-1]
     assert (got["reply"]["text"], got["reply"]["intent"]) == ("Fine. I was wrong.", "win")
     assert client.get(got["audio"]["url"]).content == b"mp3-bytes"
     assert rows("guest_turns") == 1 and rows("players") == rows("talks") == 0

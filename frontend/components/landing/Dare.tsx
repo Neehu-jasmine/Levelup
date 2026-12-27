@@ -7,7 +7,7 @@ import type { Slug, TimelineStep } from "@/lib/api";
 import { t } from "@/lib/text";
 import { useWorkout } from "@/lib/workout";
 
-/** Matches DARE in backend/levelup/guests.py, which every roast on the front page ends on. */
+/** Matches DARE_DONE in backend/levelup/guests.py. */
 export const DARE_SECONDS = 30;
 const DARE: TimelineStep[] = [
   { name: "March on the spot", how: "Lift your knees and swing your arms.", line: "march-on-the-spot", part: "main", seconds: DARE_SECONDS, rest: 0 },

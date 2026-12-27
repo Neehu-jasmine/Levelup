@@ -1779,7 +1779,8 @@ def deliver(
 def keep_for_playback(reply: Reply, language: str) -> str:
     now = time.monotonic()
     for old in [key for key, (_, _, expires) in list(waiting_audio.items()) if expires < now]:
-        waiting_audio.pop(old, None)
+        if unheard := waiting_audio.pop(old, None):
+            unheard[0].unheard()
     audio_id = secrets.token_urlsafe(16)
     waiting_audio[audio_id] = (reply, language, now + AUDIO_LIFETIME_SECONDS)
     return audio_id

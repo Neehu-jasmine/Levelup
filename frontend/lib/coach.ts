@@ -4,8 +4,11 @@ import { useCallback, useEffect, useRef } from "react";
 import { coachLine, type TimelineStep } from "./api";
 import { SILENCE } from "./voice";
 
-/** The mentor's voice during a workout: each exercise the first time it comes up, and a word at half-time. */
-export function useCoach(timeline: TimelineStep[], muted: boolean) {
+/** The recording that only announces an exercise. */
+export const nameOf = (line: string) => `${line}-name`;
+
+/** The mentor's voice during a workout. With `namesFirst`, how to do an exercise is only fetched when somebody asks. */
+export function useCoach(timeline: TimelineStep[], muted: boolean, namesFirst = false) {
   const audio = useRef<HTMLAudioElement | null>(null);
   const clips = useRef(new Map<string, Promise<string | null>>());
   const said = useRef(new Set<string>());
@@ -19,13 +22,13 @@ export function useCoach(timeline: TimelineStep[], muted: boolean) {
 
   useEffect(() => {
     const kept = clips.current;
-    void clip(timeline[0].line);
+    void clip(namesFirst ? nameOf(timeline[0].line) : timeline[0].line);
     return () => {
       audio.current?.pause();
       for (const url of kept.values()) void url.then((found) => found && URL.revokeObjectURL(found));
       kept.clear();
     };
-  }, [timeline, clip]);
+  }, [timeline, clip, namesFirst]);
 
   const mutedNow = useRef(muted);
   useEffect(() => {
@@ -39,9 +42,9 @@ export function useCoach(timeline: TimelineStep[], muted: boolean) {
     audio.current.src = SILENCE;
     audio.current.play().catch(() => {});
     void (async () => {
-      for (const line of [...new Set(timeline.map((step) => step.line)), "halfway", "last"]) await clip(line);
+      for (const line of [...new Set(timeline.map((step) => (namesFirst ? nameOf(step.line) : step.line))), "halfway", "last"]) await clip(line);
     })();
-  }, [timeline, clip]);
+  }, [timeline, clip, namesFirst]);
 
   /** Says each line once in a workout. */
   const say = useCallback(
@@ -57,7 +60,16 @@ export function useCoach(timeline: TimelineStep[], muted: boolean) {
     [clip],
   );
 
+  /** Says how to do an exercise, as often as somebody asks. */
+  const explain = useCallback(
+    (line: string) => {
+      said.current.delete(line);
+      return say(line);
+    },
+    [say],
+  );
+
   const hush = useCallback(() => audio.current?.pause(), []);
   const talking = useCallback(() => Boolean(audio.current && !audio.current.paused), []);
-  return { warmUp, say, hush, talking };
+  return { warmUp, say, explain, hush, talking };
 }

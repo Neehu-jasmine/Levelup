@@ -5,8 +5,8 @@ import random
 import re
 import time
 from collections.abc import Callable, Iterator, Sequence
-from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, replace
+from concurrent.futures import Future, ThreadPoolExecutor
+from dataclasses import dataclass, field, replace
 from datetime import date
 
 from psycopg import Connection
@@ -28,7 +28,7 @@ from levelup.prompts import (
     victory_prompt,
     what_to_throw,
 )
-from levelup.safety import Mode, Reading
+from levelup.safety import Mode, Reading, Tone
 from levelup.sarvam import (
     BANTER_MODEL,
     JUDGE_MODEL,
@@ -43,6 +43,8 @@ from levelup.student import Student
 log = logging.getLogger(__name__)
 
 WRITING_ATTEMPTS = 2
+speaking = ThreadPoolExecutor(8, thread_name_prefix="speaking")
+"""Starts a voice while its line is still being checked, so that a safe line can play at once."""
 
 
 @dataclass(frozen=True)
@@ -64,6 +66,23 @@ class Reply:
     """The dream this reply throws back, so the app can show its picture."""
     steps: tuple[dict, ...] = ()
     """What each Sarvam model did for this reply and how long it took, for the player to see."""
+    audio: Future | None = field(default=None, compare=False)
+    """The voice, when it was started early."""
+
+    def unheard(self) -> None:
+        """Nobody will play this one."""
+        if self.audio:
+            hang_up(self.audio)
+
+
+def hang_up(audio: Future) -> None:
+    """Closes the connection of a voice that will not be played."""
+
+    def close(done: Future) -> None:
+        if not done.cancelled() and not done.exception():
+            done.result().close()
+
+    audio.add_done_callback(close)
 
 
 NO_GUESSING = """Rewrite what a mentor says to one person so that nothing shows whether \
@@ -84,6 +103,7 @@ class Draft:
     line: str | None = None
     model: str = TALK_MODEL
     tries: int = 0
+    audio: Future | None = None
     writing: float = 0
     checking: float = 0
 
@@ -120,9 +140,8 @@ class Companion:
         if student.resting and reading.excuse:
             reading = Reading(Mode.SUPPORT)
         student = without_the_excuse(student, reading)
-        voice = pack.voices[student.language]
-        if reading.mode is not Mode.COACH:
-            voice = voice.softened()
+        voice = pack.voices[student.language].toned(reading.tone)
+        audio = None
 
         used: tuple[str, ...] = ()
         written: tuple[dict, ...] = ()
@@ -133,19 +152,25 @@ class Companion:
             if reading.mode is Mode.SUPPORT:
                 prompt, earlier = support_prompt(pack, student.language, student.nickname), ()
             else:
-                prompt = coach_prompt(pack, student, reading, angle)
+                how_to = coach.told("english") if reading.asks else ""
+                prompt = coach_prompt(pack, student, reading, angle, how_to)
                 earlier = student.memory.conversation
                 if reading.excuse:
                     thrown = what_to_throw(student)
                     used = angle.used + ((thrown,) if thrown else ())
+            questions = safety.questions_for_reply(reading)
+            if reading.excuse and not knows_a_number(student):
+                questions = {**questions, "invented": safety.INVENTED_NUMBER}
             draft = self._write(
                 prompt,
                 text,
                 earlier,
-                safety.questions_for_reply(reading),
+                questions,
                 student.language,
-                model=BANTER_MODEL if reading.excuse or reading.win else TALK_MODEL,
+                model=BANTER_MODEL if reading.tone in BANTER else TALK_MODEL,
+                voice=voice,
             )
+            audio = draft.audio
             spoken = draft.line or stored_line(student, pack, reading)
             stored, written = draft.line is None, draft.steps()
 
@@ -162,11 +187,13 @@ class Companion:
             twist=student.twist,
             dream=student.dream if DREAM in used and not stored else None,
             steps=(decided, *written),
+            audio=audio,
         )
 
     def celebrate(self, student: Student, pack: Pack, done: str) -> Reply:
         """The mentor reacting to a mission or a dare that was really finished."""
         won = Reading(Mode.COACH, win=True)
+        voice = pack.voices[student.language].toned(won.tone)
         draft = self._write(
             victory_prompt(pack, student, done),
             "Mission finished.",
@@ -174,12 +201,14 @@ class Companion:
             safety.questions_for_reply(won),
             student.language,
             model=BANTER_MODEL,
+            voice=voice,
         )
         return Reply(
             mode=Mode.COACH,
             excuse=False,
             spoken=draft.line or safety.stored_reply("win", student.language),
-            voice=pack.voices[student.language],
+            voice=voice,
+            audio=draft.audio,
             stored=draft.line is None,
             intent=won.intent,
             steps=draft.steps(),
@@ -196,6 +225,7 @@ class Companion:
         }
         topic = topics.get(mood.split("_")[0], "my gym plan")
         facts = gym_facts(student, mood, facts)
+        voice = pack.voices[student.language].toned(tone_of(mood))
         draft = self._write(
             gym_prompt(pack, student, mood, facts),
             f"So, what do you say about {topic}?",
@@ -203,6 +233,7 @@ class Companion:
             safety.REPLY_QUESTIONS,
             student.language,
             fits=lambda line: promises.only_true_numbers(line, facts),
+            voice=voice,
         )
         if draft.line is None:
             raise SarvamError("write about the gym")
@@ -210,9 +241,10 @@ class Companion:
             mode=Mode.COACH,
             excuse=False,
             spoken=draft.line,
-            voice=pack.voices[student.language],
+            voice=voice,
             stored=False,
             steps=draft.steps(),
+            audio=draft.audio,
         )
 
     def understand(
@@ -253,7 +285,7 @@ class Companion:
             prompt = live_prompt(pack, student, reading, facts)
         else:
             prompt = support_prompt(pack, student.language, student.nickname)
-        voice = pack.voices[student.language]
+        voice = pack.voices[student.language].toned(reading.tone)
         draft = self._write(
             prompt,
             text,
@@ -261,6 +293,7 @@ class Companion:
             safety.questions_for_reply(reading),
             student.language,
             fits=lambda line: not coaching or promises.only_true_numbers(line, f"{facts} {text}"),
+            voice=voice,
         )
         if draft.line is None and coaching:
             raise SarvamError("answer that")
@@ -268,7 +301,8 @@ class Companion:
             mode=reading.mode,
             excuse=reading.excuse,
             spoken=draft.line or safety.stored_reply(Mode.SUPPORT, student.language),
-            voice=voice if coaching else voice.softened(),
+            voice=voice,
+            audio=draft.audio,
             stored=draft.line is None,
             intent=reading.intent,
             checked=reading.checked,
@@ -336,6 +370,12 @@ class Companion:
         return coach.recording(connection, self._sarvam, pack, language, text)
 
     def speak(self, reply: Reply, language: str) -> Iterator[bytes]:
+        if reply.audio:
+            try:
+                return reply.audio.result()
+            except SarvamError as error:
+                if error.out_of_credits:
+                    raise
         return self._sarvam.speak(reply.spoken, LANGUAGES[language], reply.voice)
 
     def read(self, text: str) -> Reading:
@@ -392,8 +432,13 @@ class Companion:
         language: str,
         model: str = TALK_MODEL,
         fits: Callable[[str], bool] = bool,
+        voice: Voice | None = None,
     ) -> Draft:
-        """Holds a line that passed the check, or None if none did."""
+        """Holds a line that passed the check, or None if none did.
+
+        With a `voice`, the line is already being spoken while it is checked. The app gets that
+        voice only if the line is safe.
+        """
         draft = Draft(model=model)
         try:
             for _ in range(WRITING_ATTEMPTS):
@@ -407,16 +452,52 @@ class Companion:
                     and not repeats_itself(line)
                     and well_formed(line, LANGUAGES[language])
                 )
-                safe = sound and safety.reply_is_safe(self._sarvam.judge(line, questions))
+                safe, audio = False, None
+                if sound:
+                    if voice:
+                        audio = speaking.submit(
+                            self._sarvam.speak, line, LANGUAGES[language], voice
+                        )
+                    try:
+                        safe = safety.reply_is_safe(self._sarvam.judge(line, questions))
+                    finally:
+                        if audio and not safe:
+                            hang_up(audio)
                 draft.tries += 1
                 draft.writing += wrote - began
                 draft.checking += time.perf_counter() - wrote
                 if safe:
-                    draft.line = line
+                    draft.line, draft.audio = line, audio
                     break
         except SarvamError:
             log.warning("Using a stored line because Sarvam failed")
         return draft
+
+
+BANTER = (Tone.ROAST, Tone.HYPE)
+
+HYPED = ("won", "quests_all", "squad_won", "squad_carrying", "steps_done", "boss_beaten")
+GENTLE = ("tough", "recovery_rest")
+
+
+def tone_of(mood: str) -> Tone:
+    """How a mentor sounds about the gym, the steps or the boss."""
+    if mood in HYPED:
+        return Tone.HYPE
+    if mood in GENTLE:
+        return Tone.SUPPORT
+    return Tone.COACH if mood in ("recovery_easy", "day_off") else Tone.ROAST
+
+
+def knows_a_number(student: Student) -> bool:
+    """True when the facts hold a count that a roast may say out loud."""
+    return bool(
+        student.days_since_training
+        or student.memory.excuses
+        or student.promise
+        or student.dream
+        or student.twist
+    )
 
 
 def without_the_excuse(student: Student, reading: Reading) -> Student:

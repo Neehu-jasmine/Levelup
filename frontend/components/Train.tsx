@@ -5,7 +5,7 @@ import { type ReactNode, type RefObject, useEffect, useRef, useState } from "rea
 import { Figure } from "@/figure/Figure";
 import { completeMission, type Dashboard, startMission } from "@/lib/api";
 import { moodOf } from "@/lib/avatar";
-import { useCoach } from "@/lib/coach";
+import { nameOf, useCoach } from "@/lib/coach";
 import { EFFORTS } from "@/lib/options";
 import { useVoice } from "@/lib/voice";
 import { useWorkout } from "@/lib/workout";
@@ -48,18 +48,18 @@ export function Train({ data, onTab, onBack, onLeave, guard, onTrophies, onGym }
     setStage(active.current < A_LOOK ? "skipped" : "rate");
   }
 
-  const { warmUp, say, hush } = useCoach(mission.timeline, muted);
+  const { warmUp, say, explain, hush } = useCoach(mission.timeline, muted, true);
   const count = mission.timeline.length;
 
   const lastMain = mission.timeline.findLastIndex((step) => step.part === "main");
 
-  // Explains an exercise during the rest before it, so nobody has to look at the phone.
+  // Names an exercise during the rest before it. How to do it is on the screen, and spoken when asked.
   useEffect(() => {
     if (!running) return hush();
     if (phase === "rest") {
       const next = mission.timeline[index + 1];
-      if (next) void say(next.line);
-    } else if (index === 0 || mission.timeline[index - 1].rest === 0) void say(mission.timeline[index].line);
+      if (next) void say(nameOf(next.line));
+    } else if (index === 0 || mission.timeline[index - 1].rest === 0) void say(nameOf(mission.timeline[index].line));
     else if (index === Math.floor(count / 2)) void say("halfway");
     else if (index === lastMain) void say("last");
   }, [running, index, phase, mission.timeline, count, lastMain, say, hush]);
@@ -154,6 +154,11 @@ export function Train({ data, onTab, onBack, onLeave, guard, onTrophies, onGym }
           {resting ? t("Rest. Next: {name}", { name: t(shown.name) }) : t(step.name)}
         </h1>
         <p className="min-h-12 max-w-sm text-lg leading-snug">{t(shown.how)}</p>
+        {started && (
+          <button type="button" onClick={() => void explain(shown.line)} className="flex min-h-11 items-center gap-2 font-bold underline underline-offset-4">
+            <Icon name="sound" className="size-5" /> {t("Hear how")}
+          </button>
+        )}
         <DotTimer seconds={left} slug={player.universe} className={`h-16 ${resting ? "text-[var(--soft)]" : ""}`} />
 
         {started ? (

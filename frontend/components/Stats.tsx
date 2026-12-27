@@ -8,7 +8,7 @@ import { EFFORTS } from "@/lib/options";
 import { DotNumber } from "./DotTimer";
 import { plural, t } from "@/lib/text";
 
-const EXCUSES = { later: "“I’ll do it later”", no_time: "“I had no time”", no_mood: "“Not in the mood”", weather: "“The weather”", no_equipment: "“I have no equipment”", no_space: "“There’s no space”", other: "Something more creative" };
+const EXCUSES = { later: "“I’ll do it later”", no_time: "“I had no time”", no_mood: "“Not in the mood”", weather: "“The weather”", no_equipment: "“I have no equipment”", no_space: "“There’s no space”", tired: "“I was tired”", other: "Something more creative" };
 const KINDS = { strength: "Strength", stamina: "Stamina", mobility: "Mobility", gym: "Gym" };
 
 export function Stats({ data }: { data: Dashboard }) {

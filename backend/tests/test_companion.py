@@ -6,8 +6,8 @@ from levelup.companion import clean, repeats_itself
 from levelup.languages import LANGUAGES
 from levelup.memory import Memory
 from levelup.packs import load_packs
-from levelup.prompts import FORMAT, LIMITS, QUICK
-from levelup.safety import Mode, stored_reply
+from levelup.prompts import FORMAT, LIMITS, ROAST_LENGTH
+from levelup.safety import Mode, Tone, stored_reply
 from levelup.sarvam import BANTER_MODEL, TALK_MODEL, Sarvam
 from levelup.student import Student
 from tests.conftest import CALM
@@ -39,7 +39,7 @@ def test_an_excuse_is_roasted_with_the_broken_promise(companion, sarvam):
     assert reply.mode is Mode.COACH and reply.excuse and not reply.stored
     assert "I will train at six" in sarvam.prompts[0]
     assert "run a marathon" in sarvam.prompts[0]
-    assert reply.voice == NARUTO.voices["english"]
+    assert reply.voice == NARUTO.voices["english"].toned(Tone.ROAST)
 
 
 def test_a_finished_workout_is_not_met_with_an_old_promise(companion, sarvam):
@@ -103,23 +103,16 @@ def test_an_unkind_support_reply_becomes_the_stored_kind_one(companion, sarvam):
 def test_only_final_boss_hands_out_titles(companion, sarvam, level, gives_title):
     student = Student("Asha", "english", level, goal="run a marathon")
     companion.reply("tomorrow", student, NARUTO)
-    assert ("Give them this title" in sarvam.prompts[0]) is gives_title
+    assert ("call them this" in sarvam.prompts[0]) is gives_title
     assert "Never mention body, weight, looks" in sarvam.prompts[0]
 
 
-def test_self_doubt_is_challenged_but_not_roasted(companion, sarvam):
+def test_self_doubt_gets_a_friend_and_no_roast(companion, sarvam):
     sarvam.message_scores = {**CALM, "doubt": 0.9}
     companion.reply("I don't think I can do it", STUDENT, NARUTO)
-    assert "do not pity them" in sarvam.prompts[0]
+    assert "No joke, no roast, no pity" in sarvam.prompts[0]
     assert "Destroy the excuse" not in sarvam.prompts[0]
-
-
-def test_a_roast_ends_in_todays_real_mission(companion, sarvam):
-    student = Student(
-        "Asha", "english", 4, "run", unfinished_mission="Gate Run", mission_minutes=15
-    )
-    companion.reply("tomorrow", student, NARUTO)
-    assert "15 minutes, called Gate Run" in sarvam.prompts[0]
+    assert sarvam.models == [TALK_MODEL]
 
 
 def test_final_boss_still_turns_kind_when_someone_is_hurt(companion, sarvam):
@@ -166,6 +159,6 @@ def test_a_roast_is_short_and_support_is_never_hurried(companion, sarvam):
     companion.reply("I will start tomorrow", STUDENT, NARUTO)
     companion.reply("my knee hurts", STUDENT, NARUTO)
     roast, support = sarvam.prompts
-    assert QUICK in roast and FORMAT not in roast
-    assert FORMAT in support and QUICK not in support
+    assert ROAST_LENGTH in roast and FORMAT not in roast
+    assert FORMAT in support and ROAST_LENGTH not in support
     assert sarvam.models == [BANTER_MODEL, TALK_MODEL]

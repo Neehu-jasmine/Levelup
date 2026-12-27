@@ -63,8 +63,9 @@ Take Sarvam away and there is no game. This is what happens every time you speak
 ```mermaid
 flowchart LR
     A[Saaras v4<br/>hears you] --> B{Prism<br/>roast or support?}
-    B -->|excuse| C[Gemma 4 on Token Factory<br/>writes the roast]
-    B -->|hurt or unwell| D[Sarvam 105B<br/>writes support]
+    B -->|excuse or win| C[Gemma 4 on Token Factory<br/>writes the roast or the cheer]
+    B -->|question or doubt| D
+    B -->|hurt or unwell| D[Sarvam 105B<br/>answers and supports]
     B -->|emergency| E[Fixed helpline<br/>message]
     C --> F[Prism<br/>checks the line]
     D --> F
@@ -80,13 +81,13 @@ Eleven Sarvam products have a real job here:
 | Product | Its job | Code |
 | --- | --- | --- |
 | **Saaras v4** | Hears the player | [sarvam.py](backend/levelup/sarvam.py) |
-| **Prism** | Chooses roast, support or emergency, and checks every written line | [safety.py](backend/levelup/safety.py) |
-| **Sarvam 105B** | Writes what the mentor says, and understands gym talk | [prompts.py](backend/levelup/prompts.py) |
+| **Prism** | Chooses roast, hype, coach, support or emergency, and checks every written line | [safety.py](backend/levelup/safety.py) |
+| **Sarvam 105B** | Answers questions, writes comfort and support, and understands gym talk | [prompts.py](backend/levelup/prompts.py) |
 | **Bulbul v3 and v4 Flash** | Gives each mentor a voice | [packs](backend/packs) |
 | **Voice Agents** | A live call with your mentor that you can interrupt | [calls.py](backend/levelup/calls.py) |
 | **Dictate** | Turns a spoken resolution into a clean promise | [promises.py](backend/levelup/promises.py) |
 | **Document AI** | Reads a photo of your resolution list | [promises.py](backend/levelup/promises.py) |
-| **Token Factory** (Gemma 4) | Writes the roasts, admits defeat and writes your weekly promise report | [companion.py](backend/levelup/companion.py) |
+| **Token Factory** (Gemma 4) | Writes the short roasts and cheers and writes your weekly promise report | [companion.py](backend/levelup/companion.py) |
 | **Translate** | Puts a roast into a friend's language | [companion.py](backend/levelup/companion.py) |
 | **Cowork** (Managed Agents) | Finds real runs and free places to train in your city | [scout.py](backend/levelup/scout.py) |
 | **Content Studio** (Dubbing) | Dubbed our videos into Hindi and Telugu | [dub_trailer.py](backend/scripts/dub_trailer.py) |

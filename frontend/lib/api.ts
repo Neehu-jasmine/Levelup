@@ -84,7 +84,7 @@ export type Stats = {
   weeks: { start: string; minutes: number }[];
   kinds: Record<"strength" | "stamina" | "mobility" | "gym", number>;
   efforts: { date: string; effort: number }[];
-  excuses: Record<"later" | "no_mood" | "other" | TwistKind, number>;
+  excuses: Record<"later" | "no_mood" | "tired" | "other" | TwistKind, number>;
   dares: { accepted: number; kept: number };
   rest_days: number;
 };

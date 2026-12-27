@@ -7,7 +7,15 @@ import yaml
 from pydantic import Field
 
 from levelup.languages import LANGUAGES, LanguageCode, Strict
+from levelup.safety import Tone
 from levelup.settings import BACKEND_DIR
+
+TONES = {
+    Tone.ROAST: (1.08, 0.0, 1.0, 0.8),
+    Tone.HYPE: (1.1, 0.08, 1.15, 0.9),
+    Tone.COACH: (1.0, 0.0, 1.0, 0.5),
+}
+"""Times the pace, plus the pitch, times the loudness, and the temperature."""
 
 
 class Voice(Strict):
@@ -16,6 +24,23 @@ class Voice(Strict):
     pitch: float = Field(ge=-0.5, le=0.5)
     pace: float = Field(ge=0.5, le=2)
     loudness: float = Field(ge=0.1, le=2.5)
+    temperature: float = Field(default=0.6, ge=0.01, le=1)
+    """How lively the delivery is. These four are all the controls that Bulbul has: there are no
+    settings or tags for an emotion, so each tone of voice below is made from them."""
+
+    def toned(self, tone: Tone) -> "Voice":
+        """The same mentor in another mood."""
+        if tone is Tone.SUPPORT:
+            return self.softened()
+        faster, higher, louder, lively = TONES[tone]
+        return self.model_copy(
+            update={
+                "pace": round(min(self.pace * faster, 2), 2),
+                "pitch": round(min(self.pitch + higher, 0.5), 2),
+                "loudness": round(min(self.loudness * louder, 2.5), 2),
+                "temperature": lively,
+            }
+        )
 
     def softened(self) -> "Voice":
         """The same mentor, speaking gently. Used whenever someone is unwell."""
