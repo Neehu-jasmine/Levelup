@@ -43,6 +43,8 @@ from levelup.student import Student
 log = logging.getLogger(__name__)
 
 WRITING_ATTEMPTS = 2
+MOST_BANTER_WORDS = 24
+"""Once in a while the model goes on for 40 words after a perfect cheer."""
 speaking = ThreadPoolExecutor(8, thread_name_prefix="speaking")
 """Starts a voice while its line is still being checked, so that a safe line can play at once."""
 
@@ -168,6 +170,7 @@ class Companion:
                 questions,
                 student.language,
                 model=BANTER_MODEL if reading.tone in BANTER else TALK_MODEL,
+                fits=short if reading.tone in BANTER else bool,
                 voice=voice,
             )
             audio = draft.audio
@@ -201,6 +204,7 @@ class Companion:
             safety.questions_for_reply(won),
             student.language,
             model=BANTER_MODEL,
+            fits=short,
             voice=voice,
         )
         return Reply(
@@ -475,6 +479,12 @@ class Companion:
 
 
 BANTER = (Tone.ROAST, Tone.HYPE)
+
+
+def short(line: str) -> bool:
+    """A joke or a cheer that is over before anybody waits for its end."""
+    return 0 < len(line.split()) <= MOST_BANTER_WORDS
+
 
 HYPED = ("won", "quests_all", "squad_won", "squad_carrying", "steps_done", "boss_beaten")
 GENTLE = ("tough", "recovery_rest")

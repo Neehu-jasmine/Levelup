@@ -40,12 +40,18 @@ OPENINGS = [
 """Left alone, the model starts every single line with 'Arre!'."""
 
 CHEERS = [
-    "LET'S GO! You said it, you did it!",
-    "NO WAY! You actually did it? I owe the whole gym chai!",
-    "THAT'S what I'm talking about! Take a bow!",
-    "Stop everything! Somebody ring the bell! We have a finisher!",
-    "Ohhh, look who showed up AND finished! Love it!",
+    "Pretend to be shocked and check that you heard them right.",
+    "Pay up for the bet you lost, with something small and silly you now owe them.",
+    "Announce it to everybody, like a match commentator at the last ball.",
+    "Tease yourself for ever betting against them.",
+    "Demand a celebration right now, and say what kind.",
+    "Mourn their old excuse as if it had just retired.",
+    "Treat it like breaking news about them.",
+    "Be so proud that you lose your usual character for a second.",
+    "Ask what they ate today, because you want some of that energy.",
+    "Give them a grand, made-up award for exactly this.",
 ]
+"""Ideas and no lines: a model that is shown a cheer says it again word for word."""
 
 TITLES = [
     "champion of excuses",
@@ -244,7 +250,7 @@ def coach_prompt(
     elif tone is Tone.HYPE:
         lines += [
             "They did it! Go wild for them, louder than anybody else in the gym: real joy, no "
-            "teasing, no doubt, no 'but'. You bet against them, so you may add that you lost. You "
+            "teasing, no doubt, no 'but'. You "
             "did not watch, so never describe or fault how they did it.",
             cheer(),
         ]
@@ -305,9 +311,21 @@ VICTORY_ENDS = {
 """The second one is for a visitor who took a dare on the front page."""
 
 
+CHEER_OPENINGS = [
+    "Open with a stunned question.",
+    "Open by calling the whole gym over to hear this, and give nobody a name.",
+    "Open with their own news, said back in disbelief.",
+    "Open straight with the idea, no exclamation first.",
+    "Open quietly and then get louder.",
+]
+
+
 def cheer() -> str:
-    return "The energy of others, never to be reused, so open in your own way: " + " / ".join(
-        random.sample(CHEERS, 2)
+    return (
+        f"What makes this cheer different from all the others: {random.choice(CHEERS)} Build the "
+        f"whole reply on that one idea. {random.choice(CHEER_OPENINGS)} Everybody else already "
+        "says 'YES', 'You did it', 'I lost the bet', 'absolute', 'beast', 'legend', 'champion' "
+        "and 'crushed it', so you never do. Shout two or three words in capitals at most."
     )
 
 

@@ -9,7 +9,7 @@ from levelup.languages import LANGUAGES
 from levelup.memory import Memory
 from levelup.missions import WARM_UP
 from levelup.packs import load_packs
-from levelup.prompts import HYPE_LENGTH, ROAST_LENGTH
+from levelup.prompts import CHEERS, HYPE_LENGTH, ROAST_LENGTH
 from levelup.safety import Mode, Tone
 from levelup.sarvam import BANTER_MODEL, TALK_MODEL
 from levelup.student import Student
@@ -154,3 +154,16 @@ def test_during_a_workout_only_the_name_is_called_out(language):
 def test_a_drama_queen_is_a_guess_too():
     assert neutral.guesses("उठो, ड्रामा क्वीन!", "hindi")
     assert not neutral.guesses("ये पुरानी booking है", "hinglish")
+
+
+def test_a_cheer_gets_an_idea_and_no_line_to_copy(companion, sarvam):
+    sarvam.message_scores = CALM | {"win": 0.95}
+    companion.reply("I did it", NEWCOMER, NARUTO)
+    companion.celebrate(NEWCOMER, NARUTO, "a mission")
+    for prompt in sarvam.prompts:
+        assert sum(idea in prompt for idea in CHEERS) == 1
+
+
+def test_a_joke_that_goes_on_and_on_is_written_again(companion, sarvam):
+    sarvam.lines = ["and then " * 20, "Tomorrow has resigned."]
+    assert companion.reply("tomorrow", NEWCOMER, NARUTO).spoken == "Tomorrow has resigned."
