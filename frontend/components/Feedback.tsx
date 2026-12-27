@@ -8,7 +8,7 @@ import { t } from "@/lib/text";
 import { Choices } from "./Choices";
 import { Icon } from "./Icon";
 
-const ABOUT: Option<About>[] = [
+export const ABOUT: Option<About>[] = [
   { value: "like", label: "Something I like" },
   { value: "problem", label: "Something is broken" },
   { value: "idea", label: "I have an idea" },

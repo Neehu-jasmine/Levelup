@@ -5,7 +5,7 @@ import { type About, getInbox } from "@/lib/feedback";
 
 const TITLES: Record<About, string> = { like: "Likes", problem: "Broken", idea: "Idea" };
 
-/** Where the maker reads every player's feedback. In English only, because no player ever opens it. */
+/** Where the maker reads all feedback. In English only, because no player ever opens it. */
 export function Inbox() {
   const open = useMutation({ mutationFn: getInbox });
   return (
@@ -20,12 +20,12 @@ export function Inbox() {
             <ul className="grid gap-5">
               {open.data.map((one) => (
                 <li key={one.id} className="slate grid gap-2 p-5">
-                  <p className="font-pixel text-lg font-semibold">{TITLES[one.about]} · {one.nickname}</p>
+                  <p className="font-pixel text-lg font-semibold">{TITLES[one.about]} · {one.name ?? "Somebody"}</p>
                   <p className="text-lg leading-snug break-words whitespace-pre-line">{one.words}</p>
                   <p className="text-sm text-[var(--soft)]">
-                    {new Date(one.sent_at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true })}, plays in <span className="capitalize">{one.language}</span>
+                    {new Date(one.sent_at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true })}, {one.plays ? "a player" : "a visitor on the main page"}, <span className="capitalize">{one.language}</span>
                   </p>
-                  <p className={`font-bold ${one.may_quote ? "text-[#9cf0b0]" : "text-[#ffb3a3]"}`}>{one.may_quote ? "You may quote this with their nickname." : "Private. Don’t quote this."}</p>
+                  <p className={`font-bold ${one.may_quote ? "text-[#9cf0b0]" : "text-[#ffb3a3]"}`}>{one.may_quote ? one.name ? "You may quote this with their name." : "You may quote this without a name." : "Private. Don’t quote this."}</p>
                 </li>
               ))}
             </ul>

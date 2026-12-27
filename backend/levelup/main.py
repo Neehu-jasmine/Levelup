@@ -867,9 +867,23 @@ def send_feedback(
 ) -> dict[str, str | None]:
     if not feedback.save(connection, player, new):
         raise HTTPException(429, feedback.ENOUGH)
-    # Nobody may read this for hours, so someone in danger gets the help lines at once.
-    danger = read_words(new.words)
-    return {"help": stored_reply(danger, player.language) if danger in FIXED_MODES else None}
+    return help_for(new.words, player.language)
+
+
+@app.post("/api/v1/feedback/visitor", status_code=201)
+def send_note(
+    note: feedback.Note, address: AddressDep, connection: ConnectionDep
+) -> dict[str, str | None]:
+    """From the end of the main page, where nobody needs a character."""
+    if not feedback.save_note(connection, address, note):
+        raise HTTPException(429, feedback.ENOUGH)
+    return help_for(note.words, note.language)
+
+
+def help_for(words: str, language: str) -> dict[str, str | None]:
+    """Nobody may read feedback for hours, so someone in danger gets the help lines at once."""
+    danger = read_words(words)
+    return {"help": stored_reply(danger, language) if danger in FIXED_MODES else None}
 
 
 @app.delete("/api/v1/feedback/{feedback_id}", status_code=204)

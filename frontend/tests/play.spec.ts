@@ -145,3 +145,11 @@ test("the inbox opens with the key alone", async ({ page }) => {
   await page.getByRole("button", { name: "Open the inbox" }).click();
   await expect(page.getByRole("status")).toBeVisible();
 });
+
+test("a visitor leaves a note at the end of the main page", async ({ page }) => {
+  await page.goto("/");
+  await page.getByText("Something is broken").click();
+  await page.getByLabel("Your feedback").fill("The boy blinks at me");
+  await page.getByRole("button", { name: "Send feedback" }).click();
+  await expect(page.getByText("We got your note. Thank you, you made our day!")).toBeVisible();
+});

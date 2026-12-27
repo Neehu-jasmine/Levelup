@@ -184,9 +184,9 @@ Switch them on from the home screen or in Settings, and your mentor chases you w
 
 ## ✍️ Feedback
 
-**Write feedback** on the You page sends a message to the maker of the game: something you like, something
-broken or an idea. Only the maker can read it, no AI model sees it, and you can delete it again. It is
-shown in public only if you tick that box, and players under 18 are never quoted.
+A note at the end of the main page, for anybody, and **Write feedback** on the You page send a message to the maker of the game: something you like, something
+broken or an idea. Only the maker can read it, no AI model sees it, and players can delete
+theirs again. It is shown in public only if the writer ticked that box, and nobody under 18 is quoted.
 
 ## 🗺️ The Workout Journey
 
