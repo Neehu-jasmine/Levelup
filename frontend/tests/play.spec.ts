@@ -61,6 +61,32 @@ test("a dangerous resolution is not kept, and the help comes before the workout"
   await expect(help).toBeInViewport();
 });
 
+test("a visitor takes the dare on the front page and the mentor answers", async ({ page, isMobile }) => {
+  await page.clock.install();
+  await page.goto("/");
+  await page.getByRole("link", { name: "Roast me now" }).click();
+  if (isMobile) await expect(page.getByRole("button", { name: "Tap to talk" })).toBeInViewport();
+  const section = page.locator("#try");
+  await section.getByRole("button", { name: "I’ll start tomorrow" }).click();
+  await section.getByRole("button", { name: "Prove it. 30 seconds" }).click();
+  await expect(section.getByRole("timer")).toBeVisible();
+  await page.clock.runFor(31_000);
+  // After a win there is nothing left to prove here, only a character to make.
+  await expect(section.getByRole("timer")).toBeHidden();
+  await expect(section.locator(".gold-key")).toHaveText("Create your character");
+});
+
+test("pain ends the dare on the front page", async ({ page }) => {
+  await page.goto("/");
+  const section = page.locator("#try");
+  await section.getByRole("button", { name: "I’ll start tomorrow" }).click();
+  await section.getByRole("button", { name: "Prove it. 30 seconds" }).click();
+  await section.getByRole("button", { name: "This hurts" }).click();
+  await expect(section.getByRole("alert")).toContainText("112");
+  await section.getByRole("button", { name: "Close" }).click();
+  await expect(section.getByRole("button", { name: "Prove it. 30 seconds" })).toBeHidden();
+});
+
 async function ring(page: Page) {
   await page.getByRole("button", { name: "Mentor", exact: true }).click();
   await page.getByRole("button", { name: "Call Captain Goro" }).click();

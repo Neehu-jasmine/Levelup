@@ -1116,6 +1116,13 @@ def try_voice(
     )
 
 
+@app.post("/api/v1/try/victory", dependencies=[Depends(spend_guest_turn)])
+def try_victory(guest: Guest, companion: CompanionDep) -> StreamingResponse:
+    """The mentor admits defeat after the short dare on the front page. It earns nothing, so
+    nobody checks that the visitor really marched."""
+    return stream(guest_victory(companion, guest))
+
+
 @app.post("/api/v1/card", dependencies=[Depends(spend_turn)])
 def roast_card(turn: TextTurn, player: PlayerDep, companion: CompanionDep) -> dict:
     """The words for a picture the player may share. Nothing is saved or posted here."""
@@ -1646,10 +1653,17 @@ def answer_guest(
     yield from deliver(companion, guest.language, reply, heard)
 
 
+def guest_victory(companion: Companion, guest: Guest) -> Iterator[Event]:
+    student = guests.as_student(guest.language)
+    reply = companion.celebrate(student, load_packs()[guest.universe], guests.DARE_DONE)
+    yield from deliver(companion, guest.language, reply)
+
+
 def victory(
     companion: Companion, player: Player, student: Student, mission: dict
 ) -> Iterator[Event]:
-    reply = companion.celebrate(student, pack_of(player), mission["title"], mission["minutes"])
+    done = f"today's mission, {mission['title']}: {mission['minutes']} minutes of real training"
+    reply = companion.celebrate(student, pack_of(player), done)
     yield from deliver(companion, player.language, reply)
 
 

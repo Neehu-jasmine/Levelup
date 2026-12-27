@@ -10,7 +10,8 @@ Checked against the code on 26 December 2026.
 | Speech recognition | ✅ Implemented | Saaras v4 |
 | Multilingual interaction | ✅ Implemented | Mentors listen, write and speak in 12 choices, listed under [Languages](technical.md#-languages) |
 | Whole app in your language | ✅ Implemented | Menus, exercises, safety notes and dates in all 12 choices. Mission titles, ranks and badge names stay in English |
-| Try it without a character | ✅ Implemented | On the front page. Ten turns a day for each visitor, and nothing said there is kept |
+| Try it without a character | ✅ Implemented | On the front page. Twenty turns a day for each visitor, and nothing said there is kept |
+| Thirty-second dare | ✅ Implemented | On the front page, without a character. March until the clock runs out and the mentor admits defeat. It earns nothing, so nobody checks that you marched |
 | Sarvam steps on screen | ✅ Implemented | What each model did for a reply, with times |
 | Spoken workout coaching | ✅ Implemented | Every exercise in all 12 choices. Not yet checked by native speakers |
 | Universe-specific mentors | ✅ Implemented | Three |

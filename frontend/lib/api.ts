@@ -235,7 +235,8 @@ export const saveLogin = async (login: Login): Promise<Dashboard> =>
 export const signIn = (login: Login) => call("/session", json(login));
 export const signOut = () => call("/session", { method: "DELETE" });
 export const forgetTalks = () => call("/memory", { method: "DELETE" });
-export const hearVictory = () => call("/companion/victory", { method: "POST" });
+export const hearVictory = (guest: Guest | null) =>
+  guest ? call("/try/victory", json(guest)) : call("/companion/victory", { method: "POST" });
 const upload = (path: string, name: string, file: Blob) => {
   const body = new FormData();
   body.append(name, file, name);

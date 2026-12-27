@@ -32,7 +32,7 @@ type Voice = {
   type: (text: string) => Promise<void>;
   /** Lets sound play later without another tap. Call it inside a tap. */
   wake: () => void;
-  /** The mentor reacts to a mission that was just finished. */
+  /** The mentor reacts to a mission, or the dare on the front page, that was just finished. */
   celebrate: () => Promise<void>;
   /** The mentor on what was done, left out or skipped at the gym. */
   aboutGym: () => Promise<void>;
@@ -192,7 +192,7 @@ export const useVoice = create<Voice>((set, get) => {
 
     wake: wakePlayer,
     order,
-    celebrate: () => converse(hearVictory),
+    celebrate: () => converse(() => hearVictory(get().guest)),
     async aboutGym() {
       wakePlayer();
       await converse(hearAboutGym);

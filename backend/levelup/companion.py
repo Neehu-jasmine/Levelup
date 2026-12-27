@@ -158,11 +158,11 @@ class Companion:
             steps=(decided, *written),
         )
 
-    def celebrate(self, student: Student, pack: Pack, title: str, minutes: int) -> Reply:
-        """The mentor reacting to a mission that was really finished."""
+    def celebrate(self, student: Student, pack: Pack, done: str) -> Reply:
+        """The mentor reacting to a mission or a dare that was really finished."""
         won = Reading(Mode.COACH, win=True)
         draft = self._write(
-            victory_prompt(pack, student, title, minutes),
+            victory_prompt(pack, student, done),
             "Mission finished.",
             (),
             safety.questions_for_reply(won),

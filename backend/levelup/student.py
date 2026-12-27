@@ -18,6 +18,8 @@ class Student:
     mission_minutes: int = 0
     twist: str | None = None
     """The excuse they just used, when code has changed today's mission to remove it."""
+    first_step: str | None = None
+    """One small thing to dare them to do, if they have no mission. None picks one at random."""
     resting: bool = False
     """Told us today that they are hurt, ill or worn out. No excuse is roasted until tomorrow."""
     memory: Memory = field(default_factory=Memory)

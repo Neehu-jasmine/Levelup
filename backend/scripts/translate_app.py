@@ -93,6 +93,12 @@ FORMAL = {
 # What the English alone does not tell a translator.
 NOTES = {
     "Let {name} chase you": "heading: allow the mentor {name} to keep reminding you with notifications",
+    "Prove it. {n} seconds": "button: exercise for that many seconds now, to prove the mentor wrong",
+    "Set a goal": "small label: choose how many steps to walk each day",
+    "Take a photo": "small label: prove a gym visit with a photo",
+    "Pin a dream": "small label: put a picture of a dream on the wall",
+    "{n} dream": "how many dreams are on the wall",
+    "{n} dreams": "how many dreams are on the wall",
     "Remind me": "button: turn on notifications",
     "The call": "the first reminder of the day: the mentor calls the player to train",
     "The nagging": "the second reminder of the day: the mentor nags",

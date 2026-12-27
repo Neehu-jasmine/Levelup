@@ -13,18 +13,25 @@ import { LANGUAGES, languageOf } from "@/lib/languages";
 import { useVoice } from "@/lib/voice";
 import { WORLDS } from "@/lib/worlds";
 import { setLanguage, t, useLanguage } from "@/lib/text";
+import { Dare, DARE_SECONDS } from "./Dare";
 
 /** Say an excuse and get a real answer, before making a character. */
 export function TryIt() {
   const [universe, setUniverse] = useState<Slug>("naruto");
   const language = useLanguage();
-  const { state, heard, reply, english, mode, intent, problem, steps, type, hush } = useVoice();
+  const { state, heard, reply, english, mode, intent, problem, steps, type, hush, wake, celebrate } = useVoice();
+  const [daring, setDaring] = useState(false);
+  const [unwell, setUnwell] = useState(false); // somebody who said they are hurt is not dared again
+  const won = intent === "win";
   const mentor = WORLDS.find((world) => world.slug === universe)!.mentor;
-  const busy = state === "thinking" || state === "recording";
+  const busy = state === "thinking" || state === "recording" || daring;
 
   useEffect(() => {
     useVoice.setState({ guest: { universe, language } });
   }, [universe, language]);
+  useEffect(() => {
+    if (mode && mode !== "coach") setUnwell(true);
+  }, [mode]);
   // On a phone the suggestions sit below the answer, so bring the answer back into view.
   const answer = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -40,29 +47,30 @@ export function TryIt() {
 
   return (
     <section id="try" data-world={universe} aria-labelledby="try-title" className="!min-h-0 ![background-attachment:scroll]">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 lg:grid-cols-[1fr_1.1fr] lg:gap-16 lg:px-10 lg:py-20">
-        <div className="grid content-start gap-8">
-          <div>
+      <div className="mx-auto grid max-w-6xl grid-cols-[100%] gap-6 px-5 py-9 lg:grid-cols-[1fr_1.1fr] lg:gap-16 lg:px-10 lg:py-20">
+        <div className="contents content-start gap-8 lg:grid">
+          <div className="order-1">
             <h2 id="try-title" className="font-pixel text-4xl leading-tight font-semibold lg:text-6xl">{t("What’s your excuse today?")}</h2>
-            <p className="mt-3 text-xl leading-snug">{t("Say it or type it, no sign-up needed. Your mentor answers out loud in a few seconds. LEVELUP keeps nothing you say here.")}</p>
+            <p className="mt-2 text-lg leading-snug lg:mt-3 lg:text-xl">{t("Say it or type it, no sign-up needed. Your mentor answers out loud in a few seconds. LEVELUP keeps nothing you say here.")}</p>
           </div>
-          <fieldset>
+          <fieldset className="order-2">
             <legend className="mb-3 text-lg font-bold">{t("Who gets to hear it?")}</legend>
             <div className="grid grid-cols-3 gap-4">
               {WORLDS.map((world) => (
                 <label key={world.slug} className="cursor-pointer">
                   <input type="radio" name="try-mentor" className="peer sr-only" checked={universe === world.slug} disabled={busy} onChange={() => { hush(); setUniverse(world.slug); }} />
                   <span className="chip pick grid h-full content-start justify-items-center gap-2 px-1 py-3 text-center leading-tight font-bold">
-                    <Portrait slug={world.slug} className="size-16 sm:size-20" />
+                    <Portrait slug={world.slug} className="size-13 sm:size-20" />
                     {world.mentor}
                   </span>
                 </label>
               ))}
             </div>
           </fieldset>
-          <fieldset>
+          {/* On a phone the languages are one row to swipe, so that the microphone is on the first screen. */}
+          <fieldset className="order-3 min-w-0">
             <legend className="mb-3 text-lg font-bold">{t("In which language?")} <span className="font-normal">{languageOf(language).note ?? "English"}</span></legend>
-            <div className="grid grid-cols-3 gap-3.5">
+            <div className="relative -mx-5 flex gap-3.5 overflow-x-auto px-6 py-1 whitespace-nowrap [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-3 lg:p-0">
               {LANGUAGES.map((option) => (
                 <Pill key={option.value}>
                   <input type="radio" name="try-language" className="peer sr-only" checked={language === option.value} disabled={busy} onChange={() => setLanguage(option.value)} aria-label={option.note ?? option.label} />
@@ -73,29 +81,41 @@ export function TryIt() {
           </fieldset>
         </div>
 
-        <div className="grid grid-cols-[100%] content-start justify-items-center gap-5">
-          <div ref={answer} aria-live="polite" className="slate scroll-mt-4 grid min-h-36 w-full content-center gap-3 p-6">
+        <div className="grid grid-cols-[100%] order-4 content-start justify-items-center gap-5">
+          <div ref={answer} aria-live="polite" className="slate scroll-mt-4 grid w-full content-center gap-3 p-4 lg:min-h-36 lg:p-6">
             {heard && <p className="text-[var(--soft)]">{t("You: {heard}", { heard })}</p>}
             {state === "thinking" && <p className="text-lg">{t("{name} is choosing words.", { name: mentor })}</p>}
             {reply && <p className="text-xl leading-snug font-medium">{reply}</p>}
             {english && <p className="text-[var(--soft)]">{t("In English: {english}", { english })}</p>}
-            {!heard && !reply && !problem && state !== "thinking" && <p className="text-xl leading-snug font-medium">{t("{mentor} is waiting. Tap the microphone, say why you’re not training today, then tap again.", { mentor })}</p>}
+            {!heard && !reply && !problem && state !== "thinking" && <p className="text-lg leading-snug font-medium lg:text-xl">{t("{mentor} is waiting. Tap the microphone, say why you’re not training today, then tap again.", { mentor })}</p>}
             {problem && <p className="font-bold">{problem}</p>}
             {reply && mode === "coach" && intent === "excuse" && <RoastCard key={heard} universe={universe} mentor={mentor} excuse={heard} />}
           </div>
-          {reply && mode === "coach" && (
-            <Link href={`/start?world=${universe}`} className="gold-key">
-              <Icon name="play" className="size-5" /> {t("Prove {mentor} wrong", { mentor })}
-            </Link>
+          {daring && (
+            <Dare universe={universe} onDone={() => { setDaring(false); void celebrate(); }} onHurt={() => setUnwell(true)} onLeave={() => setDaring(false)} />
           )}
-          <SarvamSteps steps={steps} open />
-          <Mic />
-          <div className="flex w-full flex-wrap justify-center gap-2.5">
-            {languageOf(language).chips.map((chip) => (
-              <button key={chip} type="button" disabled={busy} onClick={() => type(chip)} className="chip min-h-11 px-4 font-medium disabled:opacity-60">{chip}</button>
-            ))}
-          </div>
-          <TypeInstead busy={busy} />
+          {reply && mode === "coach" && !daring && (
+            <div className="mb-2 flex w-full flex-wrap justify-center gap-x-6 gap-y-6">
+              {!won && !unwell && (
+                <button type="button" disabled={busy} onClick={() => { wake(); setDaring(true); }} className="gold-key">
+                  <Icon name="play" className="size-5" /> {t("Prove it. {n} seconds", { n: DARE_SECONDS })}
+                </button>
+              )}
+              <Link href={`/start?world=${universe}`} className={won || unwell ? "gold-key" : "stone-key"}>{t("Create your character")}</Link>
+            </div>
+          )}
+          {!daring && (
+            <>
+              <SarvamSteps steps={steps} open />
+              <Mic />
+              <div className="flex w-full flex-wrap justify-center gap-2.5">
+                {languageOf(language).chips.map((chip) => (
+                  <button key={chip} type="button" disabled={busy} onClick={() => type(chip)} className="chip min-h-11 px-4 font-medium disabled:opacity-60">{chip}</button>
+                ))}
+              </div>
+              <TypeInstead busy={busy} />
+            </>
+          )}
         </div>
       </div>
     </section>

@@ -74,15 +74,16 @@ export function Home({ data, onStart, onVisit, onSave, onGo }: HomeProps) {
       {/* A new plan starts the card afresh, because it may have fewer exercises to point at. */}
       <Mission key={data.mission.twists.join()} data={data} onStart={onStart} />
       {(!refused || data.promise) && promise}
-      <Places data={data} onGo={onGo} />
+      <Places data={data} onGo={onGo} onVisit={onVisit} />
       <Scoreboard data={data} />
       <ReminderStrip data={data} />
       <BossStrip data={data} onOpen={() => onGo("boss")} />
       <JourneyStrip journey={data.journey} onOpen={() => onGo("journey")} />
       {!data.player.login && data.progress.xp > 0 && <SaveStrip name={data.player.nickname} onOpen={onSave} />}
-      <StepStrip data={data} onOpen={() => onGo("steps")} />
-      <VisitStrip data={data} onOpen={onVisit} />
-      <DreamStrip dreams={data.dreams} onOpen={() => onGo("dreams")} />
+      {/* These three have a place on the map above, and a card only once there is something to tell. */}
+      {data.steps.goal > 0 && <StepStrip data={data} onOpen={() => onGo("steps")} />}
+      {data.visit.since && <VisitStrip data={data} onOpen={onVisit} />}
+      {data.dreams.length > 0 && <DreamStrip dreams={data.dreams} onOpen={() => onGo("dreams")} />}
       <Progress data={data} />
       <footer className="grid justify-items-start gap-2 px-1 text-[var(--soft)]">
         <FanNote />

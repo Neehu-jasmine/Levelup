@@ -216,18 +216,26 @@ def accept_the_dare(student: Student) -> list[str]:
     return lines
 
 
-def victory_prompt(pack: Pack, student: Student, title: str, minutes: int) -> str:
+VICTORY_ENDS = {
+    False: "End by saying you expect to lose again tomorrow.",
+    True: "It was short, but it was more than the excuse wanted. End by daring them to beat you "
+    "again with a real mission. Use 40 words at most.",
+}
+"""The second one is for a visitor who took a dare on the front page."""
+
+
+def victory_prompt(pack: Pack, student: Student, done: str) -> str:
     """The mentor speaks first when a mission is finished, and has to admit defeat."""
     mentor, memory, name = pack.mentor, student.memory, student.nickname
     lines = [
         f"You are {mentor.name}, mentor and rival to {name}, a {pack.student_title}. "
         + mentor.character,
-        f"{name} is standing in front of you and has just finished today's mission, {title}: "
-        f"{minutes} minutes of real training. You had doubted it out loud.",
+        f"{name} is standing in front of you and has just finished {done}. You had doubted it out "
+        "loud.",
         "Admit defeat in plain words: you were wrong today. Be impressed and slightly annoyed "
         "about it. Give full credit.",
         f"You did not watch, so never describe or fault how {name} did it. Say nothing about "
-        "earlier failures. End by saying you expect to lose again tomorrow.",
+        "not watching or about earlier failures. " + VICTORY_ENDS[bool(student.first_step)],
     ]
     if memory.dare_today:
         lines.append(f"{name} told you to watch, and then really did it. Give credit for that.")
@@ -323,8 +331,9 @@ def the_order(student: Student) -> str:
             f"End by daring them to start today's mission right now: {student.mission_minutes} "
             f"minutes, called {student.unfinished_mission}. Say the minutes. Add no other exercise."
         )
+    step = student.first_step or random.choice(FIRST_STEPS)
     return (
-        f"End by daring them to do exactly this now and nothing else: {random.choice(FIRST_STEPS)}."
+        f"End by daring them to do exactly this now and nothing else: {step}."
     )
 
 

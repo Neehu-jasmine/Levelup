@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     live_turns_per_player_per_day: int = 120
     live_turns_per_day: int = 600
     """Spoken orders during workouts. They are cheaper, and one workout needs about forty."""
-    turns_per_guest_per_day: int = 10
+    turns_per_guest_per_day: int = 20
     guest_turns_per_day: int = 150
     """Every visitor without a character together."""
     sarvam_agents_key: str = ""

@@ -14,6 +14,9 @@ SALT = secrets.token_bytes(16)
 """New at every start and never saved, so a stored visitor cannot be traced to an address."""
 ROAST_LEVEL = 3
 """Final Boss is for adults, and nobody has told us their age yet."""
+DARE = "march on the spot for thirty seconds"
+"""The front page counts these seconds down, so every roast there has to end on this dare."""
+DARE_DONE = "your dare, thirty seconds of marching on the spot, right after making an excuse"
 
 
 def as_student(language: str) -> Student:
@@ -22,6 +25,7 @@ def as_student(language: str) -> Student:
         language=language,
         roast_level=ROAST_LEVEL,
         goal="exercise regularly",
+        first_step=DARE,
         report="This is their first visit, so there is no record yet. Their first mission is ready "
         "as soon as they create a character.",
     )

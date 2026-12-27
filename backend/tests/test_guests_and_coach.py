@@ -2,7 +2,7 @@
 
 import pytest
 
-from levelup import coach
+from levelup import coach, guests
 from levelup.db import get_pool
 from levelup.languages import LANGUAGES
 from levelup.missions import WARM_UP
@@ -58,6 +58,19 @@ def test_a_visitor_in_pain_is_not_roasted(client, sarvam):
     sarvam.message_scores = {**sarvam.message_scores, "unwell": 0.97}
     got = events(client.post(TRY, json={**GUEST, "text": "my knee hurts"}))
     assert got["reply"]["mode"] == "support"
+
+
+def test_a_visitor_is_dared_and_the_mentor_admits_defeat(client, sarvam):
+    client.post(TRY, json={**GUEST, "language": "english", "text": "tomorrow"})
+    assert guests.DARE in sarvam.prompts[-1]
+
+    sarvam.lines = ["Fine. I was wrong."]
+    guest = {**GUEST, "language": "english"}
+    got = events(client.post("/api/v1/try/victory", json=guest))
+    assert "Admit defeat" in sarvam.prompts[-1] and guests.DARE_DONE in sarvam.prompts[-1]
+    assert (got["reply"]["text"], got["reply"]["intent"]) == ("Fine. I was wrong.", "win")
+    assert client.get(got["audio"]["url"]).content == b"mp3-bytes"
+    assert rows("guest_turns") == 1 and rows("players") == rows("talks") == 0
 
 
 def test_visitors_have_their_own_limit_and_a_shared_one(client, monkeypatch):
