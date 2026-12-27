@@ -14,6 +14,7 @@ sys.path.insert(0, str(BACKEND))
 from levelup import (  # noqa: E402
     awards,
     dreams,
+    feedback,
     guilds,
     gym,
     journey,
@@ -118,6 +119,8 @@ def from_the_server() -> list[str]:
         promises.HEALTH,
         promises.UNSAFE,
         dreams.UNSAFE,
+        feedback.ENOUGH,
+        "Write something first.",
         players.ADULTS_ONLY,
         training.NOT_A_LIFT,
         training.STRAINS,

@@ -92,6 +92,15 @@ FORMAL = {
 
 # What the English alone does not tell a translator.
 NOTES = {
+    "Write feedback": "button: tell the maker of the game what you think of it",
+    "Send feedback": "button: send what you wrote about the game",
+    "Your feedback": "label of the box where the player writes about the game",
+    "Something I like": "answer to: what is your feedback about",
+    "Something is broken": "answer to: what is your feedback about; a fault in the app",
+    "What is it about?": "what the feedback is about",
+    "May be shown in public": "small note: this feedback may be shown to everybody",
+    "Delete: {words}": "button: delete the feedback that says words",
+    "Write another": "button: write one more feedback message",
     "Let {name} chase you": "heading: allow the mentor {name} to keep reminding you with notifications",
     "Remind me": "button: turn on notifications",
     "The call": "the first reminder of the day: the mentor calls the player to train",

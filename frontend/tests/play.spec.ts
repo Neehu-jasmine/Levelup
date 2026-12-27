@@ -122,3 +122,26 @@ test("the mentor chases a player with notifications, and one tap rests the day",
   // Nothing is left to nag about, so the notification goes away by itself.
   await expect.poll(shown).toEqual([]);
 });
+
+test("a player writes feedback and can delete it again", async ({ page }) => {
+  await newPlayer(page);
+  await page.getByRole("button", { name: "You", exact: true }).click();
+  await page.getByRole("button", { name: "Write feedback" }).click();
+  await page.getByText("I have an idea").click();
+  await page.getByLabel("Your feedback").fill("Add a skipping rope mission");
+  await expect(page.getByRole("checkbox", { name: /in public/ })).not.toBeChecked();
+  await page.getByRole("button", { name: "Send feedback" }).click();
+  await expect(page.getByText("Sent. Thank you, this makes the game better.")).toBeVisible();
+  await page.getByRole("button", { name: "Delete: Add a skipping rope mission" }).click();
+  await expect(page.getByText("Add a skipping rope mission")).toHaveCount(0);
+});
+
+test("the inbox opens with the key alone", async ({ page }) => {
+  await page.goto("/inbox");
+  await page.getByLabel("Your key").fill("not the key at all");
+  await page.getByRole("button", { name: "Open the inbox" }).click();
+  await expect(page.getByText("That key does not open the inbox.")).toBeVisible();
+  await page.getByLabel("Your key").fill("the-key-of-the-browser-tests");
+  await page.getByRole("button", { name: "Open the inbox" }).click();
+  await expect(page.getByRole("status")).toBeVisible();
+});

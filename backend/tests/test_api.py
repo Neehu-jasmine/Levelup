@@ -106,20 +106,19 @@ def test_a_new_day_brings_a_new_mission_by_the_players_clock(player, monkeypatch
     assert days == ["stamina", "mobility"]
 
 
-def test_a_finished_mission_pays_xp_once(player, monkeypatch):
-    mission = player.get("/api/v1/dashboard").json()["mission"]
+def test_a_finished_mission_pays_xp_once(asha, monkeypatch):
+    # Joined on a Monday: on a Sunday one mission also beats the weekly boss, which pays more.
+    mission = asha.get("/api/v1/dashboard").json()["mission"]
     path = f"/api/v1/missions/{mission['id']}"
     planned = sum(step["seconds"] + step["rest"] for step in mission["timeline"])
-    assert (
-        player.post(f"{path}/complete", json={"active_seconds": 1, "effort": 3}).status_code == 409
-    )
+    assert asha.post(f"{path}/complete", json={"active_seconds": 1, "effort": 3}).status_code == 409
 
     start = players.now()
     monkeypatch.setattr(players, "now", lambda: start)
-    assert player.post(f"{path}/start").status_code == 204
+    assert asha.post(f"{path}/start").status_code == 204
     monkeypatch.setattr(players, "now", lambda: start + timedelta(seconds=planned))
     for _ in range(2):
-        body = player.post(f"{path}/complete", json={"active_seconds": planned, "effort": 3}).json()
+        body = asha.post(f"{path}/complete", json={"active_seconds": planned, "effort": 3}).json()
         assert body["mission"]["completed"]
         assert body["mission"]["xp_earned"] == 60
         quests = sum(won["xp"] for won in body["quests"]["won"])
