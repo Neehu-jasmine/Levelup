@@ -265,7 +265,7 @@ npm run dev
 
 [![Tests](https://github.com/Neehu-jasmine/Levelup/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Neehu-jasmine/Levelup/actions/workflows/tests.yml)
 
-Every code change runs **826 backend tests** and **18 browser tests**, at phone and laptop size. All passed on 27 December 2026. They
+Every code change runs **843 backend tests** and **24 browser tests**, at phone and laptop size. All passed on 27 December 2026. They
 use a fake Sarvam, so they cost nothing. With the database running:
 
 ```bash
