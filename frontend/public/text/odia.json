@@ -976,7 +976,6 @@
  "Settings": "ସେଟିଙ୍ଗ୍ସ",
  "Psst. What do you think of LEVELUP?": "ଏଇ ଶୁଣ, ତୁମକୁ LEVELUP କେମିତି ଲାଗୁଛି?",
  "We got your note. Thank you, you made our day!": "ତୁମର ନୋଟ୍ ପାଇଲୁ। ଧନ୍ୟବାଦ, ଆମ ଦିନଟା ବନେଇ ଦେଲ!",
- "Write what’s on your mind, no sign-up needed. Only the maker of LEVELUP can read it.": "ମନରେ ଯାହା ଅଛି ଲେଖିଦିଅ, କୌଣସି ସାଇନ୍-ଅପ୍ ଦରକାର ନାହିଁ। ଖାଲି LEVELUP ର ମେକର ଏହା ପଢ଼ିପାରିବେ।",
  "Your name, if you like": "ତୁମ ନାଁ, ଯଦି ଚାହଁ",
  "I’m 18 or over, and you may show this in public with the name I wrote.": "ମୋର ବୟସ 18 ବା ତା’ଠୁ ଅଧିକ, ଆଉ ମୁଁ ଲେଖିଥିବା ନାଁ ସହିତ ତୁମେ ଏହାକୁ ପବ୍ଲିକ୍‌ଲି ଦେଖାଇପାରିବ।",
  "The three universes": "ତିନୋଟି ୟୁନିଭର୍ସ",
@@ -1457,5 +1456,12 @@
  "Upper body": "ଅପର ବଡି",
  "Lower body": "ଲୋୟାର ବଡି",
  "Full body A": "ଫୁଲ୍ ବଡି ଏ",
- "Full body B": "ଫୁଲ୍ ବଡି ବି"
+ "Full body B": "ଫୁଲ୍ ବଡି ବି",
+ "Write what’s on your mind, no sign-up needed. Only the maker of LEVELUP can read it, unless you tick the box below.": "ତୁମ ମନରେ ଯାହା ଅଛି ଲେଖିଦିଅ, କୌଣସି ସାଇନ୍-ଅପ୍ ଦରକାର ନାହିଁ। ତଳେ ଥିବା ବକ୍ସଟିକୁ ଟିକ୍ ନକଲେ, କେବଳ LEVELUP ର ମେକର ଏହା ପଢ଼ିପାରିବେ।",
+ "What people say": "ଲୋକମାନେ କଣ କହୁଛନ୍ତି",
+ "Previous note": "ପୂର୍ବ ନୋଟ୍",
+ "Next note": "ପରବର୍ତ୍ତୀ ନୋଟ୍",
+ "Play the slideshow": "ସ୍ଲାଇଡ୍‌-ଶୋ ଚଲାଅ",
+ "Pause the slideshow": "ସ୍ଲାଇଡ୍‌-ଶୋ ପଜ୍ କର",
+ "Its writer did not agree to show this.": "ଲେଖକ ଏଇଟା ଦେଖାଇବାକୁ ମାନିନାହାଁନ୍ତି।"
 }

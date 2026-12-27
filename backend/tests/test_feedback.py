@@ -127,3 +127,43 @@ def test_one_visitor_has_a_limit_and_so_do_all_of_them(client, monkeypatch):
 
 def test_a_visitor_in_danger_gets_help_too(client):
     assert "112" in write(client, language="english", words="I have chest pain").json()["help"]
+
+
+def show(client, feedback_id, shown=True, key=KEY):
+    headers = {"Authorization": f"Bearer {key}"}
+    return client.put(f"/api/v1/inbox/{feedback_id}", json={"shown": shown}, headers=headers)
+
+
+def wall(client):
+    return client.get("/api/v1/feedback/wall").json()
+
+
+def test_the_main_page_shows_only_what_the_maker_picked(client, key):
+    write(client, name="Meena", may_quote=True)
+    assert wall(client) == []
+    (note,) = inbox(client).json()
+    assert show(client, note["id"], key="wrong").status_code == 403
+    assert wall(client) == []
+    assert show(client, note["id"]).status_code == 204
+    (one,) = wall(client)
+    assert set(one) == {"id", "about", "words", "language", "name"}
+    assert (one["words"], one["name"]) == ("So cute", "Meena")
+    assert inbox(client).json()[0]["shown"] is True
+    show(client, note["id"], shown=False)
+    assert wall(client) == []
+
+
+def test_what_is_private_can_never_be_shown(client, key):
+    write(client)
+    (note,) = inbox(client).json()
+    assert show(client, note["id"]).status_code == 409
+    assert wall(client) == []
+
+
+def test_a_player_who_deletes_a_message_takes_it_off_the_main_page(player, key):
+    send(player)
+    (note,) = inbox(player).json()
+    show(player, note["id"])
+    assert len(wall(player)) == 1
+    player.delete(f"/api/v1/feedback/{note['id']}")
+    assert wall(player) == []

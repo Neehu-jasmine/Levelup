@@ -6,8 +6,9 @@ import { Art, type ArtName } from "@/components/Art";
 import { ABOUT } from "@/components/Feedback";
 import { type About, sendNote } from "@/lib/feedback";
 import { t, useLanguage } from "@/lib/text";
+import { Voices } from "./Voices";
 
-const FACES: Record<About, ArtName> = { like: "headphones-happy", problem: "headphones-fierce", idea: "headband-ready" };
+export const FACES: Record<About, ArtName> = { like: "headphones-happy", problem: "headphones-fierce", idea: "headband-ready" };
 
 /** The last thing on the main page: a paper note where anybody can say what they think. */
 export function FeedbackNote() {
@@ -20,9 +21,10 @@ export function FeedbackNote() {
   const hop = send.isSuccess ? "peek-happy" : "";
 
   return (
-    <section id="feedback" aria-labelledby="note-title" className="relative isolate overflow-hidden bg-[url(/art/sky-naruto.webp)] bg-cover bg-bottom px-5 pt-72 pb-36 lg:pb-44">
+    <section id="feedback" aria-labelledby="note-title" className="relative isolate overflow-hidden bg-[url(/art/sky-naruto.webp)] bg-cover bg-bottom px-5 pb-36 lg:pb-44">
       <Art name="ledge" lazy sizes="150vw" className="grass -z-10" />
-      <div className="note-spot relative mx-auto max-w-xl">
+      <Voices />
+      <div className="note-spot relative mx-auto mt-72 max-w-xl">
         <Art name="avatar-headband" lazy className={`peek left-[6%] sm:left-[12%] ${hop}`} />
         <Art name="avatar-headphones" lazy className={`peek peek-girl right-[6%] sm:right-[12%] ${hop}`} />
         <div className="note p-6 pt-9 [--deep:#4a2b12] [--edge:#b9783a] [--panel:#7a4a24] sm:p-9">
@@ -41,7 +43,7 @@ export function FeedbackNote() {
               }}
               className="mt-3 grid gap-6"
             >
-              <p className="text-lg leading-snug">{t("Write what’s on your mind, no sign-up needed. Only the maker of LEVELUP can read it.")}</p>
+              <p className="text-lg leading-snug">{t("Write what’s on your mind, no sign-up needed. Only the maker of LEVELUP can read it, unless you tick the box below.")}</p>
               <fieldset>
                 <legend className="sr-only">{t("What is it about?")}</legend>
                 <div className="grid grid-cols-3 gap-3.5">

@@ -976,7 +976,6 @@
  "Settings": "Settings",
  "Psst. What do you think of LEVELUP?": "Psst. LEVELUP kaisa laga tumhein?",
  "We got your note. Thank you, you made our day!": "Tumhara note mil gaya. Thank you, tumne hamara din bana diya!",
- "Write what’s on your mind, no sign-up needed. Only the maker of LEVELUP can read it.": "Jo bhi mann mein ho likho, sign-up ki zaroorat nahi hai. Sirf LEVELUP ke maker ise padh sakte hain.",
  "Your name, if you like": "Tumhara naam, agar tum chaho",
  "I’m 18 or over, and you may show this in public with the name I wrote.": "Meri age 18 ya usse zyada hai, aur mere likhe naam ke saath ise publically show karne ki permission hai.",
  "The three universes": "Teen universes",
@@ -1457,5 +1456,12 @@
  "Upper body": "Upper body",
  "Lower body": "Lower body workout",
  "Full body A": "Full body A",
- "Full body B": "Full body B"
+ "Full body B": "Full body B",
+ "Write what’s on your mind, no sign-up needed. Only the maker of LEVELUP can read it, unless you tick the box below.": "Jo bhi mann mein hai likho, sign-up ki zaroorat nahi hai. Sirf LEVELUP ke maker ise padh sakte hain, jab tak tum neeche wala box tick nahi karte.",
+ "What people say": "Log kya bol rahe hain",
+ "Previous note": "Pichla note",
+ "Next note": "Agla note",
+ "Play the slideshow": "Slideshow chalao",
+ "Pause the slideshow": "Slideshow pause karo",
+ "Its writer did not agree to show this.": "Writer ne ise dikhane se mana kar diya."
 }

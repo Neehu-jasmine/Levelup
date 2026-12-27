@@ -976,7 +976,6 @@
  "Settings": "സെറ്റിങ്സ്",
  "Psst. What do you think of LEVELUP?": "ഹേയ്, LEVELUP എങ്ങനെയുണ്ട്?",
  "We got your note. Thank you, you made our day!": "മെസ്സേജ് കിട്ടി. താങ്ക്സ്, ഇത് ഞങ്ങളെ ശരിക്കും സന്തോഷിപ്പിച്ചു!",
- "Write what’s on your mind, no sign-up needed. Only the maker of LEVELUP can read it.": "മനസ്സിലുള്ളത് എന്തും എഴുതാം, സൈൻ-അപ്പ് ഒന്നും വേണ്ട. LEVELUP ഉണ്ടാക്കിയവർക്ക് മാത്രമേ ഇത് വായിക്കാൻ പറ്റൂ.",
  "Your name, if you like": "പേര് വേണമെങ്കിൽ എഴുതാം",
  "I’m 18 or over, and you may show this in public with the name I wrote.": "എനിക്ക് 18 വയസ്സോ അതിൽ കൂടുതലോ ആണ്. ഞാൻ എഴുതിയ പേരോടെ ഇത് പബ്ലിക്കായി കാണിക്കുന്നതിൽ കുഴപ്പമില്ല.",
  "The three universes": "മൂന്ന് യൂണിവേഴ്സുകൾ",
@@ -1457,5 +1456,12 @@
  "Upper body": "അപ്പർ ബോഡി",
  "Lower body": "ലോവർ ബോഡി",
  "Full body A": "ഫുൾ ബോഡി എ",
- "Full body B": "ഫുൾ ബോഡി ബി"
+ "Full body B": "ഫുൾ ബോഡി ബി",
+ "Write what’s on your mind, no sign-up needed. Only the maker of LEVELUP can read it, unless you tick the box below.": "മനസ്സിലുള്ളത് എഴുതൂ, സൈൻ-അപ്പ് ഒന്നും വേണ്ട. താഴെയുള്ള ബോക്സ് ടിക്ക് ചെയ്തില്ലെങ്കിൽ LEVELUP ഉണ്ടാക്കിയവർക്ക് മാത്രമേ ഇത് വായിക്കാൻ പറ്റൂ.",
+ "What people say": "മറ്റുള്ളവർ പറയുന്നത്",
+ "Previous note": "മുമ്പത്തെ നോട്ട്",
+ "Next note": "അടുത്ത നോട്ട്",
+ "Play the slideshow": "സ്ലൈഡ്ഷോ പ്ലേ ചെയ്യൂ",
+ "Pause the slideshow": "സ്ലൈഡ്ഷോ പോസ് ചെയ്യൂ",
+ "Its writer did not agree to show this.": "ഇത് കാണിക്കാൻ എഴുതിയ ആൾ സമ്മതിച്ചില്ല."
 }

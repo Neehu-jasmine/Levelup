@@ -92,6 +92,9 @@ FORMAL = {
 
 # What the English alone does not tell a translator.
 NOTES = {
+    "What people say": "heading above feedback that players wrote about the game",
+    "Previous note": "button: the feedback message before this one",
+    "Next note": "button: the feedback message after this one",
     "Write feedback": "button: tell the maker of the game what you think of it",
     "Send feedback": "button: send what you wrote about the game",
     "Your feedback": "label of the box where the player writes about the game",

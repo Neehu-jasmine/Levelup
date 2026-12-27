@@ -21,6 +21,8 @@ A_DAY = 10
 """Messages from one player in 24 hours."""
 FROM_VISITORS = 300
 """Messages from all visitors together in a day, because one address can be faked."""
+ON_THE_WALL = 20
+"""The newest ones take turns on the main page."""
 SHORTEST_KEY = 16
 """A key that is easy to guess opens nothing."""
 ENOUGH = "That’s a lot of feedback for one day. Send more tomorrow."
@@ -121,7 +123,32 @@ def everything(connection: Connection) -> list[dict]:
     """The newest 500, for the maker."""
     return connection.execute(
         "select feedback.id, about, words, may_quote, sent_at, feedback.language, "
+        "shown_at is not null as shown, "
         "coalesce(nickname, visitor_name) as name, player_id is not null as plays "
         "from feedback left join players on players.id = player_id "
         "order by sent_at desc limit 500"
+    ).fetchall()
+
+
+class Showing(BaseModel):
+    shown: bool
+
+
+def show(connection: Connection, feedback_id: UUID, shown: bool) -> bool:
+    """Puts a message on the main page or takes it off. False if its writer never agreed to that."""
+    changed = connection.execute(
+        "update feedback set shown_at = %s where id = %s and may_quote returning id",
+        [players.now() if shown else None, feedback_id],
+    ).fetchone()
+    return changed is not None
+
+
+def wall(connection: Connection) -> list[dict]:
+    """What everybody may read: only what its writer allowed and the maker picked."""
+    return connection.execute(
+        "select feedback.id, about, words, feedback.language, "
+        "coalesce(nickname, visitor_name) as name "
+        "from feedback left join players on players.id = player_id "
+        "where may_quote and shown_at is not null order by shown_at desc limit %s",
+        [ON_THE_WALL],
     ).fetchall()

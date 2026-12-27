@@ -976,7 +976,6 @@
  "Settings": "સેટિંગ્સ",
  "Psst. What do you think of LEVELUP?": "એય, તને LEVELUP કેવું લાગ્યું?",
  "We got your note. Thank you, you made our day!": "તારી નોટ મળી ગઈ. થેન્ક્યુ, તેં તો અમારો દિવસ બનાવી દીધો!",
- "Write what’s on your mind, no sign-up needed. Only the maker of LEVELUP can read it.": "તારા મનમાં જે હોય એ લખ, સાઇન-અપ કરવાની જરૂર નથી. આ ફક્ત LEVELUP ના મેકર જ વાંચી શકશે.",
  "Your name, if you like": "તારું નામ, જો તારે લખવું હોય તો",
  "I’m 18 or over, and you may show this in public with the name I wrote.": "મારી ઉંમર 18 કે તેથી વધુ છે, અને મેં લખેલા નામ સાથે આ પબ્લિકમાં બતાવી શકાય.",
  "The three universes": "ત્રણ યુનિવર્સ",
@@ -1457,5 +1456,12 @@
  "Upper body": "અપર બોડી",
  "Lower body": "લોઅર બોડી",
  "Full body A": "ફુલ બોડી એ",
- "Full body B": "ફુલ બોડી બી"
+ "Full body B": "ફુલ બોડી બી",
+ "Write what’s on your mind, no sign-up needed. Only the maker of LEVELUP can read it, unless you tick the box below.": "તારા મનમાં જે હોય એ લખ, સાઈન-અપ કરવાની કોઈ જરૂર નથી. જ્યાં સુધી તું નીચેના બોક્સ પર ટીક ન કરે, ત્યાં સુધી આ ફક્ત LEVELUP ના મેકર જ વાંચી શકશે.",
+ "What people say": "લોકો શું કહે છે",
+ "Previous note": "પહેલાની નોટ",
+ "Next note": "આગળની નોટ",
+ "Play the slideshow": "સ્લાઇડશો ચલાવ",
+ "Pause the slideshow": "સ્લાઇડશો અટકાવ",
+ "Its writer did not agree to show this.": "લખનાર આ બતાવવા માટે તૈયાર નથી."
 }

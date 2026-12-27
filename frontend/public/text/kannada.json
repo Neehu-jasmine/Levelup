@@ -976,7 +976,6 @@
  "Settings": "ಸೆಟ್ಟಿಂಗ್ಸ್",
  "Psst. What do you think of LEVELUP?": "ಹೇ, LEVELUP ಹೇಗಿದೆ ಅಂತ ಅನಿಸುತ್ತೆ?",
  "We got your note. Thank you, you made our day!": "ನೋಟ್ ಸಿಕ್ಕಿತು. ಥ್ಯಾಂಕ್ಯೂ, ನಮಗೆ ತುಂಬಾ ಖುಷಿಯಾಯ್ತು!",
- "Write what’s on your mind, no sign-up needed. Only the maker of LEVELUP can read it.": "ಮನಸ್ಸಿನಲ್ಲಿ ಏನಿದೆಯೋ ಬರೆ, ಸೈನ್-ಅಪ್ ಮಾಡಬೇಕಿಲ್ಲ. ಇದನ್ನು LEVELUP ಮೇಕರ್ ಮಾತ್ರ ಓದೋಕೆ ಆಗುತ್ತೆ.",
  "Your name, if you like": "ಇಷ್ಟವಿದ್ದರೆ ಹೆಸರು ಬರೆ",
  "I’m 18 or over, and you may show this in public with the name I wrote.": "ನನಗೆ 18 ವರ್ಷ ಅಥವಾ ಅದಕ್ಕಿಂತ ಹೆಚ್ಚು ವಯಸ್ಸಾಗಿದೆ, ಮತ್ತು ನಾನು ಬರೆದ ಹೆಸರಿನೊಂದಿಗೆ ಇದನ್ನು ಪಬ್ಲಿಕ್ ಆಗಿ ತೋರಿಸಬಹುದು.",
  "The three universes": "ಮೂರು ಯೂನಿವರ್ಸ್‌ಗಳು",
@@ -1457,5 +1456,12 @@
  "Upper body": "ಅಪ್ಪರ್ ಬಾಡಿ",
  "Lower body": "ಲೋವರ್ ಬಾಡಿ",
  "Full body A": "ಫುಲ್ ಬಾಡಿ ಎ",
- "Full body B": "ಫುಲ್ ಬಾಡಿ ಬಿ"
+ "Full body B": "ಫುಲ್ ಬಾಡಿ ಬಿ",
+ "Write what’s on your mind, no sign-up needed. Only the maker of LEVELUP can read it, unless you tick the box below.": "ಮನಸ್ಸಿನಲ್ಲಿ ಇರೋದನ್ನ ಬರೆ, ಸೈನ್-ಅಪ್ ಮಾಡೋ ಅಗತ್ಯ ಇಲ್ಲ. ಕೆಳಗಿರೋ ಬಾಕ್ಸ್ ಟಿಕ್ ಮಾಡದಿದ್ರೆ, ಇದನ್ನು LEVELUP ಮಾಡಿರೋರಿಗೆ ಮಾತ್ರ ಕಾಣಿಸುತ್ತೆ.",
+ "What people say": "ಜನರು ಹೇಳಿರೋದು",
+ "Previous note": "ಹಿಂದಿನ ನೋಟ್",
+ "Next note": "ಮುಂದಿನ ನೋಟ್",
+ "Play the slideshow": "ಸ್ಲೈಡ್‌ಶೋ ಪ್ಲೇ ಮಾಡು",
+ "Pause the slideshow": "ಸ್ಲೈಡ್‌ಶೋ ಪಾಸ್ ಮಾಡು",
+ "Its writer did not agree to show this.": "ಇದನ್ನು ತೋರಿಸಲು ರೈಟರ್ ಒಪ್ಪಿಲ್ಲ."
 }

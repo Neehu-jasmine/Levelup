@@ -179,3 +179,23 @@ test("a visitor leaves a note at the end of the main page", async ({ page }) => 
   await page.getByRole("button", { name: "Send feedback" }).click();
   await expect(page.getByText("We got your note. Thank you, you made our day!")).toBeVisible();
 });
+
+test("a note the maker picks appears in the slideshow on the main page", async ({ page }, { project }) => {
+  const words = `The dog should get a mission too (${project.name})`;
+  await page.goto("/");
+  await page.getByLabel("Your feedback").fill(words);
+  await page.getByLabel("Your name, if you like").fill("Meena");
+  await page.getByRole("checkbox", { name: /18 or over/ }).check();
+  await page.getByRole("button", { name: "Send feedback" }).click();
+  await expect(page.getByText("We got your note.")).toBeVisible();
+
+  await page.goto("/inbox");
+  await page.getByLabel("Your key").fill("the-key-of-the-browser-tests");
+  await page.getByRole("button", { name: "Open the inbox" }).click();
+  const note = page.getByRole("listitem").filter({ hasText: words });
+  await note.getByRole("button", { name: "Show on the main page" }).click();
+  await expect(note.getByRole("button", { name: "Take off the main page" })).toBeVisible();
+
+  await page.goto("/");
+  await expect(page.locator("#voices").getByText(words)).toBeAttached();
+});
