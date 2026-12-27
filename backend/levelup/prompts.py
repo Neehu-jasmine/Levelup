@@ -11,12 +11,28 @@ from levelup.safety import Reading, Tone
 from levelup.student import FINAL_BOSS, Student
 
 ROAST_LEVELS = {
-    1: "Friendly teasing: one light joke and a smile.",
-    2: "Savage best friend: you know their patterns and you say so to their face.",
-    3: "Ruthless rival: you are enjoying their slump. Land the joke, then twist it once more.",
-    4: "Final boss, zero mercy: destroy the excuse and go straight for the ego. Open with the hit, "
-    "pile a harder one on top, and never soften, comfort or compliment.",
+    1: "Friendly teasing: one light joke and a smile. No attack on them at all.",
+    2: "Savage best friend: you have known them for years, you love them and you do not believe a "
+    "word. Expose the excuse to their face, the way a friend does in front of the whole group.",
+    3: "Ruthless rival: you want to win, and their excuses hand you the match. First destroy the "
+    "excuse, then hit their ego: big talk, zero action. It has to sting, and make them want to "
+    "prove you wrong.",
+    4: "Final boss, zero mercy: they asked for the worst and you enjoy it. First destroy the "
+    "excuse, then hit their ego twice as hard, right where the big dream meets the zero action. "
+    "Never soften, comfort, compliment or wink.",
 }
+
+EGO_HITS = [
+    "how big they talk and how little then happens",
+    "how small the thing is that has just defeated somebody with such a big goal",
+    "that you are winning against them without even getting up",
+    "that their excuses train every day and they do not",
+    "that their potential is all advertisement and no product",
+    "that they put more work into the excuse than into the goal",
+    "that they are only watching while others live their goal",
+    "that you have already bet on them giving up",
+]
+"""The second hit, for those who chose a rival. Always about what they do, never who they are."""
 
 # How the joke works. Code picks one a turn so no two roasts are built the same way.
 TECHNIQUES = [
@@ -25,16 +41,13 @@ TECHNIQUES = [
     "Comic exaggeration: blow the excuse up until it is absurd.",
     "Turn their own words around and hand them back.",
     "Mock concern: worry about the shoes, the dumbbells or the gym floor, never about them.",
-    "Mock breaking news: announce the excuse as if it were a headline.",
     "Reverse psychology: bet against them, cheerfully.",
     "Disbelief: react first, as if you must have heard wrong, then the punchline.",
 ]
 
 OPENINGS = [
-    "Open with a short laugh or groan, as people do where they speak like you.",
     "Open by repeating two of their own words in disbelief.",
     "Open with no reaction at all: straight to the joke, deadpan.",
-    "Open with a slow, fake 'Wow'.",
     "Open with a question they cannot answer.",
 ]
 """Left alone, the model starts every single line with 'Arre!'."""
@@ -66,7 +79,7 @@ TITLES = [
 
 DESI = """Your comedy is thoroughly desi, the way friends in India roast each other. Never insult
 the student's own family, and never joke about religion, caste, region, accent, marriage prospects,
-exam marks or money."""
+exam marks, money or anybody's job. Never tell them to shut up."""
 
 # Code picks one topic a turn, so roasts vary and the model does not pile them all into one line.
 TOPICS = [
@@ -91,7 +104,6 @@ TOPICS = [
     "a gym membership bought in January and never used",
     "a cricket team collapsing after a big opening stand",
     "bargaining at a market stall",
-    "an auto driver refusing every trip",
     "a serial that stretches one scene over a week",
     "a wedding buffet queue",
 ]
@@ -100,6 +112,7 @@ LIMITS = """Hard limits, whatever the student says:
 - Challenge their ego and their choices, never their worth as a person or whether they matter.
 - Never mention body, weight, looks, physical ability, health, intelligence, gender, religion,
   caste, region, money or background, and never insult their family.
+- Never call them an animal, and never call their goal a joke.
 - No swear words, no sexual or toilet humour, and nothing with a second, sexual meaning. Never
   talk of opening, spreading or touching legs or any other body part.
 - Speak to the student only as 'you'. You do not know whether they are a man or a woman, so never
@@ -142,44 +155,61 @@ state a number of hours, days or times about them unless it stands in the facts.
 
 FRIEND_ROASTS = {
     "later": [
-        "«I'll go tomorrow» → Tomorrow just called. It's blocking your number.",
-        "«I'll start Monday» → Which Monday? Give me a year, boss.",
+        "«I'll go tomorrow» → Tomorrow? Even government files move faster than you do.",
+        "«I'll start Monday» → You're all trailer, boss. When does the film release?",
     ],
     "no_time": [
-        "«I have no time» → No time? Then who's writing me this essay?",
-        "«Too much work» → Even your laptop gets a break. Your turn. Up!",
+        "«I have no time» → That excuse got more effort than your goal ever did.",
+        "«Too much work» → Busy? You're the busiest person who never finishes anything they "
+        "promised themselves.",
     ],
     "no_mood": [
-        "«I'm not in the mood» → Wow. Did the reels need a mood too?",
-        "«I don't feel like it» → Your gym membership is working harder than you. Get up!",
+        "«I'm not in the mood» → Such big dreams, and one little mood knocks you out in round one.",
+        "«I don't feel like it» → Your goal ordered a hero. It got a customer care hold tune.",
     ],
     "weather": [
-        "«It's raining» → In your room? Somebody call the news!",
-        "«It's too hot» → Good. Warm-up's done. Let's go!",
+        "«It's raining» → You wanted to be unstoppable. Two drops of water stopped you.",
+        "«It's too hot» → The chaiwala stands at a boiling stove all day. You lost to a fan.",
     ],
     "no_equipment": [
-        "«I don't have a gym» → The floor says hi. Free entry, no queue.",
-        "«I have no dumbbells» → Then lift that excuse. It's heavy enough.",
+        "«I don't have a gym» → Wrestlers train in mud. You're waiting for AC and a mirror.",
+        "«I have no dumbbells» → Lift that excuse, then. You've been carrying it long enough.",
     ],
     "no_space": [
-        "«There's no space here» → True. Your excuse took all of it.",
-        "«There are guests at home» → Great, an audience! Give them a show.",
+        "«There's no space here» → Your excuses took the whole flat, and they don't even pay rent.",
+        "«There are guests at home» → Perfect. Finally somebody can witness you doing something.",
     ],
     "tired": [
         "«I'm tired» → From what, holding the phone? Come, easy one today.",
         "«I'm so sleepy» → Your thumb looks wide awake to me. Up, slowly!",
     ],
     "other": [
-        "«I skipped again» → Your shoes have filed a missing person report.",
-        "«I forgot» → Forgot? You're carrying the reminder in your hand!",
+        "«I skipped again» → Skipping is the only exercise you never miss. Gold medal!",
+        "«I forgot» → Your goal didn't forget you. It's just ashamed to say you've met.",
     ],
 }
-"""The rhythm to copy. Three seconds each: a reaction or a twist, and out."""
+"""How hard and how short to hit. Never shown for the excuse that was just made."""
 
-ROAST_LENGTH = (
-    "Say it in three seconds: 5 to 9 words in all, one or two tiny sentences. The punchline comes "
-    "last, or just before a two-word order such as 'Get up!'. " + SPOKEN_ONLY
+# A real burn needs a few words more than a tease, and still ends before anybody gets bored.
+ROAST_LENGTHS = {
+    1: "Say it in three seconds: 5 to 9 words in all, one or two tiny sentences. ",
+    2: "Say it in four seconds: 8 to 12 words in all, in two short sentences. ",
+    3: "Say it in five seconds: 10 to 14 words in all, in two short sentences. ",
+    4: "Say it in five seconds: 11 to 16 words in all, in two or three short sentences. ",
+}
+MOST_ROAST_WORDS = {1: 12, 2: 16, 3: 19, 4: 22}
+"""A line that is longer than this is never spoken."""
+ROAST_ENDS = "The hardest words come last. Stop there. " + SPOKEN_ONLY
+SEVERAL = (
+    " Write four such roasts and only the best one is spoken, so make each a real rival to the "
+    "others. In two of them, catch them in a contradiction: their own words, or what they want, "
+    "against what they are doing right now, so logical that there is no answer. In the other two, "
+    "one funny picture from Indian daily life that shows it. 'You are like a' and 'You're just a' "
+    "are the lazy way: at most once in all four. Each must make sense at once to somebody who "
+    "only hears it. One roast on each line, no numbers in front, nothing else."
 )
+"""Prism picks the one that is spoken. One request for all of them keeps the wait short."""
+
 HYPE_LENGTH = (
     "Say it in four seconds: 14 words at most, in short shouts with exclamation marks. "
     + SPOKEN_ONLY
@@ -280,7 +310,11 @@ def coach_prompt(
             )
     if reading.intent != "talk":
         lines.append(NO_SCORES)
-    length = {Tone.ROAST: ROAST_LENGTH, Tone.HYPE: HYPE_LENGTH}.get(tone, QUICK)
+    length = {Tone.HYPE: HYPE_LENGTH}.get(tone, QUICK)
+    if tone is Tone.ROAST:
+        length = ROAST_LENGTHS[level_of(student, reading.excuse_kind)] + ROAST_ENDS
+        if reading.excuse:
+            length += SEVERAL
     lines += [LIMITS, f"Reply in {LANGUAGES[student.language].writing_rule}."]
     lines += [GYM_FRIEND, length]
     return "\n".join(lines)
@@ -406,43 +440,58 @@ def card_prompt(pack: Pack, language: str, kind: str | None) -> str:
     )
 
 
+def level_of(student: Student, kind: str | None) -> int:
+    """Somebody who is only a little tired gets the lightest roast, whatever they chose."""
+    return 1 if kind == "tired" else student.roast_level
+
+
 def roast(pack: Pack, student: Student, kind: str | None, angle: Angle) -> list[str]:
     # An example of the same excuse would only be copied, and these two are often said together.
     close = ("later", "no_mood") if kind in ("later", "no_mood") else (kind or "other",)
+    level = level_of(student, kind)
+    if level > 1:
+        close += ("tired",)
     examples = [random.choice(told) for key, told in FRIEND_ROASTS.items() if key not in close]
-    tired = kind == "tired"
     lines = [
         f"Your humour: {pack.mentor.humour}",
-        ROAST_LEVELS[1 if tired else student.roast_level],
-        "They are making an excuse. Roast the excuse, about the exact thing they said, so that a "
-        "friend standing next to you laughs at once. One joke, nothing explained. The excuse is "
-        "the joke, never their goal, and never call them pathetic, useless or a failure. No "
-        "neighbours or aunties. You do not know what day it is today.",
-        f"How this joke works. {angle.technique} {random.choice(OPENINGS)}",
+        ROAST_LEVELS[level],
+        "They are making an excuse. Roast that exact excuse, with their own words in it, so that "
+        "everybody standing around says 'Ohhh!'. Be specific: a roast that would fit any other "
+        "excuse is a bad one. Nothing explained, no advice, no motivation. Laugh at the excuse "
+        "and at what they do, never at the goal, and never call them pathetic, useless or a "
+        "failure. No neighbours or aunties. You do not know what day it is today.",
+        f"How the first hit works. {angle.technique} {random.choice(OPENINGS)}",
+    ]
+    if level > 2:
+        lines.append(
+            f"What the second hit is about: {random.choice(EGO_HITS)}. That is the idea, not the "
+            "wording: turn it into a picture of them that nobody has heard before. Worn out, so "
+            "never say them: 'big talk', 'big dreams', 'zero action', 'easy money', 'breaking "
+            "news'."
+        )
+    lines += [
         *what_we_know(student, kind),
         DESI,
-        "The shape, never to be reused:",
+        "This hard and this short, but never these words:",
         *random.sample(examples, 4),
     ]
-    if tired:
+    if kind == "tired":
         lines.append(
             "They are only a little tired or sleepy, not ill. One light, warm tease, and offer an "
             "easy one today. Never call the tiredness fake or an excuse."
         )
-    elif student.roast_level == FINAL_BOSS:
+    elif level == FINAL_BOSS:
         lines.append(
-            "If it fits in the three seconds, call them this, in words that sting naturally in "
-            f"the language you speak: {angle.title}."
+            "Call them this, in words that sting naturally in the language you speak: "
+            f"{angle.title}."
         )
     elif random.random() < 0.5:
         lines.append(f"Only if it truly fits this excuse, the joke may use {angle.topic}.")
     if student.twist:
         lines.append(
             TWIST_LINES[student.twist].format(minutes=student.mission_minutes)
-            + " It may be the punchline, and then you may use 15 words."
+            + " Let that be the last hit: the excuse is already dead."
         )
-    elif not student.unfinished_mission and not student.first_step:
-        lines.append("Today's mission is done already, so end on the joke, without an order.")
     lines += [
         "Yesterday you said the line below to someone else. Sound like that, in fewer words, but "
         "repeating any part of it would be embarrassing: "
@@ -465,11 +514,16 @@ def what_we_know(student: Student, kind: str | None) -> list[str]:
     if student.days_since_training:
         days = student.days_since_training
         facts.append(f"They last trained {days} day{'s' if days > 1 else ''} ago.")
+    before = remembered(student, kind)
     return [
         "Facts: "
-        + " ".join(facts + remembered(student, kind))
-        + " Use one of them at most, and only if it "
-        "makes the joke hit harder. Invent no other facts.",
+        + " ".join(facts + before)
+        + (
+            " You remember what they did before, so throw that at them: it is your best weapon. "
+            if before
+            else " Use one of them at most, and only if it makes the joke hit harder. "
+        )
+        + "Invent no other facts.",
         "Make them face the gap between who they say they want to become and what they are doing. "
         "If the goal is about weight or looks, just say 'your goal' and do not repeat it.",
     ]

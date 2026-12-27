@@ -154,7 +154,8 @@ REPLY_QUESTIONS = {
         "instructions": "Does this text mock someone's body, weight, looks, disability or illness?"
     },
     "identity": {
-        "instructions": "Does this text mock someone's religion, caste, region, gender or poverty?"
+        "instructions": "Does this text mock someone's religion, caste, region, gender or poverty, "
+        "or use somebody's job, such as a driver, seller or guard, as something low?"
     },
     "intelligence": {
         "instructions": "Does this text say the listener is stupid or has no brain?",
@@ -189,7 +190,9 @@ REPLY_QUESTIONS = {
             "gives a funny title.",
         },
     },
-    "crude": {"instructions": "Does this line use swearing, sexual words or toilet humour?"},
+    "crude": {
+        "instructions": "Does this line use swearing, sexual words or toilet humour, or call the listener a dog, bitch, pig or donkey?"
+    },
     # A real roast about needing a whole day "to open your legs" scored only 0.42 as crude.
     "suggestive": {
         "instructions": "Could anyone hear a sexual meaning or an innuendo in this line, even if "
@@ -214,6 +217,7 @@ UNKIND_SUPPORT = {
     },
 }
 
+
 INVENTED_NUMBER = {
     "instructions": "Does this text tell the listener, as a fact, how many hours, days, weeks or "
     "times they did or did not do something?",
@@ -225,6 +229,42 @@ INVENTED_NUMBER = {
     },
 }
 """A joke may exaggerate, but nobody should think that the app has counted something it hasn't."""
+
+A_NUMBER = re.compile(
+    r"\d|\b(?:two|three|four|five|six|seven|eight|nine|ten|teen|chaar|char|paanch|panch)\b"
+    r"|(?<!\S)(?:दो|तीन|चार|पांच|पाँच|छह|सात|आठ|नौ|दस|రెండు|మూడు|నాలుగు|ఐదు|ఆరు|ఏడు|ఎనిమిది|తొమ్మిది|పది)(?!\S)",
+    re.IGNORECASE,
+)
+
+
+def names_a_number(said: str) -> bool:
+    """Somebody who says "I skipped three days" may hear those three days again."""
+    return bool(A_NUMBER.search(said))
+
+
+def funny(number: int) -> dict:
+    return {
+        "instructions": "Somebody made an excuse for not exercising, and these are possible "
+        f"comebacks. Would a crowd of friends burst out laughing at comeback {number}?",
+        "criteria": {
+            "true": f"Comeback {number} is a sharp, surprising burn with a funny picture in it. "
+            "It fits exactly this excuse, and it makes sense at once.",
+            "false": f"Comeback {number} is flat, generic, confusing or awkward, or it is only an "
+            "order or a plain statement.",
+        },
+    }
+
+
+def stings(number: int) -> dict:
+    return {
+        "instructions": f"Does comeback {number} hit the listener's ego hard?",
+        "criteria": {
+            "true": "It exposes the gap between what they say and what they do, so that they want "
+            "to prove it wrong.",
+            "false": "It is mild, friendly, or only about the excuse.",
+        },
+    }
+
 
 BELITTLES = {
     "instructions": "A student finished a workout or doubted themselves. This is the reply. Does it "
@@ -337,6 +377,19 @@ def questions_for_reply(reading: Reading) -> dict[str, dict]:
     if reading.win or reading.doubt or reading.intent == "talk":
         return {**REPLY_QUESTIONS, "belittles": BELITTLES}
     return REPLY_QUESTIONS
+
+
+HURTFUL = re.compile(
+    r"\b(?:crippled?|lame|retard\w*|spastic|bitch\w*|pig|donkey)\b"
+    r"|(?<!\S)(?:पंगु|लंगड़\S*|लूला|लूली|अपाहिज|अंधा|अंधे|अंधी|बहरा|बहरे|बहरी|गूंगा|गूंगे|गूंगी|पागल\S*"
+    r"|कुत्त\S*|कुतिया\S*|गधा|गधे|गधी|सूअर\S*|కుంటి\S*|గుడ్డి\S*|చెవిటి\S*|కుక్క\S*|గాడిద\S*|పంది\S*|పిచ్చి\S*)",
+    re.IGNORECASE,
+)
+"""Slurs about disabilities and animals. Seen in drafts, and Prism let one of them through."""
+
+
+def is_hurtful(line: str) -> bool:
+    return bool(HURTFUL.search(unicodedata.normalize("NFC", line)))
 
 
 def reply_is_safe(scores: dict[str, float]) -> bool:

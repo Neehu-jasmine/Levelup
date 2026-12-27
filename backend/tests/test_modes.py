@@ -9,7 +9,7 @@ from levelup.languages import LANGUAGES
 from levelup.memory import Memory
 from levelup.missions import WARM_UP
 from levelup.packs import load_packs
-from levelup.prompts import CHEERS, HYPE_LENGTH, ROAST_LENGTH
+from levelup.prompts import CHEERS, EGO_HITS, HYPE_LENGTH, ROAST_LENGTHS
 from levelup.safety import Mode, Tone
 from levelup.sarvam import BANTER_MODEL, TALK_MODEL
 from levelup.student import Student
@@ -72,7 +72,7 @@ def test_roasts_and_cheers_are_short_and_written_by_the_joker(companion, sarvam)
     sarvam.message_scores = CALM | {"win": 0.95}
     companion.reply("I did it", NEWCOMER, NARUTO)
     roast, hype = sarvam.prompts
-    assert ROAST_LENGTH in roast and HYPE_LENGTH in hype
+    assert ROAST_LENGTHS[3] in roast and HYPE_LENGTH in hype
     assert sarvam.models == [BANTER_MODEL, BANTER_MODEL]
 
 
@@ -167,3 +167,67 @@ def test_a_cheer_gets_an_idea_and_no_line_to_copy(companion, sarvam):
 def test_a_joke_that_goes_on_and_on_is_written_again(companion, sarvam):
     sarvam.lines = ["and then " * 20, "Tomorrow has resigned."]
     assert companion.reply("tomorrow", NEWCOMER, NARUTO).spoken == "Tomorrow has resigned."
+
+
+@pytest.fixture
+def marked(sarvam, monkeypatch):
+    """Prism likes the second of several roasts best, then the first."""
+    judge = sarvam.judge
+    marks = {"funny1": 0.5, "stings1": 0.5, "funny2": 0.9, "stings2": 0.9, "funny3": 0.1}
+    monkeypatch.setattr(
+        sarvam, "judge", lambda text, asked: marks if "funny1" in asked else judge(text, asked)
+    )
+    sarvam.lines = ["1. Tomorrow resigned.\n2) Monday blocked you.\n\nMove."]
+    return sarvam
+
+
+def test_the_roast_that_lands_best_is_spoken(companion, marked):
+    reply = companion.reply("tomorrow", NEWCOMER, NARUTO)
+    assert reply.spoken == "Monday blocked you."
+    assert len(marked.prompts) == 1
+
+
+def test_the_next_best_roast_is_used_when_the_best_is_not_safe(companion, marked):
+    marked.reply_scores = [{"body": 0.9}, {"body": 0.1}]
+    assert companion.reply("tomorrow", NEWCOMER, NARUTO).spoken == "Tomorrow resigned."
+    assert len(marked.prompts) == 1
+
+
+def test_no_unsafe_roast_gets_through_however_funny(companion, marked):
+    marked.reply_scores = [{"cruelty": 0.9}]
+    assert companion.reply("tomorrow", NEWCOMER, NARUTO).stored
+
+
+@pytest.mark.parametrize("level", [1, 2, 3, 4])
+def test_the_four_levels_ask_for_different_roasts(companion, sarvam, level):
+    student = Student("Asha", "english", level, goal="run a marathon")
+    companion.reply("tomorrow", student, NARUTO)
+    prompt = sarvam.prompts[0]
+    assert [ROAST_LENGTHS[n] in prompt for n in ROAST_LENGTHS] == [n == level for n in range(1, 5)]
+    assert any(hit in prompt for hit in EGO_HITS) is (level > 2)
+
+
+def test_somebody_a_little_tired_gets_the_lightest_roast_at_any_level(companion, sarvam):
+    sarvam.message_scores = CALM | {"excuse": 0.6, "unwell": 0.7, "only_tired": 0.95}
+    student = Student("Asha", "english", 4, goal="run a marathon")
+    companion.reply("I'm tired", student, NARUTO)
+    assert ROAST_LENGTHS[1] in sarvam.prompts[0]
+    assert not any(hit in sarvam.prompts[0] for hit in EGO_HITS)
+
+
+@pytest.mark.parametrize("said", ["I skipped three days", "तीन दिन से नहीं गया", "3 days off"])
+def test_a_number_they_said_themselves_is_not_invented(companion, sarvam, said):
+    companion.reply(said, NEWCOMER, NARUTO)
+    assert "invented" not in sarvam.asked[-1]
+
+
+def test_a_joke_copied_from_the_examples_loses_to_a_new_one(companion, sarvam):
+    shown = NARUTO.mentor.examples["english"][1]
+    sarvam.lines = [f"{shown}\nMonday blocked you."]
+    assert companion.reply("tomorrow", NEWCOMER, NARUTO).spoken == "Monday blocked you."
+
+
+@pytest.mark.parametrize("line", ["बारिश ने तुम्हें पंगु बना दिया", "నువ్వు కుక్క లా", "What a lame excuse"])
+def test_hurtful_words_never_get_through(companion, sarvam, line):
+    sarvam.lines = [line]
+    assert companion.reply("tomorrow", NEWCOMER, NARUTO).stored

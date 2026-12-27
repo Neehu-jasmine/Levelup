@@ -93,7 +93,8 @@ the lines that came out wrong. Each one is spoken by Bulbul once and then kept.
 | Four intensity levels | ✅ | Chosen when you create your character, and changed at any time in Settings |
 | Response diversity | ✅ | Code varies the angle, comedy topic and title each turn, and avoids the ones used in your last few roasts |
 | Four ways of talking | ✅ | Prism's scores pick roast, hype, coach or support. Each has its own length, model and voice settings (pace, pitch, loudness and temperature, the only ones Bulbul has) |
-| Short answers | ✅ | Roasts are asked for in 5 to 9 words. How to do an exercise is only spoken when you ask |
+| Short answers | ✅ | Roasts are asked for in 5 to 16 words, depending on the level. How to do an exercise is only spoken when you ask |
+| The best of four roasts | ✅ | Gemma 4 writes four roasts in one go. Prism scores how funny each one is and how hard it hits, then checks the winner for safety. If it fails, the next best is tried |
 | Early voice | ✅ | Bulbul starts on a line while Prism is still checking it. The app gets the sound only if the line is safe |
 | Roast-to-mission conversion | ✅ | Every roast comes with a button to today's real mission, or to one small safe step |
 | Recovery and support mode | ✅ | Pain, illness, exhaustion or distress switches off roasting. Being a little tired after work gets a light tease, and only when Prism is sure. Support lasts until the next day, or until you say you feel better |
@@ -149,6 +150,8 @@ the four ways of talking and to the new one, at the same time. This is the media
 | --- | --- | --- |
 | First sound of the voice | 2.3 s | 1.6 s |
 | Length of the spoken reply | 7.1 s | 3.1 s |
+
+Picking the best of four roasts, added later that day, makes a roast start about a second later.
 
 Real microphones, background noise and phone networks have not been measured yet.
 
@@ -249,7 +252,7 @@ All of them live on the backend, in `backend/.env` or in your host's settings. T
 
 [![Tests](https://github.com/Neehu-jasmine/Levelup/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Neehu-jasmine/Levelup/actions/workflows/tests.yml)
 
-Every code change runs the 886 backend tests on a real PostgreSQL 16, the style check, the website's type check and its build. **All
+Every code change runs the 901 backend tests on a real PostgreSQL 16, the style check, the website's type check and its build. **All
 passed on 27 December 2026.** They cover safety in every language, XP that can't be paid twice, what squad members can and
 can't see, recovery rules and the voice orders.
 

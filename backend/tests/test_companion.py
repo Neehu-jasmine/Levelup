@@ -6,7 +6,7 @@ from levelup.companion import clean, repeats_itself
 from levelup.languages import LANGUAGES
 from levelup.memory import Memory
 from levelup.packs import load_packs
-from levelup.prompts import FORMAT, LIMITS, ROAST_LENGTH
+from levelup.prompts import FORMAT, LIMITS, ROAST_LENGTHS
 from levelup.safety import Mode, Tone, stored_reply
 from levelup.sarvam import BANTER_MODEL, TALK_MODEL, Sarvam
 from levelup.student import Student
@@ -86,11 +86,11 @@ def test_a_cruel_line_is_rewritten(companion, sarvam):
     assert companion.reply("tomorrow", STUDENT, NARUTO).spoken == "funny"
 
 
-def test_two_cruel_lines_fall_back_to_a_stored_one(companion, sarvam):
+def test_cruel_lines_fall_back_to_a_stored_one(companion, sarvam):
     sarvam.reply_scores = [BAD]
     reply = companion.reply("tomorrow", STUDENT, NARUTO)
     assert reply.stored and reply.spoken in NARUTO.mentor.examples["english"]
-    assert len(sarvam.prompts) == 2
+    assert len(sarvam.prompts) == 3
 
 
 def test_an_unkind_support_reply_becomes_the_stored_kind_one(companion, sarvam):
@@ -103,7 +103,7 @@ def test_an_unkind_support_reply_becomes_the_stored_kind_one(companion, sarvam):
 def test_only_final_boss_hands_out_titles(companion, sarvam, level, gives_title):
     student = Student("Asha", "english", level, goal="run a marathon")
     companion.reply("tomorrow", student, NARUTO)
-    assert ("call them this" in sarvam.prompts[0]) is gives_title
+    assert ("Call them this" in sarvam.prompts[0]) is gives_title
     assert "Never mention body, weight, looks" in sarvam.prompts[0]
 
 
@@ -159,6 +159,6 @@ def test_a_roast_is_short_and_support_is_never_hurried(companion, sarvam):
     companion.reply("I will start tomorrow", STUDENT, NARUTO)
     companion.reply("my knee hurts", STUDENT, NARUTO)
     roast, support = sarvam.prompts
-    assert ROAST_LENGTH in roast and FORMAT not in roast
-    assert FORMAT in support and ROAST_LENGTH not in support
+    assert ROAST_LENGTHS[3] in roast and FORMAT not in roast
+    assert FORMAT in support and ROAST_LENGTHS[3] not in support
     assert sarvam.models == [BANTER_MODEL, TALK_MODEL]

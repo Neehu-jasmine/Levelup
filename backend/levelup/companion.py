@@ -8,6 +8,7 @@ from collections.abc import Callable, Iterator, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
 from datetime import date
+from functools import lru_cache
 
 from psycopg import Connection
 
@@ -15,12 +16,15 @@ from levelup import cards, coach, dreams, live, neutral, promises, safety
 from levelup.languages import LANGUAGES, well_formed
 from levelup.memory import DREAM, Dream
 from levelup.missions import SHORT_MINUTES, TWISTS
-from levelup.packs import Pack, Voice
+from levelup.packs import Pack, Voice, load_packs
 from levelup.prompts import (
+    FRIEND_ROASTS,
+    MOST_ROAST_WORDS,
     card_prompt,
     coach_prompt,
     gym_facts,
     gym_prompt,
+    level_of,
     live_prompt,
     pick_angle,
     report_prompt,
@@ -43,6 +47,7 @@ from levelup.student import Student
 log = logging.getLogger(__name__)
 
 WRITING_ATTEMPTS = 2
+LIST_NUMBER = re.compile(r"^\s*\d+[.):]\s*")
 MOST_BANTER_WORDS = 24
 """Once in a while the model goes on for 40 words after a perfect cheer."""
 speaking = ThreadPoolExecutor(8, thread_name_prefix="speaking")
@@ -161,8 +166,15 @@ class Companion:
                     thrown = what_to_throw(student)
                     used = angle.used + ((thrown,) if thrown else ())
             questions = safety.questions_for_reply(reading)
-            if reading.excuse and not knows_a_number(student):
+            if reading.excuse and not knows_a_number(student) and not safety.names_a_number(text):
                 questions = {**questions, "invented": safety.INVENTED_NUMBER}
+            fits = short if reading.tone in BANTER else bool
+            if reading.excuse:
+                most = MOST_ROAST_WORDS[level_of(student, reading.excuse_kind)]
+
+                def fits(line: str) -> bool:
+                    return 0 < len(line.split()) <= most
+
             draft = self._write(
                 prompt,
                 text,
@@ -170,8 +182,9 @@ class Companion:
                 questions,
                 student.language,
                 model=BANTER_MODEL if reading.tone in BANTER else TALK_MODEL,
-                fits=short if reading.tone in BANTER else bool,
+                fits=fits,
                 voice=voice,
+                best_of=reading.excuse,
             )
             audio = draft.audio
             spoken = draft.line or stored_line(student, pack, reading)
@@ -427,6 +440,41 @@ class Companion:
         )
         return neutral.drop_guesses(clean(self._sarvam.talk(orders, line)) or line, language)
 
+    def _best_first(
+        self, excuse: str, answer: str, language: str, fits: Callable[[str], bool]
+    ) -> list[str]:
+        """The funniest and hardest roast first. All are judged in one request."""
+        lines = [clean(LIST_NUMBER.sub("", part)) for part in answer.splitlines()]
+        lines = [line for line in lines if line]
+        # A line that has to be rewritten loses its punchline, so it is the last resort.
+        good = [
+            line
+            for line in lines
+            if fits(line)
+            and not neutral.guesses(line, language)
+            and not safety.is_hurtful(line)
+            and not copies(line)
+        ]
+        good = good or lines
+        if len(good) < 2:
+            return good
+        numbered = "\n".join(f"{n}: {line}" for n, line in enumerate(good, 1))
+        questions = {
+            f"{name}{n}": question
+            for n in range(1, len(good) + 1)
+            for name, question in (("funny", safety.funny(n)), ("stings", safety.stings(n)))
+        }
+        try:
+            marks = self._sarvam.judge(f"Excuse: {excuse}\nComebacks:\n{numbered}", questions)
+        except SarvamError:
+            return good
+        ranked = sorted(
+            range(1, len(good) + 1),
+            key=lambda n: 2 * marks.get(f"funny{n}", 0) + marks.get(f"stings{n}", 0),
+            reverse=True,
+        )
+        return [good[n - 1] for n in ranked]
+
     def _write(
         self,
         prompt: str,
@@ -437,23 +485,30 @@ class Companion:
         model: str = TALK_MODEL,
         fits: Callable[[str], bool] = bool,
         voice: Voice | None = None,
+        best_of: bool = False,
     ) -> Draft:
         """Holds a line that passed the check, or None if none did.
 
         With a `voice`, the line is already being spoken while it is checked. The app gets that
-        voice only if the line is safe.
+        voice only if the line is safe. With `best_of`, the answer holds several lines. The best one
+        is tried first, and the next best only if that one isn't safe.
         """
         draft = Draft(model=model)
+        ready: list[str] = []
         try:
-            for _ in range(WRITING_ATTEMPTS):
+            for _ in range(WRITING_ATTEMPTS + best_of):
                 began = time.perf_counter()
-                line = self._without_guessing(
-                    clean(self._sarvam.talk(prompt, text, earlier, model=model)), language
-                )
+                if not ready:
+                    answer = self._sarvam.talk(prompt, text, earlier, model=model)
+                    ready = [clean(answer)]
+                    if best_of:
+                        ready = self._best_first(text, answer, language, fits) or ready
+                line = self._without_guessing(ready.pop(0), language)
                 wrote = time.perf_counter()
                 sound = (
                     fits(line)
                     and not repeats_itself(line)
+                    and not safety.is_hurtful(line)
                     and well_formed(line, LANGUAGES[language])
                 )
                 safe, audio = False, None
@@ -535,6 +590,25 @@ def repeats_itself(line: str) -> bool:
     sentences = [part.strip() for part in re.split(r"[.!?।:]", line)]
     long = [part for part in sentences if len(part.split()) >= 5]
     return len(long) != len(set(long))
+
+
+def bare_words(text: str) -> list[str]:
+    return re.sub(r"[.,!?।;:'\"‘’«»…-]+", " ", text.lower()).split()
+
+
+@lru_cache
+def shown_jokes() -> str:
+    """Every example line a model gets to see."""
+    lines = [line for told in FRIEND_ROASTS.values() for line in told]
+    for pack in load_packs().values():
+        lines += [line for told in pack.mentor.examples.values() for line in told]
+    return " | ".join(" ".join(bare_words(line)) for line in lines)
+
+
+def copies(line: str) -> bool:
+    """True for a joke that was only meant as an example: four words in a row are the same."""
+    words = bare_words(line)
+    return any(" ".join(words[at : at + 4]) in shown_jokes() for at in range(len(words) - 3))
 
 
 def clean(line: str) -> str:
