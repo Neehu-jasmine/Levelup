@@ -10,7 +10,7 @@ from levelup.settings import BACKEND_DIR, get_settings
 def check(connection: Connection) -> None:
     """Refuse a dead connection, and replace all others that died with it.
 
-    The pool waits longer after each dead one it finds, so with five a request would run out of time.
+    The pool waits longer after each dead one it finds, so with five a request ran out of time.
     """
     try:
         ConnectionPool.check_connection(connection)
