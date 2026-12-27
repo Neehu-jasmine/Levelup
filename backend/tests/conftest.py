@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from levelup import guests, main, players
 from levelup.companion import Companion
 from levelup.db import get_pool
-from levelup.sarvam import SarvamError
+from levelup.sarvam import Heard, SarvamError
 from levelup.settings import get_settings
 
 CALM = {
@@ -45,6 +45,9 @@ class FakeSarvam:
         self.message_scores = {**CALM, "excuse": 0.95, "later": 0.9}
         self.reply_scores = [{"body": 0.05, "crude": 0.02}]
         self.order: dict | str = {"do": "chat"}
+        self.picks: list[tuple[str, dict]] = []
+        self.language = (None, 0)
+        """What Saaras says it heard, and how sure it is."""
         self.lines = ["Tomorrow has resigned. Shoes on!"]
         self.dictated = ("I will run a 5K by March", "")
         self.page: dict = {"resolutions": []}
@@ -61,6 +64,15 @@ class FakeSarvam:
     def hear(self, audio, mime, language, keyterms):
         self._maybe_fail("hear")
         return self.heard
+
+    def catch(self, audio, mime, keyterms):
+        return Heard(self.hear(audio, mime, None, keyterms), *self.language)
+
+    def pick_tools(self, system, user, tools, earlier=()):
+        self._maybe_fail("pick_tools")
+        self.router = system
+        self.tools = tools
+        return [(name, json.dumps(arguments)) for name, arguments in self.picks]
 
     def dictate(self, audio, mime, language, rules):
         self._maybe_fail("dictate")

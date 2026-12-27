@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { type ReactNode, type RefObject, useState } from "react";
+import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import { Figure } from "@/figure/Figure";
 import type { Dashboard } from "@/lib/api";
 import { getGym, type Lift, muscleName, type PlannedGym, type ReadyDay, resetPlan, startWorkout, type Why } from "@/lib/gym";
@@ -90,6 +90,15 @@ function Plan({ data, gym, onPage, onWork }: { data: Dashboard; gym: PlannedGym;
       window.scrollTo(0, 0);
       onWork();
     },
+  });
+  // They told the mentor to start, so nobody has to tap here again.
+  const asked = useRef(false);
+  useEffect(() => {
+    if (useVoice.getState().starting?.tab !== "gym" || asked.current) return;
+    asked.current = true;
+    useVoice.setState({ starting: null });
+    if (gym.open) onWork();
+    else if (!gym.resting && day.exercises.length) begin.mutate();
   });
   const reset = useMutation({ mutationFn: resetPlan, onSuccess: (fresh) => queries.setQueryData(["gym"], fresh) });
   return (

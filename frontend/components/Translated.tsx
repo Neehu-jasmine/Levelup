@@ -13,7 +13,7 @@ export function Translated({ line, spoken }: { line: string; spoken: Language })
   const choices = LANGUAGES.filter(({ value }) => value !== "hinglish" && value !== spoken && !(spoken === "hinglish" && value === "hindi"));
   const [to, setTo] = useState<Language>(choices[0].value);
   const translate = useMutation({
-    mutationFn: () => translateLine(line, to),
+    mutationFn: () => translateLine(line, to, spoken),
     onSuccess: ({ step }) => useVoice.setState(({ steps }) => ({ steps: [...steps.filter((old) => old.step !== "translated"), step] })),
   });
   return (

@@ -1,8 +1,8 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useEffect, useState } from "react";
-import type { Dashboard } from "@/lib/api";
+import { answerOffer, type Dashboard } from "@/lib/api";
 import { languageOf } from "@/lib/languages";
 import { useVoice } from "@/lib/voice";
 import { DreamQuote } from "./Dreams";
@@ -37,13 +37,28 @@ export function MentorStage({ data }: { data: Dashboard }) {
 
 export function Mentor({ data, onTrain }: { data: Dashboard; onTrain: () => void }) {
   const { player, mentor, mission } = data;
-  const { state, heard, reply, english, mode, intent, cheer, twist, dream, problem, steps, type } = useVoice();
+  const { state, heard, reply, english, mode, intent, cheer, twist, dream, language, offered, action, problem, steps, type } = useVoice();
   const { dare, ask, chips } = languageOf(player.language);
   const { universe } = player;
   const accepted = intent === "accept";
   const queries = useQueryClient();
   const thrown = data.dreams.find(({ id }) => id === dream);
   const busy = state === "thinking" || state === "recording";
+
+  const answer = useMutation({
+    mutationFn: answerOffer,
+    onSuccess: (fresh) => {
+      queries.setQueryData(["dashboard"], fresh);
+      useVoice.setState({ offered: false });
+      return queries.invalidateQueries({ queryKey: ["habits"] });
+    },
+  });
+  const silent = !heard && !reply && state !== "thinking";
+  const offer = silent || offered ? mentor.offer : null;
+
+  useEffect(() => {
+    if (action?.do === "refresh") void queries.invalidateQueries({ queryKey: ["habits"] });
+  }, [action, queries]);
 
   // A talk can finish a journey mission, and being told to rest changes the score, so fetch them again.
   useEffect(() => {
@@ -56,11 +71,27 @@ export function Mentor({ data, onTrain }: { data: Dashboard; onTrain: () => void
         {heard && <p className="text-[var(--soft)]">{t("You: {heard}", { heard })}</p>}
         {state === "thinking" && <p className="text-lg">{t("{name} is choosing words.", { name: mentor.name })}</p>}
         {(reply || (!heard && state !== "thinking")) && <p className="text-lg leading-snug font-medium">{reply || mentor.greeting}</p>}
+        {offer && (
+          <div className="grid gap-3">
+            {silent && <p className="text-lg leading-snug font-medium">{offer.text}</p>}
+            <div className="mx-1 mb-2 flex flex-wrap gap-x-6 gap-y-5">
+              {[true, false].map((yes) => (
+                <button key={String(yes)} type="button" disabled={busy || answer.isPending} onClick={() => answer.mutate({ key: offer.key, yes })} className="stone-key grow disabled:opacity-60">
+                  {yes ? t("Yes, make it smaller") : t("No, keep it")}
+                </button>
+              ))}
+            </div>
+            {answer.error && <p role="alert" className="font-bold">{answer.error.message}</p>}
+          </div>
+        )}
         {english && <p className="text-[var(--soft)]">{t("In English: {english}", { english })}</p>}
         {thrown && <DreamQuote dream={thrown} />}
         {twist && <TwistNote mission={mission} cheer={cheer} className="mb-2" />}
         {problem && <p className="font-bold">{problem}</p>}
-        {reply && mode === "coach" && !mission.completed && (
+        {action?.do === "refresh" && action.undo && (
+          <button type="button" disabled={busy} onClick={() => type(t("That was wrong. Take it back."))} className="min-h-11 justify-self-start font-bold underline underline-offset-4">{t("That was wrong. Take it back.")}</button>
+        )}
+        {reply && mode === "coach" && !mission.completed && !offer && (
           <div className="mx-1 mb-2 flex flex-wrap gap-x-6 gap-y-5">
             <button type="button" onClick={onTrain} className="gold-key gold-key-small grow">
               <Icon name="play" className="size-5" /> {accepted || cheer ? t("Start now. {minutes} minutes", { minutes: mission.minutes }) : t("Prove it. {minutes} minutes", { minutes: mission.minutes })}
@@ -73,7 +104,7 @@ export function Mentor({ data, onTrain }: { data: Dashboard; onTrain: () => void
           </div>
         )}
         {reply && mode === "coach" && intent === "excuse" && !cheer && <RoastCard key={heard} universe={universe} mentor={mentor.name} excuse={heard} />}
-        {reply && mode === "coach" && state !== "thinking" && <Translated key={reply} line={reply} spoken={player.language} />}
+        {reply && mode === "coach" && state !== "thinking" && <Translated key={reply} line={reply} spoken={language ?? player.language} />}
       </div>
 
       <SarvamSteps steps={steps} />

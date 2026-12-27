@@ -71,7 +71,6 @@ CHEERS = [
     "Treat it like breaking news about them.",
     "Be so proud that you lose your usual character for a second.",
     "Ask what they ate today, because you want some of that energy.",
-    "Give them a grand, made-up award for exactly this.",
 ]
 """Ideas and no lines: a model that is shown a cheer says it again word for word."""
 
@@ -155,6 +154,12 @@ TWIST_LINES = {
 """What code has done about an excuse, for the mentor to announce."""
 
 SPOKEN_ONLY = "Only the spoken words: no emoji, stage directions, quotation marks or formatting."
+
+NO_DOCTOR = (
+    "They ask something that only a doctor or pharmacist may answer. Say warmly that you don't "
+    "guess about health and that they should ask one before they train or take anything. Give no "
+    "medical opinion, dose, diagnosis or exercise, and no joke."
+)
 
 GYM_FRIEND = """How you talk: like their funniest gym friend, face to face, never like a writer, a
 motivational speaker or customer service. Everyday spoken words, contractions and gym slang that
@@ -294,7 +299,8 @@ def coach_prompt(
         lines += [
             "They did it! Go wild for them, louder than anybody else in the gym: real joy, no "
             "teasing, no doubt, no 'but'. You "
-            "did not watch, so never describe or fault how they did it.",
+            "did not watch, so never describe or fault how they did it. Never announce a medal, "
+            "badge or title: only the app gives those.",
             cheer(),
         ]
     elif tone is Tone.SUPPORT:
@@ -321,6 +327,8 @@ def coach_prompt(
                 f"If they ask what they promised: on {spoken_day(student.promise.made_on)} it was "
                 f"«{student.promise.words}»."
             )
+        if reading.medical:
+            lines.append(NO_DOCTOR)
     if reading.intent != "talk":
         lines.append(NO_SCORES)
     length = {Tone.HYPE: HYPE_LENGTH}.get(tone, QUICK)
@@ -331,6 +339,76 @@ def coach_prompt(
     lines += [LIMITS, f"Reply in {LANGUAGES[student.language].writing_rule}."]
     lines += [GYM_FRIEND, length]
     return "\n".join(lines)
+
+
+TOLD_LENGTH = (
+    "One or two short sentences, 26 words at most in all. Write numbers as digits. " + SPOKEN_ONLY
+)
+
+
+def told_prompt(
+    pack: Pack, student: Student, facts: list[str], did: list[str], offered: bool
+) -> str:
+    """The mentor after the app has looked something up or done something for the player."""
+    mentor = pack.mentor
+    lines = [
+        f"You are {mentor.name}, mentor to {student.nickname}, a {pack.student_title}. "
+        + mentor.character,
+        "You are their training partner who keeps their log, so you know these things yourself. "
+        "Never mention an app, data, a tool or a lookup.",
+    ]
+    if student.cheer:
+        lines.append(CHEER)
+    if did:
+        lines.append(
+            "They asked for something and it is done. This was really done just now, and nothing "
+            f"else: {'; '.join(did)}. Say first, in a few words, that exactly this is done, then "
+            "add one short remark in your own voice."
+        )
+    if facts:
+        lines.append(
+            "Answer what they asked, and only that, from these facts. Pick the one or two that "
+            "matter most. Never list everything, never calculate, and never add a number, award, "
+            f"day or exercise that is not here. If they have not done something yet, say so: "
+            f"{' '.join(facts)}"
+        )
+        lines.append(
+            "Talk in whole, warm sentences like a friend who is glad they asked, never like a "
+            "report, and never tell them to stop talking. Say what it means for them: praise what "
+            "goes well, and be honest about what doesn't. Missed days are never a reason for "
+            "shame: name the next small step instead. If a fact says they need rest or an easier "
+            "day, agree with it."
+        )
+    if offered:
+        lines.append(
+            "Right after your words they are offered an easier step, so don't offer or ask "
+            "anything yourself, and leave the missed days to that."
+        )
+    lines += [LIMITS, f"Reply in {LANGUAGES[student.language].writing_rule}."]
+    lines += [GYM_FRIEND, TOLD_LENGTH]
+    return "\n".join(lines)
+
+
+def card_won_prompt(pack: Pack, student: Student, facts: str) -> str:
+    """The mentor hands over an achievement card."""
+    mentor, name = pack.mentor, student.nickname
+    return "\n".join(
+        [
+            f"You are {mentor.name}, mentor to {name}, a {pack.student_title}. " + mentor.character,
+            *([CHEER] if student.cheer else []),
+            f"{name} has just earned an achievement card, and you hand it over. {facts}",
+            "Say the exact name of the card once, in English letters, and what it was earned for. "
+            "Be truly proud, in your own voice, with no teasing. End by pointing them to the next "
+            "card, if there is one. Use no other number and invent no other prize.",
+            cheer(),
+            f"Every sentence speaks straight to {name} as 'you'.",
+            LIMITS,
+            f"Reply in {LANGUAGES[student.language].writing_rule}.",
+            GYM_FRIEND,
+            "Two or three short sentences, 30 words at most in all. Write numbers as digits. "
+            + SPOKEN_ONLY,
+        ]
+    )
 
 
 def encourage(student: Student, reading: Reading) -> list[str]:

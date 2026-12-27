@@ -213,6 +213,6 @@ const Rules = ({ numbers }: { numbers: Numbers }) => (
   <section className="grid gap-2 px-1 leading-snug text-[var(--soft)]">
     <p>{t("A habit you keep for a whole week, on three days or more, earns {xp} XP, for up to {n} habits a week.", { xp: numbers.xp, n: numbers.most_paid })}</p>
     <p>{t("Exercise and walking already earn XP from the workout and the steps. Sleep earns none, so there’s no reason to be anything but honest.")}</p>
-    <p>{t("Your mentor only knows how many habits are done today, not which ones.")}</p>
+    <p>{t("Your mentor knows your habits, but never sees a name you wrote yourself.")}</p>
   </section>
 );

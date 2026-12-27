@@ -58,8 +58,24 @@ is left. Habits are optional: drinking water, a walk, exercise, sleep, stretchin
 - **Exercise, walking and sleep tick themselves** from finished workouts, counted steps and the Recovery Lab. Steps you typed in don't count.
 - A habit you keep for a whole week, on three days or more, earns 30 XP, for up to three habits a week. What already earns XP elsewhere is
   not paid twice, and sleep earns none.
-- A missed habit gets a fresh start instead of a roast, and your rival never scores from it. The mentor knows how many habits are done, never
-  which ones.
+- A missed habit gets a fresh start instead of a roast, and your rival never scores from it. The mentor knows your habits, but never
+  sees a name you wrote yourself.
+
+### 🧠 A mentor that knows your record
+
+![A habit marked by voice, with one tap to take it back](mentor-knows.webp)
+
+Ask "how many XP do I have?", "what did I train this week?" or "which card is next?" and the mentor looks it up in your real record
+before answering. Say it in any of the 12 languages, and change language whenever you like: the answer follows the language you spoke.
+
+- **It does things too.** "I drank three glasses of water" marks the habit, "start my workout" starts it, "make today shorter" shortens
+  the mission and "stop roasting me, cheer me on" changes the mode. "That was wrong" takes a habit back within ten minutes.
+- **It notices patterns.** After missed workouts it offers a shorter mission, and for a habit skipped three times out of four it offers a smaller
+  target. Nothing changes until you say yes, and it stays quiet for a week after your answer.
+- **It celebrates a new card in its own words and voice,** with what you did and what comes next. The sound can be switched off.
+- **Code does the looking up and the changing.** Sarvam 105B only picks one of seven allowed tools. Every number the mentor says is compared
+  with the record, and Prism checks the claims. If a line fails, you hear a fixed one instead.
+- Medical questions are sent to a doctor. Pain, illness and distress come before any order, and are never joked about.
 
 ### ✅ Achievement cards
 
@@ -81,7 +97,8 @@ During a gym workout, talk to your mentor in any of the 12 languages. "Twelve re
 log, "what's next?" answers from your real plan, and "start my rest" starts the timer. Excuses still get roasted.
 
 - **Saaras** hears it, **Sarvam 105B** turns the words into one order, and code carries it out.
-- **Nothing is saved or deleted before you say yes.** "My shoulder hurts" is handled before any order.
+- **"I completed 12 reps" is saved at once** when the numbers were really said and fit the exercise. A doubtful number, and
+  everything that deletes or ends something, waits for your yes. "My shoulder hurts" is handled before any order.
 - Hands-free listening is off until you switch it on, says that it is on, and stops by itself after a few noises that aren't speech.
 
 ### 🎵 Hands-free missions, with music

@@ -74,6 +74,10 @@ function Screen({ data, nav: { view: { tab, page }, go, back, leave, guard } }: 
     window.scrollTo(0, 0);
     return hush;
   }, [tab, hush]);
+  const action = useVoice((voice) => voice.action);
+  useEffect(() => {
+    if (action?.do === "open") go(action.tab);
+  }, [action, go]);
 
   if (data.comeback?.welcome && tab === "home") return <Awakening data={data} onTab={go} />;
   if (tab === "train") return <Train key={data.mission.id} data={data} onTab={go} onBack={back} onLeave={leave} guard={guard} onTrophies={() => go("you", "trophies")} onGym={() => go("gym")} />;

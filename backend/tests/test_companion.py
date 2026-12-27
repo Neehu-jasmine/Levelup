@@ -162,3 +162,9 @@ def test_a_roast_is_short_and_support_is_never_hurried(companion, sarvam):
     assert ROAST_LENGTHS[3] in roast and FORMAT not in roast
     assert FORMAT in support and ROAST_LENGTHS[3] not in support
     assert sarvam.models == [BANTER_MODEL, TALK_MODEL]
+
+
+def test_a_name_that_the_caption_would_spoil_is_shown_as_it_was_said(sarvam, companion):
+    assert companion.caption("आज का plan", "hinglish") == "romanised"
+    line = "अब Week One Conquered की बारी"
+    assert companion.caption(line, "hinglish") == line

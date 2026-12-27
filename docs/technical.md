@@ -61,10 +61,11 @@ flowchart LR
         C3 --> C4[Gemma 4 on Token Factory<br/>weekly report] --> C5[Prism<br/>checks it]
     end
     subgraph gym["Live Mentor in the gym"]
-        B1[Saaras v4] --> B2[Sarvam 105B<br/>words to one order] --> B3[Code checks it<br/>and asks for a yes] --> B4[Bulbul]
+        B1[Saaras v4] --> B2[Sarvam 105B<br/>words to one order] --> B3[Code checks it, saves a clear set<br/>and asks a yes for the rest] --> B4[Bulbul]
     end
     subgraph every["Every conversation"]
         A1[Saaras v4<br/>hears 12 language choices] --> A2[Prism<br/>roast, support or emergency?]
+        A1 --> A6[Sarvam 105B<br/>picks a tool, or none] --> A7[Code looks it up<br/>or does it] --> A3
         A2 --> A3[Gemma 4 or Sarvam 105B<br/>writes the line]
         A3 --> A4[Prism<br/>is the line safe?]
         A4 --> A5[Bulbul v3 and v4 Flash<br/>speaks as the mentor]
@@ -153,6 +154,19 @@ the four ways of talking and to the new one, at the same time. This is the media
 
 Picking the best of four roasts, added later that day, makes a roast start about a second later.
 
+The same evening we sent the same 24 generated voice clips, in English, Hindi, Telugu and Hinglish, to the version before the mentor
+could look things up and to the new one. This is the median time from sending the clip to the first sound:
+
+| | Before | With tools |
+| --- | --- | --- |
+| Excuses | 2.7 s | 2.9 s |
+| Questions about your record | 2.0 s | 2.1 s |
+| Orders, such as marking a habit | 2.0 s | 2.2 s |
+| All 24 | 2.1 s | 2.2 s |
+
+It is not faster. What changed is the answer: before, the mentor could not look anything up, and said 0 XP to a player with 25.
+Picking the tool takes about 0.45 s and runs at the same time as Prism's safety check.
+
 Real microphones, background noise and phone networks have not been measured yet.
 
 ## 📁 Project structure
@@ -167,6 +181,8 @@ backend/
   levelup/
     main.py            HTTP routes
     companion.py       one turn of conversation
+    tools.py           what the mentor may look up and do for a player
+    patterns.py        missed workouts and skipped habits, and the offers they lead to
     safety.py          when to roast, support or stop
     prompts.py         instructions for the writing model
     neutral.py         finds wording that guesses the player's gender
@@ -255,7 +271,7 @@ All of them live on the backend, in `backend/.env` or in your host's settings. T
 
 [![Tests](https://github.com/Neehu-jasmine/Levelup/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Neehu-jasmine/Levelup/actions/workflows/tests.yml)
 
-Every code change runs the 1008 backend tests on a real PostgreSQL 16, the style check, the website's type check and its build. **All
+Every code change runs the 1059 backend tests on a real PostgreSQL 16, the style check, the website's type check and its build. **All
 passed on 27 December 2026.** They cover safety in every language, XP that can't be paid twice, what squad members can and
 can't see, recovery rules and the voice orders.
 

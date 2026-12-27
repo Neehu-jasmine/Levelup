@@ -34,6 +34,34 @@ english:
   resumed: Go!
   mission_left: 'Exercises left: {exercises}. Minutes left: {minutes}.'
   then: 'After this: {name}.'
+  reps_done: '{reps} reps, done.'
+  weighted_done: '{reps} reps with {weight} kilos.'
+  held_done: '{reps} seconds, held.'
+  mission_xp: This mission is worth {xp} XP. You get it when you finish.
+  habit_saved: Done. It is on your list for today.
+  starting: All right. Let us start!
+  shorter: Done. Today's mission takes only {minutes} minutes now.
+  offer_no: Fine. Everything stays as it is.
+  offer_mission: The last {days} training days were hard to keep. It happens. Shall I make today only
+    {minutes} minutes?
+  offer_target: '{habit} has been hard to keep lately. Shall I make it smaller: {target} a day?'
+  offer_days: '{habit} has been hard to keep lately. Shall I plan it on {times} days a week only?'
+  habit_walking: Walking
+  habit_water: Drinking water
+  habit_stretching: Stretching
+  habit_meditation: Meditation
+  habit_custom: One of your own habits
+  card_won: '{card}! This card is yours, and you earned it. On to the next one.'
+  tone_changed: Done. That is how we talk from now on.
+  offer_yes: Done. It is smaller now, so it is easier to keep.
+  no_words: The words are gone for a moment. Ask me once more.
+  habit_undone: No problem. It is off the list again.
+  amount_walking: '{target} steps'
+  amount_water: '{target} glasses'
+  amount_stretching: '{target} minutes'
+  amount_meditation: '{target} minutes'
+  amount_custom: '{target} times'
+  offer_back: Starting again is the hardest part. Shall I make today only {minutes} minutes?
 hinglish:
   log_weighted: '{exercise}, set {set}: {reps} reps, {weight} kilos। save करूँ?'
   log: '{exercise}, set {set}: {reps} reps। save करूँ?'
@@ -70,6 +98,35 @@ hinglish:
   resumed: गो!
   mission_left: 'बची हुई exercises: {exercises}। बचे हुए minutes: {minutes}।'
   then: 'इसके बाद: {name}।'
+  reps_done: '{reps} reps, हो गया।'
+  weighted_done: '{reps} reps {weight} kilos के साथ।'
+  held_done: '{reps} seconds, hold किया।'
+  mission_xp: ये mission {xp} XP का है। ये तुम्हें खत्म करने पर मिलेगा।
+  habit_saved: हो गया। ये आज की list में है।
+  starting: ठीक है। चलो शुरू करते हैं!
+  shorter: हो गया। आज का mission अब सिर्फ {minutes} minutes का है।
+  offer_no: ठीक है। सब कुछ वैसा ही रहेगा।
+  offer_mission: पिछले {days} training days को निभाना मुश्किल था। ऐसा होता है। क्या मैं आज को सिर्फ {minutes}
+    minutes का बना दूँ?
+  offer_target: 'हाल ही में {habit} को निभाना मुश्किल रहा है। क्या मैं इसे छोटा कर दूँ: दिन में {target}?'
+  offer_days: हाल ही में {habit} को निभाना मुश्किल रहा है। क्या मैं इसे हफ्ते में सिर्फ {times} दिन plan
+    करूँ?
+  habit_walking: Walking
+  habit_water: Drinking water
+  habit_stretching: Stretching
+  habit_meditation: Meditation
+  habit_custom: तुम्हारी अपनी कोई एक habit
+  card_won: '{card}! ये card तुम्हारा है, और तुमने इसे earn किया है। चलो अगले वाले पर चलते हैं।'
+  tone_changed: Done. अब से हम ऐसे ही बात करेंगे।
+  offer_yes: Done। ये अब छोटा है, तो निभाना easy है।
+  no_words: एक पल के लिए words गायब हो गए। एक बार और पूछो।
+  habit_undone: No problem. ये फिर से लिस्ट से बाहर है।
+  amount_walking: '{target} steps'
+  amount_water: '{target} glasses'
+  amount_stretching: '{target} minutes'
+  amount_meditation: '{target} minutes'
+  amount_custom: '{target} times'
+  offer_back: फिर से शुरू करना ही सबसे hard होता है। आज का mission सिर्फ {minutes} minutes का कर दूँ?
 hindi:
   log_weighted: '{exercise}, set {set}: {reps} reps, {weight} किलो। save करूँ?'
   log: '{exercise}, set {set}: {reps} reps। save करूँ?'
@@ -106,6 +163,35 @@ hindi:
   resumed: चलो!
   mission_left: 'बचे हुए एक्सरसाइज़: {exercises}. बचे हुए मिनट: {minutes}.'
   then: 'इसके बाद: {name}.'
+  reps_done: '{reps} reps, हो गया।'
+  weighted_done: '{weight} किलो के साथ {reps} reps।'
+  held_done: '{reps} सेकंड्स, होल्ड किया।'
+  mission_xp: इस मिशन के {xp} XP हैं। इसे खत्म करने पर तुम्हें मिलेंगे।
+  habit_saved: हो गया। ये आज की तुम्हारी लिस्ट में है।
+  starting: ठीक है। चलो शुरू करते हैं!
+  shorter: हो गया। आज का मिशन अब सिर्फ {minutes} मिनट का है।
+  offer_no: ठीक है। सब कुछ वैसा ही रहेगा।
+  offer_mission: पिछले {days} ट्रेनिंग के दिन मुश्किल रहे। ऐसा होता है। क्या मैं आज को सिर्फ {minutes}
+    मिनट का कर दूँ?
+  offer_target: 'हाल ही में {habit} को निभाना मुश्किल रहा है। क्या मैं इसे छोटा कर दूँ: {target} रोज़?'
+  offer_days: हाल ही में {habit} को निभाना मुश्किल रहा है। क्या मैं इसे हफ्ते में सिर्फ {times} दिनों
+    के लिए प्लान करूँ?
+  habit_walking: टहलना
+  habit_water: पानी पीना
+  habit_stretching: स्ट्रेचिंग
+  habit_meditation: मेडिटेशन
+  habit_custom: तुम्हारी अपनी कोई आदत
+  card_won: '{card}! ये कार्ड तुम्हारा है, और तुमने इसे कमाया है। अब अगले पर चलते हैं।'
+  tone_changed: हो गया। अब से हम ऐसे ही बात करेंगे।
+  offer_yes: हो गया। ये अब छोटा है, तो निभाना आसान है।
+  no_words: कुछ पल के लिए शब्द गायब हो गए। मुझसे एक बार और पूछो।
+  habit_undone: कोई बात नहीं। ये फिर से लिस्ट से बाहर है।
+  amount_walking: '{target} steps'
+  amount_water: '{target} glasses'
+  amount_stretching: '{target} minutes'
+  amount_meditation: '{target} minutes'
+  amount_custom: '{target} times'
+  offer_back: फिर से शुरू करना सबसे मुश्किल होता है। आज का मिशन सिर्फ {minutes} मिनट का कर दूँ?
 telugu:
   log_weighted: '{exercise}, set {set}: {reps} reps, {weight} kilos. సేవ్ చేయాలా?'
   log: '{exercise}, set {set}: {reps} reps. సేవ్ చేయాలా?'
@@ -143,6 +229,34 @@ telugu:
   resumed: Go!
   mission_left: 'మిగిలిన exercises: {exercises}. మిగిలిన minutes: {minutes}.'
   then: 'ఆ తర్వాత: {name}.'
+  reps_done: '{reps} reps, అయిపోయింది.'
+  weighted_done: '{weight} kilos తో {reps} reps.'
+  held_done: '{reps} seconds, hold చేశావు.'
+  mission_xp: ఈ mission కి {xp} XP ఉంది. నువ్వు finish చేశాక అది నీకు వస్తుంది.
+  habit_saved: అయిపోయింది. ఇది ఈ రోజు నీ list లో ఉంది.
+  starting: సరే. స్టార్ట్ చేద్దాం!
+  shorter: అయిపోయింది. ఈ రోజు mission కి ఇప్పుడు {minutes} minutes మాత్రమే పడుతుంది.
+  offer_no: ఓకే. అంతా అలాగే ఉంటుంది.
+  offer_mission: పోయిన {days} training days కష్టంగా గడిచాయి. అలా జరుగుతుంటుంది. ఈ రోజు mission ని {minutes}
+    minutes కి తగ్గించనా?
+  offer_target: 'ఈ మధ్య {habit} చేయడం కష్టంగా ఉంది. దాన్ని ఇంకా చిన్నది చేయమంటావా: రోజుకి {target} ఆ?'
+  offer_days: ఈ మధ్య {habit} చేయడం కష్టంగా ఉంది. వారానికి కేవలం {times} days మాత్రమే ప్లాన్ చేయమంటావా?
+  habit_walking: Walking
+  habit_water: Drinking water
+  habit_stretching: Stretching
+  habit_meditation: Meditation
+  habit_custom: నీ సొంత habits లో ఒకటి
+  card_won: '{card}! ఈ card నీదే, నువ్వు సంపాదించావు. ఇక next దానికి వెళ్దాం.'
+  tone_changed: Done. ఇకనుంచి ఇలాగే మాట్లాడుకుందాం.
+  offer_yes: Done. ఇప్పుడు ఇది చిన్నగా ఉంది, చేయడం ఈజీ.
+  no_words: ఒక్క క్షణం మాటలు రాలేదు. ఇంకొకసారి అడుగు.
+  habit_undone: No problem. దాన్ని లిస్ట్ నుంచి తీసేశాను.
+  amount_walking: '{target} steps'
+  amount_water: '{target} glasses'
+  amount_stretching: '{target} minutes'
+  amount_meditation: '{target} minutes'
+  amount_custom: '{target} times'
+  offer_back: మళ్ళీ మొదలుపెట్టడమే కష్టం. ఈ రోజు mission ని {minutes} minutes కి తగ్గించనా?
 tamil:
   log_weighted: '{exercise}, set {set}: {reps} reps, {weight} கிலோ. save பண்ணட்டுமா?'
   log: '{exercise}, set {set}: {reps} reps. save பண்ணட்டுமா?'
@@ -180,6 +294,36 @@ tamil:
   resumed: Go!
   mission_left: 'மீதி இருக்குற exercise: {exercises}. மீதி இருக்குற minutes: {minutes}.'
   then: 'இதுக்கு அப்புறம்: {name}.'
+  reps_done: '{reps} reps, முடிச்சது.'
+  weighted_done: '{weight} kilos-ல {reps} reps.'
+  held_done: '{reps} seconds hold பண்ணினது.'
+  mission_xp: இந்த mission-க்கு {xp} XP இருக்கு. நீங்க முடிக்கும்போது அது கிடைக்கும்.
+  habit_saved: முடிஞ்சது. இன்னைக்கு உங்க list-ல இது இருக்கு.
+  starting: சரி. ஆரம்பிக்கலாம்!
+  shorter: முடிஞ்சது. இன்னைக்கு mission இப்போ {minutes} minutes தான் எடுக்கும்.
+  offer_no: சரி. எல்லாம் அப்படியே இருக்கட்டும்.
+  offer_mission: கடைசியா {days} training days maintain பண்றது கஷ்டமா இருந்துச்சு. அப்படித்தான். இன்னைக்கு
+    மட்டும் {minutes} minutes ஆக்குறேன்?
+  offer_target: 'சமீபமா {habit} maintain பண்றது கஷ்டமா இருக்கு. அத சின்னதாக்குறேன்: ஒரு நாளைக்கு {target}
+    ஆக்குறேன்?'
+  offer_days: சமீபமா {habit} maintain பண்றது கஷ்டமா இருக்கு. வாரத்துக்கு {times} நாட்கள் மட்டும் plan
+    பண்றேன்?
+  habit_walking: Walking
+  habit_water: Drinking water
+  habit_stretching: Stretching
+  habit_meditation: Meditation
+  habit_custom: உன்னோட சொந்த habits-ல ஒன்னு
+  card_won: '{card}! இந்த card உன்னோடது, நீ வாங்கினது. அடுத்ததுக்கு போவோம்.'
+  tone_changed: முடிஞ்சது. இனிமே இப்படித்தான் பேசப்போறோம்.
+  offer_yes: முடிஞ்சது. இப்போ size கம்மி, அதனால வச்சுக்க ஈஸியா இருக்கும்.
+  no_words: அந்த வார்த்தைகள் கொஞ்ச நேரம் போச்சு. இன்னும் ஒரு தடவை கேளு.
+  habit_undone: No problem. அது மறுபடியும் list-ல இருந்து வெளிய போயிடுச்சு.
+  amount_walking: '{target} steps'
+  amount_water: '{target} glasses'
+  amount_stretching: '{target} minutes'
+  amount_meditation: '{target} minutes'
+  amount_custom: '{target} times'
+  offer_back: மறுபடியும் start பண்றதுதான் ரொம்ப கஷ்டம். இன்னைக்கு வெறும் {minutes} minutes மட்டும் வெச்சுக்கலாமா?
 kannada:
   log_weighted: '{exercise}, set {set}: {reps} reps, {weight} kilos. save ಮಾಡ್ಲಾ?'
   log: '{exercise}, set {set}: {reps} reps. save ಮಾಡ್ಲಾ?'
@@ -217,6 +361,35 @@ kannada:
   resumed: Go!
   mission_left: 'ಉಳಿದ exercises: {exercises}. ಉಳಿದ minutes: {minutes}.'
   then: 'ಆಮೇಲೆ: {name}.'
+  reps_done: '{reps} reps, ಮುಗೀತು.'
+  weighted_done: '{weight} kilos ಜೊತೆ {reps} reps.'
+  held_done: '{reps} seconds, ಹಿಡಿದಿಟ್ಟುಕೊಳ್ಳಿ.'
+  mission_xp: ಈ mission ಗೆ {xp} XP ಇದೆ. ಮುಗಿಸಿದಾಗ ನಿಮಗೆ ಸಿಗುತ್ತೆ.
+  habit_saved: ಮುಗೀತು. ಇವತ್ತು ನಿಮ್ಮ list ನಲ್ಲಿ ಇದಾಗಿದೆ.
+  starting: ಸರಿ. ಶುರು ಮಾಡೋಣ!
+  shorter: ಮುಗೀತು. ಇವತ್ತಿನ mission ಗೆ ಈಗ {minutes} minutes ಮಾತ್ರ ಬೇಕಾಗುತ್ತೆ.
+  offer_no: ಓಕೆ. ಎಲ್ಲವೂ ಹಂಗೇ ಇರುತ್ತೆ.
+  offer_mission: ಕಳೆದ {days} training days ಕಾಪಾಡಿಕೊಳ್ಳೋದು ಕಷ್ಟ ಆಗಿತ್ತು. ಹಂಗಾಗುತ್ತೆ. ಇವತ್ತನ್ನ ಮಾತ್ರ {minutes}
+    minutes ಮಾಡೋಣವಾ?
+  offer_target: 'ಇತ್ತೀಚೆಗೆ {habit} ಕಾಪಾಡಿಕೊಳ್ಳೋದು ಕಷ್ಟ ಆಗ್ತಿದೆ. ಇದನ್ನ ಚಿಕ್ಕದು ಮಾಡೋಣವಾ: ದಿನಕ್ಕೆ {target}
+    ಅಷ್ಟು?'
+  offer_days: ಇತ್ತೀಚೆಗೆ {habit} ಕಾಪಾಡಿಕೊಳ್ಳೋದು ಕಷ್ಟ ಆಗ್ತಿದೆ. ಇದನ್ನ ವಾರಕ್ಕೆ {times} ದಿನ ಮಾತ್ರ ಪ್ಲಾನ್ ಮಾಡೋಣವಾ?
+  habit_walking: Walking
+  habit_water: Drinking water
+  habit_stretching: Stretching
+  habit_meditation: Meditation
+  habit_custom: ನೀವು ನಿಮ್ಮದೇ ಆದ ಯಾವುದಾದರೂ ಒಂದು habit
+  card_won: '{card}! ಈ card ನಿಮ್ಮದು, ನೀವು ಇದನ್ನ earn ಮಾಡಿದ್ದೀರಾ. ಮುಂದಿನದಕ್ಕೆ ಹೋಗೋಣ.'
+  tone_changed: ಡನ್. ಇವಾಗ್ಲೇ ಇಂದ ನಾವು ಹಿಂಗೇ ಮಾತಾಡ್ಬೇಕು.
+  offer_yes: ಡನ್. ಇವಾಗ್ ಅದು ಸಣ್ಣದಾಗಿದೆ, ಸೋ ಇಟ್ಕೊಳ್ಳೋಕೆ ಈಸಿ ಆಗಿದೆ.
+  no_words: ಆ ವರ್ಡ್ಸ್ ಸ್ವಲ್ಪ ಹೊತ್ತು ಮರೆತುಹೋದವು. ಇನ್ನೊಂದ್ಸಲ ಕೇಳು.
+  habit_undone: ನೋ ಪ್ರಾಬ್ಲಮ್. ಅದು ಮತ್ತೆ ಲಿಸ್ಟ್ ಇಂದ ಹೊರಗೆ ಹೋಯ್ತು.
+  amount_walking: '{target} steps'
+  amount_water: '{target} glasses'
+  amount_stretching: '{target} minutes'
+  amount_meditation: '{target} minutes'
+  amount_custom: '{target} times'
+  offer_back: ಮತ್ತೆ ಸ್ಟಾರ್ಟ್ ಮಾಡೋದೇ ತುಂಬ ಕಷ್ಟ. ಇವತ್ತು ಬರೀ {minutes} minutes ಮಾಡೋಣವಾ?
 malayalam:
   log_weighted: '{exercise}, set {set}: {reps} reps, {weight} കിലോ. save ചെയ്യട്ടെ?'
   log: '{exercise}, set {set}: {reps} reps. save ചെയ്യട്ടെ?'
@@ -255,6 +428,36 @@ malayalam:
   resumed: ഗോ!
   mission_left: 'ബാക്കിയുള്ള exercises: {exercises}. ബാക്കിയുള്ള minutes: {minutes}.'
   then: 'ഇതിനു ശേഷം: {name}.'
+  reps_done: '{reps} reps, കഴിഞ്ഞു.'
+  weighted_done: '{weight} kilos വെച്ച് {reps} reps.'
+  held_done: '{reps} seconds hold ചെയ്തു.'
+  mission_xp: ഈ mission-ന് {xp} XP കിട്ടും. തീർക്കുമ്പോൾ അത് കിട്ടും.
+  habit_saved: കഴിഞ്ഞു. ഇന്നത്തെ list-ൽ ഇതുള്ളത് ആക്കി.
+  starting: ശരി. അപ്പൊ നമുക്ക് start ചെയ്യാം!
+  shorter: കഴിഞ്ഞു. ഇന്നത്തെ mission-ന് ഇപ്പോ {minutes} minutes മാത്രമേ ഉള്ളൂ.
+  offer_no: ശരി. എല്ലാം പഴയപോലെ തന്നെ ഇരിക്കട്ടെ.
+  offer_mission: കഴിഞ്ഞ {days} training days പിടിച്ചു നിർത്താൻ കുറച്ചു പാടായിരുന്നു. അങ്ങനെ സംഭവിക്കും.
+    ഇന്നത്തേക്ക് {minutes} minutes ആക്കി നോക്കട്ടെ?
+  offer_target: ഇപ്പോ {habit} പിടിച്ചു നിർത്താൻ കുറച്ചു പാടാണ്. അത് ചെറുതാക്കി ഒരു ദിവസം {target} ആക്കി
+    നോക്കട്ടെ?
+  offer_days: ഇപ്പോ {habit} പിടിച്ചു നിർത്താൻ കുറച്ചു പാടാണ്. ആഴ്ചയിൽ {times} ദിവസത്തേക്ക് മാത്രം പ്ലാൻ
+    ചെയ്താൽ മതിയോ?
+  habit_walking: Walking
+  habit_water: Drinking water
+  habit_stretching: Stretching
+  habit_meditation: Meditation
+  habit_custom: നിന്റേതായ ഒരു habit
+  card_won: '{card}! ഈ card നിന്റെതാണ്, നീ അത് earn ചെയ്തതാണ്. ഇനി അടുത്തതിലേക്ക്.'
+  tone_changed: done. ഇനി മുതൽ നമ്മൾ ഇങ്ങനെ സംസാരിക്കും.
+  offer_yes: done. ഇപ്പോൾ ചെറുതാക്കിയേക്കുവാണ്, അതുകൊണ്ട് എളുപ്പം വെക്കാം.
+  no_words: വാക്കുകൾ ഒരു നിമിഷത്തേക്ക് പോയി. ഒന്നുകൂടി ചോദിച്ചു നോക്ക്.
+  habit_undone: കുഴപ്പമില്ല. അത് വീണ്ടും list-ൽ നിന്ന് ഒഴിവായി.
+  amount_walking: '{target} steps'
+  amount_water: '{target} glasses'
+  amount_stretching: '{target} minutes'
+  amount_meditation: '{target} minutes'
+  amount_custom: '{target} times'
+  offer_back: വീണ്ടും തുടങ്ങുന്നതാണ് ഏറ്റവും പാടുള്ള കാര്യം. ഇന്നത്തേക്ക് വെറും {minutes} minutes മതിയാക്കിയാലോ?
 marathi:
   log_weighted: '{exercise}, set {set}: {reps} reps, {weight} kilos. save करू का?'
   log: '{exercise}, set {set}: {reps} reps. save करू का?'
@@ -291,6 +494,35 @@ marathi:
   resumed: Go!
   mission_left: 'उरलेले exercises: {exercises}. उरलेले minutes: {minutes}.'
   then: 'यानंतर: {name}.'
+  reps_done: '{reps} reps, झाले.'
+  weighted_done: '{weight} kilos सोबत {reps} reps.'
+  held_done: '{reps} seconds, hold केले.'
+  mission_xp: हे mission {xp} XP चं आहे. तू पूर्ण केल्यावर तुला मिळतं.
+  habit_saved: झाले. आजच्या list मध्ये हे टाकलंय.
+  starting: ठीक आहे. आता सुरुवात करूया!
+  shorter: झाले. आजच्या mission ला आता फक्त {minutes} minutes लागतील.
+  offer_no: ठीक आहे. सगळं तसंच राहील.
+  offer_mission: मागचे {days} training days टिकवणं कठीण गेलं. असंच होतं. आज फक्त {minutes} minutes चं
+    करू का?
+  offer_target: 'हल्ली {habit} टिकवणं कठीण जातंय. ते अजून छोटं करू का: दिवसाला {target}?'
+  offer_days: हल्ली {habit} टिकवणं कठीण जातंय. आठवड्यात फक्त {times} दिवस plan करू का?
+  habit_walking: चालणे
+  habit_water: पाणी पिणे
+  habit_stretching: Stretching
+  habit_meditation: Meditation
+  habit_custom: तुझी स्वतःची एखादी habit
+  card_won: '{card}! हा card तुझा आहे, आणि तू तो earn केलायस. आता पुढच्याकडे वळूया.'
+  tone_changed: झालं. आतापासून आपण असंच बोलूया.
+  offer_yes: झालं. आता हे थोडं लहान आहे, त्यामुळे टिकवायला सोपं जाईल.
+  no_words: शब्द क्षणभर गायब झालेत. मला पुन्हा एकदा विचार.
+  habit_undone: काही problem नाही. ते पुन्हा list मधून काढून टाकलंय.
+  amount_walking: '{target} steps'
+  amount_water: '{target} glasses'
+  amount_stretching: '{target} minutes'
+  amount_meditation: '{target} minutes'
+  amount_custom: '{target} times'
+  offer_back: पुन्हा सुरुवात करणं म्हणजे सगळ्यात कठीण काम असतं. आज फक्त {minutes} minutes चा set करूया
+    का?
 bengali:
   log_weighted: '{exercise}, set {set}: {reps} reps, {weight} kilos। save করব?'
   log: '{exercise}, set {set}: {reps} reps। save করব?'
@@ -327,6 +559,34 @@ bengali:
   resumed: শুরু!
   mission_left: 'বাকি exercise: {exercises}। বাকি মিনিট: {minutes}।'
   then: 'এরপর: {name}।'
+  reps_done: '{reps} reps, হয়ে গেছে।'
+  weighted_done: '{weight} কিলো নিয়ে {reps} reps।'
+  held_done: '{reps} সেকেন্ড ধরে রাখো।'
+  mission_xp: এই mission-টায় {xp} XP আছে। কাজ শেষ হলেই তুমি পেয়ে যাবে।
+  habit_saved: হয়ে গেছে। আজ তোমার list-এ ওটা আছে।
+  starting: ঠিক আছে। চলো শুরু করা যাক!
+  shorter: হয়ে গেছে। আজকের mission-টায় এখন শুধু {minutes} মিনিট লাগবে।
+  offer_no: ঠিক আছে। সবকিছু আগের মতোই থাকবে।
+  offer_mission: গত {days} দিনের training রাখাটা বেশ কঠিন ছিল। হতেই পারে। আমি কি আজকেরটা শুধু {minutes}
+    মিনিট করে দেব?
+  offer_target: 'lately {habit} রাখাটা বেশ কঠিন হচ্ছিল। আমি কি এটা ছোট করে দেব: দিনে {target} টা?'
+  offer_days: lately {habit} রাখাটা বেশ কঠিন হচ্ছিল। আমি কি সপ্তাহে শুধু {times} দিন plan করব?
+  habit_walking: হাঁটা
+  habit_water: জল খাওয়া
+  habit_stretching: stretching
+  habit_meditation: meditation
+  habit_custom: তোমার নিজের একটা habit
+  card_won: '{card}! এই card-টা তোমার, আর তুমি এটা অর্জন করেছ। পরেরটায় যাও।'
+  tone_changed: হয়ে গেছে। এখন থেকে এভাবেই কথা বলব।
+  offer_yes: হয়ে গেছে। এখন এটা ছোট, তাই রাখা সহজ হবে।
+  no_words: শব্দগুলো একটুক্ষণের জন্য হারিয়ে গেছে। আমাকে আরেকবার জিজ্ঞেস করো।
+  habit_undone: কোনো ব্যাপার না। এটা আবার লিস্ট থেকে বাদ পড়ে গেছে।
+  amount_walking: '{target} steps'
+  amount_water: '{target} glasses'
+  amount_stretching: '{target} minutes'
+  amount_meditation: '{target} minutes'
+  amount_custom: '{target} times'
+  offer_back: আবার শুরু করাটাই সবথেকে কঠিন। আজকে জাস্ট {minutes} minutes রাখবো নাকি?
 gujarati:
   log_weighted: '{exercise}, set {set}: {reps} reps, {weight} kilos. save કરું?'
   log: '{exercise}, set {set}: {reps} reps. save કરું?'
@@ -364,6 +624,34 @@ gujarati:
   resumed: Go!
   mission_left: 'બાકીExercises: {exercises}. બાકીMinutes: {minutes}.'
   then: 'આ પછી: {name}.'
+  reps_done: '{reps} reps, done.'
+  weighted_done: '{reps} reps {weight} kilos સાથે.'
+  held_done: '{reps} seconds, hold કર્યું.'
+  mission_xp: આ mission માટે {xp} XP છે. પૂરું કરીશ એટલે તને મળી જશે.
+  habit_saved: Done. આજના list માં એ add થઈ ગયું છે.
+  starting: સારું. હવે શરૂ કરીએ!
+  shorter: Done. આજનું mission હવે ખાલી {minutes} minutes નું જ રહેશે.
+  offer_no: ઠીક છે. બધું એમ જ રહેશે.
+  offer_mission: છેલ્લા {days} training days સાચવવા અઘરા હતા. એવું થાય. આજનું ખાલી {minutes} minutes નું
+    કરી દઉં?
+  offer_target: 'આજકાલ {habit} સાચવવી અઘરી રહી છે. એને વધુ નાનું કરી દઉં: દિવસમાં {target} જેટલું?'
+  offer_days: આજકાલ {habit} સાચવવી અઘરી રહી છે. અઠવાડિયામાં ખાલી {times} દિવસ જ plan કરું?
+  habit_walking: Walking
+  habit_water: Drinking water
+  habit_stretching: Stretching
+  habit_meditation: Meditation
+  habit_custom: તારી પોતાની કોઈ એક habit
+  card_won: '{card}! આ card તારું છે, અને તેં એ કમાઈ છે. હવે પછીના પર જઈએ.'
+  tone_changed: થઈ ગયું. હવેથી આપણે આ રીતે જ વાત કરવાની છે.
+  offer_yes: થઈ ગયું. હવે એ નાનું છે, એટલે સાચવવું સહેલું છે.
+  no_words: શબ્દો થોડી વાર પૂરતા ગાયબ થઈ ગયા. મને ફરી એકવાર પૂછ.
+  habit_undone: કોઈ વાંધો નહીં. એ ફરીથી લિસ્ટમાંથી નીકળી ગયું છે.
+  amount_walking: '{target} steps'
+  amount_water: '{target} glasses'
+  amount_stretching: '{target} minutes'
+  amount_meditation: '{target} minutes'
+  amount_custom: '{target} times'
+  offer_back: ફરી ચાલુ કરવું સૌથી અઘરું છે. આજે ખાલી {minutes} minutes રાખું?
 punjabi:
   log_weighted: '{exercise}, set {set}: {reps} reps, {weight} kilos. save ਕਰਾਂ?'
   log: '{exercise}, set {set}: {reps} reps. save ਕਰਾਂ?'
@@ -400,6 +688,34 @@ punjabi:
   resumed: Go!
   mission_left: 'ਬਚੀਆਂ exercises: {exercises}। ਬਚਿਆ time: {minutes} ਮਿੰਟ।'
   then: 'ਇਸ ਤੋਂ ਬਾਅਦ: {name}।'
+  reps_done: '{reps} reps, ਹੋ ਗਏ।'
+  weighted_done: '{weight} kilos ਦੇ ਨਾਲ {reps} reps।'
+  held_done: '{reps} seconds, hold ਕੀਤਾ ਹੈ।'
+  mission_xp: ਇਹ mission {xp} XP ਦਾ ਹੈ। ਇਹ ਤੈਨੂੰ ਉਦੋਂ ਮਿਲੂਗੀ ਜਦੋਂ ਤੂੰ ਇਸਨੂੰ ਪੂਰਾ ਕਰੇਂਗਾ।
+  habit_saved: ਹੋ ਗਿਆ। ਇਹ ਅੱਜ ਦੀ ਤੇਰੀ list ਵਿੱਚ ਹੈ।
+  starting: ਠੀਕ ਹੈ। ਚੱਲ ਸ਼ੁਰੂ ਕਰੀਏ!
+  shorter: ਹੋ ਗਿਆ। ਅੱਜ ਦਾ mission ਹੁਣ ਸਿਰਫ਼ {minutes} minutes ਦਾ ਰਹਿ ਗਿਆ ਹੈ।
+  offer_no: ਠੀਕ ਹੈ। ਸਭ ਕੁਝ ਉਵੇਂ ਹੀ ਰਹੇਗਾ।
+  offer_mission: ਪਿਛਲੇ {days} training days ਰੱਖਣੇ ਔਖੇ ਰਹੇ। ਐਦਾਂ ਹੀ ਹੋ ਜਾਂਦਾ ਹੈ। ਕੀ ਅੱਜ ਸਿਰਫ਼ {minutes}
+    minutes ਦਾ ਕਰ ਦੇਵਾਂ?
+  offer_target: 'ਅੱਜ ਕੱਲ੍ਹ {habit} ਰੱਖਣੀ ਔਖੀ ਹੋ ਰਹੀ ਹੈ। ਕੀ ਇਸਨੂੰ ਛੋਟਾ ਕਰ ਦੇਵਾਂ: ਦਿਨ ਦਾ {target}?'
+  offer_days: ਅੱਜ ਕੱਲ੍ਹ {habit} ਰੱਖਣੀ ਔਖੀ ਹੋ ਰਹੀ ਹੈ। ਕੀ ਇਸਨੂੰ ਹਫ਼ਤੇ ਵਿੱਚ ਸਿਰਫ਼ {times} ਦਿਨ plan ਕਰਾਂ?
+  habit_walking: Walking
+  habit_water: Drinking water
+  habit_stretching: Stretching
+  habit_meditation: Meditation
+  habit_custom: ਤੇਰੀ ਆਪਣੀ ਕੋਈ ਆਦਤ
+  card_won: '{card}! ਇਹ card ਤੇਰਾ ਹੈ, ਤੇ ਤੂੰ ਇਸਨੂੰ earn ਕੀਤਾ ਹੈ। ਅਗਲੇ ਵੱਲ ਚੱਲਦੇ ਹਾਂ।'
+  tone_changed: ਪੂਰਾ ਹੋ ਗਿਆ। ਹੁਣ ਤੋਂ ਆਪਾਂ ਇੱਦਾਂ ਹੀ ਗੱਲ ਕਰਨੀ ਹੈ।
+  offer_yes: ਪੂਰਾ ਹੋ ਗਿਆ। ਇਹ ਹੁਣ ਛੋਟਾ ਹੈ, ਸੋ ਸਾਂਭਣਾ ਸੌਖਾ ਹੈ।
+  no_words: ਸ਼ਬਦ ਇੱਕ ਪਲ ਲਈ ਗਾਇਬ ਹੋ ਗਏ। ਮੈਨੂੰ ਇੱਕ ਵਾਰ ਫਿਰ ਪੁੱਛ।
+  habit_undone: ਕੋਈ ਚੱਕਰ ਨਹੀਂ। ਇਹ ਦੁਬਾਰਾ list ਤੋਂ ਬਾਹਰ ਹੋ ਗਿਆ।
+  amount_walking: '{target} steps'
+  amount_water: '{target} glasses'
+  amount_stretching: '{target} minutes'
+  amount_meditation: '{target} minutes'
+  amount_custom: '{target} times'
+  offer_back: ਫਿਰ ਤੋਂ ਸ਼ੁਰੂ ਕਰਨਾ ਸਭ ਤੋਂ ਔਖਾ ਕੰਮ ਹੈ। ਕੀ ਅੱਜ ਸਿਰਫ {minutes} minutes ਹੀ ਰੱਖਣੇ ਨੇ?
 odia:
   log_weighted: '{exercise}, set {set}: {reps} reps, {weight} kilos। Save କରିବି?'
   log: '{exercise}, set {set}: {reps} reps। Save କରିବି?'
@@ -436,3 +752,31 @@ odia:
   resumed: ଗୋ!
   mission_left: 'ବାକି exercises: {exercises}। ବାକି minutes: {minutes}।'
   then: 'ଏହାପରେ: {name}।'
+  reps_done: '{reps} reps, ସରିଗଲା।'
+  weighted_done: '{weight} kilos ସହିତ {reps} reps।'
+  held_done: '{reps} seconds, hold କରିଛ।'
+  mission_xp: ଏହି mission ର ମୂଲ୍ୟ {xp} XP। ତୁମେ ଶେଷ କଲେ ଏହା ପାଇବ।
+  habit_saved: ସରିଗଲା। ଆଜିର list ରେ ଏହା ଅଛି।
+  starting: ଠିକ୍ ଅଛି। ଚାଲ start କରିବା!
+  shorter: ସରିଗଲା। ଆଜିର mission ରେ ଏବେ କେବଳ {minutes} minutes ଲାଗିବ।
+  offer_no: ଭଲ। ସବୁକିଛି ଯେମିତି ଥିଲା ସେମିତି ରହିବ।
+  offer_mission: ଗତ {days} training days ଗୁଡ଼ିକୁ follow କରିବା କଷ୍ଟକର ଥିଲା। ଏମିତି ହୁଏ। ଆଜି କି କେବଳ {minutes}
+    minutes ର କରିଦେବି କି?
+  offer_target: 'ପଛେ ପଛେ {habit} କୁ follow କରିବା କଷ୍ଟ ହେଉଛି। ଏହାକୁ ଆହୁରି ଛୋଟ କରିଦେବି କି: ଦିନକୁ {target}?'
+  offer_days: ପଛେ ପଛେ {habit} କୁ follow କରିବା କଷ୍ଟ ହେଉଛି। ସପ୍ତାହକୁ କେବଳ {times} ଦିନ plan କରିବି କି?
+  habit_walking: ଚାଲିବା
+  habit_water: ପାଣି ପିଇବା
+  habit_stretching: Stretching
+  habit_meditation: Meditation
+  habit_custom: ତୁମର ନିଜସ୍ୱ habit ଗୁଡ଼ିକ ମଧ୍ୟରୁ ଗୋଟିଏ
+  card_won: '{card}! ଏହି card ତୁମର, ଆଉ ତୁମେ ଏହାକୁ earn କରିଛ। ଚାଲ next କୁ ଯିବା।'
+  tone_changed: ହୋଇଗଲା। ଏବେଠୁ ଆମେ ଏମିତି କଥା ହେବା।
+  offer_yes: ହୋଇଗଲା। ଏବେ ଏଇଟା ଛୋଟ ହେଇଗଲା, ତେଣୁ ମନେ ରଖିବା ସହଜ।
+  no_words: କିଛି ସମୟ ପାଇଁ ଶବ୍ଦ ଗୁଡ଼ିକ ପଳେଇଲା। ଆଉ ଥରେ ପଚାରିବ।
+  habit_undone: କିଛି ଅସୁବିଧା ନାହିଁ। ଏଇଟା ପୁଣି ଲିଷ୍ଟରୁ ବାହାରିଗଲା।
+  amount_walking: '{target} steps'
+  amount_water: '{target} glasses'
+  amount_stretching: '{target} minutes'
+  amount_meditation: '{target} minutes'
+  amount_custom: '{target} times'
+  offer_back: ପୁଣି ଆରମ୍ଭ କରିବାଟା ସବୁଠୁ କଷ୍ଟ। ଆଜି ଖାଲି {minutes} minutes କରିଦେବା କି?

@@ -46,6 +46,7 @@ from levelup import (
     journey,
     live,
     memory,
+    patterns,
     players,
     promises,
     quests,
@@ -54,13 +55,14 @@ from levelup import (
     scout,
     stats,
     steps,
+    tools,
     training,
     visits,
 )
 from levelup.accounts import Login, TooManyTries
 from levelup.companion import Companion, Reply, step
 from levelup.db import get_pool, migrate
-from levelup.languages import LANGUAGES, LanguageCode
+from levelup.languages import LANGUAGES, LanguageCode, spoken
 from levelup.packs import Pack, load_packs
 from levelup.players import Avatar, Buddy, Motivation, NewPlayer, Player, Preferences, UniverseSlug
 from levelup.protection import Protected
@@ -258,6 +260,7 @@ def dashboard(player: PlayerDep, connection: ConnectionDep) -> dict:
     today = player.today()
     returning = comeback.overview(connection, player.id, today)
     promise = promises.find(connection, player)
+    offer = patterns.notice(connection, player, mission)
     greeting = pack.greeting
     if returning and returning["done"] == 0 and not returning["after_rest"]:
         greeting = pack.comeback.greeting
@@ -280,6 +283,7 @@ def dashboard(player: PlayerDep, connection: ConnectionDep) -> dict:
             "greeting": greeting[player.language].format(
                 name=player.nickname, minutes=mission["minutes"]
             ),
+            "offer": offer and {"key": offer.key, "text": offer.said(player.language)},
         },
         "promise": promise and promises.as_json(promise),
         "dreams": dreams.wall(connection, player),
@@ -1250,6 +1254,38 @@ class TextTurn(BaseModel):
     text: str = Field(min_length=1, max_length=500)
 
 
+class OfferAnswer(BaseModel):
+    key: str = Field(max_length=80)
+    yes: bool
+
+
+@app.post("/api/v1/offer")
+def answer_offer(new: OfferAnswer, player: PlayerDep, connection: ConnectionDep) -> dict:
+    """The yes and no buttons under what the mentor has noticed."""
+    box = tools.Toolbox(player, players.now()).open(connection)
+    if box.offer and box.offer.key == new.key:
+        box.answer_offer(connection, tools.AnswerOffer(yes=new.yes), "", tools.Found())
+        players.settle(connection, player)
+    return dashboard(player, connection)
+
+
+class CardWon(BaseModel):
+    key: str = Field(max_length=60)
+
+
+@app.post("/api/v1/companion/achievement", dependencies=[Depends(spend_turn)])
+def companion_achievement(
+    won: CardWon, player: PlayerDep, companion: CompanionDep
+) -> StreamingResponse:
+    """The mentor hands over a card that was unlocked and not seen yet."""
+    with get_pool().connection() as connection:
+        card = tools.card_facts(connection, player, won.key)
+        if card is None:
+            raise HTTPException(409, "You have seen this card already.")
+        student = players.as_student(connection, player)
+    return stream(hand_over(companion, player, student, *card))
+
+
 @app.post("/api/v1/companion/text", dependencies=[Depends(spend_turn)])
 def companion_text(turn: TextTurn, player: PlayerDep, companion: CompanionDep) -> StreamingResponse:
     return stream(answer(companion, player, turn.text))
@@ -1259,14 +1295,7 @@ def companion_text(turn: TextTurn, player: PlayerDep, companion: CompanionDep) -
 def companion_voice(
     clip: UploadFile, player: PlayerDep, companion: CompanionDep
 ) -> StreamingResponse:
-    audio, mime = recording(clip)
-    return stream(
-        after_hearing(
-            companion,
-            (audio, mime, player.language, pack_of(player)),
-            lambda text, heard: answer(companion, player, text, heard),
-        )
-    )
+    return stream(any_language(companion, player, *recording(clip)))
 
 
 @app.post("/api/v1/try/text", dependencies=[Depends(spend_guest_turn)])
@@ -1309,15 +1338,18 @@ def roast_card(turn: TextTurn, player: PlayerDep, companion: CompanionDep) -> di
 class Translation(TextTurn):
     text: str = Field(min_length=1, max_length=1000)
     to: LanguageCode
+    said_in: LanguageCode | None = None
+    """The language of that reply, if it isn't the one in the settings."""
 
 
 @app.post("/api/v1/companion/translate", dependencies=[Depends(spend_turn)])
 def translate_reply(ask: Translation, player: PlayerDep, companion: CompanionDep) -> dict:
     """What the mentor just said, for a friend who reads another language. Nothing is saved."""
-    if LANGUAGES[ask.to].code == LANGUAGES[player.language].code:
+    said_in = ask.said_in or player.language
+    if LANGUAGES[ask.to].code == LANGUAGES[said_in].code:
         raise HTTPException(422, "Your mentor said it in that language already.")
     try:
-        line, done = companion.for_a_friend(ask.text, player.language, ask.to)
+        line, done = companion.for_a_friend(ask.text, said_in, ask.to)
     except SarvamError as error:
         raise HTTPException(
             502, problem(error, "Your mentor couldn't translate that. Try again.")
@@ -1726,14 +1758,45 @@ def after_hearing(
     yield from then(text, step("heard", HEAR_MODEL, time.perf_counter() - began))
 
 
+def any_language(companion: Companion, player: Player, audio: bytes, mime: str) -> Iterator[Event]:
+    """Whoever switches language in the middle of a talk is answered in the new one."""
+    began = time.perf_counter()
+    try:
+        heard = companion.catch(audio, mime, pack_of(player))
+    except SarvamError as error:
+        yield "error", {"message": problem(error, "I couldn't hear that. Try again, or type it.")}
+        return
+    if not heard.text:
+        yield "error", {"message": "I didn't catch any words. Hold the button and speak again."}
+        return
+    language = spoken(heard.text, player.language, heard.code, heard.probability)
+    done = step("heard", HEAR_MODEL, time.perf_counter() - began, language=language)
+    yield from answer(companion, player, heard.text, done, language)
+
+
 def answer(
-    companion: Companion, player: Player, text: str, heard: dict | None = None
+    companion: Companion,
+    player: Player,
+    text: str,
+    heard: dict | None = None,
+    language: str | None = None,
 ) -> Iterator[Event]:
     yield "transcript", {"text": text}
+    # For this one reply. What they chose in the settings stays.
+    language = language or spoken(text, player.language)
+    player = player.model_copy(update={"language": language})
     with get_pool().connection() as connection:
         # Also makes today's mission, so the talk has a day to count for.
         student = players.as_student(connection, player)
-    reply = companion.reply(text, student, pack_of(player))
+        box = tools.Toolbox(player, players.now()).open(connection)
+
+    def run(picks: list[tuple[str, str]]) -> tools.Found:
+        with get_pool().connection() as connection:
+            return box.run(connection, picks, text)
+
+    reply = companion.reply(text, student, pack_of(player), box, run)
+    if reply.found and reply.found.action:
+        yield "action", reply.found.action
     today = player.today()
     with get_pool().connection() as connection:
         journey.talked(connection, player.id, today)
@@ -1762,11 +1825,17 @@ def beside(
     if scene is None:
         yield "error", {"message": NOT_OPEN}
         return
-    try:
-        reading, order, understood = companion.understand(text, live.orders(scene, player.language))
-    except SarvamError as error:
-        yield "error", {"message": problem(error, "Your mentor is lost for words. Try again.")}
-        return
+    understood: tuple[dict, ...] = ()
+    if order := live.plain(text, scene):
+        reading = Reading(Mode.COACH)
+    else:
+        try:
+            reading, order, understood = companion.understand(
+                text, live.orders(scene, player.language)
+            )
+        except SarvamError as error:
+            yield "error", {"message": problem(error, "Your mentor is lost for words. Try again.")}
+            return
     steps = [*([heard] if heard else []), *understood]
     unwell = reading.checked and reading.mode is not Mode.COACH
     if order.do == "noise" and not unwell:
@@ -1787,7 +1856,7 @@ def beside(
         if scene is None:
             yield "error", {"message": NOT_OPEN}
             return
-        outcome = live.carry_out(connection, player, workout_id, scene, order, now)
+        outcome = live.carry_out(connection, player, workout_id, scene, order, now, text)
         workout = opened(connection, player)
     yield "action", {**outcome.action, "open_workout": workout}
     yield from say_fixed(companion, player, outcome, steps)
@@ -1911,6 +1980,14 @@ def victory(
     yield from deliver(companion, player.language, reply)
 
 
+def hand_over(
+    companion: Companion, player: Player, student: Student, title: str, facts: str
+) -> Iterator[Event]:
+    yield from deliver(
+        companion, player.language, companion.hand_over(student, pack_of(player), title, facts)
+    )
+
+
 def report(
     companion: Companion, player: Player, student: Student, facts: str, written: str | None
 ) -> Iterator[Event]:
@@ -1952,6 +2029,8 @@ def deliver(
             "twist": reply.twist,
             "dream": reply.dream.id if reply.dream else None,
             "cheer": reply.cheer,
+            "language": language,
+            "offer": bool(reply.found and reply.found.offer),
         },
     )
     spoke = step("spoke", reply.voice.model, 0)  # The browser times this one.
