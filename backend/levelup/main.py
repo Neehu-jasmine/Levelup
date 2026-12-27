@@ -25,7 +25,6 @@ from fastapi import (
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from fastapi.staticfiles import StaticFiles
 from psycopg import Connection
 from pydantic import BaseModel, Field, ValidationError
 
@@ -66,6 +65,7 @@ from levelup.safety import FIXED_MODES, Mode, read_words, stored_reply
 from levelup.sarvam import DICTATE, HEAR_MODEL, READ_PAGES, Sarvam, SarvamError
 from levelup.settings import BACKEND_DIR, get_settings
 from levelup.student import Student
+from levelup.website import Website
 
 log = logging.getLogger(__name__)
 
@@ -1800,4 +1800,4 @@ def stream(events: Iterator[Event]) -> StreamingResponse:
 
 # The built website, so one server hosts everything. Added last: routes above win.
 if WEBSITE.is_dir():
-    app.mount("/", StaticFiles(directory=WEBSITE, html=True))
+    app.mount("/", Website(directory=WEBSITE, html=True))

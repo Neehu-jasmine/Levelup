@@ -22,4 +22,4 @@ export const getInbox = async (key: string): Promise<Received[]> =>
   (await call("/inbox", { headers: { Authorization: `Bearer ${key}` }, cache: "no-store" })).json();
 export const showOnMainPage = (key: string, id: string, shown: boolean) =>
   call(`/inbox/${id}`, { method: "PUT", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify({ shown }) });
-export const getWall = async (): Promise<Shown[]> => (await call("/feedback/wall")).json();
+export const getWall = async (): Promise<Shown[]> => (await call("/feedback/wall", { cache: "no-store" })).json();
