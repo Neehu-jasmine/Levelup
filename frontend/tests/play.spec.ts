@@ -1,21 +1,10 @@
 import { expect, type Page, test } from "@playwright/test";
+import { newPlayer } from "./player";
 
 /** What exists inside a service worker, where TypeScript only knows about pages. */
 declare const registration: ServiceWorkerRegistration;
 declare const PushEvent: new (type: string, init: { data: string }) => Event;
 declare const NotificationEvent: new (type: string, init: { notification: Notification; action: string }) => Event;
-
-async function newPlayer(page: Page, resolution = "", name = "Asha") {
-  await page.goto("/start?world=naruto");
-  await page.getByLabel("Nickname").fill(name);
-  await page.getByRole("button", { name: "Next" }).click();
-  await page.getByText("18 or over").click();
-  await page.getByRole("button", { name: "Next" }).click();
-  await page.getByLabel("What’s your 2027 resolution?").fill(resolution);
-  await page.getByRole("button", { name: "Next" }).click();
-  await page.locator("form .gold-key").click();
-  await page.waitForURL("**/play/**");
-}
 
 async function skipToTheEnd(page: Page) {
   const skip = page.getByRole("button", { name: "Skip to next exercise" });

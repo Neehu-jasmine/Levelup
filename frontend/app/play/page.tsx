@@ -8,6 +8,7 @@ import { Boss, BossStage, Celebration } from "@/components/Boss";
 import { Dreams } from "@/components/Dreams";
 import { Gym } from "@/components/Gym";
 import { GuildHall, GuildWins } from "@/components/GuildHall";
+import { Habits } from "@/components/Habits";
 import { Home, HomeStage } from "@/components/Home";
 import { JourneyBoard } from "@/components/Journey";
 import { Mentor, MentorStage } from "@/components/Mentor";
@@ -73,6 +74,7 @@ function Game({ data }: { data: Dashboard }) {
   if (tab === "train") return <Train key={data.mission.id} data={data} onTab={go} onBack={back} onLeave={leave} guard={guard} onTrophies={() => go("you", "trophies")} onGym={() => go("gym")} />;
   if (tab === "gym") return <Gym data={data} page={page as GymPage} onPage={(next) => go("gym", next)} onTab={go} onBack={back} onLeave={leave} guard={guard} onTrophies={() => go("you", "trophies")} />;
   if (tab === "recovery") return <Recovery data={data} onTab={go} onBack={back} onGym={() => go("gym")} onTrain={() => go("train")} />;
+  if (tab === "habits") return <Habits data={data} onTab={go} onBack={back} />;
   if (tab === "steps") return <Steps data={data} onTab={go} onBack={back} />;
   if (tab === "journey") {
     return (

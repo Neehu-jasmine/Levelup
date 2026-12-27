@@ -13,6 +13,8 @@ class Student:
     language: str
     roast_level: int
     goal: str
+    cheer: bool = False
+    """They want to be cheered on, so nothing is roasted, whatever the roast level says."""
     days_since_training: int = 0
     unfinished_mission: str | None = None
     mission_minutes: int = 0

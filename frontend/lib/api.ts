@@ -1,5 +1,6 @@
 import type { GuildBrief } from "./guild";
 import type { Collection } from "./quests";
+import type { Today } from "./habits";
 import type { Race } from "./scout";
 import type { Buddy } from "@/figure/sprite";
 import type { AvatarSlug } from "./avatar";
@@ -89,8 +90,12 @@ export type Stats = {
   rest_days: number;
 };
 
+/** How the mentor speaks to somebody who is well. */
+export type Motivation = "roast" | "cheer" | "surprise";
+
 export type Dashboard = {
   player: Preferences & {
+    motivation: Motivation;
     nickname: string;
     avatar: AvatarSlug;
     buddy: Buddy;
@@ -120,6 +125,7 @@ export type Dashboard = {
   gym: { name: string; minutes: number; exercises: number; under_way: string | null; done_today: string | null } | null;
   visit: { since: string | null; done_today: boolean };
   steps: { count: number; goal: number; met: boolean; paused: boolean };
+  habits: Today;
   recovery: { score: number | null; advice: "ready" | "easy" | "rest" | null; resting: boolean };
   /** `welcome` until they have seen the screen that greets them. */
   comeback: { title: string; done: number; of: number; after_rest: boolean; welcome: boolean } | null;
@@ -236,6 +242,8 @@ export const changeBuddy = async (buddy: Buddy): Promise<Dashboard> =>
   (await call("/players/me/buddy", { ...json({ buddy }), method: "PUT" })).json();
 export const changeAvatar = async (avatar: AvatarSlug): Promise<Dashboard> =>
   (await call("/players/me/avatar", { ...json({ avatar }), method: "PUT" })).json();
+export const changeMotivation = async (motivation: Motivation): Promise<Dashboard> =>
+  (await call("/players/me/motivation", { ...json({ motivation }), method: "PUT" })).json();
 export const changePreferences = async (preferences: Preferences): Promise<Dashboard> =>
   (await call("/players/me", { ...json(preferences), method: "PUT" })).json();
 export const getStats = async (): Promise<Stats> => (await call("/stats")).json();

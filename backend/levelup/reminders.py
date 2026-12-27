@@ -272,16 +272,27 @@ def due(connection: Connection, player: Player, counts_from: date | None, slot: 
 # What a notification says
 
 
+def friendly_call(language: str) -> str:
+    """For somebody who wants to be cheered on, also inside the app."""
+    return lines()[language].friendly.call[0]
+
+
 def say(player: Player, kind: Kind, minutes: int, missed: int) -> str:
     book = lines()[player.language]
     if kind == "gentle":
         choices = book.gentle
-    elif player.roast_level == 1 and kind != "hello":
+    elif kind != "hello" and (player.roast_level == 1 or cheering(player, missed)):
         choices = getattr(book.friendly, kind)
     else:
         choices = getattr(getattr(book, player.universe), kind)
     line = choices[player.today().toordinal() % len(choices)]
     return line.format(name=player.nickname, minutes=minutes, n=missed)
+
+
+def cheering(player: Player, missed: int) -> bool:
+    if player.motivation != "surprise":
+        return player.motivation == "cheer"
+    return missed > 0 or player.today().toordinal() % 2 == 0
 
 
 def payload(player: Player, kind: Kind, minutes: int = 0, missed: int = 0) -> str:

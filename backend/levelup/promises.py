@@ -290,19 +290,23 @@ def _names(days: list[date]) -> str:
     return ", ".join(f"{day:%A}" for day in days)
 
 
-def written(connection: Connection, player, facts: str) -> str | None:
+def _report_key(player, facts: str, cheer: bool) -> str:
+    return f"{player.language}{' cheer' if cheer else ''}: {facts}"
+
+
+def written(connection: Connection, player, facts: str, cheer: bool) -> str | None:
     """The report already written from exactly these facts, if there is one."""
     row = connection.execute(
         "select report from promises where player_id = %s and report_facts = %s",
-        [player.id, f"{player.language}: {facts}"],
+        [player.id, _report_key(player, facts, cheer)],
     ).fetchone()
     return row and row["report"]
 
 
-def keep_report(connection: Connection, player, facts: str, report: str) -> None:
+def keep_report(connection: Connection, player, facts: str, report: str, cheer: bool) -> None:
     connection.execute(
         "update promises set report = %s, report_facts = %s where player_id = %s",
-        [report, f"{player.language}: {facts}", player.id],
+        [report, _report_key(player, facts, cheer), player.id],
     )
 
 

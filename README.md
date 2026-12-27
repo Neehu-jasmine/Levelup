@@ -51,10 +51,11 @@ your own excuse. That is the moment LEVELUP is built for:
 | **Captain Goro** is gruff, blunt and secretly believes in you | **VANTA** is cold, calm and always right | **Professor Quill** is high-pitched, witty and permanently exasperated |
 
 Each world has its own voice, humour, missions, ranks and badges. You choose how hard the roasts hit, from 🙂 **Friendly
-Teasing** to 😏 **Savage Best Friend**, 😈 **Ruthless Rival** and 💀 **Final Boss** (adults only).
+Teasing** to 😏 **Savage Best Friend**, 😈 **Ruthless Rival** and 💀 **Final Boss** (adults only). Rather have warm words? **Cheer Mode** never
+teases, and **Surprise Me** reads your day.
 
 Beyond the daily mission there is a gym plan, a voice companion for logging sets, a Recovery Lab, quests, a weekly boss, squads of
-friends, steps and a Trophy Room. [See every feature, with pictures](docs/features.md)
+friends, steps, habits with one list for today, and a Trophy Room. [See every feature, with pictures](docs/features.md)
 
 ## 🧩 Powered by Sarvam AI
 
@@ -111,7 +112,7 @@ No automatic check is perfect, and LEVELUP is not medical advice. If something h
 
 | Status | What |
 | --- | --- |
-| ✅ **Built and live** | Everything described above. Every code change runs **929 backend tests** and **32 browser tests**, and all passed on 27 December 2026 |
+| ✅ **Built and live** | Everything described above. Every code change runs **989 backend tests** and **38 browser tests**, and all passed on 27 December 2026 |
 | 🧪 **Still to be proved** | Real phones, a noisy gym, a squad of real friends, and a check of the ten Indian languages by native speakers |
 | 🗺️ **Not built** | Apple Health, resetting a forgotten password, and mission titles, ranks and badge names in every language |
 

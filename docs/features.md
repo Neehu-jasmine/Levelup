@@ -48,6 +48,19 @@ money trouble or someone's name never become a card. Visitors can make one from 
 The home screen has a map of nine places: the Quest Board, Training Grounds, Recovery Lab, Guild Hall, AI Mentor, Your Progress,
 Steps, Gym visit and Dream Wall.
 
+### ✅ Today and your habits
+
+The **Today** card under the mission lists everything for the day: the training, your habits and your steps, with what is done and what
+is left. Habits are optional: drinking water, a walk, exercise, sleep, stretching, meditation or something of your own.
+
+- Pick the days, or a number of times a week, and an amount such as 8 glasses. See the last four weeks, and change or remove a habit any
+  time. A change counts from today and never rewrites the past.
+- **Exercise, walking and sleep tick themselves** from finished workouts, counted steps and the Recovery Lab. Steps you typed in don't count.
+- A habit you keep for a whole week, on three days or more, earns 30 XP, for up to three habits a week. What already earns XP elsewhere is
+  not paid twice, and sleep earns none.
+- A missed habit gets a fresh start instead of a roast, and your rival never scores from it. The mentor knows how many habits are done, never
+  which ones.
+
 ### 🎧 Live Mentor: train without touching the phone
 
 ![Saving a set by voice, asking for the next exercise, and fair swaps](live-mentor.webp)
@@ -87,6 +100,7 @@ Say how you slept, how tired you are and what is sore. You get a number out of 1
 points**, and the day changes with it: a full workout, a lighter one, or a recovery mission and rest.
 On Android, sleep can come from Health Connect. It is a rule of thumb, not a medical measurement. The mentor hears only
 the advice, never your numbers, and checking in pays no XP, so nobody gains by saying they are fine.
+A low score also halves today's mission by itself, with a button that brings the full one back.
 
 Missed several planned days? You get a comeback chapter, not a lecture: everything you earned is still there, then three
 short missions, each a little longer than the last.
@@ -205,7 +219,7 @@ Switch them on from the home screen or in Settings, and your mentor chases you w
 - Training stops them at once, and nothing comes in the middle of a workout, on a day off or at night.
 - **I need rest** on the notification makes today a rest day in one tap. After rest or on a badly recovered day there are no jokes.
 - The lines were written in advance and the exact words are in [reminders.yaml](../backend/reminders.yaml). They never mention your goal, promise, dreams or health, because anybody can read a locked screen.
-- Friendly Teasing players get friendly lines. The other levels get their mentor's own.
+- Friendly Teasing and Cheer Mode players get friendly lines. The other levels get their mentor's own.
 
 ## ✍️ Feedback
 

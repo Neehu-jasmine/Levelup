@@ -25,6 +25,7 @@ import { Air } from "./Quests";
 import { ReminderStrip } from "./Reminders";
 import type { Tab } from "./Shell";
 import { StepStrip } from "./Steps";
+import { Today } from "./Today";
 import { TwistNote } from "./Twist";
 import { plural, t } from "@/lib/text";
 
@@ -70,9 +71,10 @@ export function Home({ data, onStart, onVisit, onSave, onGo }: HomeProps) {
       {refused && !data.promise && promise}
       <InviteStrip data={data} onOpen={() => onGo("guild")} />
       {data.comeback && <Comeback data={data} />}
-      <TwistNote mission={data.mission} className="-mb-2" />
+      <TwistNote mission={data.mission} cheer={data.player.motivation === "cheer"} className="-mb-2" />
       {/* A new plan starts the card afresh, because it may have fewer exercises to point at. */}
       <Mission key={data.mission.twists.join()} data={data} onStart={onStart} />
+      <Today data={data} onGo={onGo} />
       {(!refused || data.promise) && promise}
       <Places data={data} onGo={onGo} onVisit={onVisit} />
       <Scoreboard data={data} />

@@ -10,6 +10,7 @@ import { ChangeAvatar } from "./Avatar";
 import { Choices, Limits, TrainingDays } from "./Choices";
 import { LeaveGame } from "./LeaveGame";
 import { LoginFields } from "./LoginFields";
+import { MotivationPicker } from "./Motivation";
 import { ReminderSettings } from "./Reminders";
 import { forgetThisDevice } from "@/lib/reminders";
 import { t } from "@/lib/text";
@@ -63,6 +64,7 @@ export function Settings({ data }: { data: Dashboard }) {
       </form>
 
       <div className="grid gap-7">
+        <MotivationPicker data={data} />
         <ReminderSettings name={data.mentor.name} />
         <Account data={data} />
         <Card title={t("What your mentor remembers")}>

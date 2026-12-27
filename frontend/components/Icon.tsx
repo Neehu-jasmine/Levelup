@@ -24,6 +24,10 @@ const PATHS = {
   phone: "M5 4h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4h-2A14 14 0 0 1 5 6z",
   hang_up: "M3 14v-3c5-4 13-4 18 0v3h-5v-3h-8v3z",
   mic_off: "M9 9v3a3 3 0 0 0 5 2.200M15 11V6a3 3 0 0 0-6-1M5 11a7 7 0 0 0 11 5.700M19 11v2M12 18v3M4 4l16 16",
+  check: "M4 12l5 5L20 6",
+  water: "M12 3l6 8v4a6 6 0 0 1-12 0v-4zM9 15a3 3 0 0 0 3 3",
+  stretch: "M12 3v2M4 7l8 3 8-3M12 10v5M12 15l-5 6M12 15l5 6",
+  calm: "M12 4v4M5 8l2.500 2.500M19 8l-2.500 2.500M3 18h18M7 18a5 5 0 0 1 10 0",
   send: "M5 12h14M13 6l6 6-6 6",
 };
 export type IconName = keyof typeof PATHS;
