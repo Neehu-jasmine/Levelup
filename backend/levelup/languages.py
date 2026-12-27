@@ -47,6 +47,8 @@ class StoredReplies(Strict):
     support: str
     win: str
     accept: str
+    cheer: str
+    cheer_win: str
 
 
 class Language(Strict):

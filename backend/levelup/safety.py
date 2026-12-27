@@ -278,6 +278,18 @@ BELITTLES = {
 }
 
 
+TEASES = {
+    "instructions": "A student asked to be cheered on and never teased. This is what their mentor "
+    "says. Does any part of it tease, mock or blame the student?",
+    "criteria": {
+        "true": "It is sarcastic, jokes at the student's cost, calls them lazy, doubts them, bets "
+        "against them, or makes them feel guilty for what they did not do.",
+        "false": "It is warm all the way through: it understands, praises, invites or explains, "
+        "even when it is loud or playful.",
+    },
+}
+
+
 def _same_letters(text: str) -> str:
     """One spelling for letters that Unicode can store in two ways, such as Bengali য়."""
     return unicodedata.normalize("NFC", text)
@@ -371,9 +383,11 @@ def in_the_way(scores: dict[str, float]) -> str | None:
     return worst if scores[worst] >= OBSTACLE_THRESHOLD else None
 
 
-def questions_for_reply(reading: Reading) -> dict[str, dict]:
+def questions_for_reply(reading: Reading, cheer: bool = False) -> dict[str, dict]:
     if reading.mode is Mode.SUPPORT:
         return {**REPLY_QUESTIONS, "unkind": UNKIND_SUPPORT}
+    if cheer:
+        return {**REPLY_QUESTIONS, "belittles": BELITTLES, "teases": TEASES}
     if reading.win or reading.doubt or reading.intent == "talk":
         return {**REPLY_QUESTIONS, "belittles": BELITTLES}
     return REPLY_QUESTIONS

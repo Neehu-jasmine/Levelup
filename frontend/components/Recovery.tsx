@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
-import { type Dashboard, feelBetter, restToday } from "@/lib/api";
+import { type Dashboard, feelBetter, restoreMission, restToday } from "@/lib/api";
 import { dayAndDate, shortDay } from "@/lib/dates";
 import { MUSCLES, muscleName } from "@/lib/gym";
 import { type Advice, checkIn, type Cost, forgetRecovery, getRecovery, lightenMission, type Pattern, type Recovery as Numbers, type Sore } from "@/lib/recovery";
@@ -191,10 +191,11 @@ function Plan({ data, advice, onGym, onTrain }: { data: Dashboard; advice: Advic
     void queries.invalidateQueries({ queryKey: ["gym"] });
   };
   const lighten = useMutation({ mutationFn: lightenMission, onSuccess });
+  const restore = useMutation({ mutationFn: () => restoreMission(data.mission.id), onSuccess });
   const rest = useMutation({ mutationFn: restToday, onSuccess });
   const better = useMutation({ mutationFn: feelBetter, onSuccess });
   const { mission, gym, score } = data;
-  const busy = lighten.isPending || rest.isPending || better.isPending;
+  const busy = lighten.isPending || restore.isPending || rest.isPending || better.isPending;
   const lighter = mission.twists.includes("easy");
   return (
     <section aria-labelledby="today" className="slate grid gap-5 p-6">
@@ -217,6 +218,7 @@ function Plan({ data, advice, onGym, onTrain }: { data: Dashboard; advice: Advic
               <p className="leading-snug"><span className="font-bold">{t(mission.title)}, {t("{n} min", { n: mission.minutes })}.</span> {lighter ? t("Half the rounds, because you’re not fully recovered.") : advice === "ready" ? t("Today’s mission stays as it is.") : t("Today’s mission can be cut to half its rounds.")}</p>
               {advice === "ready" || lighter ? <button type="button" onClick={onTrain} className="stone-key mx-1 mb-1 justify-self-start"><Icon name="play" /> {t("Go to the mission")}</button>
                 : <button type="button" disabled={busy} onClick={() => lighten.mutate()} className="stone-key mx-1 mb-1 justify-self-start">{t("Make the mission lighter")}</button>}
+              {lighter && <button type="button" disabled={busy} onClick={() => restore.mutate()} className="min-h-11 justify-self-start font-bold underline underline-offset-4">{t("Bring back the full mission")}</button>}
             </div>
           )}
           {advice === "rest" && !mission.completed && !gym?.done_today && (
@@ -228,7 +230,7 @@ function Plan({ data, advice, onGym, onTrain }: { data: Dashboard; advice: Advic
           {mission.completed && (!gym || gym.done_today) && <p className="text-lg leading-snug">{t("Today’s training is done. Eat, drink and sleep: that’s when it pays off.")}</p>}
         </>
       )}
-      <p role="alert" className="font-bold empty:hidden">{(lighten.error ?? rest.error ?? better.error)?.message}</p>
+      <p role="alert" className="font-bold empty:hidden">{(lighten.error ?? restore.error ?? rest.error ?? better.error)?.message}</p>
     </section>
   );
 }

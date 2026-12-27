@@ -65,6 +65,8 @@ class Reply:
     intent: str = "talk"
     excuse_kind: str | None = None
     checked: bool = True
+    cheer: bool = False
+    """Said in Cheer Mode."""
     used: tuple[str, ...] = ()
     """The comedy topic and title, remembered so they are not used again soon."""
     twist: str | None = None
@@ -147,8 +149,12 @@ class Companion:
         if student.resting and reading.excuse:
             reading = Reading(Mode.SUPPORT)
         student = without_the_excuse(student, reading)
-        voice = pack.voices[student.language].toned(reading.tone)
+        tone = tone_for(reading, student)
+        roasting = reading.excuse and not student.cheer
+        voice = pack.voices[student.language].toned(tone)
         audio = None
+        # A roast that Cheer Mode turns into kind words.
+        quiet = student.cheer and reading.tone is Tone.ROAST
 
         used: tuple[str, ...] = ()
         written: tuple[dict, ...] = ()
@@ -161,15 +167,16 @@ class Companion:
             else:
                 how_to = coach.told("english") if reading.asks else ""
                 prompt = coach_prompt(pack, student, reading, angle, how_to)
-                earlier = student.memory.conversation
-                if reading.excuse:
+                # Old roasts in the conversation would only be copied by a mentor who cheers.
+                earlier = () if quiet else student.memory.conversation
+                if roasting:
                     thrown = what_to_throw(student)
                     used = angle.used + ((thrown,) if thrown else ())
-            questions = safety.questions_for_reply(reading)
-            if reading.excuse and not knows_a_number(student) and not safety.names_a_number(text):
+            questions = safety.questions_for_reply(reading, student.cheer)
+            if roasting and not knows_a_number(student) and not safety.names_a_number(text):
                 questions = {**questions, "invented": safety.INVENTED_NUMBER}
-            fits = short if reading.tone in BANTER else bool
-            if reading.excuse:
+            fits = short if tone in BANTER else bool
+            if roasting:
                 most = MOST_ROAST_WORDS[level_of(student, reading.excuse_kind)]
 
                 def fits(line: str) -> bool:
@@ -181,10 +188,10 @@ class Companion:
                 earlier,
                 questions,
                 student.language,
-                model=BANTER_MODEL if reading.tone in BANTER else TALK_MODEL,
+                model=BANTER_MODEL if tone in BANTER or quiet else TALK_MODEL,
                 fits=fits,
                 voice=voice,
-                best_of=reading.excuse,
+                best_of=roasting,
             )
             audio = draft.audio
             spoken = draft.line or stored_line(student, pack, reading)
@@ -201,6 +208,7 @@ class Companion:
             checked=reading.checked,
             used=used,
             twist=student.twist,
+            cheer=student.cheer,
             dream=student.dream if DREAM in used and not stored else None,
             steps=(decided, *written),
             audio=audio,
@@ -214,7 +222,7 @@ class Companion:
             victory_prompt(pack, student, done),
             "Mission finished.",
             (),
-            safety.questions_for_reply(won),
+            safety.questions_for_reply(won, student.cheer),
             student.language,
             model=BANTER_MODEL,
             fits=short,
@@ -223,7 +231,7 @@ class Companion:
         return Reply(
             mode=Mode.COACH,
             excuse=False,
-            spoken=draft.line or safety.stored_reply("win", student.language),
+            spoken=draft.line or cheerful_line(student, "win"),
             voice=voice,
             audio=draft.audio,
             stored=draft.line is None,
@@ -242,13 +250,14 @@ class Companion:
         }
         topic = topics.get(mood.split("_")[0], "my gym plan")
         facts = gym_facts(student, mood, facts)
-        voice = pack.voices[student.language].toned(tone_of(mood))
+        voice = pack.voices[student.language].toned(tone_of(mood, student.cheer))
         draft = self._write(
             gym_prompt(pack, student, mood, facts),
             f"So, what do you say about {topic}?",
             (),
-            safety.REPLY_QUESTIONS,
+            questions_about(student),
             student.language,
+            model=BANTER_MODEL if student.cheer else TALK_MODEL,
             fits=lambda line: promises.only_true_numbers(line, facts),
             voice=voice,
         )
@@ -302,12 +311,12 @@ class Companion:
             prompt = live_prompt(pack, student, reading, facts)
         else:
             prompt = support_prompt(pack, student.language, student.nickname)
-        voice = pack.voices[student.language].toned(reading.tone)
+        voice = pack.voices[student.language].toned(tone_for(reading, student))
         draft = self._write(
             prompt,
             text,
             scene.talk if coaching else (),
-            safety.questions_for_reply(reading),
+            safety.questions_for_reply(reading, student.cheer),
             student.language,
             fits=lambda line: not coaching or promises.only_true_numbers(line, f"{facts} {text}"),
             voice=voice,
@@ -354,7 +363,7 @@ class Companion:
                 report_prompt(pack, student, facts),
                 "Read me my promise report.",
                 (),
-                safety.REPLY_QUESTIONS,
+                questions_about(student),
                 student.language,
                 model=REPORT_MODEL,
                 fits=lambda line: promises.only_true_numbers(line, facts),
@@ -545,13 +554,26 @@ HYPED = ("won", "quests_all", "squad_won", "squad_carrying", "steps_done", "boss
 GENTLE = ("tough", "recovery_rest")
 
 
-def tone_of(mood: str) -> Tone:
+def tone_for(reading: Reading, student: Student) -> Tone:
+    """Cheer Mode has no roasts: whoever accepts a dare is sent off with a cheer."""
+    if student.cheer and reading.tone is Tone.ROAST:
+        return Tone.COACH if reading.excuse else Tone.HYPE
+    return reading.tone
+
+
+def questions_about(student: Student) -> dict[str, dict]:
+    if student.cheer:
+        return {**safety.REPLY_QUESTIONS, "teases": safety.TEASES}
+    return safety.REPLY_QUESTIONS
+
+
+def tone_of(mood: str, cheer: bool = False) -> Tone:
     """How a mentor sounds about the gym, the steps or the boss."""
     if mood in HYPED:
         return Tone.HYPE
     if mood in GENTLE:
         return Tone.SUPPORT
-    return Tone.COACH if mood in ("recovery_easy", "day_off") else Tone.ROAST
+    return Tone.COACH if cheer or mood in ("recovery_easy", "day_off") else Tone.ROAST
 
 
 def knows_a_number(student: Student) -> bool:
@@ -576,8 +598,17 @@ def without_the_excuse(student: Student, reading: Reading) -> Student:
     return replace(student, twist=kind, mission_minutes=minutes)
 
 
+def cheerful_line(student: Student, intent: str) -> str:
+    """The prewritten lines hold bets and doubts, so Cheer Mode has its own."""
+    if not student.cheer:
+        return safety.stored_reply(intent, student.language)
+    return safety.stored_reply("cheer_win" if intent == "win" else "cheer", student.language)
+
+
 def stored_line(student: Student, pack: Pack, reading: Reading) -> str:
     """A prewritten line. An excuse still gets a real roast, unless they chose gentle teasing."""
+    if student.cheer and reading.mode is Mode.COACH:
+        return cheerful_line(student, reading.intent)
     if reading.excuse and student.roast_level > 1:
         return random.choice(pack.mentor.examples[student.language])
     if reading.intent in ("win", "accept"):

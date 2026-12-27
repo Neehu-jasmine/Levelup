@@ -1,3 +1,5 @@
+import type { Motivation } from "./api";
+
 /** How a finished mission felt, from 1 to 5. */
 export const EFFORTS = ["Very easy", "Easy", "Just right", "Hard", "Too hard"];
 /** The choices a player makes when they create a character, and can change later. */
@@ -12,6 +14,11 @@ export const ROASTS: Option<number>[] = [
   { value: 2, label: "Savage Best Friend", note: "Knows exactly what you’re doing" },
   { value: 3, label: "Ruthless Rival", note: "Enjoys your slump a little too much" },
   { value: 4, label: "Final Boss", note: "Zero mercy. Will call you lazy to your face. 18 and over" },
+];
+export const MOTIVATIONS: Option<Motivation>[] = [
+  { value: "roast", label: "Roast Mode", note: "Teases what you do and what you put off" },
+  { value: "cheer", label: "Cheer Mode", note: "Warm words only. Never a joke about you" },
+  { value: "surprise", label: "Surprise Me", note: "Reads your day: cheers after a break, may tease on a good one" },
 ];
 export const GOALS: Option<string>[] = [
   { value: "habit", label: "Just get moving" },

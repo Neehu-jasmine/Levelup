@@ -13,7 +13,7 @@ const CHANGES: Record<TwistKind | "easy", string> = {
 };
 
 /** What today's excuses did to today's mission, and the way back to the full one. */
-export function TwistNote({ mission, className = "" }: { mission: Dashboard["mission"]; className?: string }) {
+export function TwistNote({ mission, cheer = false, className = "" }: { mission: Dashboard["mission"]; cheer?: boolean; className?: string }) {
   const queries = useQueryClient();
   const restore = useMutation({
     mutationFn: () => restoreMission(mission.id),
@@ -23,7 +23,7 @@ export function TwistNote({ mission, className = "" }: { mission: Dashboard["mis
   const replanned = mission.twists.some((twist) => twist !== "weather");
   return (
     <div className={`grid justify-items-start gap-1 border-l-4 border-[var(--accent)] pl-4 ${className}`}>
-      <p className="font-pixel text-xl leading-tight font-bold">{mission.twists.every((twist) => twist === "easy") ? t("Recovery comes first") : replanned ? t("Your excuse changed the mission") : t("The weather can’t help you")}</p>
+      <p className="font-pixel text-xl leading-tight font-bold">{mission.twists.every((twist) => twist === "easy") ? t("Recovery comes first") : cheer ? t("A mission that fits today") : replanned ? t("Your excuse changed the mission") : t("The weather can’t help you")}</p>
       <p className="leading-snug">{mission.twists.map((twist) => t(CHANGES[twist])).join(" ")}</p>
       {replanned && (
         <button type="button" disabled={restore.isPending} onClick={() => restore.mutate()} className="min-h-11 font-bold underline underline-offset-4">

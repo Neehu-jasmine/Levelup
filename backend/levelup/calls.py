@@ -16,7 +16,7 @@ from psycopg import Connection
 from pydantic import BaseModel, Field
 
 from levelup.packs import Pack
-from levelup.prompts import ROAST_LEVELS
+from levelup.prompts import CHEER, ROAST_LEVELS
 from levelup.sarvam import SarvamError
 from levelup.settings import Settings
 from levelup.student import Student, one_plain_line
@@ -126,6 +126,8 @@ def facts(student: Student, pack: Pack) -> dict[str, str]:
         "today": RESTING if student.resting else today,
         "roast_style": "No teasing today."
         if student.resting
+        else CHEER
+        if student.cheer
         else ROAST_LEVELS[student.roast_level],
     }
 

@@ -40,6 +40,7 @@ from levelup import (
     guests,
     guilds,
     gym,
+    habits,
     journey,
     live,
     memory,
@@ -59,7 +60,7 @@ from levelup.companion import Companion, Reply, step
 from levelup.db import get_pool, migrate
 from levelup.languages import LANGUAGES, LanguageCode
 from levelup.packs import Pack, load_packs
-from levelup.players import Avatar, Buddy, NewPlayer, Player, Preferences, UniverseSlug
+from levelup.players import Avatar, Buddy, Motivation, NewPlayer, Player, Preferences, UniverseSlug
 from levelup.protection import Protected
 from levelup.safety import FIXED_MODES, Mode, read_words, stored_reply
 from levelup.sarvam import DICTATE, HEAR_MODEL, READ_PAGES, Sarvam, SarvamError
@@ -258,6 +259,8 @@ def dashboard(player: PlayerDep, connection: ConnectionDep) -> dict:
     greeting = pack.greeting
     if returning and returning["done"] == 0 and not returning["after_rest"]:
         greeting = pack.comeback.greeting
+    if player.motivation == "cheer" and not mission["completed"]:
+        greeting = {player.language: reminders.friendly_call(player.language)}
     return {
         "player": player.model_dump(
             exclude={"id", "timezone", "created_at", "training_days", "limits"}, mode="json"
@@ -272,7 +275,9 @@ def dashboard(player: PlayerDep, connection: ConnectionDep) -> dict:
         "score": players.scoreboard(connection, player),
         "mentor": {
             "name": pack.mentor.name,
-            "greeting": greeting[player.language].format(name=player.nickname),
+            "greeting": greeting[player.language].format(
+                name=player.nickname, minutes=mission["minutes"]
+            ),
         },
         "promise": promise and promises.as_json(promise),
         "dreams": dreams.wall(connection, player),
@@ -282,6 +287,7 @@ def dashboard(player: PlayerDep, connection: ConnectionDep) -> dict:
         "visit": visits.brief(connection, player, players.now()),
         "steps": steps.brief(connection, player),
         "recovery": recovery.brief(connection, player),
+        "habits": habits.brief(connection, player),
         "comeback": returning and {**returning, "title": pack.comeback.title},
         "boss": bosses.overview(connection, player, player.joined(), today, pack.boss),
         "challenges": players.current_challenges(connection, player),
@@ -376,6 +382,8 @@ def check_in_with_recovery(
 ) -> dict:
     """How they slept and feel today. Saying it again replaces it."""
     recovery.save(connection, player, new, players.now())
+    players.todays_mission(connection, player)
+    players.fit_mission(connection, player)
     return recovery.overview(connection, player)
 
 
@@ -389,6 +397,46 @@ def forget_recovery(player: PlayerDep, connection: ConnectionDep) -> dict:
 def lighten_mission(player: PlayerDep, connection: ConnectionDep) -> dict:
     if not players.lighten_mission(connection, player):
         raise HTTPException(409, recovery.CHECK_IN_FIRST)
+    return dashboard(player, connection)
+
+
+@app.exception_handler(habits.Refused)
+def explain_habit(_: Request, error: habits.Refused) -> JSONResponse:
+    return JSONResponse({"detail": str(error)}, status_code=error.status)
+
+
+@app.get("/api/v1/habits")
+def see_habits(player: PlayerDep, connection: ConnectionDep) -> dict:
+    return habits.overview(connection, player)
+
+
+@app.post("/api/v1/habits", status_code=201)
+def add_habit(new: habits.NewHabit, player: PlayerDep, connection: ConnectionDep) -> dict:
+    habits.add(connection, player, new)
+    return dashboard(player, connection)
+
+
+@app.put("/api/v1/habits/{habit_id}")
+def change_habit(
+    habit_id: UUID, new: habits.Plan, player: PlayerDep, connection: ConnectionDep
+) -> dict:
+    """The new plan counts from today on."""
+    habits.change(connection, player, habit_id, new)
+    return dashboard(player, connection)
+
+
+@app.delete("/api/v1/habits/{habit_id}")
+def remove_habit(habit_id: UUID, player: PlayerDep, connection: ConnectionDep) -> dict:
+    habits.remove(connection, player, habit_id)
+    return dashboard(player, connection)
+
+
+@app.put("/api/v1/habits/{habit_id}/log")
+def tick_habit(
+    habit_id: UUID, new: habits.Tick, player: PlayerDep, connection: ConnectionDep
+) -> dict:
+    habits.tick(connection, player, habit_id, new, players.now())
+    players.settle(connection, player)
     return dashboard(player, connection)
 
 
@@ -986,6 +1034,15 @@ def change_buddy(new: NewBuddy, player: PlayerDep, connection: ConnectionDep) ->
     return dashboard(players.change_buddy(connection, player, new.buddy), connection)
 
 
+class NewMotivation(BaseModel):
+    motivation: Motivation
+
+
+@app.put("/api/v1/players/me/motivation")
+def change_motivation(new: NewMotivation, player: PlayerDep, connection: ConnectionDep) -> dict:
+    return dashboard(players.change_motivation(connection, player, new.motivation), connection)
+
+
 @app.delete("/api/v1/players/me", status_code=204)
 def delete_player(player: PlayerDep, connection: ConnectionDep, response: Response) -> None:
     players.delete(connection, player)
@@ -1307,7 +1364,7 @@ def promise_report(player: PlayerDep, companion: CompanionDep) -> StreamingRespo
         if student.resting:
             raise HTTPException(409, "You're resting today. The report can wait.")
         facts = promises.facts(connection, player, student.promise)
-        written = promises.written(connection, player, facts)
+        written = promises.written(connection, player, facts, student.cheer)
     return stream(report(companion, player, student, facts, written))
 
 
@@ -1738,7 +1795,7 @@ def report(
         return
     if not written:
         with get_pool().connection() as connection:
-            promises.keep_report(connection, player, facts, reply.spoken)
+            promises.keep_report(connection, player, facts, reply.spoken, student.cheer)
     yield from deliver(companion, player.language, reply)
 
 
@@ -1768,6 +1825,7 @@ def deliver(
             "stored": reply.stored,
             "twist": reply.twist,
             "dream": reply.dream.id if reply.dream else None,
+            "cheer": reply.cheer,
         },
     )
     spoke = step("spoke", reply.voice.model, 0)  # The browser times this one.

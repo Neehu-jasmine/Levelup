@@ -10,6 +10,7 @@ import { Icon } from "./Icon";
 import { Art } from "./Art";
 import { MentorCall } from "./MentorCall";
 import { MicOrb } from "./MicOrb";
+import { MotivationPicker } from "./Motivation";
 import { MENTOR_ART } from "./Portrait";
 import { RoastCard } from "./RoastCard";
 import { SarvamSteps } from "./SarvamSteps";
@@ -36,7 +37,7 @@ export function MentorStage({ data }: { data: Dashboard }) {
 
 export function Mentor({ data, onTrain }: { data: Dashboard; onTrain: () => void }) {
   const { player, mentor, mission } = data;
-  const { state, heard, reply, english, mode, intent, twist, dream, problem, steps, type } = useVoice();
+  const { state, heard, reply, english, mode, intent, cheer, twist, dream, problem, steps, type } = useVoice();
   const { dare, ask, chips } = languageOf(player.language);
   const { universe } = player;
   const accepted = intent === "accept";
@@ -57,12 +58,12 @@ export function Mentor({ data, onTrain }: { data: Dashboard; onTrain: () => void
         {(reply || (!heard && state !== "thinking")) && <p className="text-lg leading-snug font-medium">{reply || mentor.greeting}</p>}
         {english && <p className="text-[var(--soft)]">{t("In English: {english}", { english })}</p>}
         {thrown && <DreamQuote dream={thrown} />}
-        {twist && <TwistNote mission={mission} className="mb-2" />}
+        {twist && <TwistNote mission={mission} cheer={cheer} className="mb-2" />}
         {problem && <p className="font-bold">{problem}</p>}
         {reply && mode === "coach" && !mission.completed && (
           <div className="mx-1 mb-2 flex flex-wrap gap-x-6 gap-y-5">
             <button type="button" onClick={onTrain} className="gold-key gold-key-small grow">
-              <Icon name="play" className="size-5" /> {accepted ? t("Start now. {minutes} minutes", { minutes: mission.minutes }) : t("Prove it. {minutes} minutes", { minutes: mission.minutes })}
+              <Icon name="play" className="size-5" /> {accepted || cheer ? t("Start now. {minutes} minutes", { minutes: mission.minutes }) : t("Prove it. {minutes} minutes", { minutes: mission.minutes })}
             </button>
             {!accepted && (
               <button type="button" disabled={busy} onClick={() => type(dare)} className="stone-key grow normal-case disabled:opacity-60">
@@ -71,7 +72,7 @@ export function Mentor({ data, onTrain }: { data: Dashboard; onTrain: () => void
             )}
           </div>
         )}
-        {reply && mode === "coach" && intent === "excuse" && <RoastCard key={heard} universe={universe} mentor={mentor.name} excuse={heard} />}
+        {reply && mode === "coach" && intent === "excuse" && !cheer && <RoastCard key={heard} universe={universe} mentor={mentor.name} excuse={heard} />}
         {reply && mode === "coach" && state !== "thinking" && <Translated key={reply} line={reply} spoken={player.language} />}
       </div>
 
@@ -87,6 +88,7 @@ export function Mentor({ data, onTrain }: { data: Dashboard; onTrain: () => void
         ))}
       </div>
       <TypeInstead busy={busy} />
+      <MotivationPicker data={data} />
     </div>
   );
 }

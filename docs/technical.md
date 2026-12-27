@@ -181,6 +181,7 @@ backend/
     cards.py           what may go on a roast card
     live.py            the Live Mentor's voice orders during a workout
     recovery.py        the Recovery Lab's rules
+    habits.py          habits: plans, ticks, what the app counts by itself, and XP
     quests.py          the Quest Board and its unlockable effects
     reminders.py       notifications: when they come, what they say, how they are sent
     scout.py           the Scout: real events and places, and the checks on what it finds
@@ -252,13 +253,13 @@ All of them live on the backend, in `backend/.env` or in your host's settings. T
 
 [![Tests](https://github.com/Neehu-jasmine/Levelup/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Neehu-jasmine/Levelup/actions/workflows/tests.yml)
 
-Every code change runs the 901 backend tests on a real PostgreSQL 16, the style check, the website's type check and its build. **All
+Every code change runs the 961 backend tests on a real PostgreSQL 16, the style check, the website's type check and its build. **All
 passed on 27 December 2026.** They cover safety in every language, XP that can't be paid twice, what squad members can and
 can't see, recovery rules and the voice orders.
 
-Twenty-six browser tests then play the built game in Chromium at phone and laptop size: a new player makes a promise and finishes a
-mission, an excuse gets a roast, a visitor finishes the 30-second dare, chest pain brings up 112, the mentor answers a call, and a call
-that never connects says so.
+Thirty-two browser tests then play the built game in Chromium at phone and laptop size: a new player makes a promise and finishes a
+mission, an excuse gets a roast, a visitor finishes the 30-second dare, chest pain brings up 112, the mentor answers a call, a call
+that never connects says so, a habit is added, ticked, changed and removed, Cheer Mode ends the roasts, and a tired day shortens the mission.
 
 Backend tests are free and use a fake Sarvam. The database must be running.
 

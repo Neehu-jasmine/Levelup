@@ -22,6 +22,15 @@ ROAST_LEVELS = {
     "Never soften, comfort, compliment or wink.",
 }
 
+CHEER = (
+    "They asked for cheering and not for teasing. This comes before everything else you were told "
+    "about how you speak: today you are warm, proud and on their side. No roast, tease, sarcasm, "
+    "doubt, bet against them, blame, guilt or complaint, not even as a joke. Never mention "
+    "excuses, or that they asked for this. Talk like a real friend in plain everyday words, and "
+    "make sense at once."
+)
+"""Cheer Mode. It replaces the roast level wherever a mentor speaks."""
+
 EGO_HITS = [
     "how big they talk and how little then happens",
     "how small the thing is that has just defeated somebody with such a big goal",
@@ -273,7 +282,11 @@ def coach_prompt(
         f"Your world: {mentor.setting}. Use at most one detail from it.",
     ]
     tone = reading.tone
-    if tone is Tone.ROAST and reading.excuse:
+    if student.cheer and tone is not Tone.SUPPORT:
+        lines.append(CHEER)
+    if student.cheer and tone is Tone.ROAST:
+        lines += encourage(student, reading)
+    elif tone is Tone.ROAST and reading.excuse:
         lines += roast(pack, student, reading.excuse_kind, angle)
     elif tone is Tone.ROAST:
         lines += accept_the_dare(student)
@@ -311,13 +324,39 @@ def coach_prompt(
     if reading.intent != "talk":
         lines.append(NO_SCORES)
     length = {Tone.HYPE: HYPE_LENGTH}.get(tone, QUICK)
-    if tone is Tone.ROAST:
+    if tone is Tone.ROAST and not student.cheer:
         length = ROAST_LENGTHS[level_of(student, reading.excuse_kind)] + ROAST_ENDS
         if reading.excuse:
             length += SEVERAL
     lines += [LIMITS, f"Reply in {LANGUAGES[student.language].writing_rule}."]
     lines += [GYM_FRIEND, length]
     return "\n".join(lines)
+
+
+def encourage(student: Student, reading: Reading) -> list[str]:
+    """Cheer Mode, where somebody else would get a roast."""
+    if reading.accept:
+        return [
+            "They just said that they will do it. Send them off like the friend who believes in "
+            "them most, and say that you will be here when they are done."
+        ]
+    lines = [
+        "Something is keeping them from training today. First show that you heard them: name what "
+        "they said, in your own words, and be kind about it. Then offer one small step that fits "
+        "today and involves moving. Never call it an excuse or a reason that is gone. Do not push: "
+        "a small start counts, and so does tomorrow.",
+    ]
+    if student.twist:
+        lines.append(
+            "You have already changed today's mission so that it fits: it takes "
+            f"{student.mission_minutes} minutes, indoors, in a small space and without equipment. "
+            "That is the small step."
+        )
+    elif student.unfinished_mission:
+        lines.append("The small step is the first two minutes of today's mission.")
+    else:
+        lines.append("They have finished today's mission already, so today they may just rest.")
+    return lines
 
 
 def accept_the_dare(student: Student) -> list[str]:
@@ -366,25 +405,32 @@ def cheer() -> str:
 def victory_prompt(pack: Pack, student: Student, done: str) -> str:
     """The mentor speaks first when a mission is finished, and has to admit defeat."""
     mentor, memory, name = pack.mentor, student.memory, student.nickname
-    lines = [
-        f"You are {mentor.name}, mentor and rival to {name}, a {pack.student_title}. "
-        + mentor.character,
-        f"{name} is standing in front of you and has just finished {done}. You had doubted it out "
-        "loud.",
+    lost = [
+        "You had doubted it out loud.",
         f"You lost your bet and {name} won, and you love it. Go wild for {name}, louder than "
         "anybody else in the gym, and admit in passing that you were wrong, about yourself: never "
         f"say that {name} was wrong. Real joy, no teasing, no 'but'.",
+    ]
+    proud = [
+        CHEER,
+        f"You believed in {name} from the start and now you are proud. Go wild for {name}, louder "
+        "than anybody else in the gym.",
+    ]
+    lines = [
+        f"You are {mentor.name}, mentor to {name}, a {pack.student_title}. " + mentor.character,
+        f"{name} is standing in front of you and has just finished {done}.",
+        *(proud if student.cheer else lost),
         f"You did not watch, so never describe or fault how {name} did it. Say nothing about "
         "not watching or about earlier failures. " + VICTORY_ENDS[bool(student.first_step)],
         cheer(),
     ]
     # One thing at most, or four seconds of joy turn into a speech.
-    if memory.excuse_today:
+    if memory.excuse_today and not student.cheer:
         lines.append(
             f"Earlier today {name} said «{memory.excuse_today}», and trained anyway. Say that "
             "the excuse lost."
         )
-    elif memory.dare_today:
+    elif memory.dare_today and not student.cheer:
         lines.append(f"{name} told you to watch, and then really did it. Give credit for that.")
     elif student.promise and not student.promise.private:
         lines.append(
@@ -759,9 +805,60 @@ GYM_MOODS = {
 }
 
 
+CHEER_MOODS = {
+    "won": "They finished every set of their workout.",
+    "short": "They trained today and left some sets undone. What they did is a real workout.",
+    "tough": "It was too hard today and they stopped in time, which was a good decision. The next "
+    "plan will be lighter.",
+    "skipped": "They made a gym plan and have not got to it lately. Today is a good day to start "
+    "again, and a short visit is enough.",
+    "ready": "Today is a gym day and the workout is waiting for them.",
+    "day_off": "Today is their planned day off, and resting is part of the plan. Do not send them "
+    "to train.",
+    "inside": "They are inside the gym right now and about to start.",
+    "fled": "They went to the gym and stayed only a moment. Going there is the hardest part, and "
+    "they did it.",
+    "stayed": "They went to the gym and stayed. No set was logged, and logging them next time "
+    "would let you celebrate every one.",
+    "quests_all": "They have won every quest on the board this week.",
+    "quests_some": "They have started on the quest board. One quest is closest to done.",
+    "quests_none": "This week's quest board is still full. The closest quest is a good first one.",
+    "squad_won": "Their squad of friends has beaten its shared sea monster by training.",
+    "squad_carrying": "They fight a sea monster together with friends, by training, and they have "
+    "done a big part of it.",
+    "squad_carried": "They fight a sea monster together with friends, by training. Their next "
+    "workout will help everybody.",
+    "squad_quiet": "They fight a sea monster together with friends, by training. Their first hit "
+    "this week is still to come, and it will help everybody.",
+    "squad_alone": "They have started a squad and can invite the first friend.",
+    "recovery_ready": "They checked in with you honestly and are well recovered. It is a good day "
+    "to train.",
+    "recovery_easy": "They checked in with you honestly and are only half recovered. An easier "
+    "workout today is the smart move.",
+    "steps_done": "They reached their step goal.",
+    "steps_close": "They are more than halfway to their step goal.",
+    "steps_low": "Many of today's steps are still to come. A short walk now would be a good start.",
+    "steps_early": "The day is young and the step goal is waiting.",
+    "steps_typed": "They wrote their steps down by hand. The walk counter could count them next "
+    "time.",
+    "boss_untouched": "This week's boss is waiting, and any workout is the first hit.",
+    "boss_hurt": "They have already hurt this week's boss. The next workout is the next hit.",
+    "boss_beaten": "They have beaten this week's boss.",
+}
+"""What happened, told by somebody who is on their side. For Cheer Mode."""
+
+
+def cheer_mood(mood: str) -> list[str]:
+    return [
+        CHEER,
+        f"{CHEER_MOODS[mood]} Say what is good about it, and only then, if something is left, "
+        "invite them to that one next step. Add no other exercise.",
+    ]
+
+
 def gym_facts(student: Student, mood: str, facts: str) -> str:
     """Skipping also gets their own goal, promise or last excuse thrown back."""
-    if mood != "skipped":
+    if mood != "skipped" or student.cheer:
         return facts
     thrown = what_to_throw(student)
     if thrown == PROMISE:
@@ -778,25 +875,27 @@ def gym_facts(student: Student, mood: str, facts: str) -> str:
 def gym_prompt(pack: Pack, student: Student, mood: str, facts: str) -> str:
     """The mentor on the gym plan: what was done, what was left and what was skipped."""
     mentor = pack.mentor
+    cheer = student.cheer and mood in CHEER_MOODS
     lines = [
         f"You are {mentor.name}, mentor and rival to {student.nickname}, a {pack.student_title}. "
         + mentor.character,
         f"Your world: {mentor.setting}. Use at most one detail from it.",
     ]
-    if mood in ("short", "skipped", "ready", "inside", "fled", "stayed") or mood.startswith(
-        ("boss", "steps", "quests")
+    if not cheer and (
+        mood in ("short", "skipped", "ready", "inside", "fled", "stayed")
+        or mood.startswith(("boss", "steps", "quests"))
     ):
         lines += [
             f"Your humour: {mentor.humour}",
             ROAST_LEVELS[student.roast_level],
             DESI,
         ]
-    if mood in ("short", "skipped", "fled", "steps_low"):
+    if not cheer and mood in ("short", "skipped", "fled", "steps_low"):
         lines.append(f"Your angle this time. {random.choice(TECHNIQUES)}")
     lines += [
         f"Use these facts and no others, and no number that is not in them: {facts}",
         "If they name no excuse, do not say that there was one.",
-        *GYM_MOODS[mood],
+        *(cheer_mood(mood) if cheer else GYM_MOODS[mood]),
         "Never joke about how much weight they lift, how strong they are or how they look. You "
         "did not watch, so never describe or fault how they did it.",
         "Names of exercises and workouts stay as they are.",
@@ -819,7 +918,14 @@ def live_prompt(pack: Pack, student: Student, reading: Reading, facts: str) -> s
         + mentor.character,
         f"Use these facts and no others, and no number that is not in them: {facts}",
     ]
-    if reading.excuse:
+    if student.cheer:
+        lines.append(CHEER)
+    if reading.excuse and student.cheer:
+        lines.append(
+            "Something makes it hard to go on. Say that you understand, and offer the smallest "
+            "next step: one more easy set, a longer rest or stopping here."
+        )
+    elif reading.excuse:
         lines += [
             f"Your humour: {mentor.humour}",
             ROAST_LEVELS[student.roast_level],
@@ -833,7 +939,8 @@ def live_prompt(pack: Pack, student: Student, reading: Reading, facts: str) -> s
             "into the next set, or tell them to take the rest they need."
         )
     elif reading.win:
-        lines.append("They are proud of something. Admit it, annoyed, and point at what is left.")
+        how = "Celebrate it with them" if student.cheer else "Admit it, annoyed"
+        lines.append(f"They are proud of something. {how}, and point at what is left.")
     else:
         lines.append(
             "Answer what they said, in character. If the facts do not hold the answer, say so."
@@ -856,20 +963,28 @@ def live_prompt(pack: Pack, student: Student, reading: Reading, facts: str) -> s
 def report_prompt(pack: Pack, student: Student, facts: str) -> str:
     """The promise report: what they promised beside what they did, as code counted it."""
     mentor = pack.mentor
+    style = [CHEER] if student.cheer else [f"Your humour: {mentor.humour}"]
+    if not student.cheer:
+        style.append(ROAST_LEVELS[student.roast_level])
+    third = (
+        "3. One thing in these facts to be proud of. If they skipped days, say that every day is "
+        "a new start."
+        if student.cheer
+        else "3. If they skipped days, one joke about the skipping or their favourite "
+        "excuse. If they skipped none, admit out loud that they are keeping their word. If "
+        "nothing can be counted yet, doubt out loud that they will still be training next "
+        "week."
+    )
     return "\n".join(
         [
             f"You are {mentor.name}, mentor and rival to {student.nickname}, a "
             f"{pack.student_title}. {mentor.character}",
-            f"Your humour: {mentor.humour}",
-            ROAST_LEVELS[student.roast_level],
+            *style,
             "Read out their promise report. Use these facts and no others, and no number that is "
             f"not in them: {facts}",
             "Say it in this order: 1. the promise and its date. 2. what they really did, with the "
-            "numbers. 3. If they skipped days, one joke about the skipping or their favourite "
-            "excuse. If they skipped none, admit out loud that they are keeping their word. If "
-            "nothing can be counted yet, doubt out loud that they will still be training next "
-            "week. 4. One order: keep the promise this week, on the days they planned. Give no "
-            "other exercise or target.",
+            f"numbers. {third} 4. One order: keep the promise this week, on the days they "
+            "planned. Give no other exercise or target.",
             NO_SCORES,
             LIMITS,
             f"Reply in {LANGUAGES[student.language].writing_rule}.",

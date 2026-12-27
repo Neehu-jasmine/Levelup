@@ -29,3 +29,5 @@ replies:
     doctor.
   win: "You finished it. I said you wouldn't, and I was wrong. Same time tomorrow?"
   accept: "Fine. The clock is running, and I'm watching. Come back when it's done."
+  cheer: "That happens. Two minutes are enough for today, and I'm right here with you."
+  cheer_win: "You did it! I'm so proud of you today. Enjoy this one!"

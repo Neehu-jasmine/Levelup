@@ -2,7 +2,7 @@
 
 Back to the [README](../README.md).
 
-Checked against the code on 26 December 2026.
+Checked against the code on 27 December 2026.
 
 | Feature | Status | Notes |
 | --- | --- | --- |
@@ -19,6 +19,8 @@ Checked against the code on 26 December 2026.
 | Safety checks | ✅ Implemented | On the message and on the reply |
 | Voice generation | ✅ Implemented | Streamed speech |
 | Roast intensity controls | ✅ Implemented | Four levels, changed at any time. Final Boss is for adults only |
+| Roast Mode, Cheer Mode, Surprise Me | ✅ Implemented | Changed at any time on the Mentor screen or in Settings. Pain, illness and hard times get support in every mode. Cheer Mode was tried with real Sarvam answers in four languages, not yet in a live call |
+| Habit Tracker and Today card | ✅ Implemented | Days or times a week, amounts, four weeks of history. Exercise, walking and sleep tick themselves |
 | Mission engine | ✅ Implemented | A daily mission built from your goal, level, time and sore areas, with a guided timer |
 | Workout Journey | ✅ Implemented | Day 0 to Day 3, with missions and XP from your real record |
 | XP and progression | ✅ Implemented | Five ranks per universe |
@@ -32,7 +34,7 @@ Checked against the code on 26 December 2026.
 | Live Mentor | ✅ Implemented | Voice orders and answers during a gym workout, in 12 choices. Tested with generated voices, not yet in a loud gym |
 | How-to-play video | ✅ Implemented | Under three minutes, filmed in the real app with a sample player, in English, and dubbed into Hindi and Telugu by Sarvam Content Studio, with the words written below in 12 choices. Voices are generated, and the dubs were checked by machine, not by native speakers |
 | Equipment and fair swaps | ✅ Implemented | Ticked by hand. No camera recognition |
-| Recovery Lab | ✅ Implemented | Sleep, tiredness and soreness change the day's workout. Not a medical measurement |
+| Recovery Lab | ✅ Implemented | Sleep, tiredness and soreness change the day's workout, and a low score shortens the mission by itself. Not a medical measurement |
 | Quest Board | ✅ Implemented | Daily, weekly and monthly, counted from real activity, paid once |
 | The Scout | ✅ Implemented | Finds real events and free places in five tested cities. The mentor knows the date you train for. No XP, because nobody can check that you ran |
 | Call your mentor | ✅ Implemented | A live call through Sarvam's Voice Agents. One real spoken call on 26 December 2026: it understood the player and answered. Not yet tried in a noisy place |

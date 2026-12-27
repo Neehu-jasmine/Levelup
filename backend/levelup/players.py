@@ -18,6 +18,7 @@ from levelup import (
     comeback,
     dreams,
     guilds,
+    habits,
     journey,
     memory,
     missions,
@@ -41,6 +42,12 @@ Buddy = Literal["kai", "hana", "aira", "ryo"]
 FIRST_BUDDY: dict[Avatar, Buddy] = {"headband": "kai", "headphones": "hana"}
 BORED_AFTER = 3
 """The rival stops scoring after this many missed days in a row, so a return is never hopeless."""
+
+
+Motivation = Literal["roast", "cheer", "surprise"]
+"""How the mentor speaks to somebody who is well. Nobody is teased about pain or a hard time."""
+CHEER_AFTER = 2
+"""Days away after which Surprise Me stops teasing."""
 
 
 class Preferences(BaseModel):
@@ -102,6 +109,7 @@ class Player(BaseModel):
     universe: UniverseSlug
     language: LanguageCode
     roast_level: int
+    motivation: Motivation = "roast"
     goal: missions.Goal
     dream: str
     fitness_level: missions.Level
@@ -144,20 +152,32 @@ def as_student(connection: Connection, player: Player) -> Student:
         {"id": player.id, "today": today},
     ).fetchone()
     since = row["last_trained"]
+    away = (today - since).days if since else 0
+    advice = recovery.today(connection, player).advice
     return Student(
         nickname=player.nickname,
         language=player.language,
         roast_level=player.roast_level,
         goal=player.dream or GOALS[player.goal],
-        days_since_training=(today - since).days if since else 0,
+        cheer=cheers(player, away, advice, comeback.active(connection, player.id) is not None),
+        days_since_training=away,
         unfinished_mission=None if mission["completed"] else mission["title"],
         mission_minutes=mission["minutes"],
-        resting=row["resting"] or recovery.today(connection, player).advice == "rest",
+        resting=row["resting"] or advice == "rest",
         memory=memory.recall(connection, player.id, today),
         report=report(connection, player, mission),
         promise=promises.find(connection, player),
         dream=random.choice(dreams.find_all(connection, player) or [None]),
     )
+
+
+def cheers(player: Player, days_away: int, advice: str | None, returning: bool) -> bool:
+    """True when the mentor should cheer instead of tease. Surprise Me cheers for somebody who has
+    been away or is worn out, and otherwise nobody knows what comes next."""
+    if player.motivation != "surprise":
+        return player.motivation == "cheer"
+    hard = days_away > CHEER_AFTER or returning or advice in ("easy", "rest")
+    return hard or random.random() < 0.5
 
 
 def report(connection: Connection, player: Player, mission: dict) -> str:
@@ -179,6 +199,7 @@ def report(connection: Connection, player: Player, mission: dict) -> str:
     facts += training.facts(connection, player)
     facts.append(visits.facts(connection, player, now()))
     facts.append(scout.facts(connection, player))
+    facts.append(habits.facts(connection, player))
     return " ".join(filter(None, facts))
 
 
@@ -264,6 +285,11 @@ def change_avatar(connection: Connection, player: Player, avatar: Avatar) -> Pla
     return player.model_copy(update={"avatar": avatar})
 
 
+def change_motivation(connection: Connection, player: Player, motivation: Motivation) -> Player:
+    connection.execute("update players set motivation = %s where id = %s", [motivation, player.id])
+    return player.model_copy(update={"motivation": motivation})
+
+
 def change_buddy(connection: Connection, player: Player, buddy: Buddy) -> Player:
     connection.execute("update players set buddy = %s where id = %s", [buddy, player.id])
     return player.model_copy(update={"buddy": buddy})
@@ -281,6 +307,7 @@ def todays_mission(connection: Connection, player: Player) -> dict:
     ).fetchone()
     if not exists:
         plan_mission(connection, player, today)
+        fit_mission(connection, player)
     row = connection.execute(
         """
         select missions.id, category, title, briefing, plan, twists, completed_at, amount
@@ -373,9 +400,29 @@ def lighten_mission(connection: Connection, player: Player) -> bool:
     return True
 
 
+def fit_mission(connection: Connection, player: Player) -> None:
+    """Shortens today's mission by itself after a low check-in, and undoes that after a better one.
+    Never one that was started, or that the player wanted back in full."""
+    row = connection.execute(
+        "select id, twists from missions where player_id = %s and for_date = %s "
+        "and started_at is null and completed_at is null and not kept_full for update",
+        [player.id, player.today()],
+    ).fetchone()
+    if row is None:
+        return
+    if lighten_mission(connection, player):
+        return
+    if row["twists"] == ["easy"]:
+        connection.execute(
+            "update missions set plan = full_plan, full_plan = null, twists = '{}' where id = %s",
+            [row["id"]],
+        )
+
+
 def restore_mission(connection: Connection, player: Player, mission_id: UUID) -> None:
     connection.execute(
-        "update missions set plan = full_plan, full_plan = null, twists = '{}', started_at = null "
+        "update missions set plan = full_plan, full_plan = null, twists = '{}', "
+        "started_at = null, kept_full = kept_full or 'easy' = any(twists) "
         "where id = %s and player_id = %s and completed_at is null and full_plan is not null",
         [mission_id, player.id],
     )
@@ -434,6 +481,7 @@ def complete_mission(
 def settle(connection: Connection, player: Player) -> None:
     pack = load_packs()[player.universe]
     guilds.settle(connection, player, now())
+    habits.settle(connection, player)
     awards.settle(connection, player, player.joined(), player.today(), pack)
 
 
