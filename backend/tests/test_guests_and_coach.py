@@ -67,7 +67,7 @@ def test_a_visitor_is_dared_and_the_mentor_admits_defeat(client, sarvam):
     sarvam.lines = ["Fine. I was wrong."]
     guest = {**GUEST, "language": "english"}
     got = events(client.post("/api/v1/try/victory", json=guest))
-    assert "Admit defeat" in sarvam.prompts[-1] and guests.DARE_DONE in sarvam.prompts[-1]
+    assert "I was wrong about you" in sarvam.prompts[-1] and guests.DARE_DONE in sarvam.prompts[-1]
     assert (got["reply"]["text"], got["reply"]["intent"]) == ("Fine. I was wrong.", "win")
     assert client.get(got["audio"]["url"]).content == b"mp3-bytes"
     assert rows("guest_turns") == 1 and rows("players") == rows("talks") == 0

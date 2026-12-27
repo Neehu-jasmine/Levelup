@@ -218,8 +218,8 @@ def accept_the_dare(student: Student) -> list[str]:
 
 VICTORY_ENDS = {
     False: "End by saying you expect to lose again tomorrow.",
-    True: "It was short, but it was more than the excuse wanted. End by daring them to beat you "
-    "again with a real mission. Use 40 words at most.",
+    True: "It was short, but it was more than the excuse wanted. End in the sense of «now beat "
+    "me again, on a real mission». Use 40 words at most.",
 }
 """The second one is for a visitor who took a dare on the front page."""
 
@@ -232,7 +232,8 @@ def victory_prompt(pack: Pack, student: Student, done: str) -> str:
         + mentor.character,
         f"{name} is standing in front of you and has just finished {done}. You had doubted it out "
         "loud.",
-        "Admit defeat in plain words: you were wrong today. Be impressed and slightly annoyed "
+        f"You lost and {name} won. Start by admitting it about yourself, in the sense of «I was "
+        f"wrong about you». Never say that {name} was wrong. Be impressed and slightly annoyed "
         "about it. Give full credit.",
         f"You did not watch, so never describe or fault how {name} did it. Say nothing about "
         "not watching or about earlier failures. " + VICTORY_ENDS[bool(student.first_step)],
