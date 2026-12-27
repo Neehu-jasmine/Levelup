@@ -279,3 +279,21 @@ def test_busy_equipment_can_wait_until_later(asha, sarvam, workout):
     log(asha, workout, first, 1)
     later = say(asha, workout, sarvam, {"do": "busy"})["action"]
     assert (later["do"], later["exercise"]) == ("open", second)
+
+
+def test_the_end_can_be_rated_by_voice(asha, sarvam, workout):
+    log(asha, workout, workout["exercises"][0]["name"], 1)
+    # Before the end, "hard" is no rating.
+    early = say(asha, workout, sarvam, {"do": "rate", "effort": 4})["action"]
+    assert early["do"] == "none"
+    say(asha, workout, sarvam, {"do": "finish"})
+    assert "How hard" in say(asha, workout, sarvam, {"do": "yes"})["reply"]["text"]
+    assert "how hard it was" in sarvam.orders
+    rated = say(asha, workout, sarvam, {"do": "rate", "effort": 4})["action"]
+    assert (rated["do"], rated["effort"]) == ("rate", 4)
+
+
+def test_music_orders_reach_the_app(asha, sarvam, workout):
+    answer = say(asha, workout, sarvam, {"do": "music_next"})
+    assert (answer["action"]["do"], answer["action"]["change"]) == ("music", "next")
+    assert "audio" not in answer

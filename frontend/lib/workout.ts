@@ -66,8 +66,9 @@ export function useWorkout(timeline: TimelineStep[], muted: boolean, onEnd: () =
     if (index < 0 || index >= timeline.length) return;
     show({ index, phase: "work", left: timeline[index].seconds });
   };
+  const extend = (seconds: number) => show({ ...clockNow.current, left: clockNow.current.left + seconds });
   /** Steps done for at least half their time. */
   const finishedSteps = () =>
     timeline.flatMap((step, index) => ((worked.current[index] ?? 0) * 2 >= step.seconds ? [index] : []));
-  return { ...clock, finishedSteps, step: timeline[clock.index], running, setRunning, jump, active };
+  return { ...clock, finishedSteps, step: timeline[clock.index], running, setRunning, jump, extend, active };
 }

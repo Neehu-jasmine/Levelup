@@ -23,15 +23,31 @@ from levelup.settings import BACKEND_DIR
 Do = Literal[
     "log", "undo", "next", "skip", "remaining", "repeat", "rest", "stop_rest",
     "xp", "finish", "busy", "yes", "no", "chat", "noise",
+    "music_on", "music_off", "music_next", "louder", "softer", "rate",
+    "previous", "again", "more_time", "pause", "resume",
 ]  # fmt: skip
+"""Everything that can be asked in a workout. The last five are only for missions: handsfree.py."""
+MUSIC = {
+    "music_on": "on",
+    "music_off": "off",
+    "music_next": "next",
+    "louder": "louder",
+    "softer": "softer",
+}
 PENDING_LASTS = timedelta(minutes=3)
 REMEMBERED = 3
 MOST_SETS = 12
 
+MUSIC_ORDERS = """- "music_on", "music_off": they want the app's music to play, or to stop.
+- "music_next": they want other music.
+- "louder", "softer": they want the music louder, or quieter."""
+RATING = """- "rate": they say how hard it was. Then "effort" is 1 for very easy, 2 for easy, 3 \
+for just right, 4 for hard and 5 for too hard."""
+
 ORDERS = """You turn what somebody says during a gym workout into one order for an app. They speak \
 {language}, often mixed with English, and the words come from speech recognition, so expect small \
 mistakes. Answer with one line of JSON and nothing else:
-{{"do": "...", "reps": null, "weight": null, "exercise": null, "equipment": null}}
+{{"do": "...", "reps": null, "weight": null, "exercise": null, "equipment": null, "effort": null}}
 
 "do" is one of:
 - "log": they finished a set, or say the repetitions, seconds or kilograms of one.
@@ -46,6 +62,7 @@ wanting to do a set is "chat".
 - "xp": they ask about XP or points.
 - "finish": they want to end the whole workout.
 - "busy": the equipment they need is taken or being used by somebody else, or isn't there.
+{music}
 - "yes" or "no": they answer the question below. Only when there is one.
 - "chat": anything else said to their coach: an excuse, a complaint, a question or a feeling.
 - "noise": a fragment, song or somebody else's talk that is not meant for the coach.
@@ -62,6 +79,9 @@ ASKED = """The app has just asked them to confirm this: {pending}. If they agree
 "yes". If they refuse, it is "no". If they correct a number, it is "log" with the new number."""
 HALF_ASKED = """The app has just asked how many {unit} they did{weight}. A number alone is the \
 answer: "log" with that number in "reps"."""
+RATE_ASKED = """The workout is over and the app has just asked how hard it was. One more order is \
+possible now:
+"""
 
 
 class Order(BaseModel):
@@ -70,6 +90,7 @@ class Order(BaseModel):
     weight: float | None = Field(default=None, ge=0, le=500)
     exercise: str | None = None
     equipment: str | None = None
+    effort: int | None = Field(default=None, ge=1, le=5)
 
 
 NOT_CLEAR = Order(do="chat")
@@ -146,6 +167,8 @@ def orders(scene: Scene, language: str) -> str:
         question = ASKED.format(pending="taking back their last set")
     elif pending and pending["kind"] == "swap":
         question = ASKED.format(pending=f"doing {pending['to']} instead of {pending['exercise']}")
+    elif pending and pending["kind"] == "rate":
+        question = RATE_ASKED + RATING
     elif pending and pending["reps"] is None:
         weight = "" if pending["weight"] is None else f" with {pending['weight']:g} kilos"
         unit = "seconds" if gym.BY_NAME[pending["exercise"]].held else "repetitions"
@@ -158,6 +181,7 @@ def orders(scene: Scene, language: str) -> str:
         current=scene.current["name"],
         equipment=", ".join(gym.BY_NAME[scene.current["name"]].stations) or "none",
         question=question,
+        music=MUSIC_ORDERS,
     )
 
 
@@ -221,6 +245,13 @@ def carry_out(
 ) -> Outcome:
     """Does what was asked. Only a yes ever changes the log."""
     what = order.do
+    rating = bool(scene.pending and scene.pending["kind"] == "rate")
+    if what in MUSIC:
+        return Outcome({"do": "music", "change": MUSIC[what]})
+    if what == "rate" and rating and order.effort:
+        return Outcome({"do": "rate", "effort": order.effort})
+    if what in ("yes", "no") and rating:
+        return Outcome({"do": "none"}, (Line("finish"),))
     if what in ("yes", "no") and not scene.pending:
         return Outcome({"do": "none"})
     if what == "yes":
@@ -261,6 +292,7 @@ def carry_out(
     if what == "finish":
         if scene.last is None:
             return Outcome({"do": "none"}, (Line("nothing_saved"),))
+        remember(connection, workout_id, pending={"kind": "rate", "at": now.isoformat()})
         return Outcome({"do": "finish"}, (Line("finish"),))
     return Outcome({"do": "none"})
 

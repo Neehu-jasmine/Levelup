@@ -3,7 +3,7 @@ import json
 import logging
 import secrets
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator, Iterator
 from contextlib import asynccontextmanager
 from dataclasses import replace
 from functools import lru_cache
@@ -40,6 +40,7 @@ from levelup import (
     guests,
     guilds,
     gym,
+    handsfree,
     journey,
     live,
     memory,
@@ -61,7 +62,7 @@ from levelup.languages import LANGUAGES, LanguageCode
 from levelup.packs import Pack, load_packs
 from levelup.players import Avatar, Buddy, NewPlayer, Player, Preferences, UniverseSlug
 from levelup.protection import Protected
-from levelup.safety import FIXED_MODES, Mode, read_words, stored_reply
+from levelup.safety import FIXED_MODES, Mode, Reading, read_words, stored_reply
 from levelup.sarvam import DICTATE, HEAR_MODEL, READ_PAGES, Sarvam, SarvamError
 from levelup.settings import BACKEND_DIR, get_settings
 from levelup.student import Student
@@ -495,6 +496,7 @@ def start_workout(new: NewWorkout, player: LifterDep, connection: ConnectionDep)
 
 
 NOT_OPEN = "That workout isn’t open any more."
+NOT_UNDER_WAY = "Start the mission first."
 SetNumber = Annotated[int, Path(ge=1, le=12)]
 
 
@@ -606,6 +608,47 @@ def hear_in_workout(
             companion,
             (audio, mime, player.language, pack),
             lambda text, heard: beside(companion, player, workout_id, exercise, text, heard),
+            quietly=True,
+        )
+    )
+
+
+def place_of(
+    at: Annotated[int, Form(ge=0, le=200)],
+    phase: Annotated[Literal["work", "rest", "over"], Form()],
+    left: Annotated[int, Form(ge=0, le=3600)],
+    running: Annotated[bool, Form()],
+) -> handsfree.Place:
+    return handsfree.Place(at=at, phase=phase, left=left, running=running)
+
+
+@app.post("/api/v1/missions/{mission_id}/say", dependencies=[Depends(spend_live_turn)])
+def say_in_mission(
+    mission_id: UUID, turn: handsfree.Turn, player: PlayerDep, companion: CompanionDep
+) -> StreamingResponse:
+    """A typed or tapped order during a mission."""
+    return stream(leading(companion, player, mission_id, turn, turn.text))
+
+
+@app.post("/api/v1/missions/{mission_id}/hear", dependencies=[Depends(spend_live_turn)])
+def hear_in_mission(
+    mission_id: UUID,
+    clip: UploadFile,
+    place: Annotated[handsfree.Place, Depends(place_of)],
+    player: PlayerDep,
+    companion: CompanionDep,
+) -> StreamingResponse:
+    """A spoken order from somebody whose phone is out of reach."""
+    audio, mime = recording(clip)
+    with get_pool().connection() as connection:
+        scene = handsfree.scene_of(connection, player, mission_id, place)
+    names = list(dict.fromkeys(one["name"] for one in scene.steps)) if scene else []
+    pack = pack_of(player).model_copy(update={"keyterms": names})
+    return stream(
+        after_hearing(
+            companion,
+            (audio, mime, player.language, pack),
+            lambda text, heard: leading(companion, player, mission_id, place, text, heard),
             quietly=True,
         )
     )
@@ -1364,7 +1407,9 @@ def coach_line(
     line: str, player: PlayerDep, companion: CompanionDep, connection: ConnectionDep
 ) -> Response:
     """One spoken workout instruction, in the player's language and their mentor's voice."""
-    text = coach.words(line, player.universe, player.language)
+    text = coach.words(line, player.universe, player.language) or handsfree.words(
+        line, player.language
+    )
     if text is None:
         raise HTTPException(404, "There is no such instruction.")
     try:
@@ -1645,7 +1690,7 @@ def beside(
         yield "error", {"message": NOT_OPEN}
         return
     try:
-        reading, order, understood = companion.understand(text, scene, player.language)
+        reading, order, understood = companion.understand(text, live.orders(scene, player.language))
     except SarvamError as error:
         yield "error", {"message": problem(error, "Your mentor is lost for words. Try again.")}
         return
@@ -1656,31 +1701,12 @@ def beside(
         return
     yield "transcript", {"text": text}
     if unwell or order.do == "chat":
-        if reading.mode in FIXED_MODES:
-            line = stored_reply(reading.mode, player.language)
-            voice = pack_of(player).voices[player.language].softened()
-            reply = Reply(reading.mode, False, line, voice, stored=True)
-        else:
+        facts = live.facts(scene, coach.instructions("english"))
+        reply = yield from talk_back(companion, player, text, reading, facts, scene.talk, steps)
+        if reply and reply.mode is Mode.COACH:
+            talk = [*scene.talk, (text, reply.spoken)][-live.REMEMBERED :]
             with get_pool().connection() as connection:
-                student = players.as_student(connection, player)
-            try:
-                if not reading.checked:
-                    raise SarvamError("check that")
-                reply = companion.beside(text, student, pack_of(player), reading, scene)
-            except SarvamError as error:
-                yield (
-                    "error",
-                    {"message": problem(error, "Your mentor is lost for words. Try again.")},
-                )
-                return
-            if reply.mode is Mode.COACH:
-                talk = [*scene.talk, (text, reply.spoken)][-live.REMEMBERED :]
-                with get_pool().connection() as connection:
-                    live.remember(connection, workout_id, talk=talk)
-        yield "action", {"do": "hurt" if unwell else "none"}
-        yield from deliver(
-            companion, player.language, replace(reply, steps=(*understood, *reply.steps)), heard
-        )
+                live.remember(connection, workout_id, talk=talk)
         return
     with get_pool().connection() as connection:
         # Read again and locked: a button may have answered while Sarvam was thinking.
@@ -1691,6 +1717,90 @@ def beside(
         outcome = live.carry_out(connection, player, workout_id, scene, order, now)
         workout = opened(connection, player)
     yield "action", {**outcome.action, "open_workout": workout}
+    yield from say_fixed(companion, player, outcome, steps)
+
+
+def leading(
+    companion: Companion,
+    player: Player,
+    mission_id: UUID,
+    place: handsfree.Place,
+    text: str,
+    heard: dict | None = None,
+) -> Iterator[Event]:
+    """One turn with the mentor during a mission that is done hands-free. Safety first here too."""
+    with get_pool().connection() as connection:
+        scene = handsfree.scene_of(connection, player, mission_id, place)
+    if scene is None:
+        yield "error", {"message": NOT_UNDER_WAY}
+        return
+    understood: tuple[dict, ...] = ()
+    if order := handsfree.plain(text, scene):
+        reading = Reading(Mode.COACH)
+    else:
+        try:
+            reading, order, understood = companion.understand(
+                text, handsfree.orders(scene, player.language)
+            )
+        except SarvamError as error:
+            yield "error", {"message": problem(error, "Your mentor is lost for words. Try again.")}
+            return
+    if reading.excuse and order.do == "finish":
+        # An excuse gets its answer first. Whoever plainly asks to end the workout is let go.
+        order = live.NOT_CLEAR
+    steps = [*([heard] if heard else []), *understood]
+    unwell = reading.checked and reading.mode is not Mode.COACH
+    if order.do == "noise" and not unwell:
+        yield "action", {"do": "none"}
+        return
+    yield "transcript", {"text": text}
+    if unwell or order.do == "chat":
+        facts = handsfree.facts(scene, coach.instructions("english"))
+        yield from talk_back(companion, player, text, reading, facts, (), steps)
+        return
+    outcome = handsfree.carry_out(scene, order)
+    yield "action", outcome.action
+    yield from say_fixed(companion, player, outcome, steps)
+
+
+def talk_back(
+    companion: Companion,
+    player: Player,
+    text: str,
+    reading: Reading,
+    facts: str,
+    talk: tuple[tuple[str, str], ...],
+    steps: list[dict],
+) -> Generator[Event, None, Reply | None]:
+    """The mentor's own words, for somebody who gave no order or isn't well."""
+    unwell = reading.checked and reading.mode is not Mode.COACH
+    if reading.mode in FIXED_MODES:
+        line = stored_reply(reading.mode, player.language)
+        voice = pack_of(player).voices[player.language].softened()
+        reply = Reply(reading.mode, False, line, voice, stored=True)
+    else:
+        with get_pool().connection() as connection:
+            student = players.as_student(connection, player)
+        try:
+            if not reading.checked:
+                raise SarvamError("check that")
+            reply = companion.beside(text, student, pack_of(player), reading, facts, talk)
+        except SarvamError as error:
+            yield "error", {"message": problem(error, "Your mentor is lost for words. Try again.")}
+            return None
+    yield "action", {"do": "hurt" if unwell else "none"}
+    reply = replace(reply, steps=(*steps, *reply.steps))
+    yield from deliver(companion, player.language, reply, None)
+    return reply
+
+
+def say_fixed(
+    companion: Companion,
+    player: Player,
+    outcome: live.Outcome,
+    steps: list[dict],
+) -> Iterator[Event]:
+    """The fixed words for an order that was carried out, if there are any."""
     line = live.spoken(outcome, player, player.language)
     if not line:
         return

@@ -129,6 +129,7 @@ def from_the_server() -> list[str]:
         training.WRONG_AGE,
         training.NO_SETS,
         main.NO_PLAN,
+        main.NOT_UNDER_WAY,
         visits.LATE_TICKET,
         visits.NOT_A_PHOTO,
         visits.TOO_DARK,

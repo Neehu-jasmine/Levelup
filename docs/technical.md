@@ -180,6 +180,7 @@ backend/
     dreams.py          the Dream Wall
     cards.py           what may go on a roast card
     live.py            the Live Mentor's voice orders during a workout
+    handsfree.py       the same for a daily mission
     recovery.py        the Recovery Lab's rules
     quests.py          the Quest Board and its unlockable effects
     reminders.py       notifications: when they come, what they say, how they are sent
@@ -238,7 +239,7 @@ All of them live on the backend, in `backend/.env` or in your host's settings. T
 | `DATABASE_URL` | When hosting | PostgreSQL address. The default matches `docker-compose.yml` |
 | `SECURE_COOKIES` | With HTTPS | `true` sends the login cookie over HTTPS only |
 | `TURNS_PER_PLAYER_PER_DAY`, `TURNS_PER_DAY` | No | Mentor replies for one player (40) and for everybody (400) |
-| `LIVE_TURNS_PER_PLAYER_PER_DAY`, `LIVE_TURNS_PER_DAY` | No | Live Mentor orders for one player (120) and for everybody (600) |
+| `LIVE_TURNS_PER_PLAYER_PER_DAY`, `LIVE_TURNS_PER_DAY` | No | Spoken orders at the gym and in missions, for one player (120) and for everybody (600) |
 | `TURNS_PER_GUEST_PER_DAY`, `GUEST_TURNS_PER_DAY` | No | Replies for one visitor without a character (10) and for all of them (150) |
 | `SARVAM_AGENTS_KEY`, `SARVAM_COWORK_KEY` | No | Keys for Voice Agents and for the Scout, when the first key doesn't work for them |
 | `CALLS_PER_PLAYER_PER_DAY`, `CALLS_PER_DAY` | No | Live calls for one player (2) and for everybody (12) |

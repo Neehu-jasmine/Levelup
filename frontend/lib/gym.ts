@@ -1,4 +1,5 @@
 import { call, type Dashboard } from "./api";
+import type { MusicChange } from "./music";
 import type { Advice, Sore } from "./recovery";
 
 export type Focus = "muscle" | "fat_loss" | "strength" | "endurance" | "general";
@@ -123,7 +124,11 @@ export const finishWorkout = (workout: string, result: { effort: number; hurt?: 
   ask<{ summary: Summary | null; dashboard: Dashboard }>(`/workouts/${workout}/finish`, send("POST", result));
 /** What the mentor does after hearing an order in a workout. `ask` waits for a yes before anything is saved. */
 export type LiveAction = {
-  do: "ask" | "saved" | "undone" | "dropped" | "open" | "how" | "rest" | "stop_rest" | "finish" | "swapped" | "hurt" | "none";
+  do:
+    | "ask" | "saved" | "undone" | "dropped" | "open" | "how" | "rest" | "stop_rest" | "finish" | "swapped" | "hurt" | "none"
+    | "music" | "rate"
+    // Only in a mission.
+    | "skip" | "previous" | "again" | "more_time" | "pause" | "resume";
   kind?: "log" | "undo" | "swap";
   exercise?: string;
   number?: number;
@@ -135,6 +140,9 @@ export type LiveAction = {
   /** The exercise that comes next, once this one is done. */
   open?: string;
   open_workout?: OpenWorkout | null;
+  change?: MusicChange;
+  /** How hard it was, from 1 to 5. */
+  effort?: number;
 };
 export const sayOrder = (workout: string, exercise: string, text: string) => call(`/workouts/${workout}/say`, send("POST", { exercise, text }));
 export function speakOrder(workout: string, exercise: string, clip: Blob) {
