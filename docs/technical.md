@@ -180,6 +180,7 @@ backend/
     dreams.py          the Dream Wall
     cards.py           what may go on a roast card
     live.py            the Live Mentor's voice orders during a workout
+    handsfree.py       the same for a daily mission
     recovery.py        the Recovery Lab's rules
     habits.py          habits: plans, ticks, what the app counts by itself, and XP
     quests.py          the Quest Board and its unlockable effects
@@ -239,7 +240,7 @@ All of them live on the backend, in `backend/.env` or in your host's settings. T
 | `DATABASE_URL` | When hosting | PostgreSQL address. The default matches `docker-compose.yml` |
 | `SECURE_COOKIES` | With HTTPS | `true` sends the login cookie over HTTPS only |
 | `TURNS_PER_PLAYER_PER_DAY`, `TURNS_PER_DAY` | No | Mentor replies for one player (40) and for everybody (400) |
-| `LIVE_TURNS_PER_PLAYER_PER_DAY`, `LIVE_TURNS_PER_DAY` | No | Live Mentor orders for one player (120) and for everybody (600) |
+| `LIVE_TURNS_PER_PLAYER_PER_DAY`, `LIVE_TURNS_PER_DAY` | No | Spoken orders at the gym and in missions, for one player (120) and for everybody (600) |
 | `TURNS_PER_GUEST_PER_DAY`, `GUEST_TURNS_PER_DAY` | No | Replies for one visitor without a character (10) and for all of them (150) |
 | `SARVAM_AGENTS_KEY`, `SARVAM_COWORK_KEY` | No | Keys for Voice Agents and for the Scout, when the first key doesn't work for them |
 | `CALLS_PER_PLAYER_PER_DAY`, `CALLS_PER_DAY` | No | Live calls for one player (2) and for everybody (12) |
@@ -253,11 +254,11 @@ All of them live on the backend, in `backend/.env` or in your host's settings. T
 
 [![Tests](https://github.com/Neehu-jasmine/Levelup/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Neehu-jasmine/Levelup/actions/workflows/tests.yml)
 
-Every code change runs the 961 backend tests on a real PostgreSQL 16, the style check, the website's type check and its build. **All
+Every code change runs the 989 backend tests on a real PostgreSQL 16, the style check, the website's type check and its build. **All
 passed on 27 December 2026.** They cover safety in every language, XP that can't be paid twice, what squad members can and
 can't see, recovery rules and the voice orders.
 
-Thirty-two browser tests then play the built game in Chromium at phone and laptop size: a new player makes a promise and finishes a
+Thirty-eight browser tests then play the built game in Chromium at phone and laptop size: a new player makes a promise and finishes a
 mission, an excuse gets a roast, a visitor finishes the 30-second dare, chest pain brings up 112, the mentor answers a call, a call
 that never connects says so, a habit is added, ticked, changed and removed, Cheer Mode ends the roasts, and a tired day shortens the mission.
 

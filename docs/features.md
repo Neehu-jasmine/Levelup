@@ -72,6 +72,20 @@ log, "what's next?" answers from your real plan, and "start my rest" starts the 
 - **Nothing is saved or deleted before you say yes.** "My shoulder hurts" is handled before any order.
 - Hands-free listening is off until you switch it on, says that it is on, and stops by itself after a few noises that aren't speech.
 
+### 🎵 Hands-free missions, with music
+
+A player told us they had to pick up the phone after every exercise, and then a notification won. So a daily mission can now
+run from the first exercise to the last without a touch. Press **Hands-free**, put the phone down and train.
+
+- The mentor calls out each exercise and beeps the last three seconds. Say "next", "pause", "give me more rest", "how do I do
+  this?" or "how much is left?". At the end you say how hard it was, and the mission is saved.
+- **Three original tunes**, one per universe, play while you train. They get quiet when anyone speaks, and "change the
+  music", "louder" and "music off" work by voice, at the gym too. `art/music.py` makes every note from plain arithmetic.
+- The app compares what the microphone hears with the music it is playing, so its own music is not taken for a voice.
+- "My knee hurts" stops the clock and the music before any order. An excuse gets roasted; "end the workout" ends it.
+- The screen stays on and shows only the exercise, the time and what was heard. A website cannot silence other apps, so the
+  app suggests Do Not Disturb. If the screen is locked, listening stops until you come back.
+
 ### 🏋️ Equipment
 
 Tick what your gym has once, and what is taken at the moment. Say "the bench is taken" or tap **Swap**, and

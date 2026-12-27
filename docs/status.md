@@ -32,6 +32,7 @@ Checked against the code on 27 December 2026.
 | Personal gym plan | ✅ Implemented | Built by rules from your answers, adapts to your log, and can be edited |
 | Workout log | ✅ Implemented | Sets, weights, rest timer, records, strength and muscle charts |
 | Live Mentor | ✅ Implemented | Voice orders and answers during a gym workout, in 12 choices. Tested with generated voices, not yet in a loud gym |
+| Hands-free missions and music | ✅ Implemented | A whole mission by voice, with three original tunes. Tested with generated voices mixed with the music; one-word orders can be missed when the music is loud on a speaker. Not yet tried on a real phone |
 | How-to-play video | ✅ Implemented | Under three minutes, filmed in the real app with a sample player, in English, and dubbed into Hindi and Telugu by Sarvam Content Studio, with the words written below in 12 choices. Voices are generated, and the dubs were checked by machine, not by native speakers |
 | Equipment and fair swaps | ✅ Implemented | Ticked by hand. No camera recognition |
 | Recovery Lab | ✅ Implemented | Sleep, tiredness and soreness change the day's workout, and a low score shortens the mission by itself. Not a medical measurement |

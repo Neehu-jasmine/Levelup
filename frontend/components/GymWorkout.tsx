@@ -6,6 +6,7 @@ import { Figure } from "@/figure/Figure";
 import type { Dashboard } from "@/lib/api";
 import { useCoach } from "@/lib/coach";
 import { dropSet, dropWorkout, finishWorkout, type Lift, type LiveAction, type LoggedSet, logSet, markBusy, muscleName, type OpenWorkout, type PlannedGym, type Station, stationName, type Summary, swapLift } from "@/lib/gym";
+import { useMusic } from "@/lib/music";
 import { EFFORTS } from "@/lib/options";
 import { beep } from "@/lib/sound";
 import { plural, t } from "@/lib/text";
@@ -50,6 +51,12 @@ export function GymWorkout(props: Props) {
     },
   });
 
+  const handsFree = useRef(false);
+  const working = Boolean(gym.open) && !over;
+  useEffect(() => {
+    if (working) return () => useMusic.getState().stop();
+  }, [working]);
+
   // The phone's back button returns to the plan. Every set is already saved.
   useEffect(() => {
     guard.current = () => (rating ? setRating(false) : onDone());
@@ -82,11 +89,17 @@ export function GymWorkout(props: Props) {
             <button key={label} type="button" disabled={finish.isPending} onClick={() => { wake(); finish.mutate({ effort: i + 1 }); }} className="stone-key mx-1">{t(label)}</button>
           ))}
           <p role="alert" className="font-bold">{finish.error?.message}</p>
+          {handsFree.current && (
+            <LiveMentor data={data} workout={gym.open} exercise={gym.open.exercises[0].name} muted={false} noisy={() => false} handsFree={handsFree} rating onAction={(action) => {
+              if (action.do === "rate" && !finish.isPending) finish.mutate({ effort: action.effort! });
+              if (action.do === "hurt") finish.mutate({ effort: 5, hurt: true });
+            }} />
+          )}
         </div>
       </Shell>
     );
   }
-  return <Working {...props} workout={gym.open} onRate={() => { window.scrollTo(0, 0); setRating(true); }} onHurt={() => finish.mutate({ effort: 5, hurt: true })} />;
+  return <Working {...props} handsFree={handsFree} workout={gym.open} onRate={() => { window.scrollTo(0, 0); setRating(true); }} onHurt={() => finish.mutate({ effort: 5, hurt: true })} />;
 }
 
 function won({ xp, too_fast, already_paid }: Summary) {
@@ -120,7 +133,7 @@ function Result({ summary }: { summary: Summary }) {
   );
 }
 
-function Working({ data, onTab, onBack, onDone, workout, onRate, onHurt }: Props & { workout: OpenWorkout; onRate: () => void; onHurt: () => void }) {
+function Working({ data, onTab, onBack, onDone, workout, handsFree, onRate, onHurt }: Props & { workout: OpenWorkout; handsFree: RefObject<boolean>; onRate: () => void; onHurt: () => void }) {
   const queries = useQueryClient();
   const { exercises, sets } = workout;
   const doneOf = (name: string) => sets.filter((set) => set.exercise === name);
@@ -137,7 +150,7 @@ function Working({ data, onTab, onBack, onDone, workout, onRate, onHurt }: Props
   const [taken, setTaken] = useState(false);
 
   const lines = useMemo(() => exercises.map(({ name, how, line }) => ({ name, how, line, part: "main" as const, seconds: 0, rest: 0 })), [exercises]);
-  const { warmUp, say, talking } = useCoach(lines, muted);
+  const { warmUp, say, explain, talking } = useCoach(lines, muted);
   const heard = useRef(false);
   const hearHow = () => {
     if (!heard.current) warmUp();
@@ -148,6 +161,7 @@ function Working({ data, onTab, onBack, onDone, workout, onRate, onHurt }: Props
   const quiet = useRef(muted);
   quiet.current = muted;
   const until = rest?.until;
+  useEffect(() => useMusic.getState().rest(Boolean(until)), [until]);
   useEffect(() => {
     if (!until) return;
     const timer = setInterval(() => {
@@ -216,7 +230,10 @@ function Working({ data, onTab, onBack, onDone, workout, onRate, onHurt }: Props
     if (action.seconds) setRest({ until: Date.now() + action.seconds * 1000, left: action.seconds });
     if (action.do === "stop_rest") setRest(null);
     if (action.do === "finish") onRate();
-    if (action.do === "hurt") hurt.current!.showModal();
+    if (action.do === "hurt") {
+      useMusic.getState().stop();
+      hurt.current!.showModal();
+    }
   };
 
   return (
@@ -249,7 +266,7 @@ function Working({ data, onTab, onBack, onDone, workout, onRate, onHurt }: Props
           <div className="flex flex-wrap justify-center gap-x-6">
             <button type="button" onClick={hearHow} className="flex min-h-11 items-center gap-2 font-bold underline underline-offset-4"><Icon name="sound" className="size-5" /> {t("Hear how")}</button>
             {!done.length && <button type="button" onClick={() => { setTaken(false); setSwapping(lift.name); picker.current!.showModal(); }} className="min-h-11 font-bold underline underline-offset-4">{t("Swap")}</button>}
-            <button type="button" onClick={() => setMuted(!muted)} className="flex min-h-11 items-center gap-2 font-bold underline underline-offset-4"><Icon name={muted ? "muted" : "sound"} className="size-5" /> {muted ? t("Turn sound on") : t("Turn sound off")}</button>
+            <button type="button" onClick={() => { setMuted(!muted); if (!muted) useMusic.getState().stop(); }} className="flex min-h-11 items-center gap-2 font-bold underline underline-offset-4"><Icon name={muted ? "muted" : "sound"} className="size-5" /> {muted ? t("Turn sound on") : t("Turn sound off")}</button>
           </div>
           {!done.length && lift.stations.length > 0 && (
             <div className="flex flex-wrap justify-center gap-3">
@@ -260,7 +277,7 @@ function Working({ data, onTab, onBack, onDone, workout, onRate, onHurt }: Props
           )}
         </section>
 
-        <LiveMentor data={data} workout={workout} exercise={lift.name} muted={muted} noisy={talking} onAction={obey} />
+        <LiveMentor data={data} workout={workout} exercise={lift.name} muted={muted} noisy={talking} onAction={obey} onTooLoud={() => void explain("too-loud")} handsFree={handsFree} />
 
         {rest && (
           <section className="slate badge-in grid justify-items-center gap-3 p-5 text-center" aria-label={t("Rest")}>

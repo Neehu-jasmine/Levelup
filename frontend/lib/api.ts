@@ -218,6 +218,15 @@ export const getDashboard = async (): Promise<Dashboard> => (await call("/dashbo
 export const createPlayer = async (player: NewPlayer): Promise<Dashboard> =>
   (await call("/players", json(player))).json();
 export const startMission = (id: string) => call(`/missions/${id}/start`, { method: "POST" });
+/** Where the player is in a mission, for the mentor who listens. */
+export type MissionPlace = { at: number; phase: "work" | "rest" | "over"; left: number; running: boolean };
+export const sayInMission = (id: string, place: MissionPlace, text: string) => call(`/missions/${id}/say`, json({ ...place, text }));
+export function speakInMission(id: string, place: MissionPlace, clip: Blob) {
+  const body = new FormData();
+  body.append("clip", clip, "clip");
+  for (const [name, value] of Object.entries(place)) body.append(name, String(value));
+  return call(`/missions/${id}/hear`, { method: "POST", body });
+}
 export const completeMission = async (
   id: string,
   result: { active_seconds: number; effort: number; finished_steps: number[] },

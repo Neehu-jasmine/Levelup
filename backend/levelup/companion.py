@@ -273,9 +273,7 @@ class Companion:
             audio=draft.audio,
         )
 
-    def understand(
-        self, text: str, scene: live.Scene, language: str
-    ) -> tuple[Reading, live.Order, tuple[dict, ...]]:
+    def understand(self, text: str, orders: str) -> tuple[Reading, live.Order, tuple[dict, ...]]:
         """What somebody said during a workout: whether they are well, and what they want done.
 
         Both questions are asked at the same moment, because nobody waits between two sets.
@@ -283,7 +281,7 @@ class Companion:
 
         def ask() -> tuple[str, float]:
             began = time.perf_counter()
-            answer = self._sarvam.talk(live.orders(scene, language), text, temperature=0)
+            answer = self._sarvam.talk(orders, text, temperature=0)
             return answer, time.perf_counter() - began
 
         with ThreadPoolExecutor(1) as other:
@@ -294,6 +292,11 @@ class Companion:
             answer, thought = asked.result()
         reading = safety.combine(safety.read_words(text), scores)
         order = live.read_order(answer)
+        if order.do == "hurt":
+            # Prism wants to hear a symptom. Mid-exercise, "oh, my knees" is one.
+            if reading.mode is Mode.COACH:
+                reading = replace(reading, mode=Mode.SUPPORT)
+            order = live.NOT_CLEAR
         if reading.excuse and order.do == "undo":
             # "I can't be bothered with the last set" is no wish to delete one.
             order = live.NOT_CLEAR
@@ -303,9 +306,16 @@ class Companion:
         )
         return reading, order, steps
 
-    def beside(self, text: str, student: Student, pack: Pack, reading: Reading, scene: live.Scene):
+    def beside(
+        self,
+        text: str,
+        student: Student,
+        pack: Pack,
+        reading: Reading,
+        facts: str,
+        talk: tuple[tuple[str, str], ...],
+    ) -> Reply:
         """An answer to somebody who talks during a workout. Raises without a safe line."""
-        facts = live.facts(scene, coach.instructions("english"))
         coaching = reading.mode is Mode.COACH
         if coaching:
             prompt = live_prompt(pack, student, reading, facts)
@@ -315,7 +325,7 @@ class Companion:
         draft = self._write(
             prompt,
             text,
-            scene.talk if coaching else (),
+            talk if coaching else (),
             safety.questions_for_reply(reading, student.cheer),
             student.language,
             fits=lambda line: not coaching or promises.only_true_numbers(line, f"{facts} {text}"),

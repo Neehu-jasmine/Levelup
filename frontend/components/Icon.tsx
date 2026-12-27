@@ -15,6 +15,7 @@ const PATHS = {
   left: "M20 12H5M11 5l-7 7 7 7",
   sound: "M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11",
   muted: "M4 9v6h4l5 4V5L8 9zM17 9.500l5 5M22 9.500l-5 5",
+  music: "M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3h3M20 16a3 3 0 1 1-3-3h3",
   camera: "M4 8h4l2-3h4l2 3h4v11H4zM12 10.500a3 3 0 1 0 0 6 3 3 0 0 0 0-6",
   pen: "M4 20l1-5L16 4l4 4L9 19z",
   steps: "M4 5v9l-1 1v4h18v-3l-8-4-3-7-2 2zM3 16h10",

@@ -32,6 +32,60 @@ test("a new player makes a promise, trains and finishes the mission", async ({ p
   await expect(page.getByRole("heading", { name: "Mission done" })).toBeVisible();
 });
 
+test("a mission runs hands-free, with music that stops when something hurts", async ({ page }) => {
+  await newPlayer(page);
+  await page.evaluate(() => localStorage.setItem("hands-free-told", "3"));
+  await page.getByRole("button", { name: "Start, 10 minutes" }).click();
+  await page.getByRole("button", { name: "Hands-free", exact: true }).click();
+  const view = page.getByRole("region", { name: "Hands-free workout" });
+  await expect(view.getByRole("timer")).toBeVisible();
+  await expect(view.getByRole("button", { name: "Turn hands-free off" })).toBeInViewport();
+  await expect(view.getByRole("button", { name: "Music off" })).toBeVisible();
+  await view.getByRole("button", { name: "Change the music" }).click();
+  await expect(view.getByText("Launch Window")).toBeVisible();
+
+  await view.getByRole("button", { name: "This hurts" }).click();
+  await expect(page.getByRole("dialog", { name: "Stop. Let’s not push it." })).toBeVisible();
+  await expect(view.getByText("Play music")).toBeAttached();
+  await page.getByRole("button", { name: "Stop for today" }).click();
+  await expect(view).toBeHidden();
+  await page.getByRole("button", { name: "Just right" }).click();
+  await expect(page.getByRole("heading", { name: "Mission done" })).toBeVisible();
+});
+
+test("a voice is heard over the music when the microphone was perfectly silent before", async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const room = new AudioContext();
+      const mic = room.createMediaStreamDestination();
+      const voice = new OscillatorNode(room, { frequency: 800 });
+      const mouth = new GainNode(room, { gain: 0 });
+      // A second of speech, every five seconds.
+      for (let at = 4; at < 60; at += 5) mouth.gain.setValueAtTime(0.4, at).setValueAtTime(0, at + 1);
+      voice.connect(mouth).connect(mic);
+      voice.start();
+      return mic.stream;
+    };
+  });
+  await newPlayer(page);
+  await page.evaluate(() => localStorage.setItem("hands-free-told", "3"));
+  await page.getByRole("button", { name: "Start, 10 minutes" }).click();
+  const heard = page.waitForRequest(/\/missions\/.+\/hear$/, { timeout: 20_000 });
+  await page.getByRole("button", { name: "Hands-free", exact: true }).click();
+  await heard;
+});
+
+test("without a microphone, the hands-free button says why and nothing starts", async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = () => Promise.reject(new Error("no"));
+  });
+  await newPlayer(page);
+  await page.getByRole("button", { name: "Start, 10 minutes" }).click();
+  await page.getByRole("button", { name: "Hands-free", exact: true }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "The microphone is blocked" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Start", exact: true })).toBeEnabled();
+});
+
 test("an excuse gets a roast, and pain stops the jokes", async ({ page }) => {
   await newPlayer(page);
   await page.getByRole("button", { name: "Mentor", exact: true }).click();
