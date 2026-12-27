@@ -108,7 +108,7 @@ No automatic check is perfect, and LEVELUP is not medical advice. If something h
 
 ## 📊 What is real today
 
-| | |
+| Status | What |
 | --- | --- |
 | ✅ **Built and live** | Everything described above. Every code change runs **843 backend tests** and **24 browser tests**, and all passed on 27 December 2026 |
 | 🧪 **Still to be proved** | Real phones, a noisy gym, a squad of real friends, and a check of the ten Indian languages by native speakers |
