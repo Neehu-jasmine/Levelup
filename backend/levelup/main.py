@@ -891,17 +891,29 @@ def take_feedback_back(feedback_id: UUID, player: PlayerDep, connection: Connect
     feedback.take_back(connection, player, feedback_id)
 
 
-@app.get("/api/v1/inbox")
-def feedback_inbox(
-    response: Response,
-    connection: ConnectionDep,
+@app.get("/api/v1/feedback/wall")
+def feedback_wall(connection: ConnectionDep) -> list[dict]:
+    return feedback.wall(connection)
+
+
+def only_the_maker(
     given: Annotated[HTTPAuthorizationCredentials | None, Depends(HTTPBearer(auto_error=False))],
-) -> list[dict]:
-    """Everybody's feedback, for the maker of LEVELUP alone."""
+) -> None:
     if not given or not feedback.opens(get_settings().feedback_key, given.credentials):
         raise HTTPException(403, "That key does not open the inbox.")
+
+
+@app.get("/api/v1/inbox", dependencies=[Depends(only_the_maker)])
+def feedback_inbox(response: Response, connection: ConnectionDep) -> list[dict]:
+    """Everybody's feedback, for the maker of LEVELUP alone."""
     response.headers["Cache-Control"] = "no-store"
     return feedback.everything(connection)
+
+
+@app.put("/api/v1/inbox/{feedback_id}", status_code=204, dependencies=[Depends(only_the_maker)])
+def show_feedback(feedback_id: UUID, new: feedback.Showing, connection: ConnectionDep) -> None:
+    if not feedback.show(connection, feedback_id, new.shown):
+        raise HTTPException(409, "Its writer did not agree to show this.")
 
 
 @app.get("/api/v1/stats")
