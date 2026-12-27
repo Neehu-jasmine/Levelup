@@ -278,8 +278,6 @@ export async function pinDream({ words, why, picture }: { words: string; why: st
   return (await call("/dreams", { method: "POST", body })).json();
 }
 export const takeDreamDown = async (id: string): Promise<Dashboard> => (await call(`/dreams/${id}`, { method: "DELETE" })).json();
-/** Opens the server's connections while the player is still speaking. */
-export const warmUpMentor = () => call("/companion/warm", { method: "POST" });
 export const answerOffer = async (answer: { key: string; yes: boolean }): Promise<Dashboard> => (await call("/offer", json(answer))).json();
 export const hearAboutCard = (key: string) => call("/companion/achievement", json({ key }));
 export const hearAboutGym = () => call("/companion/gym", { method: "POST" });

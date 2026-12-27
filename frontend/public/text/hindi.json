@@ -532,7 +532,7 @@
  "Changes count from today. The days before stay as they were.": "बदलाव आज से गिने जाएंगे। पहले के दिन वैसे ही रहेंगे।",
  "A habit you keep for a whole week, on three days or more, earns {xp} XP, for up to {n} habits a week.": "एक हफ्ते में तीन या उससे ज़्यादा दिन कोई आदत निभाने पर {xp} XP मिलेंगे, हफ्ते में ज़्यादा से ज़्यादा {n} आदतों के लिए।",
  "Exercise and walking already earn XP from the workout and the steps. Sleep earns none, so there’s no reason to be anything but honest.": "एक्सरसाइज़ और वॉक के XP वर्कआउट और स्टेप्स से पहले ही मिल जाते हैं। नींद का कोई XP नहीं है, इसलिए बस सच बताओ।",
- "Your mentor only knows how many habits are done today, not which ones.": "तुम्हारे मेंटर को बस यह पता चलता है कि आज कितनी हैबिट्स पूरी हुईं, कौन सी नहीं।",
+ "Your mentor knows your habits, but never sees a name you wrote yourself.": "तुम्हारे मेंटर को तुम्हारी आदतों का पता है, लेकिन उन्हें तुम्हारा खुद का लिखा नाम कभी नहीं दिखता।",
  "Planned once a week.": "हफ्ते में एक बार का प्लान।",
  "Planned {n} times a week.": "हफ्ते में {n} बार का प्लान।",
  "On certain days": "खास दिनों पर",

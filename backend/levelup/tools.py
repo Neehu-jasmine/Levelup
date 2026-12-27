@@ -293,7 +293,10 @@ class Toolbox:
             amount = pick.amount + (0 if pick.whole_day else before)
         amount = min(amount, 100)
         if amount <= before:
-            found.facts.append(f"{label.capitalize()} is done for today already: {before}.")
+            found.facts.append(
+                f"Nothing had to be changed: {label} is marked already, {before} of {target} "
+                f"{habit.kind.unit} today."
+            )
             return
         habits.tick(
             connection, self.player, habit.id, habits.Tick(day=today, amount=amount), self.now
@@ -588,6 +591,12 @@ LOOK_UPS: dict[Topic, Callable[[Connection, Toolbox], list[str]]] = {
 }
 
 
+def told_count(card: dict) -> str:
+    if card["milestone"] == 1:
+        return "their very first time on this path"
+    return f"{card['milestone']} {COUNTED[card['line']]}"
+
+
 def card_facts(connection: Connection, player, key: str) -> tuple[str, str] | None:
     """A card that was just unlocked: its title, and the facts with what comes after it."""
     new = achievements.fresh(connection, player.id)
@@ -595,8 +604,5 @@ def card_facts(connection: Connection, player, key: str) -> tuple[str, str] | No
     if card is None:
         return None
     following = closest(achievements.collection(connection, player), card["line"])
-    facts = (
-        f"The achievement card is called {card['title']}. "
-        f"It is for {card['milestone']} {COUNTED[card['line']]}."
-    )
+    facts = f"The achievement card is called {card['title']}. It is for {told_count(card)}."
     return card["title"], f"{facts} {following or 'It is the last card of its kind.'}"

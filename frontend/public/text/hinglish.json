@@ -532,7 +532,7 @@
  "Changes count from today. The days before stay as they were.": "Changes aaj se count honge. Pehle ke din waise hi rahenge",
  "A habit you keep for a whole week, on three days or more, earns {xp} XP, for up to {n} habits a week.": "Poore hafte habit nibhao, teen ya zyada din, toh {xp} XP milega. Hafte mein {n} habits tak.",
  "Exercise and walking already earn XP from the workout and the steps. Sleep earns none, so there’s no reason to be anything but honest.": "Exercise aur walking se pehle hi workout aur steps ke XP milte hain. Sleep se koi XP nahi milta, toh bas honest raho",
- "Your mentor only knows how many habits are done today, not which ones.": "Tumhare mentor ko sirf ye pata chalega ki aaj kitni habits poori hui hain, kaunsi nahi",
+ "Your mentor knows your habits, but never sees a name you wrote yourself.": "Mentor ko tumhari habits pata hain, par tumhara khud ka likha naam unhe kabhi nahi dikhta.",
  "Planned once a week.": "Hafte mein ek baar planned hai",
  "Planned {n} times a week.": "Hafte mein {n} baar planned",
  "On certain days": "Khas dino par",

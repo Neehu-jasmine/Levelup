@@ -48,7 +48,6 @@ class FakeSarvam:
         self.picks: list[tuple[str, dict]] = []
         self.language = (None, 0)
         """What Saaras says it heard, and how sure it is."""
-        self.warmed = 0
         self.lines = ["Tomorrow has resigned. Shoes on!"]
         self.dictated = ("I will run a 5K by March", "")
         self.page: dict = {"resolutions": []}
@@ -68,9 +67,6 @@ class FakeSarvam:
 
     def catch(self, audio, mime, keyterms):
         return Heard(self.hear(audio, mime, None, keyterms), *self.language)
-
-    def warm(self):
-        self.warmed += 1
 
     def pick_tools(self, system, user, tools, earlier=()):
         self._maybe_fail("pick_tools")

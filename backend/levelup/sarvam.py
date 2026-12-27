@@ -5,7 +5,6 @@ import logging
 import re
 import time
 from collections.abc import Callable, Iterator, Sequence
-from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
 import httpx
@@ -33,10 +32,6 @@ SENTENCE_END = re.compile(r"(?<=[.!?।])\s+")
 RETRY_WAITS = (0.4, 1.2)
 KEEP_OPEN = 50
 """Seconds."""
-QUIET = 40
-"""After this many seconds without a call, the connections may be closed."""
-AT_ONCE = 3
-"""Connections that one turn needs at the same moment."""
 PAGE_SECONDS = 45
 PAGE_DONE = {"completed", "partially_completed"}
 PAGE_FAILED = {"failed", "rejected"}
@@ -72,30 +67,16 @@ def conversation(system: str, user: str, earlier: Sequence[tuple[str, str]]) -> 
 
 class Sarvam:
     def __init__(self, api_key: str):
-        self._last_call = -QUIET
-        self._http = httpx.Client(
-            timeout=20,
-            follow_redirects=True,
+        self._client = SarvamAI(
+            api_subscription_key=api_key,
             # Without this the connection closes after five quiet seconds, and the next turn waits
             # for a new one.
-            limits=httpx.Limits(max_keepalive_connections=20, keepalive_expiry=KEEP_OPEN),
+            httpx_client=httpx.Client(
+                timeout=20,
+                follow_redirects=True,
+                limits=httpx.Limits(max_keepalive_connections=20, keepalive_expiry=KEEP_OPEN),
+            ),
         )
-        self._client = SarvamAI(api_subscription_key=api_key, httpx_client=self._http)
-
-    def warm(self) -> None:
-        """Opens the connections while somebody is still speaking. Costs no credits."""
-        if time.monotonic() - self._last_call < QUIET:
-            return
-        self._last_call = time.monotonic()
-
-        def knock(_: int) -> None:
-            try:
-                self._http.head("https://api.sarvam.ai/", timeout=5)
-            except httpx.HTTPError:
-                log.info("Sarvam could not be reached early")
-
-        with ThreadPoolExecutor(AT_ONCE) as doors:
-            list(doors.map(knock, range(AT_ONCE)))
 
     def hear(self, audio: bytes, mime: str, language: Language, keyterms: list[str]) -> str:
         extension = mime.split("/")[-1]
@@ -283,12 +264,8 @@ class Sarvam:
 
         return chunks()
 
-    def _call[T](self, step: str, request: Callable[[], T]) -> T:
-        self._last_call = time.monotonic()
-        return self._retry(step, request)
-
     @staticmethod
-    def _retry[T](step: str, request: Callable[[], T]) -> T:
+    def _call[T](step: str, request: Callable[[], T]) -> T:
         for wait in (*RETRY_WAITS, None):
             try:
                 return request()

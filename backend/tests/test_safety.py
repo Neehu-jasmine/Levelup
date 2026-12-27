@@ -106,3 +106,8 @@ def test_no_roast_when_prism_is_unavailable():
 def test_grief_is_never_roasted():
     reading = combine(Mode.COACH, {**CALM, "loss": 0.9, "excuse": 0.99})
     assert reading.mode is Mode.SUPPORT
+
+
+def test_dizzy_that_was_heard_as_busy_is_taken_seriously():
+    assert read_words("I am feeling busy.") is Mode.SUPPORT
+    assert read_words("I was busy at work") is Mode.COACH

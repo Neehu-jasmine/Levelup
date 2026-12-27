@@ -17,7 +17,9 @@ const SIGNS = { crisis: "distress", emergency: "an emergency", unwell: "pain or 
 /** Who did what for the last reply: Sarvam's models, one line each. */
 export function SarvamSteps({ steps, open = false }: { steps: ModelStep[]; open?: boolean }) {
   if (steps.length === 0) return null;
-  const total = steps.reduce((sum, step) => sum + step.seconds, 0);
+  const took = (name: string) => steps.find((step) => step.step === name)?.seconds ?? 0;
+  // The model that sorts the message and the one that picks a tool work at the same time.
+  const total = steps.reduce((sum, step) => sum + step.seconds, 0) - Math.min(took("decided"), took("chose"));
   return (
     <details open={open} className="slate w-full p-5">
       <summary className="min-h-7 cursor-pointer font-bold">{t("How Sarvam AI answered in {n} seconds", { n: total.toFixed(1) })}</summary>

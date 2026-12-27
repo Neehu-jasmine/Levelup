@@ -315,6 +315,15 @@ def test_a_clear_set_is_saved_at_once(asha, sarvam, workout):
     assert [(name, reps) for name, _, reps, _ in saved(asha)] == [(first["name"], 12)]
 
 
+def test_a_number_that_the_model_repeats_was_said_before(asha, sarvam, workout):
+    lift = next(one for one in workout["exercises"] if one["weight"])
+    kilos = int(lift["weight"])
+    say(asha, workout, sarvam, {"do": "log", "weight": kilos}, f"Log {kilos} kilos", lift["name"])
+    order = {"do": "log", "reps": 10, "weight": kilos}
+    done = say(asha, workout, sarvam, order, "दस", lift["name"])
+    assert done["action"]["do"] == "saved"
+
+
 def test_number_words_count_as_said(asha, sarvam, workout):
     for n, words in enumerate(("twelve reps done", "बारह reps हो गए", "పన్నెండు reps అయ్యాయి"), 1):
         done = say(asha, workout, sarvam, {"do": "log", "reps": 12}, words)

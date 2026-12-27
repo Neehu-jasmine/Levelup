@@ -55,12 +55,13 @@ log = logging.getLogger(__name__)
 
 WRITING_ATTEMPTS = 2
 LIST_NUMBER = re.compile(r"^\s*\d+[.):]\s*")
+NAMES = re.compile(r"\b[A-Z][a-z]{2,}")
 MOST_BANTER_WORDS = 24
 """Once in a while the model goes on for 40 words after a perfect cheer."""
 MOST_TOLD_WORDS = 45
 """For answers about their own record. They are asked for in 32."""
 SURE_THEY_ASK = 0.6
-REQUESTS = ("shorten_mission", "change_tone", "answer_offer", "undo")
+REQUESTS = ("shorten_mission", "change_tone", "answer_offer")
 """Can sound like an excuse, and are carried out all the same."""
 choosing = ThreadPoolExecutor(8, thread_name_prefix="choosing")
 """Finds out what somebody wants done while Prism still checks how they are."""
@@ -116,11 +117,12 @@ Write {rule}.
 Use commands, or make the excuse, the plan or the clock do the action instead of "you". Keep the \
 jokes, the tone and everything else as it is. Answer with the new version only."""
 
-TO_ENGLISH = """Translate what a fitness mentor said into plain English. Keep the meaning, tone \
-and insults exactly. One mentor sends real owls (उल्लू), so never call them fools. In an excuse, \
-कल means tomorrow. The mentor speaks to one listener: where the \
-listener is not named, say "you" and never "he" or "she". Add nothing, above all no insult that is \
-not there. Answer with the translation only."""
+TO_ENGLISH = """Translate what a fitness mentor said into plain English, faithfully: the same \
+meaning, the same facts, the same tone, and nothing that is not in the original. A plain "work \
+hard" stays a plain "work hard". Never add a name, an insult or a swear word. One mentor sends \
+real owls (उल्लू), so never call them fools. In an excuse, कल means tomorrow. The mentor speaks to \
+one listener: where the listener is not named, say "you" and never "he" or "she". Answer with the \
+translation only."""
 
 
 @dataclass
@@ -151,9 +153,6 @@ class Companion:
 
     def hear(self, audio: bytes, mime: str, language: str, pack: Pack) -> str:
         return self._sarvam.hear(audio, mime, LANGUAGES[language], pack.keyterms)
-
-    def warm(self) -> None:
-        self._sarvam.warm()
 
     def catch(self, audio: bytes, mime: str, pack: Pack) -> Heard:
         return self._sarvam.catch(audio, mime, pack.keyterms)
@@ -569,14 +568,17 @@ class Companion:
         if not LANGUAGES[language].romanise_caption:
             return spoken
         try:
-            return self._sarvam.romanise(spoken)
+            told = self._sarvam.romanise(spoken)
         except SarvamError:
             return spoken
+        # Names such as Week One Conquered came back as "Weakness 1 conquered".
+        kept = all(name.casefold() in told.casefold() for name in NAMES.findall(spoken))
+        return told if kept else spoken
 
     def in_english(self, spoken: str) -> str | None:
         """So friends and judges can follow a reply in a language they don't know."""
         try:
-            return self._sarvam.talk(TO_ENGLISH, spoken)
+            return self._sarvam.talk(TO_ENGLISH, spoken, temperature=0.1)
         except SarvamError:
             return None
 

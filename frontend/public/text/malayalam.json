@@ -532,7 +532,7 @@
  "Changes count from today. The days before stay as they were.": "മാറ്റങ്ങൾ ഇന്നുമുതൽ ആയിരിക്കും കണക്കാക്കുക. അതിനു മുൻപത്തെ ദിവസങ്ങൾ പഴയതുപോലെ തന്നെ ഇരിക്കും.",
  "A habit you keep for a whole week, on three days or more, earns {xp} XP, for up to {n} habits a week.": "ഒരഴ്ചയിൽ മൂന്ന് ദിവസമോ അതിൽ കൂടുതലോ ഒരു ശീലം പിന്തുടർന്നാൽ {xp} XP കിട്ടും. ആഴ്ചയിൽ പരമാവധി {n} ശീലങ്ങൾക്ക് ഇങ്ങനെ XP ലഭിക്കും.",
  "Exercise and walking already earn XP from the workout and the steps. Sleep earns none, so there’s no reason to be anything but honest.": "വർക്കൗട്ടിലൂടെയും സ്റ്റെപ്സിലൂടെയും നേരത്തെ തന്നെ XP കിട്ടുന്നതുകൊണ്ട് വ്യായാമവും നടത്തവും ഇതിൽ വേണ്ട. ഉറക്കത്തിന് XP ഇല്ല, അതുകൊണ്ട് സത്യസന്ധമായി മാർക്ക് ചെയ്താൽ മതി.",
- "Your mentor only knows how many habits are done today, not which ones.": "ഇന്ന് എത്ര ഹാബിറ്റുകൾ പൂർത്തിയാക്കി എന്ന് മാത്രമേ മെന്ററിന് അറിയൂ, ഏതൊക്കെയാണെന്ന് അറിയില്ല.",
+ "Your mentor knows your habits, but never sees a name you wrote yourself.": "നിന്റെ ശീലങ്ങൾ മെന്ററിന് അറിയാം, പക്ഷേ നീ എഴുതിയ പേര് ഒരിക്കലും കാണില്ല.",
  "Planned once a week.": "ആഴ്ചയിൽ ഒരിക്കൽ പ്ലാൻ ചെയ്തു.",
  "Planned {n} times a week.": "ആഴ്ചയിൽ {n} തവണ പ്ലാൻ ചെയ്തു.",
  "On certain days": "ചില ദിവസങ്ങളിൽ",

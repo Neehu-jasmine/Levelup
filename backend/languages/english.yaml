@@ -19,6 +19,8 @@ words:
   - \b(injur|sprain|twisted my|fractur|bleeding|fever|vomit|nause|dizz|migraine|surgery)
   - \b(hurts|hurting|in pain|sick|exhausted|unwell|pregnan|burn(t|ed) out)\b
   - \b(pain|sprain|fever|injury)\b
+  # What Saaras can make of "I'm feeling dizzy".
+  - \bfeeling busy\b
 replies:
   emergency: Stop exercising now and sit down. This could be serious. Call 112, or ask someone near you
     to get you medical help right away.

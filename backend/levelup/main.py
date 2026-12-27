@@ -12,7 +12,6 @@ from urllib.request import urlopen
 from uuid import UUID
 
 from fastapi import (
-    BackgroundTasks,
     Cookie,
     Depends,
     FastAPI,
@@ -1253,12 +1252,6 @@ def drop_race(player: PlayerDep, connection: ConnectionDep) -> dict:
 
 class TextTurn(BaseModel):
     text: str = Field(min_length=1, max_length=500)
-
-
-@app.post("/api/v1/companion/warm", status_code=204)
-def warm_up(_: PlayerDep, companion: CompanionDep, later: BackgroundTasks) -> None:
-    """The microphone was opened, so the connections to Sarvam are opened as well."""
-    later.add_task(companion.warm)
 
 
 class OfferAnswer(BaseModel):

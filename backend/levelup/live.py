@@ -442,6 +442,8 @@ def log(
         "at": now.isoformat(),
     }
     usual = max(exercise["weight"] or 0, before_that(scene, lift.name))
+    if before and order.weight == before["weight"]:
+        said = f"{said} {order.weight or ''}"  # The model repeats what they said a moment ago.
     here = exercise["name"] == scene.current["name"]
     if reps and here and heard_right(order, exercise, usual, weight, said):
         done = confirm(connection, player, workout_id, replace(scene, pending=pending), now)

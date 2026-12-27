@@ -83,7 +83,7 @@ Eleven Sarvam products have a real job here:
 | --- | --- | --- |
 | **Saaras v4** | Hears the player | [sarvam.py](backend/levelup/sarvam.py) |
 | **Prism** | Chooses roast, hype, coach, support or emergency, and checks every written line | [safety.py](backend/levelup/safety.py) |
-| **Sarvam 105B** | Answers questions, writes comfort and support, and understands gym talk | [prompts.py](backend/levelup/prompts.py) |
+| **Sarvam 105B** | Picks the tool that looks up your record or does what you asked, writes comfort and support, and understands gym talk | [prompts.py](backend/levelup/prompts.py) |
 | **Bulbul v3 and v4 Flash** | Gives each mentor a voice | [packs](backend/packs) |
 | **Voice Agents** | A live call with your mentor that you can interrupt | [calls.py](backend/levelup/calls.py) |
 | **Dictate** | Turns a spoken resolution into a clean promise | [promises.py](backend/levelup/promises.py) |
@@ -112,7 +112,7 @@ No automatic check is perfect, and LEVELUP is not medical advice. If something h
 
 | Status | What |
 | --- | --- |
-| ✅ **Built and live** | Everything described above. Every code change runs **1008 backend tests** and **44 browser tests**, and all passed on 27 December 2026 |
+| ✅ **Built and live** | Everything described above. Every code change runs **1059 backend tests** and **52 browser tests**, and all passed on 27 December 2026 |
 | 🧪 **Still to be proved** | Real phones, a noisy gym, a squad of real friends, and a check of the ten Indian languages by native speakers |
 | 🗺️ **Not built** | Apple Health, resetting a forgotten password, and mission titles, ranks and badge names in every language |
 

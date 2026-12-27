@@ -1,7 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import { ApiError, type Guest, hearAboutBoss, hearAboutCard, hearAboutGym, hearAboutQuests, hearAboutRecovery, hearAboutSquad, hearAboutSteps, hearReport, hearVictory, sayClip, sayText, warmUpMentor, type ModelStep } from "./api";
+import { ApiError, type Guest, hearAboutBoss, hearAboutCard, hearAboutGym, hearAboutQuests, hearAboutRecovery, hearAboutSquad, hearAboutSteps, hearReport, hearVictory, sayClip, sayText, type ModelStep } from "./api";
 import type { LiveAction } from "./gym";
 import type { Language } from "./languages";
 import { t } from "./text";
@@ -182,7 +182,6 @@ export const useVoice = create<Voice>((set, get) => {
       if (recorder || get().state === "thinking") return;
       wanted = true;
       wakePlayer();
-      if (!get().guest) void warmUpMentor().catch(() => {});
       let mic: MediaStream;
       try {
         mic = await navigator.mediaDevices.getUserMedia({ audio: true });
