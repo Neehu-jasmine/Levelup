@@ -7,6 +7,18 @@ from psycopg_pool import ConnectionPool
 from levelup.settings import BACKEND_DIR, get_settings
 
 
+def check(connection: Connection) -> None:
+    """Refuse a dead connection, and replace all others that died with it.
+
+    The pool waits longer after each dead one it finds, so with five a request would run out of time.
+    """
+    try:
+        ConnectionPool.check_connection(connection)
+    except Exception:
+        get_pool().check()
+        raise
+
+
 @lru_cache
 def get_pool() -> ConnectionPool:
     # Supabase's pooler does not support prepared statements, so they stay off.
@@ -17,7 +29,7 @@ def get_pool() -> ConnectionPool:
         open=True,
         timeout=10,
         # The database can close connections that sit idle, so a dead one is replaced before use.
-        check=ConnectionPool.check_connection,
+        check=check,
         kwargs={"row_factory": dict_row, "prepare_threshold": None},
     )
 
