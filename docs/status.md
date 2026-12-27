@@ -58,6 +58,7 @@ Checked against the code on 27 December 2026.
 | Roast cards | ✅ Implemented | Saving tested in Chromium. The phone share sheet is not tested yet |
 | Avatar gear | ✅ Implemented | Five pieces, earned with XP |
 | Trophy Room | ✅ Implemented | Seventeen badges per universe |
+| Achievement cards | ✅ Implemented | 23 cards from real progress, saved in three sizes. Saving tested in Chromium. The phone share sheet is not tested yet |
 | Comeback missions | ✅ Implemented | After several missed training days, counted from your own plan |
 | Statistics | ✅ Implemented | |
 | Settings | ✅ Implemented | Roast level, language, goal, training days, time, sore areas, no jumping and avatar |

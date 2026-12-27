@@ -171,20 +171,31 @@ test("the mentor chases a player with notifications, and one tap rests the day",
   await expect(page.getByText(/Reminders are on\. The first one comes at 6:00\spm/)).toBeVisible();
 
   const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
+  // Chromium can forget a notification when it is asked for the list while that one is still being put up.
+  // So the test counts the finished ones, and looks only after that.
+  await worker.evaluate(() => {
+    const put = registration.showNotification.bind(registration);
+    Object.assign(self, { finished: 0 });
+    registration.showNotification = (...what) => put(...what).then(() => void (self as unknown as { finished: number }).finished++);
+  });
+  const finished = (count: number) => expect.poll(() => worker.evaluate(() => (self as unknown as { finished: number }).finished)).toBe(count);
   const shown = () => worker.evaluate(async () => (await registration.getNotifications()).map(({ title, body }) => ({ title, body })));
   const remind = (body: string) => worker.evaluate((body) => {
     const data = JSON.stringify({ title: "Captain Goro", body, universe: "naruto", language: "en-IN", kind: "nag", start: "Start now", rest: "I need rest", rested: "Rest it is." });
     self.dispatchEvent(new PushEvent("push", { data }));
   }, body);
   await remind("Gate. Now.");
+  await finished(1);
   await expect.poll(shown).toEqual([{ title: "Captain Goro", body: "Gate. Now." }]);
   await remind("I am still at the gate.");
+  await finished(2);
   await expect.poll(shown).toEqual([{ title: "Captain Goro", body: "I am still at the gate." }]);
 
   await worker.evaluate(async () => {
     const [notification] = await registration.getNotifications();
     self.dispatchEvent(new NotificationEvent("notificationclick", { notification, action: "rest" }));
   });
+  await finished(3);
   await expect.poll(shown).toEqual([{ title: "Captain Goro", body: "Rest it is." }]);
   await page.reload();
   await expect(page.getByText("You’re resting today. Rest never scores for your rival.")).toBeVisible();

@@ -1,3 +1,4 @@
+import type { AchievementCard } from "./achievements";
 import type { GuildBrief } from "./guild";
 import type { Collection } from "./quests";
 import type { Today } from "./habits";
@@ -146,6 +147,8 @@ export type Dashboard = {
   race: Race | null;
   guild: GuildBrief | null;
   badges: Badge[];
+  /** Achievement cards the player has not watched being unlocked. */
+  cards: AchievementCard[];
   ranks: string[];
   mission: {
     id: string;

@@ -28,6 +28,10 @@ const PATHS = {
   water: "M12 3l6 8v4a6 6 0 0 1-12 0v-4zM9 15a3 3 0 0 0 3 3",
   stretch: "M12 3v2M4 7l8 3 8-3M12 10v5M12 15l-5 6M12 15l5 6",
   calm: "M12 4v4M5 8l2.500 2.500M19 8l-2.500 2.500M3 18h18M7 18a5 5 0 0 1 10 0",
+  download: "M12 3v12M6 10l6 6 6-6M4 20h16",
+  share: "M12 16V3M7 8l5-5 5 5M5 12v8h14v-8",
+  copy: "M8 8h12v12H8zM16 8V4H4v12h4",
+  lock: "M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3M12 14v3",
   send: "M5 12h14M13 6l6 6-6 6",
 };
 export type IconName = keyof typeof PATHS;

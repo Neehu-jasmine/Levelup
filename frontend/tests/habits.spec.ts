@@ -28,6 +28,8 @@ test("a habit is added, counted, ticked, changed and removed", async ({ page }) 
   await more.click();
   await card(page).getByRole("button", { name: /Read ten pages/ }).click();
   await expect(card(page).getByText("2 of 3")).toBeVisible();
+  // The first habit ever kept brings the first achievement card.
+  await page.getByRole("dialog", { name: "Achievement unlocked" }).getByRole("button", { name: "Carry on" }).click();
   await page.reload();
   await expect(card(page).getByText("2 of 2 glasses")).toBeVisible();
   await expect(card(page).getByText("1 thing left today")).toBeVisible();

@@ -30,6 +30,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from levelup import (
     accounts,
+    achievements,
     awards,
     bosses,
     calls,
@@ -296,6 +297,7 @@ def dashboard(player: PlayerDep, connection: ConnectionDep) -> dict:
         "guild": guild,
         "race": scout.race(connection, player),
         "badges": awards.trophy_room(connection, player.id, pack),
+        "cards": achievements.fresh(connection, player.id),
         "ranks": pack.ranks,
     }
 
@@ -372,6 +374,19 @@ def wear_effect(new: quests.NewEffect, player: PlayerDep, connection: Connection
     return dashboard(player, connection)
 
 
+@app.get("/api/v1/achievements")
+def card_collection(player: PlayerDep, connection: ConnectionDep) -> dict:
+    players.settle(connection, player)
+    return achievements.collection(connection, player)
+
+
+@app.post("/api/v1/achievements/seen")
+def cards_seen(new: achievements.Seen, player: PlayerDep, connection: ConnectionDep) -> dict:
+    """The player has watched these cards being unlocked, so that is not shown again."""
+    achievements.seen(connection, player.id, new.keys)
+    return dashboard(player, connection)
+
+
 @app.get("/api/v1/recovery")
 def see_recovery(player: PlayerDep, connection: ConnectionDep) -> dict:
     return recovery.overview(connection, player)
@@ -385,6 +400,7 @@ def check_in_with_recovery(
     recovery.save(connection, player, new, players.now())
     players.todays_mission(connection, player)
     players.fit_mission(connection, player)
+    players.settle(connection, player)  # Enough sleep keeps a habit.
     return recovery.overview(connection, player)
 
 

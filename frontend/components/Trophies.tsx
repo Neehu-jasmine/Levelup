@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import type { Badge, Dashboard } from "@/lib/api";
 import { longDay } from "@/lib/dates";
 import { BadgeArt, RARITY } from "./Badge";
+import { CardBook } from "./CardBook";
 import { t } from "@/lib/text";
 
 export function Trophies({ data }: { data: Dashboard }) {
@@ -14,6 +15,7 @@ export function Trophies({ data }: { data: Dashboard }) {
   return (
     <div className="grid gap-8">
       <RankPath data={data} />
+      <CardBook data={data} />
       <section aria-labelledby="trophies">
         <h2 id="trophies" className="font-pixel text-2xl font-bold">
           {earned === 0 ? t("Your shelf is waiting") : t("{done} of {total} badges earned", { done: earned, total: badges.length })}

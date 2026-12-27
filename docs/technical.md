@@ -194,6 +194,7 @@ backend/
     steps.py           steps, walks and the link to the Android app
     bosses.py          the weekly boss and the leaderboard
     awards.py          badges and the Trophy Room
+    achievements.py    the collectible cards: streaks, counts and what they pay
     progression.py     XP and rank rules
     stats.py           the numbers on the Stats page
     coach.py           the spoken workout instructions
@@ -254,13 +255,13 @@ All of them live on the backend, in `backend/.env` or in your host's settings. T
 
 [![Tests](https://github.com/Neehu-jasmine/Levelup/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Neehu-jasmine/Levelup/actions/workflows/tests.yml)
 
-Every code change runs the 989 backend tests on a real PostgreSQL 16, the style check, the website's type check and its build. **All
+Every code change runs the 1008 backend tests on a real PostgreSQL 16, the style check, the website's type check and its build. **All
 passed on 27 December 2026.** They cover safety in every language, XP that can't be paid twice, what squad members can and
 can't see, recovery rules and the voice orders.
 
-Thirty-eight browser tests then play the built game in Chromium at phone and laptop size: a new player makes a promise and finishes a
+Forty-four browser tests then play the built game in Chromium at phone and laptop size: a new player makes a promise and finishes a
 mission, an excuse gets a roast, a visitor finishes the 30-second dare, chest pain brings up 112, the mentor answers a call, a call
-that never connects says so, a habit is added, ticked, changed and removed, Cheer Mode ends the roasts, and a tired day shortens the mission.
+that never connects says so, a habit is added, ticked, changed and removed, Cheer Mode ends the roasts, a card is unlocked, saved and shared, and a tired day shortens the mission.
 
 Backend tests are free and use a fake Sarvam. The database must be running.
 

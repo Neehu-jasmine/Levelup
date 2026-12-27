@@ -61,6 +61,18 @@ is left. Habits are optional: drinking water, a walk, exercise, sleep, stretchin
 - A missed habit gets a fresh start instead of a roast, and your rival never scores from it. The mentor knows how many habits are done, never
   which ones.
 
+### ✅ Achievement cards
+
+Real progress unlocks collectible cards with your avatar, name, level and the day you earned them. There are 23, in six themes.
+
+- **Habit streak:** 1, 3, 5, 7, 14, 30, 50 and 100 days in a row on which you did something you planned. Only a planned day with nothing
+  done breaks a streak. Days off, and days on which the Recovery Lab says rest, never do.
+- **Fitness, walking, hydration, recovery:** 3, 10 and 30 days each. **Special challenges:** 1, 5 and 15 bosses, big challenges and comebacks.
+- Each card comes once and is never taken away. The streak cards from 7 days on also pay XP, from 50 up to 500.
+- Save a card as a story (1080 × 1920), a square (1080 × 1080) or a sticker with a clear background, or share it. The picture is drawn on
+  your own device, and nobody sees it until you send it.
+- The collection is in the Trophy Room, with your progress towards every card you don't have yet.
+
 ### 🎧 Live Mentor: train without touching the phone
 
 ![Saving a set by voice, asking for the next exercise, and fair swaps](live-mentor.webp)
