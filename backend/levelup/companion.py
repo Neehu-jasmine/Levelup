@@ -283,6 +283,11 @@ class Companion:
             answer, thought = asked.result()
         reading = safety.combine(safety.read_words(text), scores)
         order = live.read_order(answer)
+        if order.do == "hurt":
+            # Prism wants to hear a symptom. Mid-exercise, "oh, my knees" is one.
+            if reading.mode is Mode.COACH:
+                reading = replace(reading, mode=Mode.SUPPORT)
+            order = live.NOT_CLEAR
         if reading.excuse and order.do == "undo":
             # "I can't be bothered with the last set" is no wish to delete one.
             order = live.NOT_CLEAR

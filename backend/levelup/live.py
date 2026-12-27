@@ -22,7 +22,7 @@ from levelup.settings import BACKEND_DIR
 
 Do = Literal[
     "log", "undo", "next", "skip", "remaining", "repeat", "rest", "stop_rest",
-    "xp", "finish", "busy", "yes", "no", "chat", "noise",
+    "xp", "finish", "busy", "yes", "no", "hurt", "chat", "noise",
     "music_on", "music_off", "music_next", "louder", "softer", "rate",
     "previous", "again", "more_time", "pause", "resume",
 ]  # fmt: skip
@@ -41,6 +41,9 @@ MOST_SETS = 12
 MUSIC_ORDERS = """- "music_on", "music_off": they want the app's music to play, or to stop.
 - "music_next": they want other music.
 - "louder", "softer": they want the music louder, or quieter."""
+HURT_ORDER = """- "hurt": something hurts, or they cry out and name a part of their body: "oh, my \
+knees", "ah, my back". Asking what to do with a part of the body is "repeat", and tired or burning \
+muscles are "chat"."""
 RATING = """- "rate": they say how hard it was. Then "effort" is 1 for very easy, 2 for easy, 3 \
 for just right, 4 for hard and 5 for too hard."""
 
@@ -64,6 +67,7 @@ wanting to do a set is "chat".
 - "busy": the equipment they need is taken or being used by somebody else, or isn't there.
 {music}
 - "yes" or "no": they answer the question below. Only when there is one.
+{hurt}
 - "chat": anything else said to their coach: an excuse, a complaint, a question or a feeling.
 - "noise": a fragment, song or somebody else's talk that is not meant for the coach.
 
@@ -182,6 +186,7 @@ def orders(scene: Scene, language: str) -> str:
         equipment=", ".join(gym.BY_NAME[scene.current["name"]].stations) or "none",
         question=question,
         music=MUSIC_ORDERS,
+        hurt=HURT_ORDER,
     )
 
 

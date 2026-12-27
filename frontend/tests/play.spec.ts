@@ -64,6 +64,28 @@ test("a mission runs hands-free, with music that stops when something hurts", as
   await expect(page.getByRole("heading", { name: "Mission done" })).toBeVisible();
 });
 
+test("a voice is heard over the music when the microphone was perfectly silent before", async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const room = new AudioContext();
+      const mic = room.createMediaStreamDestination();
+      const voice = new OscillatorNode(room, { frequency: 800 });
+      const mouth = new GainNode(room, { gain: 0 });
+      // A second of speech, every five seconds.
+      for (let at = 4; at < 60; at += 5) mouth.gain.setValueAtTime(0.4, at).setValueAtTime(0, at + 1);
+      voice.connect(mouth).connect(mic);
+      voice.start();
+      return mic.stream;
+    };
+  });
+  await newPlayer(page);
+  await page.evaluate(() => localStorage.setItem("hands-free-told", "3"));
+  await page.getByRole("button", { name: "Start, 10 minutes" }).click();
+  const heard = page.waitForRequest(/\/missions\/.+\/hear$/, { timeout: 20_000 });
+  await page.getByRole("button", { name: "Hands-free", exact: true }).click();
+  await heard;
+});
+
 test("without a microphone, the hands-free button says why and nothing starts", async ({ page }) => {
   await page.addInitScript(() => {
     navigator.mediaDevices.getUserMedia = () => Promise.reject(new Error("no"));

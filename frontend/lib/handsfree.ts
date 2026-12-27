@@ -94,14 +94,16 @@ export async function listenHandsFree({ busy, music, onSpeaking, onClip, onLost 
     const now = Date.now();
     loudest = Math.max(playing, loudest * 0.995);
     // While the music gives way to a voice, the room's own noise would pass for a lot of music.
-    const share = playing > Math.max(0.005, loudest / 2) ? loudness / playing : 0;
-    musicSince = share ? musicSince || now : 0;
-    known ||= share > 0 && now - musicSince >= GETS_USED_TO_MUSIC;
-    const learning = share > 0 && !known;
+    const audible = playing > Math.max(0.005, loudest / 2);
+    // A share of nothing counts too: with earphones or a good noise filter, no music comes back at all.
+    const share = audible ? loudness / playing : 0;
+    musicSince = audible ? musicSince || now : 0;
+    known ||= audible && now - musicSince >= GETS_USED_TO_MUSIC;
+    const learning = audible && !known;
     if (learning) leak = Math.max(leak, share);
     const loud = !learning && loudness > Math.max(0.01, room * 2.5, playing * leak * OVER_THE_MUSIC);
     // Slowly enough that a voice over the music is never taken for the music.
-    if (share && !learning && !speaking) leak += (share - leak) * (loud ? 0.01 : 0.03);
+    if (audible && !learning && !speaking) leak += (share - leak) * (loud ? 0.01 : 0.03);
     // The room's noise is learned quickly when it gets quieter, slowly when it gets louder.
     room += (loudness - room) * (loudness < room ? 0.2 : 0.004);
     if (loud) {
