@@ -20,11 +20,14 @@ test("a new player makes a promise, trains and finishes the mission", async ({ p
   await expect(page.getByRole("button", { name: "Start, 10 minutes" })).toBeInViewport();
   await page.getByRole("button", { name: "Start, 10 minutes" }).click();
   await page.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "The Sofa Oni VS Asha" })).toBeAttached();
+  await page.getByRole("button", { name: "Fight" }).click();
   await skipToTheEnd(page);
   await expect(page.getByRole("heading", { name: "That was only a look around" })).toBeVisible();
 
   await page.getByRole("button", { name: "Train for real" }).click();
   await page.getByRole("button", { name: "Start", exact: true }).click();
+  await page.getByRole("button", { name: "Fight" }).click();
   await page.getByRole("button", { name: "Pause" }).waitFor();
   for (let i = 0; i < 4; i++) await page.clock.fastForward(20_000);
   await skipToTheEnd(page);

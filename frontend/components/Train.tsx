@@ -25,9 +25,10 @@ import { MusicKeys } from "./MusicKeys";
 import { Portrait } from "./Portrait";
 import { Shell, type Tab, TabBar } from "./Shell";
 import { NextFit } from "./Twist";
+import { Versus } from "./Versus";
 import { plural, t } from "@/lib/text";
 
-type Stage = "ready" | "working" | "skipped" | "rate" | "stopped";
+type Stage = "ready" | "versus" | "working" | "skipped" | "rate" | "stopped";
 /** Skipping through in less time than this is having a look, so it doesn't use up today's mission. */
 const A_LOOK = 60;
 /** The mentor explains hands-free this often on a device, then takes it as known. */
@@ -75,7 +76,7 @@ export function Train({ data, onTab, onBack, onLeave, guard, onTrophies, onGym }
     else if (index === lastMain) void say("last");
   }, [running, index, phase, mission.timeline, count, lastMain, say, hush]);
 
-  const underWay = stage !== "ready" && stage !== "skipped" && !mission.completed;
+  const underWay = stage !== "ready" && stage !== "versus" && stage !== "skipped" && !mission.completed;
   useEffect(() => {
     if (!underWay) return;
     guard.current = () => {
@@ -190,6 +191,8 @@ export function Train({ data, onTab, onBack, onLeave, guard, onTrophies, onGym }
     if (starting.aloud) void startHandsFree();
     else begin.mutate();
   });
+  // A boss that is already beaten, or a day of rest, needs no fight.
+  const fights = !data.boss.beaten && !data.score.resting_today;
   const finish = useMutation({
     mutationFn: (effort: number) => completeMission(mission.id, { active_seconds: active.current, effort, finished_steps: finishedSteps(), hurt: hurting.current }),
     onSuccess: (fresh) => {
@@ -256,6 +259,10 @@ export function Train({ data, onTab, onBack, onLeave, guard, onTrophies, onGym }
     );
   }
 
+  if (stage === "versus") {
+    return <Versus data={data} starting={begin.isPending} problem={begin.error?.message} onBack={() => setStage("ready")} onFight={() => { warmUp(); begin.mutate(); }} />;
+  }
+
   const started = stage === "working";
   const drawn = started ? finishedSteps() : [];
   const pick = started ? jump : undefined;
@@ -311,7 +318,7 @@ export function Train({ data, onTab, onBack, onLeave, guard, onTrophies, onGym }
         ) : (
           <div className="grid content-center justify-items-center gap-5 pb-28 text-center lg:pb-0">
             <div className="grid w-full grid-cols-2 gap-4">
-              <button type="button" disabled={begin.isPending || hands.opening || explaining} onClick={() => { warmUp(); begin.mutate(); }} className="gold-key">
+              <button type="button" disabled={begin.isPending || hands.opening || explaining} onClick={() => { warmUp(); if (fights) setStage("versus"); else begin.mutate(); }} className="gold-key">
                 <Icon name="play" /> {t("Start")}
               </button>
               <button type="button" disabled={begin.isPending || hands.opening || explaining} onClick={() => void startHandsFree()} className="stone-key">
