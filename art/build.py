@@ -16,6 +16,7 @@ import grounds
 import journey
 import landing
 import logo
+import makers
 import mentors
 import sky
 import studio
@@ -88,6 +89,9 @@ PICTURES = {
     "cloud-1": lambda: world(worlds.cloud(4, 150, 26), 1200, samples=48),
     "cloud-2": lambda: world(worlds.cloud(8, 90, 20), 800, samples=48),
     "cloud-3": lambda: world(worlds.cloud(13, 60, 15), 560, samples=48),
+    "blossom-isle": lambda: world(makers.blossom_isle(), 820, tone="#a88ff0"),
+    "pup": lambda: scene(makers.pup, 260, 300, (0, 0, 2.5), 6.5),
+    "flame": lambda: (makers.flame(), {}),
     "ground-naruto": lambda: ground(grounds.dojo_yard()),
     "ground-avengers": lambda: ground(grounds.command_deck(), "#8fb4f2"),
     "ground-harry_potter": lambda: ground(grounds.castle_court(), "#9a8fe0"),

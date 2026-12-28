@@ -112,7 +112,7 @@ No automatic check is perfect, and LEVELUP is not medical advice. If something h
 
 | Status | What |
 | --- | --- |
-| ✅ **Built and live** | Everything described above. Every code change runs **1146 backend tests** and **60 browser tests**, and all passed on 28 December 2026 |
+| ✅ **Built and live** | Everything described above. Every code change runs **1138 backend tests** and **60 browser tests**, and all passed on 28 December 2026 |
 | 🧪 **Still to be proved** | Real phones, a noisy gym, a squad of real friends, and a check of the ten Indian languages by native speakers |
 | 🗺️ **Not built** | Apple Health, resetting a forgotten password, and mission titles, ranks and badge names in every language |
 
@@ -152,7 +152,7 @@ Built with Next.js, FastAPI and PostgreSQL. More in the [technical guide](docs/t
 LEVELUP is a fan project. It is not affiliated with, endorsed by or sponsored by the owners of Naruto, Marvel/Avengers or
 Harry Potter. Those names belong to their owners. The mentors, writing and artwork were made for this project, and no official
 logos, character art or dialogue are used. The two player avatars and the four training characters come from character sheets
-Roshini made with ChatGPT.
+Roshini made with ChatGPT. Roshini also supplied the two developer portraits and the campfire picture.
 
 <img width="1241" height="691" alt="LEVELUP poster: a player with headphones, a robot companion and the tagline Your Real Life is Your Main Quest" src="https://github.com/user-attachments/assets/5a3c70b8-aaf8-4456-ab7f-f6797a73f021" />
 
