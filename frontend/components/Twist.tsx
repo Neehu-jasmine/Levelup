@@ -55,7 +55,7 @@ export function FitNote({ mission, className = "" }: { mission: Dashboard["missi
 export function NextFit({ fit }: { fit: Dashboard["mission"]["fit"] }) {
   if (!fit.next) return null;
   return (
-    <p className="slate p-5 text-lg leading-snug">
+    <p className="slate mb-7 p-5 text-lg leading-snug">
       {fit.next === "harder"
         ? fit.stretch ? t("That felt easy, so your next stretching mission will be harder.") : t("That felt easy, so your next strength or stamina mission will be harder.")
         : fit.stretch ? t("That felt too hard, so your next stretching mission will be easier.") : t("That felt too hard, so your next strength or stamina mission will be easier.")}

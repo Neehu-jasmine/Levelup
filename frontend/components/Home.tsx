@@ -72,7 +72,7 @@ export function Home({ data, onStart, onVisit, onSave, onGo }: HomeProps) {
       <InviteStrip data={data} onOpen={() => onGo("guild")} />
       {data.comeback && <Comeback data={data} />}
       <TwistNote mission={data.mission} cheer={data.player.motivation === "cheer"} className="-mb-2" />
-      <FitNote mission={data.mission} className="-mb-2" />
+      <FitNote mission={data.mission} className="mt-7 -mb-2 lg:mt-0" />
       {/* A new plan starts the card afresh, because it may have fewer exercises to point at. */}
       <Mission key={data.mission.twists.join()} data={data} onStart={onStart} />
       <Today data={data} onGo={onGo} />
