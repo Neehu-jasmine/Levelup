@@ -82,7 +82,7 @@ def daily(connection: Connection, player, today: date) -> list[Challenge]:
 
     if rested:
         return []  # Rest is the whole plan for today.
-    if done or today.weekday() in player.training_days:
+    if done or player.trains_on(today):
         halves = [row for row in done if row["earned_point"]]
         quest("train", "Finish today’s mission or a gym workout", min(1, len(halves)), 1)
         # The second one takes turns, so no two days in a row ask for the same.
@@ -198,7 +198,7 @@ def weekly(connection: Connection, player, today: date) -> list[Challenge]:
         days = [monday + timedelta(days=n) for n in range(7)]
         planned = sum(
             missions.WEEK[player.goal][day.weekday()] == kind
-            and day.weekday() in player.training_days
+            and player.trains_on(day)
             and day not in rested
             and day >= player.joined()
             for day in days
@@ -231,10 +231,11 @@ def monthly(connection: Connection, player, today: date) -> list[Challenge]:
     gym = gym_since(connection, player)
     if not gym:
         return []
-    weeks = (last - max(first, gym)).days / 7
-    a_week = min(MOST_GYM_DAYS[player.fitness_level], len(player.training_days))
+    start, most = max(first, gym), MOST_GYM_DAYS[player.fitness_level]
+    days = [start + timedelta(days=n) for n in range(1, (last - start).days + 1)]
+    planned = sum(min(most, len(player.days_on(day))) for day in days) / 7
     # Three in four, like the other monthly ones, so one bad week does not end it.
-    target = max(1, round(weeks * a_week * 0.75))
+    target = max(1, round(planned * 0.75))
     done = {
         row["for_date"]
         for row in finished(connection, player, first, last)
@@ -259,7 +260,7 @@ def gym_target(connection: Connection, player, first: date, last: date, since: d
     rested = rest_days(connection, player)
     start = max(first, min(since, last))
     days = [start + timedelta(days=n) for n in range((last - start).days + 1)]
-    planned = sum(day.weekday() in player.training_days and day not in rested for day in days)
+    planned = sum(player.trains_on(day) and day not in rested for day in days)
     return max(1, min(MOST_GYM_DAYS[player.fitness_level], planned))
 
 

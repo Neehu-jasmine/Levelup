@@ -212,6 +212,7 @@ backend/
     awards.py          badges and the Trophy Room
     achievements.py    the collectible cards: streaks, counts and what they pay
     progression.py     XP and rank rules
+    planned.py         which days were training days, also before a change
     stats.py           the numbers on the Stats page
     coach.py           the spoken workout instructions
     guests.py          turns for visitors without a character

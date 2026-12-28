@@ -233,7 +233,7 @@ def missed_days(player: Player, start: date, rested: set[date]) -> int:
     """Planned days without training, from the day after the last one until yesterday."""
     days = (player.today() - start).days
     return sum(
-        day.weekday() in player.training_days and day not in rested
+        player.trains_on(day) and day not in rested
         for day in (start + timedelta(days=n) for n in range(days))
     )
 

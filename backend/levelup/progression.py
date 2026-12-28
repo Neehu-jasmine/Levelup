@@ -1,5 +1,8 @@
 """XP and ranks. Fixed rules: the mentor can talk about them but never change them."""
 
+from collections import Counter
+from datetime import date, timedelta
+
 from psycopg import Connection
 
 BASE_XP = 40
@@ -67,18 +70,33 @@ def current(connection: Connection, player, names: list[str]) -> dict:
             + (select coalesce(sum(amount), 0) from bonus_xp where player_id = %(id)s)
             as xp,
           (select count(*) from training where player_id = %(id)s)
-            as missions_completed,
-          (select count(*) from (
-            select 1 from training where player_id = %(id)s and earned_point
-            group by date_trunc('week', for_date) having count(distinct for_date) >= %(days)s
-          ) as steady) as steady_weeks
+            as missions_completed
         """,
-        # Someone who planned two days a week is steady when they train on both.
-        {"id": player.id, "days": min(DAYS_IN_A_STEADY_WEEK, len(player.training_days))},
+        {"id": player.id},
     ).fetchone()
+    weeks = steady_weeks(connection, player)
     return (
         row
+        | {"steady_weeks": weeks}
         | level(row["xp"])
         | {"gear": gear(row["xp"])}
-        | rank(row["xp"], row["steady_weeks"], names)
+        | rank(row["xp"], weeks, names)
     )
+
+
+def steady_weeks(connection: Connection, player) -> int:
+    """Someone who planned two days a week is steady when they train on both. In a week with two
+    plans the smaller one counts, so a new plan never takes a steady week away."""
+    trained = Counter(
+        row["for_date"] - timedelta(days=row["for_date"].weekday())
+        for row in connection.execute(
+            "select distinct for_date from training where player_id = %s and earned_point",
+            [player.id],
+        )
+    )
+
+    def needed(monday: date) -> int:
+        week = [monday + timedelta(days=n) for n in range(7)]
+        return min(DAYS_IN_A_STEADY_WEEK, *(len(player.days_on(day)) for day in week))
+
+    return sum(days >= needed(monday) for monday, days in trained.items())

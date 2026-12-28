@@ -64,7 +64,7 @@ def fight(connection: Connection, player, joined: date, monday: date) -> Fight:
     }
     week = [monday + timedelta(days=n) for n in range(7)]
     planned = sum(
-        day >= joined and day.weekday() in player.training_days and day not in rested
+        day >= joined and player.trains_on(day) and day not in rested
         for day in week
     )
     hits = landed(connection, player.id, monday)

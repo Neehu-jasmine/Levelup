@@ -20,7 +20,7 @@ def overview(connection: Connection, player, joined: date, today: date) -> dict:
         for row in connection.execute("select day from rest_days where player_id = %s", [player.id])
     }
     trained = {row["for_date"] for row in done if row["earned_point"]}
-    now, best = streaks(trained, rested, player.training_days, joined, today)
+    now, best = streaks(trained, rested, player.trains_on, joined, today)
 
     monday = today - timedelta(days=today.weekday())
     weeks = []
@@ -70,7 +70,7 @@ def best_streak(connection: Connection, player, joined: date, today: date) -> in
     )
     rested = connection.execute("select day from rest_days where player_id = %s", [player.id])
     days = {row["day"] for row in trained}, {row["day"] for row in rested}
-    return streaks(*days, player.training_days, joined, today)[1]
+    return streaks(*days, player.trains_on, joined, today)[1]
 
 
 def minutes(rows: list[dict]) -> int:
@@ -78,7 +78,7 @@ def minutes(rows: list[dict]) -> int:
 
 
 def streaks(
-    trained: set[date], rested: set[date], training_days, joined: date, today: date
+    trained: set[date], rested: set[date], trains_on, joined: date, today: date
 ) -> tuple[int, int]:
     """Planned days trained in a row, now and at best. Rest and days off never break one."""
     run = best = 0
@@ -87,6 +87,6 @@ def streaks(
         if day in trained:
             run += 1
             best = max(best, run)
-        elif day < today and day not in rested and day.weekday() in training_days:
+        elif day < today and day not in rested and trains_on(day):
             run = 0
     return run, best

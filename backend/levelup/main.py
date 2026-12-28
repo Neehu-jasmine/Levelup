@@ -268,7 +268,8 @@ def dashboard(player: PlayerDep, connection: ConnectionDep) -> dict:
         greeting = {player.language: reminders.friendly_call(player.language)}
     return {
         "player": player.model_dump(
-            exclude={"id", "timezone", "created_at", "training_days", "limits"}, mode="json"
+            exclude={"id", "timezone", "created_at", "training_days", "earlier_days", "limits"},
+            mode="json",
         )
         | {
             "training_days": sorted(player.training_days),

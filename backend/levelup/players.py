@@ -23,6 +23,7 @@ from levelup import (
     journey,
     memory,
     missions,
+    planned,
     progression,
     promises,
     recovery,
@@ -33,6 +34,7 @@ from levelup import (
 from levelup.languages import LanguageCode
 from levelup.missions import FEWEST_TRAINING_DAYS, Weekday
 from levelup.packs import load_packs
+from levelup.planned import EARLIER, Earlier, Planned
 from levelup.student import FINAL_BOSS, Student, one_plain_line
 
 ADULTS_ONLY = "Final Boss roasts are for players aged 18 and over."
@@ -102,7 +104,7 @@ class NewPlayer(Preferences):
         return self
 
 
-class Player(BaseModel):
+class Player(Planned, BaseModel):
     id: UUID
     nickname: str
     avatar: Avatar
@@ -118,6 +120,7 @@ class Player(BaseModel):
     age_band: str
     timezone: str
     training_days: set[int]
+    earlier_days: list[Earlier] = []
     limits: set[missions.Area]
     created_at: datetime
 
@@ -234,8 +237,9 @@ def set_limits(connection: Connection, player_id: UUID, limits: set[missions.Are
 
 def find(connection: Connection, token: str) -> Player | None:
     row = connection.execute(
-        """
-        select players.*, array(select area from player_limits where player_id = players.id) limits
+        f"""
+        select players.*, array(select area from player_limits where player_id = players.id) limits,
+        {EARLIER}
         from players join sessions on sessions.player_id = players.id where token_hash = %s
         """,
         [accounts.hash_token(token)],
@@ -246,7 +250,7 @@ def find(connection: Connection, token: str) -> Player | None:
 def by_id(connection: Connection, player_id: UUID) -> Player | None:
     row = connection.execute(
         "select players.*, array(select area from player_limits where player_id = players.id) "
-        "limits from players where id = %s",
+        f"limits, {EARLIER} from players where id = %s",
         [player_id],
     ).fetchone()
     return Player.model_validate(row) if row else None
@@ -255,25 +259,24 @@ def by_id(connection: Connection, player_id: UUID) -> Player | None:
 def change_preferences(connection: Connection, player: Player, new: Preferences) -> Player:
     if player.age_band == "teen" and new.roast_level == FINAL_BOSS:
         raise ValueError(ADULTS_ONLY)
-    fields = new.model_dump(exclude={"limits"}) | {"training_days": sorted(new.training_days)}
+    fields = new.model_dump(exclude={"limits", "training_days"})
     changes = ", ".join(f"{name} = %({name})s" for name in fields)
     connection.execute(
         f"update players set {changes} where id = %(id)s", fields | {"id": player.id}
     )
     set_limits(connection, player.id, new.limits)
+    player = change_training_days(connection, player, new.training_days)
     # A mission nobody has started yet is built again from the new answers.
     connection.execute(
         "delete from missions where player_id = %s and for_date = %s and started_at is null",
         [player.id, player.today()],
     )
-    return player.model_copy(update=new.model_dump())
+    return player
 
 
 def change_training_days(connection: Connection, player: Player, days: set[int]) -> Player:
-    connection.execute(
-        "update players set training_days = %s where id = %s", [sorted(days), player.id]
-    )
-    return player.model_copy(update={"training_days": days})
+    planned.change(connection, player, days)
+    return by_id(connection, player.id)
 
 
 def change_limits(connection: Connection, player: Player, limits: set[missions.Area]) -> Player:
@@ -337,7 +340,7 @@ def todays_mission(connection: Connection, player: Player) -> dict:
 
 def plan_mission(connection: Connection, player: Player, today: date) -> None:
     level, minutes = player.fitness_level, player.session_minutes
-    comeback.begin_if_due(connection, player.id, player.joined(), today, player.training_days)
+    comeback.begin_if_due(connection, player, today)
     returning = comeback.active(connection, player.id)
     if returning:
         level, minutes = comeback.easier(returning["done"], level, minutes)
@@ -540,7 +543,7 @@ def scoreboard(connection: Connection, player: Player) -> dict:
     while day < today:
         if day in trained:
             missed = 0
-        elif day not in rested and day.weekday() in player.training_days:
+        elif day not in rested and player.trains_on(day):
             missed += 1
             rival += missed <= BORED_AFTER
         day += timedelta(days=1)
