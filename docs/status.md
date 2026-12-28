@@ -20,8 +20,8 @@ Checked against the code on 27 December 2026.
 | Voice generation | ✅ Implemented | Streamed speech |
 | Roast intensity controls | ✅ Implemented | Four levels, changed at any time. Final Boss is for adults only |
 | Roast Mode, Cheer Mode, Surprise Me | ✅ Implemented | Changed at any time on the Mentor screen or in Settings. Pain, illness and hard times get support in every mode. Cheer Mode was tried with real Sarvam answers in four languages, not yet in a live call |
-| Mentor looks up your real record | ✅ Implemented | XP, workouts, plan, habits, steps, recovery, cards and patterns. Tried with real Sarvam answers and generated voices in English, Hindi, Telugu and Hinglish. The live call does not have it yet |
-| Orders to the mentor by voice | ✅ Implemented | Start a workout, mark a habit, shorten today's mission, change the mode, and take a habit back. Same four languages tested |
+| Mentor looks up your real record | ✅ Implemented | XP, workouts, plan, habits, steps, recovery, cards and patterns. Tried with real Sarvam answers and generated voices in English, Hindi, Telugu and Hinglish. In a live call too, tried in writing with Sarvam's agent, not yet by voice |
+| Orders to the mentor by voice | ✅ Implemented | Start a workout, mark a habit, shorten today's mission, change the mode, and take a habit back. Same four languages tested. In a live call too, and the call screen shows what was changed |
 | Offers after missed workouts and skipped habits | ✅ Implemented | A shorter mission or a smaller target, only after your yes |
 | Spoken celebration of a new card | ✅ Implemented | In your language, checked against your record, with a sound switch |
 | Habit Tracker as daily quests, and the Today card | ✅ Implemented | Morning, afternoon and evening quests, difficulty and XP set by the app, a calendar month by month, details, descriptions. Exercise, walking and sleep tick themselves |

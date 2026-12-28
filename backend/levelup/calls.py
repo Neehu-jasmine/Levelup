@@ -113,12 +113,14 @@ def may_check(connection: Connection, player, call_id: UUID, now: datetime) -> b
     return row is not None
 
 
-def facts(student: Student, pack: Pack) -> dict[str, str]:
+def facts(student: Student, pack: Pack, call_id: UUID) -> dict[str, str]:
     """What the agent is told. The names are the variables of the agent on Sarvam."""
     today = student.report
     if student.days_since_training:
         today += f" Days since they last trained: {student.days_since_training}."
     return {
+        # Goes into the agent's requests for the record: see calltools.py. The model never sees it.
+        "call_key": str(call_id),
         "player_name": student.nickname,
         "mentor_name": pack.mentor.name,
         "mentor_style": f"{pack.mentor.character} {pack.mentor.humour}",

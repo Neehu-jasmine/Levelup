@@ -3,9 +3,11 @@
 Run from backend/: python -m tests.play_server
 """
 
+import asyncio
 import json
 import os
 
+import httpx
 import psycopg
 import uvicorn
 from fastapi import WebSocket
@@ -51,14 +53,26 @@ def fresh_database() -> str:
     return psycopg.conninfo.make_conninfo(home, dbname="levelup_browser")
 
 
+def start_mission(call_key: str) -> None:
+    body = {"call_key": call_key, "which": "mission", "said": "Start my workout"}
+    address = f"http://localhost:{PORT}/api/v1/call-tools/start_workout"
+    httpx.post(address, json=body).raise_for_status()
+
+
 async def phone_line(socket: WebSocket) -> None:
-    """Sarvam's end of a mentor call. A player called Nobody loses the line before it connects."""
+    """Sarvam's end of a mentor call. A player called Nobody loses the line before it
+    connects, and one called Starter asks for the mission."""
     await socket.accept()
-    if "Nobody" in await socket.receive_text():
+    start = await socket.receive_text()
+    if "Nobody" in start:
         return await socket.close()
     await socket.send_json({"type": "server.action.interaction_connected", "interaction_id": "one"})
     line = {"role": "bot", "content": "You called. Shoes on."}
     await socket.send_json({"type": "server.event.transcription", **line})
+    if "Starter" in start:
+        # The agent asks our server to start the mission, and then hangs up.
+        await asyncio.to_thread(start_mission, json.loads(start)["agent_variables"]["call_key"])
+        return await socket.close()
     async for _ in socket.iter_text():
         pass
 
