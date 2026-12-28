@@ -30,7 +30,7 @@ export default function Landing() {
 
 function Rules() {
   return (
-    <section className="relative overflow-hidden bg-[url(/art/sky.webp)] bg-cover bg-bottom text-white">
+    <section className="rules-sky relative isolate overflow-hidden text-white">
       <div className="mx-auto grid max-w-6xl gap-8 px-5 py-20 md:grid-cols-2">
         <div className="slate grid content-start gap-3 p-6 lg:p-8">
           <h2 className="font-pixel text-3xl leading-tight font-semibold lg:text-4xl">{t("Your excuses get no mercy")}</h2>
@@ -45,7 +45,7 @@ function Rules() {
           </p>
         </div>
         <Link href="/start" className="gold-key justify-self-start">{t("Create your character")}</Link>
-        <footer className="self-center text-[#0f2350]"><FanNote /></footer>
+        <footer className="self-center text-white"><FanNote /></footer>
       </div>
     </section>
   );

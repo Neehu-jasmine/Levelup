@@ -135,14 +135,15 @@
 .stamp { padding: .1rem .8rem .3rem; rotate: -6deg; font-family: var(--font-pixel); font-size: 1.500rem; font-weight: 700; color: #1f7a3b; box-shadow: inset 0 0 0 3px #1f7a3b; }
 /* The slideshow of feedback: the note that leaves drops away and the next one swings in. */
 .voice { transition: opacity .45s, transform .55s cubic-bezier(.2, .8, .3, 1.2), visibility .45s; }
+.voice-long { max-height: 15rem; padding: 0 .5rem 1.500rem; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #b9783a transparent; mask-image: linear-gradient(#000 82%, transparent); }
 .voice-away { visibility: hidden; opacity: 0; transform: translateY(1.500rem) rotate(3deg); }
 /* Meet the developers: a campfire scene. Everything that moves is placed in shares of the picture, which is 1610 wide and 953 high. */
-.makers { --lime: #b6f25c; background: linear-gradient(#16265f, #3a62b8 14rem, #669ffa 27rem); }
+.makers { --lime: #b6f25c; background: linear-gradient(#16336d, #3a62b8 14rem, #669ffa 27rem); }
 .makers-title { color: var(--lime); text-shadow: 0 5px 0 #12240b, 0 0 30px #0b1a4d; }
-.makers-blossom { width: 7.500rem; left: -1.700rem; top: 0; translate: 0 -8%; }
+.makers-blossom { width: 7.500rem; left: -1.700rem; top: 0; translate: 0 3%; }
 .makers-castle { width: 5rem; right: -.6rem; top: 0; translate: 0 4%; }
 .pup { position: absolute; left: 62%; top: 24%; width: 15%; height: auto; transform-origin: 50% 100%; animation: breath 2.8s ease-in-out infinite; }
-.campsite { position: relative; aspect-ratio: 1610 / 953; }
+.campsite { position: relative; z-index: 1; aspect-ratio: 1610 / 953; }
 .campsite-picture { display: block; width: 100%; height: auto; mask-image: linear-gradient(transparent, #000 9%); }
 .camp-banner { position: absolute; left: 50.060%; top: 21.620%; width: 13.660%; height: auto; transform-origin: 50% 0; animation: sway 4.500s ease-in-out infinite; }
 @keyframes sway { 0%, 100% { transform: rotate(-1.300deg) skewX(1.800deg); } 50% { transform: rotate(1.300deg) skewX(-1.800deg); } }
@@ -154,9 +155,18 @@
 @keyframes firelight { 20% { opacity: .62; } 45% { opacity: .95; } 60% { opacity: .55; } 80% { opacity: .88; } }
 .camp-spark { position: absolute; left: 55.200%; top: 62%; width: max(3px, .4%); aspect-ratio: 1; background: #ffb04a; box-shadow: 0 0 8px #ff8a2f; opacity: 0; animation: camp-spark 2.8s linear infinite; }
 @keyframes camp-spark { 0% { opacity: 0; } 12% { opacity: 1; } 100% { transform: translate(calc(var(--way) * 1vw), -26vw); opacity: 0; } }
-.campsite .waterfall { width: 6.700%; left: 8.600%; top: 86.500%; height: 13.500%; opacity: .8; mask-image: linear-gradient(transparent, #000 30%); }
+.campsite .waterfall { width: 6.350%; left: 8.300%; top: 86.500%; height: 62%; opacity: .8; mask-image: linear-gradient(transparent, #000 7% 50%, transparent 92%); }
 .sea-glint { position: absolute; width: 1.400%; height: 2px; background: #fff; animation: glint 3.400s ease-in-out infinite; }
 @keyframes glint { 0%, 100% { opacity: 0; transform: scaleX(.3); } 50% { opacity: .85; transform: none; } }
+/* The sky goes from the last row of the picture to the first colour of the feedback section. */
+.underside { position: relative; margin-top: -1px; padding-bottom: 5%; background: linear-gradient(#96bdfd, #8597ec 22%, #6f64c6 48%, #503488 74%, #3c1f52); }
+.underside-spray { position: absolute; left: 2%; top: 55%; width: 20%; height: auto; opacity: .55; }
+.night-star { position: absolute; width: max(2px, .22%); aspect-ratio: 1; background: #fff; animation: twinkle-star 3.600s ease-in-out infinite; }
+@keyframes twinkle-star { 50% { opacity: .25; } }
+.feedback-sky { background: linear-gradient(#3c1f52, #3c1f5200 14rem), url(/art/sky-naruto.webp) 50% 100% / cover; }
+/* The sky above the developers is upside down: it starts pale, like the paper before it, and ends in their dark blue. */
+.rules-sky::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(#0000 80%, #fbf0d8), url(/art/sky.webp) 0 0 / 100% 100%; transform: scaleY(-1); }
+.rules-sky::after { content: ""; position: absolute; z-index: -1; inset: 60% 0 0; background: linear-gradient(#16336d00, #16336d); }
 /* A person in the scene is one big button. The light behind the tag's arrow falls on them when they are pointed at. */
 .camper { position: absolute; top: 4%; bottom: 14%; outline: none; }
 .camper-light { position: absolute; inset: 0; backdrop-filter: brightness(1.22) saturate(1.1); mask-image: radial-gradient(closest-side, #000 55%, transparent); opacity: 0; transition: opacity .25s; }
@@ -193,7 +203,7 @@
 .maker-key:active { transform: translateY(4px); box-shadow: inset 0 0 0 3px var(--lime), 0 1px 0 #040b0d; }
 @media (min-width: 768px) {
   .maker-face { padding: 1.750rem; }
-  .makers-blossom { width: 24%; left: -2%; top: 100%; translate: 0 -108%; }
+  .makers-blossom { width: min(24%, 20.500rem); left: -2%; top: 100%; translate: 0 -108%; }
   .makers-castle { width: 14%; right: 1%; top: 100%; translate: 0 -112%; }
   .camper-tag { padding: .5rem 1.100rem .7rem; translate: -50% -20%; }
   /* A light runs round the frame. Not on phones, because it is redrawn all the time. */
