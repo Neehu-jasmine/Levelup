@@ -34,3 +34,31 @@ export function TwistNote({ mission, cheer = false, className = "" }: { mission:
     </div>
   );
 }
+
+/** Why today's mission is harder or easier than the last one: the player said how that one felt. */
+export function FitNote({ mission, className = "" }: { mission: Dashboard["mission"]; className?: string }) {
+  const { why, stretch, work, rest } = mission.fit;
+  if (!why || mission.twists.length > 0) return null;
+  return (
+    <div className={`grid gap-1 border-l-4 border-[var(--accent)] pl-4 ${className}`}>
+      <p className="font-pixel text-xl leading-tight font-bold">
+        {why === "easy"
+          ? stretch ? t("Your last stretch felt easy") : t("Your last workout felt easy")
+          : stretch ? t("Your last stretch felt too hard") : t("Your last workout felt too hard")}
+      </p>
+      <p className="leading-snug">{t("So each round is now {work} seconds, with {rest} seconds of rest.", { work: work!, rest: rest! })}</p>
+    </div>
+  );
+}
+
+/** Straight after the rating: what it changes. */
+export function NextFit({ fit }: { fit: Dashboard["mission"]["fit"] }) {
+  if (!fit.next) return null;
+  return (
+    <p className="slate p-5 text-lg leading-snug">
+      {fit.next === "harder"
+        ? fit.stretch ? t("That felt easy, so your next stretching mission will be harder.") : t("That felt easy, so your next strength or stamina mission will be harder.")
+        : fit.stretch ? t("That felt too hard, so your next stretching mission will be easier.") : t("That felt too hard, so your next strength or stamina mission will be easier.")}
+    </p>
+  );
+}

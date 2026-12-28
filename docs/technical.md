@@ -188,6 +188,7 @@ backend/
     neutral.py         finds wording that guesses the player's gender
     sarvam.py          every call to Sarvam
     missions.py        exercises and daily plans
+    fit.py             harder or easier missions, from how hard the last one felt
     gym.py             gym exercises and the rules that build a plan
     training.py        gym plans, the workout log and records
     journey.py         the four-day Workout Journey

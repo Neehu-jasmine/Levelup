@@ -23,6 +23,7 @@ import { Icon, type IconName } from "./Icon";
 import { MusicKeys } from "./MusicKeys";
 import { Portrait } from "./Portrait";
 import { Shell, type Tab } from "./Shell";
+import { NextFit } from "./Twist";
 import { plural, t } from "@/lib/text";
 
 type Stage = "ready" | "working" | "skipped" | "rate" | "stopped";
@@ -49,6 +50,7 @@ export function Train({ data, onTab, onBack, onLeave, guard, onTrophies, onGym }
   const [stage, setStage] = useState<Stage>("ready");
   const [muted, setMuted] = useState(false);
   const [before, setBefore] = useState<Dashboard | null>(null); // to show what this mission won
+  const hurting = useRef(false); // Whether something hurt, because then the next mission may not get harder.
   const { wake, celebrate, order } = useVoice();
   const workout = useWorkout(mission.timeline, muted, end);
   const { index, step, phase, left, running, setRunning, jump, extend, active, finishedSteps } = workout;
@@ -106,7 +108,12 @@ export function Train({ data, onTab, onBack, onLeave, guard, onTrophies, onGym }
   }, [over, hands.open, explain]);
 
   const skip = () => (index + 1 < count ? jump(index + 1) : (setRunning(false), end()));
+  const stopWhatHurts = () => {
+    hurting.current = true;
+    setStage("stopped");
+  };
   const skipWhatHurts = () => {
+    hurting.current = true;
     if (index + 1 < count) {
       jump(index + 1);
       setRunning(true);
@@ -128,7 +135,7 @@ export function Train({ data, onTab, onBack, onLeave, guard, onTrophies, onGym }
       hurt.current?.close();
       rated.current = true; // The answer to this order asks already.
       setRunning(false);
-      if (inPain) setStage("stopped");
+      if (inPain) stopWhatHurts();
       else end();
     }
     // While something hurts, going on always means leaving that exercise out.
@@ -181,7 +188,7 @@ export function Train({ data, onTab, onBack, onLeave, guard, onTrophies, onGym }
     else begin.mutate();
   });
   const finish = useMutation({
-    mutationFn: (effort: number) => completeMission(mission.id, { active_seconds: active.current, effort, finished_steps: finishedSteps() }),
+    mutationFn: (effort: number) => completeMission(mission.id, { active_seconds: active.current, effort, finished_steps: finishedSteps(), hurt: hurting.current }),
     onSuccess: (fresh) => {
       setBefore(data);
       hands.close();
@@ -219,6 +226,7 @@ export function Train({ data, onTab, onBack, onLeave, guard, onTrophies, onGym }
         {mission.completed ? (
           <>
             <Centered face={<AvatarFace avatar={player.avatar} mood={moodOf(data)} className="size-24" />} title={t("Mission done")} text={data.score.won_today ? t("You earned {xp} XP and today’s point. The next mission arrives tomorrow.", { xp: mission.xp_earned }) : t("You earned {xp} XP. The next mission arrives tomorrow.", { xp: mission.xp_earned })} />
+            <NextFit fit={mission.fit} />
             {before && <Won data={data} before={before} onTrophies={onTrophies} />}
             <div className="mt-8 grid"><GymStrip data={data} onOpen={onGym} /></div>
           </>
@@ -327,7 +335,7 @@ export function Train({ data, onTab, onBack, onLeave, guard, onTrophies, onGym }
       <HurtDialog
         dialog={hurt}
         onSkip={skipWhatHurts}
-        onStop={() => setStage("stopped")}
+        onStop={stopWhatHurts}
       />
     </Shell>
   );

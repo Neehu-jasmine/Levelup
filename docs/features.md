@@ -101,6 +101,16 @@ log, "what's next?" answers from your real plan, and "start my rest" starts the 
   everything that deletes or ends something, waits for your yes. "My shoulder hurts" is handled before any order.
 - Hands-free listening is off until you switch it on, says that it is on, and stops by itself after a few noises that aren't speech.
 
+### 🎚️ Missions that fit you
+
+After a daily mission you say how hard it felt, and the next one follows. "Easy" or "very easy" brings longer rounds, shorter rests
+and, step by step, harder exercises. "Too hard" does the opposite. The home screen tells you what changed and why.
+
+- The minutes and the XP stay the same, so saying "too hard" costs nothing.
+- Stretching days are rated apart, because an easy stretch says nothing about push-ups.
+- A mission never gets harder when something hurt, when you stopped halfway or on a shortened day. After a break it starts gently, and
+  sore areas are always left out. Fixed rules decide this, not a model.
+
 ### 🎵 Hands-free missions, with music
 
 A player told us they had to pick up the phone after every exercise, and then a notification won. So a daily mission can now

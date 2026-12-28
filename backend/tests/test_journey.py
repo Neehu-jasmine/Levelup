@@ -16,8 +16,9 @@ START = datetime(2026, 12, 28, 6, tzinfo=UTC)
 def test_every_player_gets_a_safe_plan_that_covers_the_days_missions(day, level):
     strain = {e.name: set(e.loads) for e in missions.EXERCISES}
     outside = {"mentor", "review"}
+    rung = missions.LADDER[missions.USUAL[journey.level_on(day, level)]]
     for minutes, limits in product(missions.SESSION_MINUTES, EVERY_LIMIT):
-        _, steps = journey.build_plan(day, level, minutes, limits)
+        _, steps = journey.build_plan(day, rung, minutes, limits)
         total = sum(step.seconds + step.rest for step in steps)
         assert total == 60 * (min(10, minutes) if day == 0 else minutes)
         assert not any(strain.get(step.name, set()) & limits for step in steps)
