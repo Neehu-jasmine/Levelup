@@ -265,3 +265,25 @@ test("a note the maker picks appears in the slideshow on the main page", async (
   await page.goto("/");
   await expect(page.locator("#voices").getByText(words)).toBeAttached();
 });
+
+test("a tap on a developer at the campfire opens their profile", async ({ page }) => {
+  await page.goto("/");
+  const developers = page.locator("#developers");
+  const card = developers.getByRole("dialog");
+  await expect(card).toBeHidden();
+
+  await developers.getByRole("button", { name: "Neeha Jasmine" }).click();
+  await expect(card.getByRole("heading", { name: "Neeha Jasmine" })).toBeInViewport();
+  await expect(card).toContainText("BS degree in Electronic Systems, IIT Madras");
+  await expect(card.getByRole("link", { name: "LinkedIn: Neeha Jasmine" })).toHaveAttribute("href", /linkedin\.com\/in\//);
+  await card.getByRole("button", { name: "Close" }).click();
+  await expect(card).toBeHidden();
+
+  // With the keyboard too.
+  await developers.getByRole("button", { name: "Chinna Ranga" }).press("Enter");
+  const avatar = card.getByRole("img", { name: "Chinna Ranga Julappa Gari" });
+  await expect.poll(() => avatar.evaluate((picture: HTMLImageElement) => picture.naturalWidth)).toBeGreaterThan(0);
+  await expect(card.getByRole("link", { name: "LinkedIn: Chinna Ranga Julappa Gari" })).toHaveAttribute("href", /linkedin\.com\/in\//);
+  await page.keyboard.press("Escape");
+  await expect(card).toBeHidden();
+});

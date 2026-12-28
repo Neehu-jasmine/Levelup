@@ -383,6 +383,19 @@
   ],
   "half": false
  },
+ "blossom-isle": {
+  "size": [
+   771,
+   786
+  ],
+  "half": false,
+  "falls": [
+   [
+    30.4,
+    59.4
+   ]
+  ]
+ },
  "boss-avengers": {
   "size": [
    685,
@@ -474,6 +487,13 @@
   "size": [
    48,
    512
+  ],
+  "half": false
+ },
+ "flame": {
+  "size": [
+   1440,
+   160
   ],
   "half": false
  },
@@ -693,6 +713,13 @@
     61.2
    ]
   ]
+ },
+ "pup": {
+  "size": [
+   106,
+   205
+  ],
+  "half": false
  },
  "quill": {
   "size": [
