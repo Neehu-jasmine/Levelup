@@ -17,6 +17,7 @@ from fastapi import (
     Depends,
     FastAPI,
     Form,
+    Header,
     HTTPException,
     Path,
     Request,
@@ -38,6 +39,7 @@ from levelup import (
     calltools,
     coach,
     comeback,
+    developers,
     dreams,
     feedback,
     guests,
@@ -1051,6 +1053,56 @@ def feedback_inbox(response: Response, connection: ConnectionDep) -> list[dict]:
 def show_feedback(feedback_id: UUID, new: feedback.Showing, connection: ConnectionDep) -> None:
     if not feedback.show(connection, feedback_id, new.shown):
         raise HTTPException(409, "Its writer did not agree to show this.")
+
+
+@app.get("/api/v1/developers")
+def developer_photos(response: Response, connection: ConnectionDep) -> list[dict]:
+    response.headers["Cache-Control"] = "no-store"
+    return developers.with_photos(connection)
+
+
+@app.get("/api/v1/developers/{developer}/photo")
+def developer_photo(
+    developer: developers.Developer,
+    connection: ConnectionDep,
+    sec_fetch_site: Annotated[str, Header()] = "same-origin",
+) -> Response:
+    """For the main page alone: opened by itself or from another website, there is no photo."""
+    picture = developers.photo(connection, developer)
+    if picture is None or sec_fetch_site != "same-origin":
+        raise HTTPException(404)
+    headers = {
+        "Cache-Control": "private, no-store",
+        "Cross-Origin-Resource-Policy": "same-origin",
+        "X-Content-Type-Options": "nosniff",
+        "X-Robots-Tag": "noindex, noimageindex",
+    }
+    return Response(picture, media_type="image/jpeg", headers=headers)
+
+
+@app.put(
+    "/api/v1/developers/{developer}/photo",
+    status_code=204,
+    dependencies=[Depends(only_the_maker)],
+)
+def hang_developer_photo(
+    developer: developers.Developer, picture: UploadFile, connection: ConnectionDep
+) -> None:
+    data = picture.file.read(developers.MAX_PICTURE_BYTES + 1)
+    if len(data) > developers.MAX_PICTURE_BYTES:
+        raise HTTPException(413, "That picture is too big.")
+    if not data.startswith(dreams.JPEG_START):
+        raise HTTPException(415, "Send a JPEG picture.")
+    developers.hang(connection, developer, data)
+
+
+@app.delete(
+    "/api/v1/developers/{developer}/photo",
+    status_code=204,
+    dependencies=[Depends(only_the_maker)],
+)
+def take_developer_photo_down(developer: developers.Developer, connection: ConnectionDep) -> None:
+    developers.take_down(connection, developer)
 
 
 @app.get("/api/v1/stats")

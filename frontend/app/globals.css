@@ -136,6 +136,11 @@
 /* The slideshow of feedback: the note that leaves drops away and the next one swings in. */
 .voice { transition: opacity .45s, transform .55s cubic-bezier(.2, .8, .3, 1.2), visibility .45s; }
 .voice-away { visibility: hidden; opacity: 0; transform: translateY(1.500rem) rotate(3deg); }
+/* The developers on the main page. Their photos can't be selected, dragged, held down or printed. */
+.developer { background: #142a6b; box-shadow: 0 0 0 4px #ffc53d, 0 0 0 8px #071238, 0 10px 0 8px #0006; margin: 8px; }
+.guarded { user-select: none; -webkit-touch-callout: none; }
+.guarded canvas { pointer-events: none; transition: filter .15s; }
+@media print { .guarded { display: none; } }
 /* The note at the end of the main page, with the two players looking over it. */
 .peek { position: absolute; bottom: calc(100% - 5.500rem); height: 21rem; width: auto; transform-origin: 50% 100%; transition: translate .5s cubic-bezier(.2, .8, .3, 1.4); animation: peek 4s ease-in-out infinite; }
 .peek-girl { animation-delay: -1.700s; }

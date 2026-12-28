@@ -265,3 +265,37 @@ test("a note the maker picks appears in the slideshow on the main page", async (
   await page.goto("/");
   await expect(page.locator("#voices").getByText(words)).toBeAttached();
 });
+
+test("the maker adds a developer's photo, and it is painted on the main page", async ({ page }, { project }) => {
+  // Both browsers play on one server, so each has a developer of its own.
+  const name = project.name === "phone" ? "S. Neeha Jasmine" : "Chinna Ranga";
+  await page.goto("/");
+  const card = page.locator("#developers").getByRole("listitem").filter({ hasText: name });
+  await expect(card.getByText("ECE Department, SRIT")).toBeVisible();
+  await expect(card.getByRole("img")).toHaveCount(0);
+  const buffer = await page.screenshot({ type: "jpeg" });
+
+  await page.goto("/inbox");
+  await page.getByLabel("Your key").fill("the-key-of-the-browser-tests");
+  await page.getByRole("button", { name: "Open the inbox" }).click();
+  const row = page.getByRole("listitem").filter({ hasText: name });
+  await row.getByLabel("Add a photo").setInputFiles({ name: "me.jpg", mimeType: "image/jpeg", buffer });
+  await expect(row.getByRole("img", { name })).toBeVisible();
+
+  await page.goto("/");
+  const photo = card.getByRole("img", { name });
+  await expect(photo).toBeVisible();
+  await expect(card.locator("img")).toHaveCount(0); // Nothing that a browser offers to save.
+  const drawn = () => photo.evaluate((canvas: HTMLCanvasElement) => canvas.getContext("2d")!.getImageData(240, 300, 1, 1).data[3]);
+  await expect.poll(drawn).toBe(255);
+  await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+  await expect(photo).toHaveCSS("filter", /blur/);
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect(photo).toHaveCSS("filter", "none");
+
+  await page.goto("/inbox");
+  await page.getByLabel("Your key").fill("the-key-of-the-browser-tests");
+  await page.getByRole("button", { name: "Open the inbox" }).click();
+  await row.getByRole("button", { name: "Remove the photo" }).click();
+  await expect(row.getByText("No photo yet")).toBeVisible();
+});
