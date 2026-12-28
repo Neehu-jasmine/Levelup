@@ -20,6 +20,7 @@ from psycopg.types.json import Jsonb
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from levelup import bosses, progression, steps
+from levelup.planned import EARLIER, Earlier, Planned
 
 MOST_MEMBERS = 8
 ENOUGH = 2
@@ -89,14 +90,15 @@ class Settings(BaseModel):
 
 
 @dataclass(frozen=True)
-class Member:
+class Member(Planned):
     id: UUID
     member: UUID
     nickname: str
     avatar: str
     universe: str
     timezone: str
-    training_days: list[int]
+    training_days: set[int]
+    earlier_days: list[Earlier]
     joined_at: datetime
     share_training: bool
     share_level: bool
@@ -146,7 +148,7 @@ class Week:
         week = [self.monday + timedelta(days=n) for n in range(7)]
         return HEALTH_PER_DAY * sum(
             max(1, min(bosses.MOST_DAYS, sum(
-                day >= one.joined and day.weekday() in one.training_days for day in week
+                day >= one.joined and one.trains_on(day) for day in week
             )))
             for one in self.members
         )  # fmt: skip
@@ -230,15 +232,18 @@ def of(connection: Connection, player_id: UUID) -> dict | None:
 
 def members_of(connection: Connection, guild_id: UUID) -> list[Member]:
     rows = connection.execute(
-        """
+        f"""
         select players.id, member, nickname, avatar, universe, timezone, training_days, joined_at,
-          share_training, share_level, share_steps
+          share_training, share_level, share_steps, {EARLIER}
         from guild_members join players on players.id = player_id
         where guild_id = %s order by place
         """,
         [guild_id],
     )
-    return [Member(**row) for row in rows]
+    return [
+        Member(**row | {"earlier_days": [Earlier(**one) for one in row["earlier_days"]]})
+        for row in rows
+    ]
 
 
 def new_code() -> str:

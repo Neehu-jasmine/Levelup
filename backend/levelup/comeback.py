@@ -13,32 +13,30 @@ DAYS = 3
 BONUS_XP = 60
 
 
-def is_break(last: date, today: date, planned: set[int]) -> bool:
+def is_break(last: date, today: date, player) -> bool:
     """Four quiet days are a break only if training was planned on enough of them."""
     quiet = [last + timedelta(days=n) for n in range(1, (today - last).days)]
-    missed = sum(day.weekday() in planned for day in quiet)
-    return len(quiet) >= DAYS_AWAY - 1 and missed >= min(MISSED, max(1, len(planned)))
+    missed = sum(player.trains_on(day) for day in quiet)
+    return len(quiet) >= DAYS_AWAY - 1 and missed >= min(MISSED, max(1, len(player.training_days)))
 
 
-def begin_if_due(
-    connection: Connection, player_id, joined: date, today: date, planned: set[int]
-) -> None:
+def begin_if_due(connection: Connection, player, today: date) -> None:
     """Starts a comeback when several planned days went by with nothing finished."""
     last = connection.execute(
         "select max(for_date) as day from training where player_id = %s and earned_point",
-        [player_id],
+        [player.id],
     ).fetchone()["day"]
-    if not is_break(last or joined, today, planned):
+    if not is_break(last or player.joined(), today, player):
         return
-    current = active(connection, player_id)
+    current = active(connection, player.id)
     if current and current["done"] == 0:
         return  # already waiting for them
     connection.execute(
-        "delete from comebacks where player_id = %s and finished_on is null", [player_id]
+        "delete from comebacks where player_id = %s and finished_on is null", [player.id]
     )
     connection.execute(
         "insert into comebacks (player_id, started_on) values (%s, %s) on conflict do nothing",
-        [player_id, today],
+        [player.id, today],
     )
 
 

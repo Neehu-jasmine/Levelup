@@ -5,6 +5,7 @@ from datetime import date, timedelta
 import pytest
 
 from levelup import comeback, gym, recovery
+from levelup.planned import Planned
 from levelup.recovery import Day
 from tests.conftest import MONDAY
 from tests.test_gym import day_of, interview, lift
@@ -227,7 +228,9 @@ def test_a_good_night_leaves_no_excuse(asha, sarvam):
 )
 def test_a_break_is_measured_against_the_players_own_week(away, planned, due):
     monday = MONDAY.date()
-    assert comeback.is_break(monday, monday + away * DAY, planned) is due
+    player = Planned()
+    player.training_days, player.earlier_days = planned, []
+    assert comeback.is_break(monday, monday + away * DAY, player) is due
 
 
 def test_the_welcome_shows_what_is_still_theirs_and_opens_once(asha, clock):

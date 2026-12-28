@@ -117,7 +117,7 @@ def count(connection: Connection, player) -> dict[Line, Count]:
         for day in span
         if day < today
         and (
-            day.weekday() in player.training_days
+            player.trains_on(day)
             or any(habit.missed_on(day, today) for habit in found)
         )
     }
