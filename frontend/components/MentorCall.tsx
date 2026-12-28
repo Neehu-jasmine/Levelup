@@ -3,7 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import type { Dashboard } from "@/lib/api";
-import { type CallLine, callMentor, getCalls, type LiveCall } from "@/lib/call";
+import { type CallChange, type CallLine, callMentor, getCalls, type LiveCall } from "@/lib/call";
 import { t } from "@/lib/text";
 import { useVoice } from "@/lib/voice";
 import { Art } from "./Art";
@@ -45,6 +45,7 @@ function CallScreen({ data, minutes, onTrain, onClose }: { data: Dashboard; minu
   const [talking, setTalking] = useState(false);
   const [muted, setMuted] = useState(false);
   const [lines, setLines] = useState<CallLine[]>([]);
+  const [changes, setChanges] = useState<CallChange[]>([]);
   const [help, setHelp] = useState("");
   const [problem, setProblem] = useState("");
   const [seconds, setSeconds] = useState(0);
@@ -60,6 +61,11 @@ function CallScreen({ data, minutes, onTrain, onClose }: { data: Dashboard; minu
           onAnswer: () => !gone && setStage("live"),
           onSpeaking: setTalking,
           onLine: (line) => setLines((before) => [...before, line].slice(-4)),
+          onChanges: (made) => {
+            setChanges(made);
+            void queries.invalidateQueries({ queryKey: ["dashboard"] });
+            void queries.invalidateQueries({ queryKey: ["habits"] });
+          },
           onHelp: setHelp,
           onEnd: () => {
             setStage("over");
@@ -93,6 +99,14 @@ function CallScreen({ data, minutes, onTrain, onClose }: { data: Dashboard; minu
     return () => clearInterval(clock);
   }, [stage, minutes]);
 
+  // "Start my workout" opens it once the mentor has said goodbye. Whoever needs help reads that first.
+  const next = changes.at(-1)?.action;
+  useEffect(() => {
+    if (stage !== "over" || help || next?.do !== "open") return;
+    useVoice.setState({ action: next, starting: next.start ? { tab: next.tab, aloud: false } : null });
+    onClose();
+  }, [stage, help, next, onClose]);
+
   const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
   const now = { ringing: t("Ringing"), live: talking ? t("{name} is speaking", { name: mentor.name }) : muted ? t("You are muted") : t("Listening to you"), over: problem ? t("No answer") : t("Call ended") };
   return (
@@ -117,6 +131,15 @@ function CallScreen({ data, minutes, onTrain, onClose }: { data: Dashboard; minu
         {stage !== "over" && <MicOrb state={stage === "ringing" ? "thinking" : talking ? "speaking" : muted ? "idle" : "recording"} className="size-32" />}
         {help && <p role="alert" className="w-full border-4 border-[#ff5c5c] p-4 text-left text-lg font-bold">{help}</p>}
         {problem && <p className="font-bold">{problem}</p>}
+        {changes.length > 0 && (
+          <ul aria-live="polite" className="grid w-full gap-2 text-left">
+            {changes.map(({ text }, i) => (
+              <li key={i} className="tile flex items-center gap-3 p-3 font-bold">
+                <Icon name="check" className="size-5 shrink-0" /> {text}
+              </li>
+            ))}
+          </ul>
+        )}
         {lines.length > 0 && (
           <ul className="grid w-full gap-2 text-left">
             {lines.map(({ from, text }, i) => (
@@ -126,7 +149,7 @@ function CallScreen({ data, minutes, onTrain, onClose }: { data: Dashboard; minu
             ))}
           </ul>
         )}
-        {stage === "ringing" && <p className="text-[var(--soft)]">{t("Sarvam hears this call live and answers it. Your nickname, goal and today’s plan are shared for it.")}</p>}
+        {stage === "ringing" && <p className="text-[var(--soft)]">{t("Sarvam hears this call live and answers it. Your nickname, goal and today’s plan are shared for it, and your training record when you ask about it.")}</p>}
         <div className="flex w-full flex-wrap justify-center gap-x-6 gap-y-5 py-2">
           {stage === "live" && (
             <button

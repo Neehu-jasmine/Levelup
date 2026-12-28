@@ -25,6 +25,7 @@ from tests.conftest import ASHA, CALM, MONDAY
 from tests.test_recovery import check_in
 from tests.test_rpg import SETTINGS, excuse, say
 
+CALL = "00000000-0000-0000-0000-000000000000"
 PACK = load_packs()["naruto"]
 STUDENT = Student("Asha", "english", 3, "run a 5K", cheer=True)
 
@@ -98,8 +99,8 @@ def test_every_prompt_cheers():
         assert "Roast" not in prompt and not any(one in prompt for one in ROAST_LEVELS.values())
     # Only this one has no cheerful version, because it is kind already.
     assert set(GYM_MOODS) - set(CHEER_MOODS) == {"recovery_rest"}
-    assert calls.facts(STUDENT, PACK)["roast_style"] == CHEER
-    assert calls.facts(replace(STUDENT, resting=True), PACK)["roast_style"] != CHEER
+    assert calls.facts(STUDENT, PACK, CALL)["roast_style"] == CHEER
+    assert calls.facts(replace(STUDENT, resting=True), PACK, CALL)["roast_style"] != CHEER
 
 
 @pytest.mark.parametrize("language", LANGUAGES)

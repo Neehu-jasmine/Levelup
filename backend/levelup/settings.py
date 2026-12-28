@@ -32,7 +32,7 @@ class Settings(BaseSettings):
     """Only needed when the key above does not work for Voice Agents."""
     sarvam_agents_org: str = "01a2a245-44ed-73e9-9b8d-0367f7b17819"
     sarvam_agents_space: str = "01a2a245-44f2-71af-906d-a7d2daf0aee3"
-    sarvam_agents_app: str = "LEVELUP-Men-c8fd51a1-2125"
+    sarvam_agents_app: str = "LEVELUP-Men-24ecdc07-f673"
     """Where the mentor's agent lives. They are addresses, not secrets."""
     calls_per_player_per_day: int = 2
     calls_per_day: int = 12

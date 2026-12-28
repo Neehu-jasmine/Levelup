@@ -143,6 +143,14 @@ test("the mentor answers a call", async ({ page }) => {
   await expect(page.getByText("Call ended")).toBeVisible();
 });
 
+test("a mission asked for in a call opens when the call ends", async ({ page }) => {
+  await newPlayer(page, "", "Starter");
+  await ring(page);
+  await expect(page.getByText("You called. Shoes on.")).toBeVisible();
+  await expect(page.getByRole("dialog")).toBeHidden({ timeout: 10_000 });
+  await expect(page.getByRole("button", { name: /Pause/ })).toBeVisible();
+});
+
 test("a call that never connects says so", async ({ page }) => {
   await newPlayer(page, "", "Nobody");
   await ring(page);
