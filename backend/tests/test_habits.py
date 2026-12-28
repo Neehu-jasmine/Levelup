@@ -29,6 +29,15 @@ def xp(client):
     return dashboard(client)["progress"]["xp"]
 
 
+def from_weeks():
+    """Only what habits earned for whole weeks."""
+    with get_pool().connection() as connection:
+        row = connection.execute(
+            "select coalesce(sum(amount), 0) as xp from bonus_xp where reason ~ '^habit-'"
+        ).fetchone()
+    return row["xp"]
+
+
 def add(client, category="water", status=201, **plan):
     if "days" not in plan and "times" not in plan:
         plan["days"] = DAILY
@@ -52,7 +61,7 @@ def one(client):
 
 def test_nobody_has_habits_until_they_want_some(asha):
     seen = dashboard(asha)["habits"]
-    assert seen == {"day": "2026-12-07", "count": 0, "today": []}
+    assert seen == {"day": "2026-12-07", "count": 0, "today": [], "earned": {}}
     assert look(asha)["habits"] == [] and look(asha)["room"]
 
 
@@ -124,14 +133,13 @@ def test_the_day_is_the_players_own(new_client, clock):
 
 def test_a_full_week_pays_once(asha, clock):
     habit = add(asha, days=[0, 1, 2])
-    before = xp(asha)
     for n in range(3):
         clock(MONDAY + n * DAY)
         tick(asha, habit, MONDAY + n * DAY)
-    assert xp(asha) == before + habits.XP
+    assert from_weeks() == habits.XP
     tick(asha, habit, MONDAY + 2 * DAY, 0)
     tick(asha, habit, MONDAY + 2 * DAY)
-    assert xp(asha) == before + habits.XP and look(asha)["paid"] == 1
+    assert from_weeks() == habits.XP and look(asha)["paid"] == 1
 
 
 def test_sundays_tick_can_come_on_monday(asha, clock):
@@ -139,21 +147,19 @@ def test_sundays_tick_can_come_on_monday(asha, clock):
     for n in (4, 5):
         clock(MONDAY + n * DAY)
         tick(asha, habit, MONDAY + n * DAY)
-    before = xp(asha)
     clock(MONDAY + 7 * DAY)
     tick(asha, habit, MONDAY + 6 * DAY)
-    assert xp(asha) == before + habits.XP
+    assert from_weeks() == habits.XP
 
 
 def test_only_three_habits_pay_in_a_week_and_short_plans_never(asha, clock):
     found = [add(asha, "custom", name=f"Habit {n}", target=1, times=3) for n in range(5)]
     short = add(asha, "water", days=[0])
-    before = xp(asha)
     for n in range(3):
         clock(MONDAY + n * DAY)
         for habit in (short, *found):
             tick(asha, habit, MONDAY + n * DAY)
-    assert xp(asha) == before + habits.MOST_PAID * habits.XP
+    assert from_weeks() == habits.MOST_PAID * habits.XP
 
 
 def test_quick_taps_pay_and_add_once(asha, clock):
@@ -162,14 +168,13 @@ def test_quick_taps_pay_and_add_once(asha, clock):
         clock(MONDAY + n * DAY)
         for habit in found if n < 2 else ():
             tick(asha, habit, MONDAY + n * DAY)
-    before = xp(asha)
     with ThreadPoolExecutor(8) as taps:
         list(taps.map(lambda habit: tick(asha, habit, MONDAY + 2 * DAY), found * 3))
         body = {"category": "water", "target": 8, "days": [1]}
         codes = list(
             taps.map(lambda _: asha.post("/api/v1/habits", json=body).status_code, range(4))
         )
-    assert xp(asha) == before + habits.MOST_PAID * habits.XP
+    assert from_weeks() == habits.MOST_PAID * habits.XP
     assert sorted(codes) == [201, 409, 409, 409]
 
 

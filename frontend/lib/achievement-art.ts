@@ -9,7 +9,7 @@ import { t } from "./text";
 export type Owner = { name: string; avatar: AvatarSlug; universe: Slug };
 export type Format = "story" | "square" | "sticker";
 type Pen = CanvasRenderingContext2D;
-type Prop = "flame" | "dumbbell" | "shoe" | "drop" | "moon" | "trophy";
+type Prop = "flame" | "dumbbell" | "shoe" | "drop" | "moon" | "scroll" | "trophy";
 type Theme = { bright: string; mid: string; dark: string; night: string; prop: Prop };
 
 export const CARD = { width: 840, height: 1140 };
@@ -23,6 +23,7 @@ export const THEMES: Record<Line, Theme> = {
   walking: { bright: "#a8e84a", mid: "#4f9e34", dark: "#23623a", night: "#0b2418", prop: "shoe" },
   hydration: { bright: "#5cd8ff", mid: "#2380cf", dark: "#164a94", night: "#07183a", prop: "drop" },
   recovery: { bright: "#7be8cf", mid: "#2b9088", dark: "#134a63", night: "#04142e", prop: "moon" },
+  quests: { bright: "#cfa8ff", mid: "#7a48d0", dark: "#43258a", night: "#150a33", prop: "scroll" },
   special: { bright: "#ff8fc4", mid: "#b03488", dark: "#5e1c66", night: "#210a2c", prop: "trophy" },
 };
 export const STARS: Record<Rarity, number> = { common: 1, uncommon: 2, rare: 3, epic: 4, legendary: 5 };

@@ -73,12 +73,12 @@ def test_a_week_pays_once_and_the_card_keeps_its_level(asha, clock):
     keep(asha, clock, habit, *range(6), amount=1)
     before = xp(asha)
     keep(asha, clock, habit, 6, amount=1)
-    # The habit pays for its full week too.
-    assert xp(asha) == before + 50 + 30
+    # The habit pays for its full week and for the day too.
+    assert xp(asha) == before + 50 + 30 + 3
     level = mine(asha)["consistency-7"]["level"]
     tick(asha, habit, MONDAY + 6 * DAY, 0)
     tick(asha, habit, MONDAY + 6 * DAY, 1)
-    assert xp(asha) == before + 50 + 30
+    assert xp(asha) == before + 50 + 30 + 3
     with get_pool().connection() as connection:
         connection.execute("insert into bonus_xp select id, 'gift', 9000 from players")
     assert dashboard(asha)["progress"]["level"] > level

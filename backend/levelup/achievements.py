@@ -14,7 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from levelup import awards, habits, progression, recovery, steps
 
-Line = Literal["consistency", "fitness", "walking", "hydration", "recovery", "special"]
+Line = Literal["consistency", "fitness", "walking", "hydration", "recovery", "quests", "special"]
 Rarity = Literal["common", "uncommon", "rare", "epic", "legendary"]
 
 
@@ -43,6 +43,7 @@ SERIES: dict[Line, int] = {
     "hydration": 300,
     "recovery": 400,
     "special": 500,
+    "quests": 600,
 }
 CARDS = [
     Card("consistency", 1, "First Mission", "common"),
@@ -65,6 +66,9 @@ CARDS = [
     Card("recovery", 3, "Quiet Power", "uncommon"),
     Card("recovery", 10, "Deep Recharge", "rare"),
     Card("recovery", 30, "Moon Guardian", "epic"),
+    Card("quests", 3, "Quest Keeper", "uncommon"),
+    Card("quests", 10, "Daybreaker", "rare"),
+    Card("quests", 30, "Master of Days", "epic"),
     Card("special", 1, "Challenge Accepted", "rare"),
     Card("special", 5, "Challenge Hunter", "epic"),
     Card("special", 15, "Champion of Champions", "legendary"),
@@ -116,10 +120,7 @@ def count(connection: Connection, player) -> dict[Line, Count]:
         day
         for day in span
         if day < today
-        and (
-            player.trains_on(day)
-            or any(habit.missed_on(day, today) for habit in found)
-        )
+        and (player.trains_on(day) or any(habit.missed_on(day, today) for habit in found))
     }
     return {
         "consistency": streak(span, done, missed - resting(connection, player, first)),
@@ -127,6 +128,7 @@ def count(connection: Connection, player) -> dict[Line, Count]:
         "walking": total(walked),
         "hydration": total(kept("water")),
         "recovery": total(kept(*RECOVERING)),
+        "quests": total(day for day in span if habits.full_day(found, day)),
         "special": total(challenges_won(connection, player)),
     }
 

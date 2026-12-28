@@ -26,7 +26,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pywebpush import WebPushException, webpush
 from requests import RequestException
 
-from levelup import players, recovery
+from levelup import habits, players, recovery
 from levelup.languages import LANGUAGES, Strict
 from levelup.packs import load_packs
 from levelup.players import Player
@@ -79,8 +79,22 @@ class Mentor(Friendly):
     hello: list[str]
 
 
+class Quests(Strict):
+    """What a habit's own reminder says. One that the player named stays unnamed, because a
+    notification can appear on a locked screen."""
+
+    exercise: str
+    walking: str
+    water: str
+    sleep: str
+    stretching: str
+    meditation: str
+    custom: str
+
+
 class Lines(Strict):
     buttons: Buttons
+    quests: Quests
     rested: str
     gentle: list[str]
     friendly: Friendly
@@ -360,6 +374,48 @@ def collect(connection: Connection) -> list[Message]:
     return found
 
 
+def collect_quests(connection: Connection) -> list[Message]:
+    """Reminders for single habits whose time has just come: only on a day they are planned for,
+    and never once they are done or on a day of rest."""
+    waiting = connection.execute(
+        "select player_id, timezone, habits.id, remind_at, remind_set_at from habits "
+        "join players on players.id = player_id join reminders using (player_id) "
+        "where remind_at is not null and archived_on is null and is_on and gave_up_at is null "
+        "and exists (select 1 from push_devices where push_devices.player_id = players.id)"
+    ).fetchall()
+    found = []
+    for row in waiting:
+        zone = ZoneInfo(row["timezone"])
+        now = players.now()
+        moment = datetime.combine(now.astimezone(zone).date(), row["remind_at"], zone)
+        if not row["remind_set_at"] < moment <= now < moment + STILL_FRESH:
+            continue
+        player = players.by_id(connection, row["player_id"])
+        today = player.today()
+        mine = {habit.id: habit for habit in habits.this_week(connection, player)}
+        habit = mine[row["id"]]
+        if (
+            habit.state(today, today) != "open"
+            or recovery.today(connection, player).advice == "rest"
+            or not note(connection, player, f"habit-{habit.id}")
+        ):
+            continue
+        text = json.dumps(
+            {
+                "title": load_packs()[player.universe].mentor.name,
+                "body": getattr(lines()[player.language].quests, habit.category),
+                "universe": player.universe,
+                "language": LANGUAGES[player.language].code,
+                "kind": "quest",
+                "tag": f"habit-{habit.id}",
+            },
+            ensure_ascii=False,
+        )
+        lifetime = int(CLOSEST.total_seconds())
+        found.append(Message(devices_of(connection, player), text, lifetime))
+    return found
+
+
 def test_message(connection: Connection, player: Player) -> Message | None:
     """One right now, so the player sees that it works. None when today's tests are used up."""
     if not any(note(connection, player, f"test-{n}") for n in range(TRIES_A_DAY)):
@@ -433,5 +489,5 @@ def send(pool: ConnectionPool, messages: list[Message], contact: str) -> int:
 
 def send_due(pool: ConnectionPool, contact: str) -> int:
     with pool.connection() as connection:
-        messages = collect(connection)
+        messages = [*collect(connection), *collect_quests(connection)]
     return send(pool, messages, contact)

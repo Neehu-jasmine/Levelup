@@ -1,12 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { call } from "./api";
-import { t } from "./text";
+import { locale, t } from "./text";
 
 /** What the server knows. `times` are the reminders of one day, such as 18:00. */
 export type Reminders = { key: string; on: boolean; hour: number; times: string[] };
 /** needs_install: an iPhone only allows this for a site on its Home Screen. */
 export type Support = "yes" | "blocked" | "needs_install" | "no";
+
+/** Such as “6:00 pm”, in the player's language. */
+export const clock = (time: string) => {
+  const [hours, minutes] = time.split(":").map(Number);
+  return new Date(2000, 0, 1, hours, minutes).toLocaleTimeString(locale(), { hour: "numeric", minute: "2-digit", hour12: true });
+};
 
 const put = (path: string, body: unknown, method = "PUT") =>
   call(path, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -63,7 +69,7 @@ export async function forgetThisDevice() {
 export async function clearReminders() {
   if (!("serviceWorker" in navigator)) return;
   const worker = await navigator.serviceWorker.getRegistration("/");
-  for (const one of (await worker?.getNotifications?.()) ?? []) one.close();
+  for (const one of (await worker?.getNotifications?.({ tag: "mentor" })) ?? []) one.close();
 }
 
 /** The reminders on this device: `here` is true when they are on and this phone will really get them. */

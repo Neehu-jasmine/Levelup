@@ -7,7 +7,7 @@ import { Icon, type IconName } from "./Icon";
 import type { Tab } from "./Shell";
 
 /** Where the things that tick themselves are done. */
-const DONE_AT: Partial<Record<TodaysHabit["category"], Tab>> = { exercise: "train", walking: "steps", sleep: "recovery" };
+export const DONE_AT: Partial<Record<TodaysHabit["category"], Tab>> = { exercise: "train", walking: "steps", sleep: "recovery" };
 
 /** The square at the end of a line: a tick, a moon on a rest day, or nothing yet. */
 export function Mark({ done, rest = false }: { done: boolean; rest?: boolean }) {

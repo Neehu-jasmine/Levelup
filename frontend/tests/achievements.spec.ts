@@ -37,7 +37,7 @@ test("a card is revealed once, and saved in three sizes", async ({ page }) => {
   }
   await reveal.getByRole("button", { name: "See my cards" }).click();
   await expect(reveal).toBeHidden();
-  await expect(page.getByText("1 of 23 cards in your collection")).toBeVisible();
+  await expect(page.getByText("1 of 26 cards in your collection")).toBeVisible();
   await page.reload();
   await page.waitForTimeout(1200);
   await expect(reveal).toBeHidden();

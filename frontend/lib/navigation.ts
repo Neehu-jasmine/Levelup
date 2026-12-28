@@ -3,13 +3,15 @@ import type { Tab } from "@/components/Shell";
 import type { Page as YourPage } from "@/components/You";
 
 export type GymPage = "plan" | "visit" | "log" | "answers" | "edit" | "kit";
-type Page = YourPage | GymPage;
+export type HabitPage = "daily" | "calendar";
+type Page = YourPage | GymPage | HabitPage;
 
 export type View = { tab: Tab; page: Page };
 const TABS: Tab[] = ["home", "promise", "dreams", "boss", "steps", "recovery", "habits", "quests", "guild", "journey", "train", "gym", "mentor", "you"];
 /** Tabs with pages of their own. The first one opens when none is named. */
 const PAGES: Partial<Record<Tab, Page[]>> = {
   you: ["trophies", "stats", "settings"],
+  habits: ["daily", "calendar"],
   gym: ["plan", "visit", "log", "answers", "edit", "kit"],
 };
 const first = (tab: Tab): Page => PAGES[tab]?.[0] ?? "trophies";
