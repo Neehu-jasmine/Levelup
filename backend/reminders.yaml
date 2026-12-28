@@ -7,6 +7,14 @@ english:
   buttons:
     start: Start now
     rest: I need rest
+  quests:
+    exercise: Time for today’s workout quest. Shoes on.
+    walking: Time for your walking quest. A few steps are a good start.
+    water: Time for your water quest. One glass now.
+    sleep: Time to wind down for your sleep quest.
+    stretching: Time for your stretching quest. A few easy minutes.
+    meditation: Time for your meditation quest. Sit down and breathe.
+    custom: One of your own quests is waiting.
   rested: Rest it is. No more reminders today, and nobody scores.
   gentle:
   - No hurry, {name}. If you feel fine today, a gentle mission is waiting. If not, rest again.
@@ -96,6 +104,14 @@ hinglish:
   buttons:
     start: अभी start करो
     rest: मुझे rest चाहिए
+  quests:
+    exercise: आज के workout quest का समय है। जूते पहनो।
+    walking: walking quest का समय है। कुछ कदम चलना एक अच्छी शुरुआत है।
+    water: water quest का समय है। अभी एक गिलास पानी पियो।
+    sleep: sleep quest के लिए अब आराम का समय है।
+    stretching: stretching quest का समय है। बस कुछ आसान minutes।
+    meditation: meditation quest का समय है। बैठो और सांस लो।
+    custom: तुम्हारा अपना एक quest इंतज़ार कर रहा है।
   rested: ठीक है, आज rest। आज कोई और reminder नहीं आएगा, और किसी को point नहीं मिलेगा।
   gentle:
   - कोई जल्दी नहीं, {name}। आज ठीक लगे तो एक हल्का mission ready है। न लगे तो आज भी rest करो।
@@ -189,6 +205,14 @@ hindi:
   buttons:
     start: अभी शुरू करो
     rest: मुझे आराम चाहिए
+  quests:
+    exercise: आज के वर्कआउट क्वेस्ट का समय है। जूते पहनो।
+    walking: वॉक क्वेस्ट का समय है। बस कुछ कदम ही सही, शुरू करो।
+    water: वॉटर क्वेस्ट का समय है। अभी एक गिलास पानी पियो।
+    sleep: स्लीप क्वेस्ट का समय है। अब आराम करो।
+    stretching: स्ट्रेचिंग क्वेस्ट का समय है। बस कुछ आसान मिनट।
+    meditation: मेडिटेशन क्वेस्ट का समय है। बैठो और सांस लो।
+    custom: तुम्हारा अपना एक क्वेस्ट इंतज़ार कर रहा है।
   rested: ठीक है, आज आराम। आज कोई और रिमाइंडर नहीं आएगा, और किसी को पॉइंट नहीं मिलेगा।
   gentle:
   - कोई जल्दी नहीं, {name}। आज ठीक लगे तो एक हल्का मिशन तैयार है। न लगे तो आज भी आराम करो।
@@ -280,6 +304,14 @@ telugu:
   buttons:
     start: ఇప్పుడే మొదలుపెట్టు
     rest: నాకు రెస్ట్ కావాలి
+  quests:
+    exercise: ఈరోజు workout quest టైమ్ వచ్చింది. షూస్ వేసుకో.
+    walking: నీ walking quest టైమ్ అయింది. కొన్ని స్టెప్స్ వేయడం స్టార్ట్ చెయ్.
+    water: నీ water quest టైమ్ అయింది. ఇప్పుడే ఒక గ్లాసు నీళ్లు తాగు.
+    sleep: నీ sleep quest కోసం రిలాక్స్ అయ్యే టైమ్ వచ్చింది.
+    stretching: నీ stretching quest టైమ్ అయింది. ఒక రెండు నిమిషాలు స్ట్రెచింగ్ చెయ్.
+    meditation: నీ meditation quest టైమ్ అయింది. ప్రశాంతంగా కూర్చుని బ్రీత్ తీసుకో.
+    custom: నీ సొంత quest వెయిట్ చేస్తోంది.
   rested: సరే, ఈరోజు రెస్ట్. ఈరోజు ఇంక రిమైండర్లు రావు, ఎవరికీ పాయింట్ రాదు.
   gentle:
   - తొందర లేదు, {name}. ఈరోజు బాగానే అనిపిస్తే ఒక తేలికైన మిషన్ రెడీగా ఉంది. లేదంటే ఈరోజు కూడా రెస్ట్
@@ -379,6 +411,14 @@ tamil:
   buttons:
     start: இப்பவே ஆரம்பி
     rest: எனக்கு ரெஸ்ட் வேணும்
+  quests:
+    exercise: இன்னைக்கு workout quest-க்கு time ஆயிடுச்சு. Shoes போடு.
+    walking: Walking quest-க்கு time ஆயிடுச்சு. கொஞ்சம் நட, அதுவே நல்ல ஆரம்பம்.
+    water: Water quest-க்கு time ஆயிடுச்சு. இப்பவே ஒரு glass தண்ணி குடி.
+    sleep: Sleep quest-க்காக relax பண்ண time ஆயிடுச்சு.
+    stretching: Stretching quest-க்கு time ஆயிடுச்சு. ஒரு சில minutes-ல முடிச்சிடலாம்.
+    meditation: Meditation quest-க்கு time ஆயிடுச்சு. உட்கார்ந்து மெதுவா மூச்சு விடு.
+    custom: உன்னோட சொந்த quest ஒண்ணு wait பண்ணுது.
   rested: சரி, இன்னைக்கு ரெஸ்ட். இன்னைக்கு வேற ரிமைண்டர் வராது, யாருக்கும் பாயிண்ட் கிடையாது.
   gentle:
   - அவசரம் இல்ல, {name}. இன்னைக்கு நல்லா இருந்தா ஒரு லேசான மிஷன் ரெடியா இருக்கு. இல்லன்னா இன்னைக்கும்
@@ -484,6 +524,14 @@ kannada:
   buttons:
     start: ಈಗಲೇ ಶುರು ಮಾಡು
     rest: ನನಗೆ ರೆಸ್ಟ್ ಬೇಕು
+  quests:
+    exercise: ಇವತ್ತಿನ workout quest time ಆಯ್ತು. ಶೂಸ್ ಹಾಕಿಕೊ.
+    walking: walking quest time ಆಯ್ತು. ಸ್ವಲ್ಪ ನಡೀ, ಅದೇ ಸಾಕು.
+    water: water quest time ಆಯ್ತು. ಒಂದು ಗ್ಲಾಸ್ ನೀರು ಕುಡಿ ಇವಾಗ.
+    sleep: sleep quest ಗಾಗಿ ready ಆಗೋ ಟೈಮ್ ಆಯ್ತು.
+    stretching: stretching quest time ಆಯ್ತು. ಒಂದೆರಡು ನಿಮಿಷ ಮಾಡು.
+    meditation: meditation quest time ಆಯ್ತು. ಸುಮ್ಮನೆ ಕೂತು ಉಸಿರಾಡು.
+    custom: ನಿನ್ನದೇ ಒಂದು quest waiting ಇದೆ.
   rested: ಸರಿ, ಇವತ್ತು ರೆಸ್ಟ್. ಇವತ್ತು ಇನ್ನು ರಿಮೈಂಡರ್ ಬರಲ್ಲ, ಯಾರಿಗೂ ಪಾಯಿಂಟ್ ಇಲ್ಲ.
   gentle:
   - ಅವಸರ ಇಲ್ಲ, {name}. ಇವತ್ತು ಚೆನ್ನಾಗಿದೆ ಅನಿಸಿದರೆ ಒಂದು ಹಗುರವಾದ ಮಿಷನ್ ರೆಡಿ ಇದೆ. ಇಲ್ಲಾಂದ್ರೆ ಇವತ್ತೂ ರೆಸ್ಟ್
@@ -583,6 +631,14 @@ malayalam:
   buttons:
     start: ഇപ്പോൾ തുടങ്ങ്
     rest: എനിക്ക് റെസ്റ്റ് വേണം
+  quests:
+    exercise: ഇന്നത്തെ workout quest-ന്റെ സമയമായി. ഷൂസ് ഇട്ടോ.
+    walking: walking quest-ന്റെ സമയമായി. കുറച്ചു നടന്നാലോ?
+    water: water quest-ന്റെ സമയമായി. ഒരു ഗ്ലാസ്സ് വെള്ളം കുടിക്കൂ.
+    sleep: sleep quest-ന് വേണ്ടി ഒന്ന് relax ചെയ്യാനുള്ള സമയമായി.
+    stretching: stretching quest-ന്റെ സമയമായി. കുറച്ചു മിനിറ്റ്സ് ചെയ്താൽ മതി.
+    meditation: meditation quest-ന്റെ സമയമായി. ഒന്ന് സമാധാനമായി ഇരുന്നു ശ്വസിക്കൂ.
+    custom: നിന്റെ ഒരു quest waiting ആണ്.
   rested: ശരി, ഇന്ന് റെസ്റ്റ്. ഇന്ന് ഇനി റിമൈൻഡർ വരില്ല, ആർക്കും പോയിന്റും ഇല്ല.
   gentle:
   - തിരക്കില്ല, {name}. ഇന്ന് കുഴപ്പമില്ലെങ്കിൽ ഒരു ലഘുവായ മിഷൻ റെഡിയാണ്. അല്ലെങ്കിൽ ഇന്നും റെസ്റ്റ് എടുക്ക്.
@@ -689,6 +745,14 @@ marathi:
   buttons:
     start: आत्ता सुरू कर
     rest: मला आराम हवा
+  quests:
+    exercise: आजच्या workout quest ची वेळ झालीय. Shoes घाल.
+    walking: Walking quest ची वेळ झालीय. थोडे पाऊल टाकून सुरुवात कर.
+    water: Water quest ची वेळ झालीय. एक ग्लास पाणी पी.
+    sleep: Sleep quest साठी आता शांत हो.
+    stretching: Stretching quest ची वेळ झालीय. काही सोपे minutes काढ.
+    meditation: Meditation quest ची वेळ झालीय. शांत बस आणि श्वास घे.
+    custom: तुझी एक quest वाट बघतेय.
   rested: ठीक आहे, आज आराम. आज आणखी रिमाइंडर येणार नाही, आणि कुणालाच पॉइंट नाही.
   gentle:
   - घाई नाही, {name}. आज बरं वाटत असेल तर एक हलकं मिशन तयार आहे. नसेल तर आजही आराम कर.
@@ -781,6 +845,14 @@ bengali:
   buttons:
     start: এখনই শুরু করো
     rest: আমার বিশ্রাম দরকার
+  quests:
+    exercise: আজকের workout quest-এর টাইম হয়ে গেছে। জুতো পরে নে।
+    walking: Walking quest-এর টাইম। অল্প কয়েকটা স্টেপ দিয়েই শুরু কর।
+    water: Water quest-এর টাইম। এখনই এক গ্লাস জল খেয়ে নে।
+    sleep: Sleep quest-এর জন্য এবার একটু রিল্যাক্স করার টাইম।
+    stretching: Stretching quest-এর টাইম। মাত্র কয়েকটা সহজ মিনিট।
+    meditation: Meditation quest-এর টাইম। চুপচাপ বসে একটু নিঃশ্বাস নে।
+    custom: তোর একটা quest ওয়েট করছে।
   rested: ঠিক আছে, আজ বিশ্রাম। আজ আর কোনো রিমাইন্ডার আসবে না, কেউ পয়েন্টও পাবে না।
   gentle:
   - তাড়া নেই, {name}। আজ ভালো লাগলে একটা হালকা মিশন তৈরি আছে। না লাগলে আজও বিশ্রাম নাও।
@@ -873,6 +945,14 @@ gujarati:
   buttons:
     start: હમણાં શરૂ કર
     rest: મારે આરામ જોઈએ
+  quests:
+    exercise: આજની workout quest નો ટાઈમ થઈ ગયો. શૂઝ પહેરી લે.
+    walking: તારી walking quest નો ટાઈમ થયો છે. થોડા સ્ટેપ્સથી શરૂઆત કર.
+    water: તારી water quest નો ટાઈમ થયો છે. એક ગ્લાસ પાણી પી લે.
+    sleep: હવે sleep quest માટે આરામ કરવાનો ટાઈમ થયો છે.
+    stretching: તારી stretching quest નો ટાઈમ થયો છે. બસ થોડી મિનિટોની વાત છે.
+    meditation: તારી meditation quest નો ટાઈમ થયો છે. શાંતિથી બેસીને બ્રીધિંગ કર.
+    custom: તારી એક પોતાની quest વેઇટ કરી રહી છે.
   rested: સારું, આજે આરામ. આજે હવે કોઈ રિમાઇન્ડર નહીં આવે, અને કોઈને પોઇન્ટ નહીં મળે.
   gentle:
   - ઉતાવળ નથી, {name}. આજે સારું લાગે તો એક હળવું મિશન તૈયાર છે. ન લાગે તો આજે પણ આરામ કર.
@@ -967,6 +1047,14 @@ punjabi:
   buttons:
     start: ਹੁਣੇ ਸ਼ੁਰੂ ਕਰ
     rest: ਮੈਨੂੰ ਆਰਾਮ ਚਾਹੀਦਾ
+  quests:
+    exercise: ਅੱਜ ਦੇ workout ਦਾ ਟਾਈਮ ਹੋ ਗਿਆ। ਜੁੱਤੀਆਂ ਪਾ ਲੈ।
+    walking: Walking ਦਾ ਟਾਈਮ ਹੋ ਗਿਆ। ਥੋੜ੍ਹੇ ਜਿਹੇ ਕਦਮ ਚੱਲ ਲੈ।
+    water: ਪਾਣੀ ਪੀਣ ਦਾ ਟਾਈਮ ਹੋ ਗਿਆ। ਇੱਕ ਗਲਾਸ ਹੁਣੇ ਪੀ ਲੈ।
+    sleep: ਸੌਣ ਦੀ ਤਿਆਰੀ ਕਰ ਲੈ, ਟਾਈਮ ਹੋ ਗਿਆ।
+    stretching: Stretching ਦਾ ਟਾਈਮ ਹੋ ਗਿਆ। ਬਸ ਕੁਝ ਮਿੰਟਾਂ ਦੀ ਗੱਲ ਹੈ।
+    meditation: Meditation ਦਾ ਟਾਈਮ ਹੋ ਗਿਆ। ਬੈਠ ਜਾ ਤੇ ਸਾਹ ਲੈ।
+    custom: ਤੇਰਾ ਆਪਣਾ ਇੱਕ quest ਵੇਟ ਕਰ ਰਿਹਾ ਹੈ।
   rested: ਠੀਕ ਹੈ, ਅੱਜ ਆਰਾਮ। ਅੱਜ ਹੋਰ ਕੋਈ ਰਿਮਾਈਂਡਰ ਨਹੀਂ ਆਵੇਗਾ, ਅਤੇ ਕਿਸੇ ਨੂੰ ਪੁਆਇੰਟ ਨਹੀਂ ਮਿਲੇਗਾ।
   gentle:
   - ਕੋਈ ਕਾਹਲੀ ਨਹੀਂ, {name}। ਅੱਜ ਠੀਕ ਲੱਗੇ ਤਾਂ ਇੱਕ ਹਲਕਾ ਮਿਸ਼ਨ ਤਿਆਰ ਹੈ। ਨਾ ਲੱਗੇ ਤਾਂ ਅੱਜ ਵੀ ਆਰਾਮ ਕਰ।
@@ -1059,6 +1147,14 @@ odia:
   buttons:
     start: ଏବେ ଆରମ୍ଭ କର
     rest: ମୋତେ ବିଶ୍ରାମ ଦରକାର
+  quests:
+    exercise: ଆଜିର workout quest ର time ହେଇଗଲା। ଜୋତା ପିନ୍ଧିନିଅ।
+    walking: ତୁମ walking quest ର time ହେଇଗଲା। ଟିକେ ଚାଲିବା ଆରମ୍ଭ କର।
+    water: ତୁମ water quest ର time ହେଇଗଲା। ଏବେ ଗୋଟେ ଗ୍ଲାସ ପାଣି ପିଇନିଅ।
+    sleep: ତୁମ sleep quest ପାଇଁ ଏବେ relax କରିବା time।
+    stretching: ତୁମ stretching quest ର time ହେଇଗଲା। ବାସ୍ କିଛି ମିନିଟ୍ କରିନିଅ।
+    meditation: ତୁମ meditation quest ର time ହେଇଗଲା। ବସିକି ଟିକେ ନିଶ୍ୱାସ ନିଅ।
+    custom: ତୁମର ଗୋଟେ quest waiting ରେ ଅଛି।
   rested: ଠିକ ଅଛି, ଆଜି ବିଶ୍ରାମ। ଆଜି ଆଉ ରିମାଇଣ୍ଡର ଆସିବ ନାହିଁ, କାହାକୁ ପଏଣ୍ଟ ମିଳିବ ନାହିଁ।
   gentle:
   - ତରତର ନାହିଁ, {name}। ଆଜି ଭଲ ଲାଗିଲେ ଗୋଟିଏ ହାଲୁକା ମିଶନ ପ୍ରସ୍ତୁତ ଅଛି। ନହେଲେ ଆଜି ବି ବିଶ୍ରାମ ନିଅ।

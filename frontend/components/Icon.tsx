@@ -7,6 +7,7 @@ const PATHS = {
   trophy: "M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2l3 2M17 6h3v2l-3 2M12 14v4M8 20h8",
   target: "M12 3v4M12 17v4M3 12h4M17 12h4M8 8h8v8H8z",
   chart: "M4 20V4M4 20h16M9 16v-5M13 16V7M17 16v-7",
+  calendar: "M4 6h16v14H4zM4 10.500h16M8 3v4M16 3v4",
   settings: "M4 7h9M17 7h3M13 5v4M4 17h3M11 17h9M7 15v4",
   play: "M7 4l13 8-13 8z",
   pause: "M8 5v14M16 5v14",

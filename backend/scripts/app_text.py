@@ -41,7 +41,7 @@ CALLS = [
 FIELDS = re.compile(rf"\b(?:label|note|text|pitch|manner|enter): {LITERAL}")
 LISTS = re.compile(
     r"^(?:export )?const (?:STATUS|SIGNS|EXCUSES|KINDS|CHANGES|EFFORTS|REASONS|PROBLEMS|MATCHES"
-    r"|YES|NO)\b"
+    r"|YES|NO|WORDS|DIFFICULTY)\b"
     r".*?[}\]];",
     re.S | re.M,
 )
@@ -147,6 +147,7 @@ def from_the_server() -> list[str]:
         habits.COUNTS_ITSELF,
         habits.WRONG_DAY,
         habits.NO_NAME,
+        habits.NO_SUCH_MONTH,
         habits.WRONG_PLAN,
         habits.WRONG_AMOUNT,
         reminders.NO_DEVICE,

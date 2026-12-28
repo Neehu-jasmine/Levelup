@@ -153,6 +153,43 @@
 /* The map on the home screen. */
 .place { color: #f6f2ff; background: linear-gradient(color-mix(in srgb, var(--place) 26%, var(--panel)), var(--panel) 70%); box-shadow: inset 0 0 0 2px var(--place), 0 0 0 3px var(--deep), 0 6px 0 3px #0005; transition: transform .15s; }
 .place:hover { transform: translateY(-3px); }
+/* Daily quests: cards like wooden signs in the colours of the world, with a picture in a slot. */
+.pixelated { image-rendering: pixelated; }
+.quest-card { color: #f6f2ff; background: linear-gradient(var(--panel), var(--panel-low)); box-shadow: inset 0 0 0 3px var(--edge), inset 0 -8px 0 var(--deep), 0 0 0 4px var(--deep), 0 8px 0 0 #0006; padding-bottom: 5px; transition: filter .3s; }
+.quest-slot { background: #0006; box-shadow: inset 0 0 0 2px var(--edge), inset 0 5px 0 #0005; }
+.quest-done { background: linear-gradient(color-mix(in srgb, var(--accent) 24%, var(--panel)), var(--panel-low)); box-shadow: inset 0 0 0 3px var(--accent), inset 0 -8px 0 var(--deep), 0 0 0 4px var(--deep), 0 8px 0 0 #0006; }
+.quest-done .quest-name { text-decoration: line-through; text-decoration-thickness: 2px; opacity: .85; }
+.quest-rest { filter: saturate(.55) brightness(.85); }
+.quest-tag { display: inline-flex; align-items: center; gap: .25rem; padding: .05rem .5rem .15rem; font-family: var(--font-pixel); font-size: .95rem; line-height: 1.35; font-weight: 600; color: #fff3dc; background: #0007; }
+.quest-easy { color: #a8f08a; } .quest-medium { color: #ffd873; } .quest-hard { color: #ffa394; }
+.quest-paid { color: #2b1602; background: var(--accent); }
+.quest-key { display: grid; flex-shrink: 0; place-items: center; width: 3.250rem; height: 3.250rem; color: #f6f2ff; background: var(--key-low); box-shadow: inset 0 0 0 3px var(--edge), inset 0 -6px 0 var(--key-foot), 0 0 0 3px var(--deep); transition: transform .1s, filter .15s; }
+.quest-key:hover:enabled { filter: brightness(1.2); }
+.quest-key:active:enabled { transform: translateY(3px) scale(.96); }
+.quest-key:disabled { opacity: .35; }
+.quest-key-less { width: 2.750rem; }
+.quest-key-done { color: #2b1602; background: linear-gradient(#ffe27a, #ffbf35); box-shadow: inset 0 0 0 3px #fff0b3, inset 0 -6px 0 #d97f16, 0 0 0 3px var(--deep); }
+.stamp-in { animation: stamp-in .4s steps(6) both; }
+@keyframes stamp-in { 0% { transform: scale(2.6) rotate(-20deg); opacity: 0; } 60% { transform: scale(.85); opacity: 1; } 100% { transform: none; } }
+.quest-float { position: absolute; right: 0; bottom: 0; color: #ffe27a; text-shadow: 0 3px 0 #0009; opacity: 0; animation: quest-float 1.3s steps(16) both; }
+@keyframes quest-float { 0% { opacity: 0; } 15% { opacity: 1; } 70% { opacity: 1; } 100% { transform: translateY(-4.500rem); opacity: 0; } }
+.quest-bit { position: absolute; width: .5rem; height: .5rem; background: #ffc53d; opacity: 0; animation: unlock-bit .8s steps(10) both; }
+.quest-bit:nth-of-type(3n) { background: #fff; }
+.day-won { animation: day-won .5s steps(6) 2; }
+@keyframes day-won { 50% { filter: brightness(1.5); } }
+.day-cell { display: flex; min-width: 0; min-height: 4.500rem; flex-direction: column; align-items: center; gap: .35rem; padding: .45rem .1rem .4rem; color: #f6f2ff; background: #0004; box-shadow: inset 0 0 0 2px #fff1; }
+.day-cell:hover { filter: brightness(1.25); }
+.day-done { color: #2b1602; background: linear-gradient(#ffe27a, #ffbf35); box-shadow: inset 0 0 0 2px #fff0b3, inset 0 -4px 0 #d97f16; }
+.day-partial { background: color-mix(in srgb, var(--accent) 26%, #0004); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent); }
+.day-ahead, .day-free { color: var(--soft); }
+.day-cell[aria-current] { outline: 3px solid var(--accent); outline-offset: 1px; }
+.day-cell[aria-pressed="true"] { outline: 3px solid #fff; outline-offset: 1px; }
+.dot { flex: none; width: 8px; height: 8px; box-shadow: inset 0 0 0 2px currentColor; }
+.dot-done { background: #5fd068; box-shadow: inset 0 0 0 1px #17451c; }
+.dot-open { color: var(--accent); }
+.dot-missed { background: #8d8496; box-shadow: inset 0 0 0 1px #0006; }
+.dot-rest { background: #8fb4ff; box-shadow: none; }
+.dot-ahead { color: #fff6; box-shadow: inset 0 0 0 1px currentColor; }
 /* The Guild Hall: a night harbour with the squad on the pier. */
 .harbour { background: radial-gradient(circle at 72% 16%, #fff3c4 0 34px, #fff3c433 35px 64px, transparent 65px), repeating-linear-gradient(#0000 0 14px, #7be8ff22 14px 18px) 0 100% / 100% 42% no-repeat, linear-gradient(#0a1440, #1b2f74 45%, #0d5a78 58%, #07324e); box-shadow: 0 0 0 4px #060d24, 0 0 0 9px #c9a24b, 0 0 0 13px #060d24, 0 12px 0 13px #0006; margin: 13px; }
 .kraken { animation: boss-breath 4.500s ease-in-out infinite; transform-origin: 50% 100%; margin-bottom: 3.500rem; }

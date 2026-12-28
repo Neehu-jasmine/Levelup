@@ -7,7 +7,8 @@ self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
 
 self.addEventListener("push", (event) => {
-  const { title, body, universe, language, kind, start, rest, rested } = event.data.json();
+  const { title, body, universe, language, kind, start, rest, rested, tag = TAG } = event.data.json();
+  const quiet = kind === "hello" || kind === "quest";
   event.waitUntil(
     self.registration.showNotification(title, {
       body,
@@ -15,11 +16,12 @@ self.addEventListener("push", (event) => {
       icon: `/icons/${universe}.png`,
       badge: "/icons/badge.png",
       // One tag, so a new reminder takes the place of the last one, and still makes a sound.
-      tag: TAG,
+      // Each habit has a tag of its own.
+      tag,
       renotify: true,
-      requireInteraction: kind !== "hello",
+      requireInteraction: !quiet,
       vibrate: kind === "last" ? [200, 100, 200, 100, 400] : [200, 100, 200],
-      actions: kind === "hello" || kind === "farewell" ? [] : [{ action: "start", title: start }, { action: "rest", title: rest }],
+      actions: quiet || kind === "farewell" ? [] : [{ action: "start", title: start }, { action: "rest", title: rest }],
       data: { title, universe, language, rested },
     }),
   );

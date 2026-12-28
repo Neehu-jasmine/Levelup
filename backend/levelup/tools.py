@@ -152,7 +152,7 @@ class Toolbox:
         )
 
     def tools(self) -> list[dict]:
-        kinds = [habit.category for habit in self.mine if habit.category != "custom"]
+        kinds = dict.fromkeys(habit.category for habit in self.mine if habit.category != "custom")
         found = [
             tool(
                 "look_up",
@@ -321,7 +321,9 @@ class Toolbox:
     def meant(self, kind: str, said: str) -> habits.Habit | None:
         """The habit of that kind. A name of the player's own is matched here and never sent."""
         if known := [habit for habit in self.mine if habit.category == kind != "custom"]:
-            return known[0]
+            # The same kind can be there in the morning and in the evening.
+            today = self.player.today()
+            return next((habit for habit in known if not habit.done_on(today)), known[0])
         spoken = f" {plain(said)} "
         named = [
             habit
@@ -541,6 +543,7 @@ COUNTED = {
     "walking": "walking days",
     "hydration": "days with the water habit kept",
     "recovery": "days with a recovery habit kept",
+    "quests": "days with every daily quest done",
     "special": "challenges won",
 }
 

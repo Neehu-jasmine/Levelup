@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import type { Dashboard } from "@/lib/api";
-import { clearReminders, type Reminders, useReminders } from "@/lib/reminders";
-import { locale, t } from "@/lib/text";
+import { clearReminders, clock, type Reminders, useReminders } from "@/lib/reminders";
+import { t } from "@/lib/text";
 import { Portrait } from "./Portrait";
 
 const NOT_NOW = "levelup-reminders-later";
@@ -13,12 +13,6 @@ const STAGES = [
   { label: "The nagging", note: "Louder, because you didn’t move." },
   { label: "Last call", note: "Midnight is close, and so is your rival’s point." },
 ];
-
-/** Such as “6:00 pm”, in the player's language. */
-const clock = (time: string) => {
-  const [hours, minutes] = time.split(":").map(Number);
-  return new Date(2000, 0, 1, hours, minutes).toLocaleTimeString(locale(), { hour: "numeric", minute: "2-digit", hour12: true });
-};
 
 /** On the home screen, under the score the reminders are about. Gone once it is answered. */
 export function ReminderStrip({ data }: { data: Dashboard }) {

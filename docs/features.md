@@ -48,12 +48,19 @@ money trouble or someone's name never become a card. Visitors can make one from 
 The home screen has a map of nine places: the Quest Board, Training Grounds, Recovery Lab, Guild Hall, AI Mentor, Your Progress,
 Steps, Gym visit and Dream Wall.
 
-### ✅ Today and your habits
+### ✅ Today and your daily quests
 
 The **Today** card under the mission lists everything for the day: the training, your habits and your steps, with what is done and what
 is left. Habits are optional: drinking water, a walk, exercise, sleep, stretching, meditation or something of your own.
 
-- Pick the days, or a number of times a week, and an amount such as 8 glasses. See the last four weeks, and change or remove a habit any
+The **Habit Tracker** shows them as quests for the morning, the afternoon and the evening, each with a picture, a difficulty and its XP.
+
+- **Calendar:** every month from the day you joined, with a small square for each quest and the quests of any day you touch.
+- **Details:** your description, this week's target, consistency, your best run, the XP it brought, and an optional reminder.
+- **XP is set by the app, never by the player.** It follows the amount: 3 for easy, 5 for medium and 8 for hard, for the best three quests
+  of a day, and 5 more when every quest is done and there were at least three. Taking a tick back takes its XP back.
+
+- Pick the days, or a number of times a week, and an amount such as 8 glasses. Change or remove a habit any
   time. A change counts from today and never rewrites the past.
 - **Exercise, walking and sleep tick themselves** from finished workouts, counted steps and the Recovery Lab. Steps you typed in don't count.
 - A habit you keep for a whole week, on three days or more, earns 30 XP, for up to three habits a week. What already earns XP elsewhere is
@@ -79,12 +86,12 @@ before answering. Say it in any of the 12 languages, and change language wheneve
 
 ### ✅ Achievement cards
 
-Real progress unlocks collectible cards with your avatar, name, level and the day you earned them. There are 23, in six themes.
+Real progress unlocks collectible cards with your avatar, name, level and the day you earned them. There are 26, in seven themes.
 
 - **Habit streak:** 1, 3, 5, 7, 14, 30, 50 and 100 days in a row on which you did something you planned. Only a planned day with nothing
   done breaks a streak. Days off, and days on which the Recovery Lab says rest, never do.
 - New training days count from the day you change them. Past streaks, rival points, steady weeks and cards stay as they were.
-- **Fitness, walking, hydration, recovery:** 3, 10 and 30 days each. **Special challenges:** 1, 5 and 15 bosses, big challenges and comebacks.
+- **Fitness, walking, hydration, recovery, complete days:** 3, 10 and 30 days each. **Special challenges:** 1, 5 and 15 bosses, big challenges and comebacks.
 - Each card comes once and is never taken away. The streak cards from 7 days on also pay XP, from 50 up to 500.
 - Save a card as a story (1080 × 1920), a square (1080 × 1080) or a sticker with a clear background, or share it. The picture is drawn on
   your own device, and nobody sees it until you send it.

@@ -6,6 +6,7 @@ import time
 from collections.abc import Callable, Generator, Iterator
 from contextlib import asynccontextmanager
 from dataclasses import replace
+from datetime import date
 from functools import lru_cache
 from typing import Annotated, Literal
 from urllib.request import urlopen
@@ -443,8 +444,22 @@ def see_habits(player: PlayerDep, connection: ConnectionDep) -> dict:
 
 @app.post("/api/v1/habits", status_code=201)
 def add_habit(new: habits.NewHabit, player: PlayerDep, connection: ConnectionDep) -> dict:
-    habits.add(connection, player, new)
+    habits.add(connection, player, new, players.now())
     return dashboard(player, connection)
+
+
+@app.get("/api/v1/habits/calendar/{month}")
+def habit_calendar(
+    month: Annotated[str, Path(pattern=r"^20\d\d-(0[1-9]|1[0-2])$")],
+    player: PlayerDep,
+    connection: ConnectionDep,
+) -> dict:
+    return habits.calendar(connection, player, date.fromisoformat(f"{month}-01"))
+
+
+@app.get("/api/v1/habits/{habit_id}")
+def habit_detail(habit_id: UUID, player: PlayerDep, connection: ConnectionDep) -> dict:
+    return habits.detail(connection, player, habit_id)
 
 
 @app.put("/api/v1/habits/{habit_id}")
@@ -452,7 +467,8 @@ def change_habit(
     habit_id: UUID, new: habits.Plan, player: PlayerDep, connection: ConnectionDep
 ) -> dict:
     """The new plan counts from today on."""
-    habits.change(connection, player, habit_id, new)
+    habits.change(connection, player, habit_id, new, players.now())
+    players.settle(connection, player)
     return dashboard(player, connection)
 
 

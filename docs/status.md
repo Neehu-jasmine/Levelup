@@ -24,7 +24,8 @@ Checked against the code on 27 December 2026.
 | Orders to the mentor by voice | ✅ Implemented | Start a workout, mark a habit, shorten today's mission, change the mode, and take a habit back. Same four languages tested. In a live call too, and the call screen shows what was changed |
 | Offers after missed workouts and skipped habits | ✅ Implemented | A shorter mission or a smaller target, only after your yes |
 | Spoken celebration of a new card | ✅ Implemented | In your language, checked against your record, with a sound switch |
-| Habit Tracker and Today card | ✅ Implemented | Days or times a week, amounts, four weeks of history. Exercise, walking and sleep tick themselves |
+| Habit Tracker as daily quests, and the Today card | ✅ Implemented | Morning, afternoon and evening quests, difficulty and XP set by the app, a calendar month by month, details, descriptions. Exercise, walking and sleep tick themselves |
+| Reminders for single habits | ✅ Implemented | At a time you choose, only while the quest is open. Tested with stand-in push services, not on a real phone yet |
 | Mission engine | ✅ Implemented | A daily mission built from your goal, level, time and sore areas, with a guided timer. How hard you say it felt makes the next one harder or easier |
 | Workout Journey | ✅ Implemented | Day 0 to Day 3, with missions and XP from your real record |
 | XP and progression | ✅ Implemented | Five ranks per universe |
@@ -62,7 +63,7 @@ Checked against the code on 27 December 2026.
 | Roast cards | ✅ Implemented | Saving tested in Chromium. The phone share sheet is not tested yet |
 | Avatar gear | ✅ Implemented | Five pieces, earned with XP |
 | Trophy Room | ✅ Implemented | Seventeen badges per universe |
-| Achievement cards | ✅ Implemented | 23 cards from real progress, saved in three sizes. Saving tested in Chromium. The phone share sheet is not tested yet |
+| Achievement cards | ✅ Implemented | 26 cards from real progress, saved in three sizes. Saving tested in Chromium. The phone share sheet is not tested yet |
 | Comeback missions | ✅ Implemented | After several missed training days, counted from your own plan |
 | Statistics | ✅ Implemented | |
 | Settings | ✅ Implemented | Roast level, language, goal, training days, time, sore areas, no jumping and avatar |

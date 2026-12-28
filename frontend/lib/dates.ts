@@ -29,6 +29,8 @@ function show(iso: string, parts: Intl.DateTimeFormatOptions): string {
 
 export const longDay = (iso: string) => show(iso, { day: "numeric", month: "long", year: "numeric" });
 export const shortDay = (iso: string) => show(iso, { day: "numeric", month: "short" });
+/** Such as “December 2026”, for a day in that month. */
+export const monthOf = (iso: string) => show(iso, { month: "long", year: "numeric" });
 export const weekday = (iso: string) => show(iso, { weekday: "long" });
 /** Monday to Sunday, such as “Mon”. The week it reads them from does not matter. */
 export const weekdays = () => Array.from({ length: 7 }, (_, n) => show(`2026-12-${21 + n}`, { weekday: "short" }));

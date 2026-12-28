@@ -22,7 +22,7 @@ import { Train } from "@/components/Train";
 import { type Page, You } from "@/components/You";
 import { ApiError, type Dashboard, getDashboard } from "@/lib/api";
 import { keepInvite, keptInvite } from "@/lib/guild";
-import { type GymPage, useView } from "@/lib/navigation";
+import { type GymPage, type HabitPage, useView } from "@/lib/navigation";
 import { useVoice } from "@/lib/voice";
 import { setLanguage, t, useLanguage } from "@/lib/text";
 
@@ -83,7 +83,7 @@ function Screen({ data, nav: { view: { tab, page }, go, back, leave, guard } }: 
   if (tab === "train") return <Train key={data.mission.id} data={data} onTab={go} onBack={back} onLeave={leave} guard={guard} onTrophies={() => go("you", "trophies")} onGym={() => go("gym")} />;
   if (tab === "gym") return <Gym data={data} page={page as GymPage} onPage={(next) => go("gym", next)} onTab={go} onBack={back} onLeave={leave} guard={guard} onTrophies={() => go("you", "trophies")} />;
   if (tab === "recovery") return <Recovery data={data} onTab={go} onBack={back} onGym={() => go("gym")} onTrain={() => go("train")} />;
-  if (tab === "habits") return <Habits data={data} onTab={go} onBack={back} />;
+  if (tab === "habits") return <Habits data={data} page={page as HabitPage} onPage={(next) => go("habits", next)} onTab={go} onBack={back} />;
   if (tab === "steps") return <Steps data={data} onTab={go} onBack={back} />;
   if (tab === "journey") {
     return (
