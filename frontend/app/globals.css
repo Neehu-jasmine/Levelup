@@ -478,6 +478,44 @@
   .comic-actions { position: static; width: 100%; max-width: 30rem; margin-top: 1rem; border: 0; padding: 0; }
 }
 
+/* The page before a workout: this week's boss against the player, split like a fight poster. */
+.versus { position: relative; height: 100dvh; min-height: 38rem; overflow: hidden; container-type: size; }
+.versus-theirs, .versus-ours { position: absolute; inset: 0; }
+.versus-theirs { background: repeating-conic-gradient(from 0deg at 68% 26%, #fff3 0 2.5deg, transparent 2.5deg 9deg), var(--loud); }
+.versus-ours { background: #111; clip-path: polygon(0 54%, 100% 36%, 100% 100%, 0 100%); }
+.versus-ours::after { content: ""; position: absolute; inset: 0; background: radial-gradient(#1111 1.6px, transparent 2px) 0 0 / 13px 13px, var(--warm); clip-path: polygon(0 55%, 100% 37%, 100% 100%, 0 100%); }
+.versus-boss { position: absolute; right: -4%; top: 10%; width: auto; max-width: none; height: 38%; animation: from-right .45s cubic-bezier(.2, .9, .3, 1.15) both; }
+.versus-player { position: absolute; left: 3%; bottom: 7rem; width: auto; max-width: none; height: 43%; animation: from-left .45s cubic-bezier(.2, .9, .3, 1.15) both; }
+.versus-top { position: absolute; inset: .75rem .75rem auto; display: flex; align-items: center; gap: .75rem; }
+.versus-round { padding: .55rem .9rem; color: #fff; background: #111; font-family: var(--font-pixel); font-size: 1.15rem; line-height: 1.1; font-weight: 800; }
+.versus-enemy, .versus-name { font-family: var(--font-pixel); font-weight: 800; line-height: 1; overflow-wrap: anywhere; }
+.versus-enemy { position: absolute; left: .9rem; top: 5rem; max-width: 58%; color: #fff; font-size: clamp(1.5rem, 8cqw, 2.4rem); -webkit-text-stroke: .16em #111; paint-order: stroke fill; }
+.versus-name { margin-bottom: .5rem; font-size: clamp(1.6rem, 10cqw, 3.2rem); }
+.versus-long { font-size: clamp(1rem, 5cqw, 1.8rem); }
+.versus-record { position: absolute; right: 1rem; bottom: 8.1rem; max-width: 54%; color: #111; text-align: right; font-size: 1.1rem; line-height: 1.3; font-weight: 800; }
+.versus-vs { position: absolute; left: 64%; top: 48.5%; translate: -50% -50%; rotate: -12deg; color: #fff; font-family: var(--font-dela), sans-serif; font-size: clamp(4.5rem, 23cqw, 8.5rem); line-height: 1; -webkit-text-stroke: .16em #111; paint-order: stroke fill; animation: stamp .35s .35s cubic-bezier(.2, .9, .3, 1.3) both; }
+.versus-bar { position: absolute; inset: auto 0 0; display: grid; gap: .5rem; padding: .9rem 1rem 1.2rem; background: #111; }
+.versus-fight { display: grid; justify-items: start; min-height: 4.5rem; padding: .5rem 1.8rem; color: #111; background: #fff; font-weight: 700; line-height: 1.15; clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%); }
+.versus-fight:hover, .versus-fight:focus-visible { background: var(--accent); }
+.versus-fight:disabled { opacity: .6; }
+.versus-word { font-family: var(--font-pixel); font-size: 1.9rem; line-height: 1.65; font-weight: 800; }
+@keyframes from-right { from { translate: 110% 0; } }
+@keyframes from-left { from { translate: -130% 0; } }
+@keyframes stamp { from { scale: 3; opacity: 0; } }
+@media (min-width: 1024px) {
+  .versus-theirs { background: repeating-conic-gradient(from 0deg at 74% 45%, #fff3 0 2.5deg, transparent 2.5deg 9deg), var(--loud); }
+  .versus-ours { clip-path: polygon(0 0, 57% 0, 43% 100%, 0 100%); }
+  .versus-ours::after { clip-path: polygon(0 0, 56.4% 0, 42.4% 100%, 0 100%); }
+  .versus-boss { right: 6%; top: 16%; height: 58%; }
+  .versus-player { left: 20%; bottom: 7rem; height: 72%; }
+  .versus-enemy { left: auto; right: 3%; top: 1.5rem; max-width: 36%; font-size: 3.4rem; text-align: right; }
+  .versus-name { font-size: 3.4rem; }
+  .versus-long { font-size: 1.9rem; }
+  .versus-record { left: 2rem; right: auto; bottom: 9rem; max-width: 20%; text-align: left; font-size: 1.3rem; }
+  .versus-vs { left: 50%; top: 44%; font-size: 11rem; }
+  .versus-fight { width: min(28rem, 100%); margin-inline: auto; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation: none !important; transition: none !important; }
   .fall-drift, .rise-drift { display: none; }
