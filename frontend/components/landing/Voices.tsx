@@ -11,6 +11,8 @@ import { t } from "@/lib/text";
 import { FACES } from "./FeedbackNote";
 
 const SECONDS = 6;
+/** A note with more letters than this is set smaller and scrolls, so that it does not stretch all the others. */
+const LONG = 260;
 
 /** Real feedback, one note at a time. There is nothing here until the maker has picked the first one. */
 export function Voices() {
@@ -39,7 +41,14 @@ export function Voices() {
         {notes.map((note, index) => (
           <li key={note.id} aria-hidden={index !== at} className={`voice note note-won col-start-1 row-start-1 grid content-center justify-items-center gap-4 p-6 pt-9 text-center sm:px-10 ${index === at ? "" : "voice-away"}`}>
             <Art name={FACES[note.about]} lazy className="face size-20" />
-            <p lang={languageOf(note.language).code} className="max-w-full text-xl leading-snug font-medium break-words whitespace-pre-line sm:text-2xl">{note.words}</p>
+            <p
+              lang={languageOf(note.language).code}
+              tabIndex={note.words.length > LONG && index === at ? 0 : undefined}
+              onScroll={() => setStopped(true)}
+              className={`max-w-full leading-snug font-medium break-words whitespace-pre-line ${note.words.length > LONG ? "voice-long text-lg" : "text-xl sm:text-2xl"}`}
+            >
+              {note.words}
+            </p>
             {note.name && <p className="font-pixel text-xl font-semibold">{note.name}</p>}
           </li>
         ))}
