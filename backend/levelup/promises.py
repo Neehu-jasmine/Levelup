@@ -198,7 +198,7 @@ class Days:
     """What really happened on a player's days."""
 
     def __init__(self, connection: Connection, player):
-        self._planned = player.training_days
+        self._planned = player.trains_on
         self._minutes = {
             row["for_date"]: row["seconds"] / 60
             for row in connection.execute(
@@ -225,7 +225,7 @@ class Days:
         return [
             day
             for day in days
-            if day.weekday() in self._planned
+            if self._planned(day)
             and day not in self._minutes
             and day not in self._rested
         ]
