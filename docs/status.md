@@ -25,7 +25,7 @@ Checked against the code on 27 December 2026.
 | Offers after missed workouts and skipped habits | ✅ Implemented | A shorter mission or a smaller target, only after your yes |
 | Spoken celebration of a new card | ✅ Implemented | In your language, checked against your record, with a sound switch |
 | Habit Tracker and Today card | ✅ Implemented | Days or times a week, amounts, four weeks of history. Exercise, walking and sleep tick themselves |
-| Mission engine | ✅ Implemented | A daily mission built from your goal, level, time and sore areas, with a guided timer |
+| Mission engine | ✅ Implemented | A daily mission built from your goal, level, time and sore areas, with a guided timer. How hard you say it felt makes the next one harder or easier |
 | Workout Journey | ✅ Implemented | Day 0 to Day 3, with missions and XP from your real record |
 | XP and progression | ✅ Implemented | Five ranks per universe |
 | You vs Your Rival score | ✅ Implemented | |

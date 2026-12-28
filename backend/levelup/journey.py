@@ -82,24 +82,29 @@ DAYS = (
 TOTAL_XP = sum(mission.xp for day in DAYS for mission in day.missions)
 
 
+def level_on(day: int, level: missions.Level) -> missions.Level:
+    """The first two days start with beginner exercises for everyone."""
+    return "beginner" if day < 2 else level
+
+
 def build_plan(
-    day: int, level: missions.Level, minutes: int, limits: set[missions.Area]
+    day: int, rung: missions.Rung, minutes: int, limits: set[missions.Area]
 ) -> tuple[Category, list[Step]]:
-    """The first two days use beginner exercises for everyone, and the first is never long."""
+    """The first day is never long."""
     if day == 0:
         minutes = min(minutes, FIRST_WORKOUT_MINUTES)
-    if day < 2:
-        level = "beginner"
-    slots = missions.slots(minutes, level)
+    stretch = missions.STRETCH_LADDER[missions.USUAL_STRETCH]
+    slots = missions.slots(minutes)
     blocks = DAYS[day].blocks
     main: list[Step] = []
     for n, (name, kinds) in enumerate(blocks):
         rounds = slots // len(blocks) + (n < slots % len(blocks))
-        choices = [missions.suitable(kind, level, limits)[:3] for kind in kinds]
+        choices = [missions.suitable(kind, rung.level, limits)[:3] for kind in kinds]
         for turn in range(rounds):
             options = choices[turn % len(kinds)]
             exercise = options[(turn // len(kinds) + day) % len(options)]
-            main.append(missions.main_step(exercise, level, name))
+            pace = stretch if exercise.category == "mobility" else rung
+            main.append(missions.main_step(exercise, pace, name))
     return DAYS[day].story, missions.wrap(main)
 
 

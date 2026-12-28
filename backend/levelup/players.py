@@ -18,6 +18,7 @@ from levelup import (
     coach,
     comeback,
     dreams,
+    fit,
     guilds,
     habits,
     journey,
@@ -314,7 +315,8 @@ def todays_mission(connection: Connection, player: Player) -> dict:
         fit_mission(connection, player)
     row = connection.execute(
         """
-        select missions.id, category, title, briefing, plan, twists, completed_at, amount
+        select missions.id, category, title, briefing, plan, twists, completed_at, amount, effort,
+          for_date, journey_day, comeback_on, earned_point, rung, own_rung, hurt
         from missions left join xp_ledger on mission_id = missions.id
         where missions.player_id = %s and for_date = %s
         """,
@@ -335,6 +337,7 @@ def todays_mission(connection: Connection, player: Player) -> dict:
         "timeline": plan,
         "completed": row["completed_at"] is not None,
         "xp_earned": row["amount"],
+        "fit": fit.story(connection, player.id, row),
     }
 
 
@@ -345,16 +348,27 @@ def plan_mission(connection: Connection, player: Player, today: date) -> None:
     if returning:
         level, minutes = comeback.easier(returning["done"], level, minutes)
     stage = journey.next_day(connection, player.id)
+    if stage is not None:
+        level = journey.level_on(stage, level)
+    stretch = stage is None and missions.category_for(player.goal, today) == "mobility"
+    rungs = fit.ladder(stretch)
+    start, own = fit.usual(level, stretch), fit.usual(player.fitness_level, stretch)
+    last = fit.last_mission(connection, player.id, today, stretch, own)
+    rung = fit.next_rung(last, start, own, len(rungs) - 1, returning is not None)
     if stage is None:
-        category, steps = missions.build_plan(player.goal, level, minutes, player.limits, today)
+        category, steps = missions.build_plan(
+            player.goal, rungs[rung], minutes, player.limits, today
+        )
     else:
-        category, steps = journey.build_plan(stage, level, minutes, player.limits)
+        category, steps = journey.build_plan(stage, rungs[rung], minutes, player.limits)
     story = load_packs()[player.universe].missions[category]
     connection.execute(
         """
         insert into missions
-          (player_id, for_date, category, title, briefing, plan, journey_day, comeback_on)
-        values (%s, %s, %s, %s, %s, %s, %s, %s) on conflict (player_id, for_date) do nothing
+          (player_id, for_date, category, title, briefing, plan, journey_day, comeback_on, rung,
+           own_rung, eased)
+        values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        on conflict (player_id, for_date) do nothing
         """,
         [
             player.id,
@@ -365,6 +379,9 @@ def plan_mission(connection: Connection, player: Player, today: date) -> None:
             Jsonb(missions.as_json(steps)),
             stage,
             returning and returning["started_on"],
+            rung,
+            own,
+            returning is not None or start < own,
         ],
     )
 
@@ -372,13 +389,15 @@ def plan_mission(connection: Connection, player: Player, today: date) -> None:
 def reshape_mission(connection: Connection, player: Player, twist: missions.Twist) -> None:
     """Change today's mission so that an excuse stops being true. Each excuse works once."""
     row = connection.execute(
-        "select id, plan from missions where player_id = %s and for_date = %s "
+        "select id, plan, rung from missions where player_id = %s and for_date = %s "
         "and completed_at is null and not %s = any(twists) for update",
         [player.id, player.today(), twist],
     ).fetchone()
     if row is None:
         return
-    plan = missions.reshape(row["plan"], twist, player.fitness_level, player.limits)
+    # Stretches are the same for every level, so only the ladder for workouts matters here.
+    level = player.fitness_level if row["rung"] is None else missions.LADDER[row["rung"]].level
+    plan = missions.reshape(row["plan"], twist, level, player.limits)
     connection.execute(
         "update missions set full_plan = coalesce(full_plan, plan), plan = %s, "
         "twists = twists || %s::text, started_at = null where id = %s",
@@ -450,6 +469,7 @@ def complete_mission(
     active_seconds: int,
     effort: int,
     finished_steps: set[int],
+    hurt: bool = False,
 ) -> bool:
     """Save a finished mission and pay its XP once. False if it was never started."""
     mission = connection.execute(
@@ -468,8 +488,8 @@ def complete_mission(
     active = max(0, min(active_seconds, elapsed, planned))
     connection.execute(
         "update missions set completed_at = %s, active_seconds = %s, effort = %s, "
-        "earned_point = %s where id = %s",
-        [now(), active, effort, active * 2 >= planned, mission_id],
+        "earned_point = %s, hurt = %s where id = %s",
+        [now(), active, effort, active * 2 >= planned, hurt, mission_id],
     )
     connection.execute(
         "insert into xp_ledger (player_id, mission_id, amount) values (%s, %s, %s)",
