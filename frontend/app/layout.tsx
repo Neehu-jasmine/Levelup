@@ -10,6 +10,7 @@ import {
   Anek_Odia,
   Anek_Tamil,
   Anek_Telugu,
+  Dela_Gothic_One,
 } from "next/font/google";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
@@ -30,6 +31,8 @@ const anekKannada = Anek_Kannada({ subsets: ["kannada"], variable: "--font-anek-
 const anekMalayalam = Anek_Malayalam({ subsets: ["malayalam"], variable: "--font-anek-malayalam", preload: false });
 const anekOdia = Anek_Odia({ subsets: ["oriya"], variable: "--font-anek-odia", preload: false });
 const anekTamil = Anek_Tamil({ subsets: ["tamil"], variable: "--font-anek-tamil", preload: false });
+// The lettering of the comic pages. Other scripts use the heaviest Anek instead.
+const comic = Dela_Gothic_One({ weight: "400", subsets: ["latin"], variable: "--font-dela", preload: false });
 const pixel = localFont({
   src: "./fonts/jersey-20.woff2",
   weight: "400 700",
@@ -37,7 +40,7 @@ const pixel = localFont({
   declarations: [{ prop: "size-adjust", value: "116%" }],
 });
 const fonts = [
-  pixel, anek, anekTelugu, anekDevanagari,
+  pixel, comic, anek, anekTelugu, anekDevanagari,
   anekBangla, anekGujarati, anekGurmukhi, anekKannada, anekMalayalam, anekOdia, anekTamil,
 ];
 
