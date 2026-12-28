@@ -25,10 +25,12 @@ def mains(plan):
 
 
 def every_plan(level, limits):
+    rung = missions.LADDER[missions.USUAL[level]]
     for goal, minutes in product(missions.WEEK, missions.SESSION_MINUTES):
-        yield missions.as_json(missions.build_plan(goal, level, minutes, limits, MONDAY)[1])
+        yield missions.as_json(missions.build_plan(goal, rung, minutes, limits, MONDAY)[1])
     for day in range(journey.LAST_DAY + 1):
-        yield missions.as_json(journey.build_plan(day, level, 10, limits)[1])
+        rung = missions.LADDER[missions.USUAL[journey.level_on(day, level)]]
+        yield missions.as_json(journey.build_plan(day, rung, 10, limits)[1])
 
 
 @pytest.mark.parametrize("level", missions.LEVEL_ORDER)

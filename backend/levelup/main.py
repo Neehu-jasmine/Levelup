@@ -269,7 +269,8 @@ def dashboard(player: PlayerDep, connection: ConnectionDep) -> dict:
         greeting = {player.language: reminders.friendly_call(player.language)}
     return {
         "player": player.model_dump(
-            exclude={"id", "timezone", "created_at", "training_days", "limits"}, mode="json"
+            exclude={"id", "timezone", "created_at", "training_days", "earlier_days", "limits"},
+            mode="json",
         )
         | {
             "training_days": sorted(player.training_days),
@@ -318,6 +319,8 @@ class Finish(BaseModel):
     effort: int = Field(ge=1, le=5)
     finished_steps: set[int] = Field(default=set(), max_length=60)
     """Places in the timeline of steps the player worked through for half their time or more."""
+    hurt: bool = False
+    """Whether they said that something hurt."""
 
 
 @app.post("/api/v1/missions/{mission_id}/complete")
@@ -325,7 +328,13 @@ def complete_mission(
     mission_id: UUID, finish: Finish, player: PlayerDep, connection: ConnectionDep
 ) -> dict:
     if not players.complete_mission(
-        connection, player, mission_id, finish.active_seconds, finish.effort, finish.finished_steps
+        connection,
+        player,
+        mission_id,
+        finish.active_seconds,
+        finish.effort,
+        finish.finished_steps,
+        finish.hurt,
     ):
         raise HTTPException(409, "Start the mission before you finish it.")
     return dashboard(player, connection)

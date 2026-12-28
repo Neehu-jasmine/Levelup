@@ -737,7 +737,7 @@ def missed_days(connection: Connection, player, past: list[dict]) -> int:
         )
     }
     days = [since + timedelta(days=n) for n in range(1, (today - since).days)]
-    return sum(day.weekday() in player.training_days and day not in excused for day in days)
+    return sum(player.trains_on(day) and day not in excused for day in days)
 
 
 def verdict(connection: Connection, player) -> Verdict | None:

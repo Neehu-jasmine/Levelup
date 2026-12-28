@@ -49,8 +49,9 @@ test("a mission runs hands-free, with music that stops when something hurts", as
   await expect(view.getByText("Play music")).toBeAttached();
   await page.getByRole("button", { name: "Stop for today" }).click();
   await expect(view).toBeHidden();
-  await page.getByRole("button", { name: "Just right" }).click();
+  await page.getByRole("button", { name: "Too hard" }).click();
   await expect(page.getByRole("heading", { name: "Mission done" })).toBeVisible();
+  await expect(page.getByText("your next strength or stamina mission will be easier")).toBeVisible();
 });
 
 test("a voice is heard over the music when the microphone was perfectly silent before", async ({ page }) => {

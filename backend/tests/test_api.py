@@ -95,14 +95,14 @@ def test_strangers_are_sent_to_onboarding(client):
     assert client.post(TEXT, json={"text": "hi"}).status_code == 401
 
 
-def test_a_new_day_brings_a_new_mission_by_the_players_clock(player, monkeypatch):
+def test_a_new_day_brings_a_new_mission_by_the_players_clock(asha, monkeypatch):
     monkeypatch.setattr(journey, "next_day", lambda *_: None)
     # 18:29 UTC is still the same evening in India; 18:31 is the next day there.
     days = []
     for minute in (29, 31):
         moment = datetime(2026, 12, 28, 18, minute, tzinfo=UTC)
         monkeypatch.setattr(players, "now", lambda moment=moment: moment)
-        days.append(player.get("/api/v1/dashboard").json()["mission"]["category"])
+        days.append(asha.get("/api/v1/dashboard").json()["mission"]["category"])
     assert days == ["stamina", "mobility"]
 
 

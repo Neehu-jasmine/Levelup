@@ -92,6 +92,11 @@ FORMAL = {
 
 # What the English alone does not tell a translator.
 NOTES = {
+    "Your last workout felt easy": "title: how the player rated the last workout",
+    "Your last workout felt too hard": "title: how the player rated the last workout",
+    "Your last stretch felt easy": "title: how the player rated the last stretching session",
+    "Your last stretch felt too hard": "title: how the player rated the last stretching session",
+    "So each round is now {work} seconds, with {rest} seconds of rest.": "a round is one turn of an exercise",
     "Achievement unlocked": "headline when the player has earned a collectible card",
     "Achievement cards": "heading: collectible cards for milestones",
     "Habit streak": "a kind of card: days in a row with a habit kept",

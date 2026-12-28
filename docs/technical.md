@@ -188,6 +188,7 @@ backend/
     neutral.py         finds wording that guesses the player's gender
     sarvam.py          every call to Sarvam
     missions.py        exercises and daily plans
+    fit.py             harder or easier missions, from how hard the last one felt
     gym.py             gym exercises and the rules that build a plan
     training.py        gym plans, the workout log and records
     journey.py         the four-day Workout Journey
@@ -212,6 +213,7 @@ backend/
     awards.py          badges and the Trophy Room
     achievements.py    the collectible cards: streaks, counts and what they pay
     progression.py     XP and rank rules
+    planned.py         which days were training days, also before a change
     stats.py           the numbers on the Stats page
     coach.py           the spoken workout instructions
     guests.py          turns for visitors without a character

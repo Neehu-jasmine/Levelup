@@ -163,6 +163,8 @@ export type Dashboard = {
     twists: (TwistKind | "easy")[];
     completed: boolean;
     xp_earned: number | null;
+    /** Why today is harder or easier than last time, and what today’s rating does to the next one. */
+    fit: { why: "easy" | "hard" | null; next: "harder" | "easier" | null; stretch?: boolean; work?: number; rest?: number };
   };
 };
 
@@ -235,7 +237,7 @@ export function speakInMission(id: string, place: MissionPlace, clip: Blob) {
 }
 export const completeMission = async (
   id: string,
-  result: { active_seconds: number; effort: number; finished_steps: number[] },
+  result: { active_seconds: number; effort: number; finished_steps: number[]; hurt: boolean },
 ): Promise<Dashboard> => (await call(`/missions/${id}/complete`, json(result))).json();
 export const reviewJourney = async (): Promise<Dashboard> =>
   (await call("/journey/review", { method: "POST" })).json();

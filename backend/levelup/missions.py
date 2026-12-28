@@ -24,7 +24,7 @@ SHORT_MINUTES = 4
 
 SESSION_MINUTES = (10, 15, 20, 30)
 LEVEL_ORDER = ("beginner", "regular", "advanced")
-WORK_REST = {"beginner": (30, 30), "regular": (40, 20), "advanced": (45, 15)}
+ROUND_SECONDS = 60
 WEEK: dict[str, tuple[Category, ...]] = {
     # Indexed by weekday, Monday first. Hard categories never fall on consecutive days.
     "strength": (
@@ -40,6 +40,31 @@ WEEK: dict[str, tuple[Category, ...]] = {
         "stamina", "mobility", "strength", "mobility", "stamina", "mobility", "mobility"
     ),
 }  # fmt: skip
+
+
+@dataclass(frozen=True)
+class Rung:
+    """How hard a mission is. The seconds of a round always add up to a minute."""
+
+    level: Level
+    """The hardest exercises it may use."""
+    work: int
+    rest: int
+
+
+LADDER = (
+    Rung("beginner", 20, 40),
+    Rung("beginner", 25, 35),
+    Rung("beginner", 30, 30),
+    Rung("beginner", 35, 25),
+    Rung("regular", 40, 20),
+    Rung("advanced", 45, 15),
+    Rung("advanced", 50, 10),
+)
+USUAL: dict[Level, int] = {"beginner": 2, "regular": 4, "advanced": 5}
+"""Where each level starts. The ratings after a mission move the next one from there."""
+STRETCH_LADDER = tuple(Rung("beginner", work, 60 - work) for work in (30, 35, 40, 45, 50))
+USUAL_STRETCH = 3
 
 
 @dataclass(frozen=True)
@@ -147,15 +172,14 @@ def suitable(category: Category, level: Level, limits: set[Area]) -> list[Exerci
     return sorted(found, key=lambda exercise: -LEVEL_ORDER.index(exercise.level))
 
 
-def main_step(exercise: Exercise, level: Level, block: str) -> Step:
-    work, rest = (45, 15) if exercise.category == "mobility" else WORK_REST[level]
-    return Step(exercise.name, exercise.how, "main", work, rest, block)
+def main_step(exercise: Exercise, rung: Rung, block: str) -> Step:
+    return Step(exercise.name, exercise.how, "main", rung.work, rung.rest, block)
 
 
-def slots(minutes: int, level: Level) -> int:
+def slots(minutes: int) -> int:
     """How many one-minute rounds fit between the warm-up and the cool-down."""
     easy = len(WARM_UP) + len(COOL_DOWN)
-    return (minutes * 60 - easy * EASY_SECONDS) // sum(WORK_REST[level])
+    return (minutes * 60 - easy * EASY_SECONDS) // ROUND_SECONDS
 
 
 def wrap(main: list[Step]) -> list[Step]:
@@ -167,15 +191,15 @@ def wrap(main: list[Step]) -> list[Step]:
 
 
 def build_plan(
-    goal: Goal, level: Level, minutes: int, limits: set[Area], day: date
+    goal: Goal, rung: Rung, minutes: int, limits: set[Area], day: date
 ) -> tuple[Category, list[Step]]:
     category = category_for(goal, day)
-    choices = suitable(category, level, limits)
+    choices = suitable(category, rung.level, limits)
     circuit = choices[: min(5, len(choices))]
     turn = day.toordinal() % len(circuit)
     circuit = circuit[turn:] + circuit[:turn]
-    rounds = range(slots(minutes, level))
-    return category, wrap([main_step(circuit[i % len(circuit)], level, category) for i in rounds])
+    rounds = range(slots(minutes))
+    return category, wrap([main_step(circuit[i % len(circuit)], rung, category) for i in rounds])
 
 
 def reshape(plan: list[dict], twist: Twist, level: Level, limits: set[Area]) -> list[dict]:

@@ -105,7 +105,7 @@ def missed_in_a_row(connection: Connection, player, today: date) -> int:
     }
     missed, day = 0, today - timedelta(days=1)
     while day >= player.joined() and day not in kept:
-        missed += day.weekday() in player.training_days
+        missed += player.trains_on(day)
         day -= timedelta(days=1)
     return missed
 

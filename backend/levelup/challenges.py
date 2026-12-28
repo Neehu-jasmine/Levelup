@@ -66,18 +66,22 @@ def current(connection: Connection, player, joined: date, today: date) -> list[C
         for row in connection.execute("select day from rest_days where player_id = %s", [player.id])
     }
 
-    def days_to_train(first: date, last: date) -> int:
+    def days_to_train(first: date, last: date) -> list[date]:
         first = max(first, joined)
         days = [first + timedelta(days=n) for n in range((last - first).days + 1)]
-        return sum(day.weekday() in player.training_days and day not in rested for day in days)
+        return [day for day in days if player.trains_on(day) and day not in rested]
+
+    def fair_days(first: date, last: date) -> float:
+        """At most five a week, by the plan of each day."""
+        return sum(min(1, 5 / len(player.days_on(day))) for day in days_to_train(first, last))
 
     def during(period: tuple[date, date]) -> list[dict]:
         return [row for row in trained if period[0] <= row["for_date"] <= period[1]]
 
     this_week, this_month = during(week), during(month)
-    week_days = max(1, min(MOST_DAYS_A_WEEK, days_to_train(*week)))
+    week_days = max(1, min(MOST_DAYS_A_WEEK, len(days_to_train(*week))))
     # Three in four of the planned days, so a busy week does not end the month.
-    month_days = max(1, round(days_to_train(*month) * min(1, 5 / len(player.training_days)) * 0.75))
+    month_days = max(1, round(fair_days(*month) * 0.75))
 
     extra = EXTRAS[number % len(EXTRAS)]
     minutes = max(5, round(week_days * player.session_minutes * 0.8 / 5) * 5)

@@ -20,8 +20,9 @@ EVERY_LIMIT = [
 def test_every_onboarding_answer_gives_a_safe_mission_that_fits(goal, level):
     strain = {e.name: set(e.loads) for e in missions.EXERCISES}
     difficulty = {e.name: missions.LEVEL_ORDER.index(e.level) for e in missions.EXERCISES}
+    rung = missions.LADDER[missions.USUAL[level]]
     for minutes, limits, day in product(missions.SESSION_MINUTES, EVERY_LIMIT, WEEK):
-        _, steps = build_plan(goal, level, minutes, limits, day)
+        _, steps = build_plan(goal, rung, minutes, limits, day)
         total = sum(step.seconds + step.rest for step in steps)
         assert minutes * 60 - 60 < total <= minutes * 60
         main = [step.name for step in steps if step.part == "main"]
@@ -39,7 +40,7 @@ def test_the_same_hard_category_never_falls_on_consecutive_days(goal):
 
 
 def test_the_summary_counts_rounds():
-    _, steps = build_plan("habit", "beginner", 10, set(), MONDAY)
+    _, steps = build_plan("habit", missions.LADDER[2], 10, set(), MONDAY)
     summary = summarise(missions.as_json(steps))
     assert sum(entry["rounds"] for entry in summary) == len(steps)
     assert len({(entry["part"], entry["name"]) for entry in summary}) == len(summary)

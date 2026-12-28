@@ -83,6 +83,7 @@ Real progress unlocks collectible cards with your avatar, name, level and the da
 
 - **Habit streak:** 1, 3, 5, 7, 14, 30, 50 and 100 days in a row on which you did something you planned. Only a planned day with nothing
   done breaks a streak. Days off, and days on which the Recovery Lab says rest, never do.
+- New training days count from the day you change them. Past streaks, rival points, steady weeks and cards stay as they were.
 - **Fitness, walking, hydration, recovery:** 3, 10 and 30 days each. **Special challenges:** 1, 5 and 15 bosses, big challenges and comebacks.
 - Each card comes once and is never taken away. The streak cards from 7 days on also pay XP, from 50 up to 500.
 - Save a card as a story (1080 × 1920), a square (1080 × 1080) or a sticker with a clear background, or share it. The picture is drawn on
@@ -100,6 +101,16 @@ log, "what's next?" answers from your real plan, and "start my rest" starts the 
 - **"I completed 12 reps" is saved at once** when the numbers were really said and fit the exercise. A doubtful number, and
   everything that deletes or ends something, waits for your yes. "My shoulder hurts" is handled before any order.
 - Hands-free listening is off until you switch it on, says that it is on, and stops by itself after a few noises that aren't speech.
+
+### 🎚️ Missions that fit you
+
+After a daily mission you say how hard it felt, and the next one follows. "Easy" or "very easy" brings longer rounds, shorter rests
+and, step by step, harder exercises. "Too hard" does the opposite. The home screen tells you what changed and why.
+
+- The minutes and the XP stay the same, so saying "too hard" costs nothing.
+- Stretching days are rated apart, because an easy stretch says nothing about push-ups.
+- A mission never gets harder when something hurt, when you stopped halfway or on a shortened day. After a break it starts gently, and
+  sore areas are always left out. Fixed rules decide this, not a model.
 
 ### 🎵 Hands-free missions, with music
 
