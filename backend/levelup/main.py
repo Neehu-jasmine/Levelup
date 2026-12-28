@@ -34,6 +34,7 @@ from levelup import (
     awards,
     bosses,
     calls,
+    calltools,
     coach,
     comeback,
     dreams,
@@ -1141,7 +1142,7 @@ def start_call(player: PlayerDep, connection: ConnectionDep) -> dict:
     student = players.as_student(connection, player)
     return {
         "id": call_id,
-        "facts": calls.facts(student, pack_of(player)),
+        "facts": calls.facts(student, pack_of(player), call_id),
         "resting": student.resting,
     }
 
@@ -1180,6 +1181,36 @@ def heard_in_call(
         "mode": reading.mode if reading.checked else Mode.COACH,
         "help": stored_reply(reading.mode, player.language) if shown else None,
     }
+
+
+@app.get("/api/v1/calls/{call_id}/changes")
+def changed_in_call(call_id: UUID, player: PlayerDep, connection: ConnectionDep) -> list[dict]:
+    """What the mentor changed for the player during this call."""
+    changes = calltools.changes(connection, player, call_id)
+    if changes is None:
+        raise HTTPException(404, "This call is over. Start a new one.")
+    return changes
+
+
+@app.post("/api/v1/call-tools/{name}")
+def asked_by_the_agent(
+    name: Literal[
+        "look_up",
+        "start_workout",
+        "log_habit",
+        "shorten_mission",
+        "change_tone",
+        "answer_offer",
+        "undo",
+    ],
+    request: calltools.Request,
+    connection: ConnectionDep,
+) -> dict:
+    """For Sarvam's agent, during a live call. The id of the call says whose record it may see."""
+    result = calltools.run(connection, name, request, players.now())
+    if result is None:
+        raise HTTPException(404, "This call is over.")
+    return {"result": result}
 
 
 @app.get("/api/v1/scout")

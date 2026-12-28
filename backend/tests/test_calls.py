@@ -42,6 +42,7 @@ def test_a_call_starts_with_the_players_facts_and_never_shows_the_key(player, ag
     assert started.status_code == 201
     call = started.json()
     assert call["facts"]["player_name"] == "Asha"
+    assert call["facts"]["call_key"] == call["id"]
     assert call["facts"]["mentor_name"] == "Captain Goro"
     assert "Today's mission is" in call["facts"]["today"]
     assert call["resting"] is False

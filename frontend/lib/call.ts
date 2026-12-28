@@ -4,16 +4,21 @@ import type { ConversationAgent } from "@sarvam/voice-agents-sdk/browser";
 import { call } from "./api";
 import type { Language } from "./languages";
 import { t } from "./text";
+import type { TalkAction } from "./voice";
 
 export type CallLine = { from: "you" | "mentor"; text: string };
 type Ready = { ready: boolean; left: number; minutes: number };
 type Started = { id: string; facts: Record<string, string>; resting: boolean };
+/** Something the mentor changed during the call, in the player's language. */
+export type CallChange = { text: string; action: TalkAction | null };
 type Heard = { mode: "coach" | "support" | "emergency" | "crisis"; help: string | null };
 
 type Listener = {
   onAnswer: () => void;
   onSpeaking: (mentor: boolean) => void;
   onLine: (line: CallLine) => void;
+  /** Everything that the mentor has changed so far. */
+  onChanges: (changes: CallChange[]) => void;
   /** Something the player said needs real help, which stays on the screen. */
   onHelp: (help: string) => void;
   onEnd: () => void;
@@ -34,6 +39,8 @@ const RATE = 16000;
 /** The mentor's last words may still be playing when the line closes. */
 const LAST_WORDS = 3000;
 const PATIENCE = 15_000;
+/** How often the app asks what the mentor has changed. Sarvam tells only our server. */
+const LOOK = 2000;
 
 export const getCalls = async (): Promise<Ready> => (await call("/calls")).json();
 
@@ -100,11 +107,24 @@ export async function callMentor(language: Language, on: Listener): Promise<Live
     },
   });
 
+  let seen = 0;
+  const look = async () => {
+    const changes: CallChange[] | null = await call(`/calls/${id}/changes`)
+      .then((answer) => answer.json())
+      .catch(() => null);
+    if (!changes || changes.length <= seen) return;
+    seen = changes.length;
+    on.onChanges(changes);
+  };
+  let looking: ReturnType<typeof setInterval> | undefined;
+
   const end = () => {
     if (over) return;
     over = true;
+    clearInterval(looking);
     void agent.stop().catch(() => {});
-    on.onEnd();
+    // The last change may have been made just before the goodbye. Nobody waits long for it.
+    void Promise.race([look(), new Promise((resolve) => setTimeout(resolve, LOOK))]).then(on.onEnd);
   };
   try {
     await agent.start();
@@ -118,6 +138,7 @@ export async function callMentor(language: Language, on: Listener): Promise<Live
     throw problem;
   }
   on.onAnswer();
+  looking = setInterval(() => void look(), LOOK);
   void agent.waitForDisconnect().then(() => setTimeout(end, over ? 0 : LAST_WORDS));
   return { hangUp: end, mute: (muted) => (muted ? agent.mute() : agent.unmute()) };
 }
