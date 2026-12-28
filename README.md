@@ -112,7 +112,7 @@ No automatic check is perfect, and LEVELUP is not medical advice. If something h
 
 | Status | What |
 | --- | --- |
-| ✅ **Built and live** | Everything described above. Every code change runs **1124 backend tests** and **56 browser tests**, and all passed on 28 December 2026 |
+| ✅ **Built and live** | Everything described above. Every code change runs **1138 backend tests** and **58 browser tests**, and all passed on 28 December 2026 |
 | 🧪 **Still to be proved** | Real phones, a noisy gym, a squad of real friends, and a check of the ten Indian languages by native speakers |
 | 🗺️ **Not built** | Apple Health, resetting a forgotten password, and mission titles, ranks and badge names in every language |
 

@@ -277,7 +277,7 @@ Every code change runs the 1059 backend tests on a real PostgreSQL 16, the style
 passed on 27 December 2026.** They cover safety in every language, XP that can't be paid twice, what squad members can and
 can't see, recovery rules and the voice orders.
 
-Fifty-six browser tests then play the built game in Chromium at phone and laptop size: a new player makes a promise and finishes a
+Fifty-eight browser tests then play the built game in Chromium at phone and laptop size: a new player makes a promise and finishes a
 mission, an excuse gets a roast, a visitor finishes the 30-second dare, chest pain brings up 112, the mentor answers a call, a call
 that never connects says so, a habit is added, ticked, changed and removed, Cheer Mode ends the roasts, a card is unlocked, saved and shared, and a tired day shortens the mission.
 
