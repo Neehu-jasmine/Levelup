@@ -16,13 +16,14 @@ import { useWorkout } from "@/lib/workout";
 import { AvatarFace, AvatarFigure } from "./Avatar";
 import { BadgeArt } from "./Badge";
 import { Buddies } from "./Buddies";
-import { DotTimer } from "./DotTimer";
+import { BackButton } from "./BackButton";
+import { ComicOpening, ComicPanel, ComicStrip } from "./Comic";
 import { GymStrip } from "./Gym";
 import { HandsFree, Listening } from "./HandsFree";
 import { Icon, type IconName } from "./Icon";
 import { MusicKeys } from "./MusicKeys";
 import { Portrait } from "./Portrait";
-import { Shell, type Tab } from "./Shell";
+import { Shell, type Tab, TabBar } from "./Shell";
 import { NextFit } from "./Twist";
 import { plural, t } from "@/lib/text";
 
@@ -95,6 +96,8 @@ export function Train({ data, onTab, onBack, onLeave, guard, onTrophies, onGym }
   const [explaining, setExplaining] = useState(false);
   const rated = useRef(false); // Whether the mentor has asked how hard it was.
 
+  // The braces matter: newer browsers return a promise from scrollTo, and React would call it as a clean-up.
+  useEffect(() => { window.scrollTo(0, 0); }, [stage]);
   useEffect(() => stopMusic, [stopMusic]);
   useEffect(() => calmMusic(phase === "rest" || !running), [calmMusic, phase, running]);
   // Nobody looks at the clock, so the last three seconds can be heard.
@@ -212,7 +215,7 @@ export function Train({ data, onTab, onBack, onLeave, guard, onTrophies, onGym }
 
   if (stage === "skipped" && !mission.completed) {
     return (
-      <Shell data={data} tab="train" onTab={onTab} onBack={onBack} stage={<AvatarFigure avatar={player.avatar} />}>
+      <Shell look="comic" data={data} tab="train" onTab={onTab} onBack={onBack} stage={<AvatarFigure avatar={player.avatar} />}>
         <Centered face={<AvatarFace avatar={player.avatar} mood="ready" className="size-24" />} title={t("That was only a look around")} text={t("You skipped almost everything, so nothing was saved and today’s mission is still waiting for you.")} />
         <div className="grid justify-items-center">
           <button type="button" onClick={() => { active.current = 0; jump(0); setStage("ready"); }} className="gold-key"><Icon name="play" /> {t("Train for real")}</button>
@@ -222,7 +225,7 @@ export function Train({ data, onTab, onBack, onLeave, guard, onTrophies, onGym }
   }
   if (mission.completed || stage === "rate" || stage === "stopped") {
     return (
-      <Shell data={data} tab="train" onTab={onTab} onBack={onBack} stage={<AvatarFigure avatar={player.avatar} />} bar={mission.completed}>
+      <Shell look="comic" data={data} tab="train" onTab={onTab} onBack={onBack} stage={<AvatarFigure avatar={player.avatar} />} bar={mission.completed}>
         {mission.completed ? (
           <>
             <Centered face={<AvatarFace avatar={player.avatar} mood={moodOf(data)} className="size-24" />} title={t("Mission done")} text={data.score.won_today ? t("You earned {xp} XP and today’s point. The next mission arrives tomorrow.", { xp: mission.xp_earned }) : t("You earned {xp} XP. The next mission arrives tomorrow.", { xp: mission.xp_earned })} />
@@ -254,64 +257,76 @@ export function Train({ data, onTab, onBack, onLeave, guard, onTrophies, onGym }
   }
 
   const started = stage === "working";
+  const drawn = started ? finishedSteps() : [];
+  const pick = started ? jump : undefined;
+  const problem = hands.note || begin.error?.message;
   return (
-    <Shell data={data} tab="train" onTab={onTab} onBack={onBack} stage={stageView} bar={!started}>
-      <Arc data={data} index={index} onPick={started ? jump : undefined} />
-      <div className="grid justify-items-center gap-3 text-center">
-        <p className="font-bold text-[var(--soft)] tabular-nums">{index + 1} / {mission.timeline.length}</p>
-        <h1 className="font-pixel text-3xl leading-tight font-bold">
-          {resting ? t("Rest. Next: {name}", { name: t(shown.name) }) : t(step.name)}
-        </h1>
-        <p className="min-h-12 max-w-sm text-lg leading-snug">{t(shown.how)}</p>
-        {started && (
-          <button type="button" onClick={() => void explain(shown.line)} className="flex min-h-11 items-center gap-2 font-bold underline underline-offset-4">
-            <Icon name="sound" className="size-5" /> {t("Hear how")}
-          </button>
-        )}
-        <DotTimer seconds={left} slug={player.universe} className={`h-16 ${resting ? "text-[var(--soft)]" : ""}`} />
-
-        {started ? (
-          <>
-            <div className="mt-4 flex items-center gap-5">
-              <Round icon={muted ? "muted" : "sound"} label={muted ? t("Turn sound on") : t("Turn sound off")} onClick={() => { setMuted(!muted); if (!muted) stopMusic(); }} />
-              <Round icon="back" label={t("Previous exercise")} disabled={index === 0} onClick={() => jump(index - 1)} />
-              <button type="button" aria-label={running ? t("Pause") : t("Carry on")} onClick={() => setRunning(!running)} className="gold-key w-28">
-                <Icon name={running ? "pause" : "play"} className="size-7" />
+    <main data-world={player.universe} data-look="comic" className="comic-page">
+      <div className={`comic-sheet ${started ? "" : "comic-sheet-ready"}`}>
+        <header className="flex items-center gap-4">
+          <BackButton onClick={onBack} />
+          <p className="min-w-0 grow truncate font-pixel text-xl font-bold sm:text-2xl">{started ? mission.title : player.nickname}</p>
+          <p className="shrink-0 font-pixel text-xl font-bold tabular-nums sm:text-2xl">{index + 1} / {count}</p>
+        </header>
+        <div className="comic-panels">
+          {index === 0 ? <ComicOpening data={data} /> : <ComicStrip data={data} from={index - 2} to={index} finished={drawn} onPick={pick} />}
+          <ComicPanel figure={stageView} name={t(shown.name)} left={left} resting={resting} paused={!running}>
+            <p>{t(shown.how)}</p>
+            {started && (
+              <button type="button" onClick={() => void explain(shown.line)} className="flex min-h-11 shrink-0 items-center gap-2 font-bold underline underline-offset-4">
+                <Icon name="sound" className="size-5" /> {t("Hear how")}
               </button>
-              <Round icon="next" label={t("Skip to next exercise")} onClick={skip} />
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setRunning(false);
-                hurt.current!.showModal();
-              }}
-              className="mt-5 min-h-12 px-6 font-pixel text-lg font-semibold underline underline-offset-4"
-            >
-              {t("This hurts")}
-            </button>
+            )}
+          </ComicPanel>
+          {started && <ComicStrip data={data} from={index + 1} to={index + 3} finished={drawn} onPick={pick} />}
+        </div>
+        {started ? (
+          <div className="grid content-center justify-items-center gap-3">
             {!hands.open && <MusicKeys universe={player.universe} className="justify-center" />}
             <button type="button" disabled={hands.opening} onClick={() => { wake(); void hands.listen(); }} className="flex min-h-11 items-center gap-2 font-bold underline underline-offset-4">
               <Icon name="mentor" className="size-5" /> {t("Go hands-free")}
             </button>
-          </>
+            <p role="alert" className="font-bold">{problem}</p>
+            <div className="comic-actions">
+              <button type="button" aria-label={running ? t("Pause") : t("Carry on")} onClick={() => setRunning(!running)} className="gold-key">
+                <Icon name={running ? "pause" : "play"} className="size-7" /> {running ? t("Pause") : t("Carry on")}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setRunning(false);
+                  hurt.current!.showModal();
+                }}
+                className="stone-key"
+              >
+                {t("This hurts")}
+              </button>
+              <div className="col-span-2 flex justify-center gap-5">
+                <Round icon="back" label={t("Previous exercise")} disabled={index === 0} onClick={() => jump(index - 1)} />
+                <Round icon={muted ? "muted" : "sound"} label={muted ? t("Turn sound on") : t("Turn sound off")} onClick={() => { setMuted(!muted); if (!muted) stopMusic(); }} />
+                <Round icon="next" label={t("Skip to next exercise")} onClick={skip} />
+              </div>
+            </div>
+          </div>
         ) : (
-          <>
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-5">
-              <button type="button" disabled={begin.isPending || hands.opening || explaining} onClick={() => { warmUp(); begin.mutate(); }} className="gold-key px-8">
+          <div className="grid content-center justify-items-center gap-5 pb-28 text-center lg:pb-0">
+            <div className="grid w-full grid-cols-2 gap-4">
+              <button type="button" disabled={begin.isPending || hands.opening || explaining} onClick={() => { warmUp(); begin.mutate(); }} className="gold-key">
                 <Icon name="play" /> {t("Start")}
               </button>
-              <button type="button" disabled={begin.isPending || hands.opening || explaining} onClick={() => void startHandsFree()} className="stone-key px-5">
+              <button type="button" disabled={begin.isPending || hands.opening || explaining} onClick={() => void startHandsFree()} className="stone-key">
                 <Icon name="mentor" /> {explaining ? t("Listen to your mentor") : t("Hands-free")}
               </button>
             </div>
-            <p className="max-w-sm text-sm leading-snug text-[var(--soft)]">{t("Put the phone down. Your mentor leads, music plays and you answer by voice. What you say goes to Sarvam AI.")} {t("Switch on Do Not Disturb first: a website can’t silence other apps.")}</p>
-          </>
+            <p role="alert" className="font-bold empty:hidden">{problem}</p>
+            <p className="max-w-md text-sm leading-snug text-[var(--soft)]">{t("Put the phone down. Your mentor leads, music plays and you answer by voice. What you say goes to Sarvam AI.")} {t("Switch on Do Not Disturb first: a website can’t silence other apps.")}</p>
+            <ComicStrip data={data} from={1} to={3} finished={[]} />
+            <Buddies value={player.buddy} />
+            <div className="grid w-full"><GymStrip data={data} onOpen={onGym} /></div>
+          </div>
         )}
-        <p role="alert" className="font-bold">{hands.note || begin.error?.message}</p>
-        {!started && <Buddies value={player.buddy} />}
       </div>
-      {!started && <div className="mt-9 grid"><GymStrip data={data} onOpen={onGym} /></div>}
+      {!started && <TabBar tab="train" onTab={onTab} />}
       {started && hands.open && (
         <HandsFree
           data={data}
@@ -337,7 +352,7 @@ export function Train({ data, onTab, onBack, onLeave, guard, onTrophies, onGym }
         onSkip={skipWhatHurts}
         onStop={stopWhatHurts}
       />
-    </Shell>
+    </main>
   );
 }
 
@@ -388,42 +403,9 @@ export const Centered = ({ face, title, text }: { face: ReactNode; title: string
 
 function Round({ icon, label, onClick, disabled }: { icon: IconName; label: string; onClick: () => void; disabled?: boolean }) {
   return (
-    <button type="button" aria-label={label} disabled={disabled} onClick={onClick} className="stone-key size-13 disabled:opacity-40">
-      <Icon name={icon} />
+    <button type="button" aria-label={label} disabled={disabled} onClick={onClick} className="stone-key size-13 px-0 disabled:opacity-40">
+      <Icon name={icon} className="size-6 shrink-0" />
     </button>
-  );
-}
-
-const DROPS = [40, 12, 0, 12, 40];
-
-/** Five round pictures on a curve, with the current exercise at the top. */
-function Arc({ data, index, onPick }: { data: Dashboard; index: number; onPick?: (index: number) => void }) {
-  const { timeline } = data.mission;
-  return (
-    <div className="relative z-10 -mt-14 mb-2 grid h-35 grid-cols-5 lg:mt-0">
-      {DROPS.map((drop, slot) => {
-        const at = index + slot - 2;
-        const item = timeline[at];
-        if (!item) return <span key={slot} />;
-        const now = slot === 2;
-        return (
-          <button
-            key={slot}
-            type="button"
-            disabled={!onPick || now}
-            aria-current={now ? "step" : undefined}
-            onClick={() => onPick?.(at)}
-            style={{ marginTop: drop }}
-            className="grid content-start justify-items-center gap-1 self-start"
-          >
-            <span className={`grid place-items-center tile overflow-hidden ${now ? "tile-now size-18" : "size-14"}`}>
-              <Figure buddy={data.player.buddy} exercise={item.name} moving={false} className="size-[88%]" />
-            </span>
-            <span className={`text-xs leading-tight ${now ? "font-bold" : "text-[var(--soft)]"}`}>{t(item.name)}</span>
-          </button>
-        );
-      })}
-    </div>
   );
 }
 

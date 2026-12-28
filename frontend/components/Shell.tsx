@@ -21,7 +21,7 @@ const TABS: { tab: Tab; icon: IconName; label: string }[] = [
 const OPENED_FROM: Partial<Record<Tab, Tab>> = { promise: "home", dreams: "home", boss: "home", steps: "home", recovery: "home", habits: "home", quests: "home", guild: "home", gym: "train" };
 
 /** The training ground and one panel: stacked on a phone, side by side on a wide screen. */
-export function Shell({ data, tab, onTab, onBack, stage, children, bar = true }: {
+export function Shell({ data, tab, onTab, onBack, stage, children, bar = true, look }: {
   data: Dashboard;
   tab: Tab;
   onTab: (tab: Tab) => void;
@@ -29,9 +29,11 @@ export function Shell({ data, tab, onTab, onBack, stage, children, bar = true }:
   stage: ReactNode;
   children: ReactNode;
   bar?: boolean;
+  /** Workouts are drawn as a comic page. */
+  look?: "comic";
 }) {
   return (
-    <main data-world={data.player.universe} className="lg:grid lg:h-dvh lg:grid-cols-[1.1fr_1fr] lg:overflow-hidden">
+    <main data-world={data.player.universe} data-look={look} className="lg:grid lg:h-dvh lg:grid-cols-[1.1fr_1fr] lg:overflow-hidden">
       <div className={`relative ${tab === "home" || tab === "dreams" || tab === "boss" ? "h-[52dvh]" : "h-[37dvh]"} min-h-72 overflow-hidden lg:h-dvh ${onBack ? "with-back" : ""}`}>
         <Stage slug={data.player.universe}>{stage}</Stage>
         {onBack && <BackButton onClick={onBack} className="absolute top-4 left-4 z-10 lg:top-8 lg:left-8" />}
@@ -69,7 +71,7 @@ export function WideShell({ data, tab, onTab, onBack, children }: { data: Dashbo
   );
 }
 
-function TabBar({ tab, onTab, className = "" }: { tab: Tab; onTab: (tab: Tab) => void; className?: string }) {
+export function TabBar({ tab, onTab, className = "" }: { tab: Tab; onTab: (tab: Tab) => void; className?: string }) {
   return (
     <nav aria-label={t("Main")} className={`slate fixed bottom-4 left-1/2 z-20 flex -translate-x-1/2 gap-0.5 p-2 sm:gap-1 sm:p-2.5 ${className}`}>
       {TABS.map((item) => (
