@@ -156,4 +156,4 @@ Roshini made with ChatGPT. Roshini also supplied the two developer portraits and
 
 <img width="1241" height="691" alt="LEVELUP poster: a player with headphones, a robot companion and the tagline Your Real Life is Your Main Quest" src="https://github.com/user-attachments/assets/5a3c70b8-aaf8-4456-ab7f-f6797a73f021" />
 
-Created by Neeha for the Sarvam Year-End Hackathon 2026.
+Created by Neeha and chinna ranga for the Sarvam Year-End Hackathon 2026.
