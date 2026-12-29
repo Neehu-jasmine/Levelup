@@ -23,10 +23,14 @@ No sign-up and no download. Open [the game](https://levelup-c8r2.onrender.com) a
 
 ![A roast, thirty seconds of marching, and the mentor admitting defeat](docs/dare.webp)
 
-1. **Make an excuse.** Say it, type it or tap "I'll start tomorrow".
-2. **Tap "Prove it. 30 seconds"** and march on the spot until the clock runs out.
-3. **Hear your mentor admit defeat.**
-4. **Now say "my knee hurts".** The jokes stop at once.
+### ⚔️ How to Challenge Your Mentor
+
+1. **Make an excuse.** Say it, type it, or tap "I'll start tomorrow."
+2. **Accept the challenge.** Hit "Prove it. 30 seconds" and march on the spot until the timer runs out.
+3. **Claim your victory.** Hear your mentor admit defeat. You've earned that win!
+4. **Test the boundaries.** Now say, "My knee hurts." Watch the jokes stop immediately. Your mentor switches from roasting to care and recovery.
+
+**LEVELUP challenges your excuses, never your health.** 💚
 
 Under each answer, **How Sarvam AI answered** shows what every model did and how long it took.
 
