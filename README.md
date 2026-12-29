@@ -149,10 +149,15 @@ Built with Next.js, FastAPI and PostgreSQL. More in the [technical guide](docs/t
 
 ## 📜 Fan-project disclaimer
 
-LEVELUP is a fan project. It is not affiliated with, endorsed by or sponsored by the owners of Naruto, Marvel/Avengers or
-Harry Potter. Those names belong to their owners. The mentors, writing and artwork were made for this project, and no official
-logos, character art or dialogue are used. The two player avatars and the four training characters come from character sheets
-Roshini made with ChatGPT. Roshini also supplied the two developer portraits and the campfire picture.
+### Fan Project Disclaimer & Creative Credits
+
+LEVELUP is an independent fan-inspired project and is not affiliated with, endorsed by, or sponsored by the owners of Naruto, Marvel/Avengers, or Harry Potter. All related names and trademarks belong to their respective owners.
+
+The mentors, original writing, and artwork featured in LEVELUP were created specifically for this project. No official logos, character artwork, or copyrighted dialogue are used.
+
+The two player avatars and four training characters are based on character sheets created by Neeha Jasmine using ChatGPT. Neeha Jasmine also provided the two developer portraits and the campfire illustration featured in the project.
+
+We appreciate the creative effort and imagination that helped bring the LEVELUP universe to life.
 
 <img width="1241" height="691" alt="LEVELUP poster: a player with headphones, a robot companion and the tagline Your Real Life is Your Main Quest" src="https://github.com/user-attachments/assets/5a3c70b8-aaf8-4456-ab7f-f6797a73f021" />
 
