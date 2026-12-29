@@ -1,12 +1,15 @@
 # ⚔️ LEVELUP
-
 ### Your real life is your main quest.
 
-You said you would start tomorrow. You said it yesterday too. **Captain Goro remembers.**
+**Your excuses have had their winning streak. It's time to break it.**
 
-LEVELUP is a fitness game you talk to. Tell your mentor why you are not training today, in English, Hinglish or ten Indian
-languages. Your mentor takes the excuse apart, out loud, and dares you to do one short workout. Do it, and your mentor
-has to admit defeat.
+You said you'd start tomorrow. You said the same thing yesterday. And guess what? **Captain Goro remembers.** 👀
+
+LEVELUP is a fitness RPG you can actually talk to. Tell your AI mentor why you're skipping today's workout in English, Hinglish or 10 Indian languages. Your mentor fires back with a personalised voice roast, challenges your excuses and gives you a short workout mission.
+
+Complete the mission, earn your XP and make your mentor admit defeat. 🏆
+
+**Less excuses. More quests. Real-life character development.**
 
 ### ▶️ [Play it live](https://levelup-c8r2.onrender.com) · 🎬 [Watch the trailer](https://drive.google.com/file/d/1tjyhqlL6hkGno3B3LXNqhoNXeBEVkB14/view?usp=sharing) · 📺 [See how to play](https://levelup-c8r2.onrender.com/how-to-play)
 
