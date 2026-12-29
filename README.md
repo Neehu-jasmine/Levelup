@@ -109,13 +109,19 @@ speak them, and the menus change with them.
 
 ![Professor Quill answers a sore knee with kindness, in Hinglish](docs/support.webp)
 
-- **Roasts hit the excuse, never the person.** Body, looks, health, disability, identity, intelligence and personal circumstances are off limits at every level.
-- **Code makes the decisions and the model writes the words.** Rules pick the exercises, count the XP and decide whether a roast is
-  allowed, using a word list and Prism. Either one can stop the jokes.
-- **Emergencies skip the writing model.** They get a fixed message with a helpline.
-- **Hard days stay private.** What you say about pain, illness or distress is never saved.
+## 🛡️ Built to Challenge, Designed to Care
 
-No automatic check is perfect, and LEVELUP is not medical advice. If something hurts, stop.
+At LEVELUP, motivation should never come at the cost of someone's well-being.
+
+- **Roast the excuse, never the person.** Body, appearance, health, disability, identity, intelligence and personal circumstances are always off-limits.
+
+- **Rules control the experience; AI brings the personality.** Our code determines exercises, XP and whether a roast is permitted. A safety word filter and Sarvam Prism provide additional checks. Either can stop the jokes.
+
+- **Emergencies bypass AI-generated responses.** They trigger a predefined safety message with relevant helpline information.
+
+- **Sensitive moments stay private.** Information shared about pain, illness or emotional distress is not saved.
+
+**A safety-first promise:** No automated safety system is perfect, and LEVELUP is not a medical service. If something hurts, stop exercising. Your health always comes before the quest.
 
 ## 📊 What is real today
 
