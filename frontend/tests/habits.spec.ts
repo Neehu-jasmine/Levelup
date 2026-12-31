@@ -99,6 +99,30 @@ test("a day of quests pays once, fills up and shows in the calendar", async ({ p
   await expect(page.getByRole("dialog").getByText("No reminder")).toBeVisible();
 });
 
+test("a tap right after closing a card is kept when the server is slow", async ({ page }) => {
+  await newPlayer(page);
+  await card(page).getByRole("button", { name: "Add a habit" }).click();
+  await addOwn(page, "Call home", "Evening");
+  const tick = quest(page, "Call home").getByRole("button", { name: "Call home: done" });
+  await tick.click();
+  let answer = () => {};
+  const tapped = new Promise<void>((done) => { answer = done; });
+  await page.route("**/achievements/seen", async (route) => {
+    const response = await route.fetch(); // from before the tap below
+    await tapped;
+    await route.fulfill({ response });
+  });
+  await carryOn(page);
+  const saved = page.waitForResponse(/habits\/.*\/log/);
+  await tick.click();
+  await saved;
+  const late = page.waitForResponse("**/achievements/seen");
+  answer();
+  await late;
+  await page.waitForTimeout(300);
+  await expect(tick).toHaveAttribute("aria-pressed", "false");
+});
+
 test("a quest can have a description and a reminder", async ({ page }) => {
   await newPlayer(page);
   await card(page).getByRole("button", { name: "Add a habit" }).click();
