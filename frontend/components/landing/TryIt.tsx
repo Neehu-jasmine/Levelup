@@ -13,6 +13,7 @@ import { LANGUAGES, languageOf } from "@/lib/languages";
 import { useVoice } from "@/lib/voice";
 import { WORLDS } from "@/lib/worlds";
 import { setLanguage, t, useLanguage } from "@/lib/text";
+import { NightStars, ShootingStars } from "./Seam";
 import { Dare, DARE_SECONDS } from "./Dare";
 
 /** Say an excuse and get a real answer, before making a character. */
@@ -47,8 +48,10 @@ export function TryIt() {
   );
 
   return (
-    <section id="try" data-world={universe} aria-labelledby="try-title" className="!min-h-0 ![background-attachment:scroll]">
-      <div className="mx-auto grid max-w-6xl grid-cols-[100%] gap-6 px-5 py-9 lg:grid-cols-[1fr_1.1fr] lg:gap-16 lg:px-10 lg:py-20">
+    <section id="try" data-world={universe} aria-labelledby="try-title" className="try-sky relative !min-h-0 overflow-hidden ![background:none]">
+      <NightStars />
+      <ShootingStars count={2} />
+      <div className="relative mx-auto grid max-w-6xl grid-cols-[100%] gap-6 px-5 py-9 lg:grid-cols-[1fr_1.1fr] lg:gap-16 lg:px-10 lg:py-20">
         <div className="contents content-start gap-8 lg:grid">
           <div className="order-1">
             <h2 id="try-title" className="font-pixel text-4xl leading-tight font-semibold lg:text-6xl">{t("What’s your excuse today?")}</h2>

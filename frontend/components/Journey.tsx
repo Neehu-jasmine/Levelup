@@ -17,7 +17,7 @@ import { t } from "@/lib/text";
 /** The four days, waiting for a player: shown on the landing page. */
 export function JourneyPreview() {
   return (
-    <section className="game-paper relative">
+    <section id="journey" className="game-paper morning-paper relative">
       <Corners />
       <div className="relative mx-auto max-w-7xl px-5 py-20 lg:px-10">
         <Heading reward={t("Total reward: {xp} XP", { xp: JOURNEY_XP })} level={2} />

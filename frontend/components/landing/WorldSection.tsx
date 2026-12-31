@@ -9,12 +9,13 @@ import type { Slug } from "@/lib/api";
 import type { WorldCard } from "@/lib/worlds";
 import { Island } from "./Island";
 import { Particles } from "./Particles";
+import { Lanterns, ShootingStars } from "./Seam";
 import { languageName, t } from "@/lib/text";
 
 const LOOK: Record<Slug, { mentor: ArtName; accent: string; air: "leaves" | "sparks" | "motes"; sky: string }> = {
-  naruto: { mentor: "goro", accent: "#ffd56b", air: "leaves", sky: "bg-[url(/art/sky-naruto.webp)]" },
-  avengers: { mentor: "vanta", accent: "#7fdcff", air: "sparks", sky: "bg-[url(/art/sky-avengers.webp)]" },
-  harry_potter: { mentor: "quill", accent: "#ffd98a", air: "motes", sky: "bg-[url(/art/sky-harry_potter.webp)]" },
+  naruto: { mentor: "goro", accent: "#ffd56b", air: "leaves", sky: "sky-naruto" },
+  avengers: { mentor: "vanta", accent: "#7fdcff", air: "sparks", sky: "sky-avengers" },
+  harry_potter: { mentor: "quill", accent: "#ffd98a", air: "motes", sky: "sky-harry_potter" },
 };
 
 /** One universe up close: its island, its mentor and the way in. */
@@ -28,7 +29,8 @@ export function WorldSection({ world, flip }: { world: WorldCard; flip: boolean 
   const islandY = useTransform(eased, (v) => (still ? "0px" : `calc(var(--swing) * ${0.5 - v})`));
   const cloudY = useTransform(eased, (v) => (still ? "0px" : `calc(var(--swing) * ${(0.5 - v) * 1.9})`));
   return (
-    <section ref={section} id={world.slug} className={`relative overflow-hidden bg-cover bg-bottom text-white ${sky}`}>
+    <section ref={section} id={world.slug} className={`world-sky relative overflow-x-clip text-white ${sky}`}>
+      {world.slug === "naruto" ? <Lanterns /> : <ShootingStars />}
       <Particles kind={air} count={20} />
       <div className="relative mx-auto grid max-w-7xl items-center gap-6 px-5 pt-16 pb-24 lg:min-h-svh lg:grid-cols-2 lg:gap-14 lg:px-10 lg:py-20">
         <div className={`relative mx-auto mb-6 w-[78%] max-w-[17rem] [--swing:30px] lg:mb-0 lg:[--swing:180px] lg:w-full lg:max-w-[min(30rem,52svh)] ${flip ? "lg:order-2" : ""}`}>

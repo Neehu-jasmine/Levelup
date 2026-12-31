@@ -1,26 +1,39 @@
 "use client";
 
 import Link from "next/link";
+import { Fragment } from "react";
 import { FanNote } from "@/components/FanNote";
 import { Developers } from "@/components/landing/Developers";
 import { FeedbackNote } from "@/components/landing/FeedbackNote";
 import { Hero } from "@/components/landing/Hero";
+import { QuestTrail } from "@/components/landing/QuestTrail";
+import { Birds, Seam } from "@/components/landing/Seam";
 import { TryIt } from "@/components/landing/TryIt";
 import { WorldSection } from "@/components/landing/WorldSection";
 import { JourneyPreview } from "@/components/Journey";
 import { WORLDS } from "@/lib/worlds";
 import { t, useLanguage } from "@/lib/text";
 
+/** Clouds catch less light in the evening skies than in the blue one. */
+const DIM = [0.42, 0.8, 0.75];
+
 export default function Landing() {
   useLanguage();
   return (
-    <main className="overflow-x-clip bg-[#123f78]">
+    <main className="landing-sky relative isolate overflow-x-clip">
+      <QuestTrail />
       <Hero />
+      <Seam front />
       <TryIt />
       {WORLDS.map((world, index) => (
-        <WorldSection key={world.slug} world={world} flip={index % 2 === 1} />
+        <Fragment key={world.slug}>
+          <Seam dim={DIM[index]} flip={index % 2 === 0} />
+          <WorldSection world={world} flip={index % 2 === 1} />
+        </Fragment>
       ))}
+      <Seam />
       <JourneyPreview />
+      <Seam flip />
       <Rules />
       <Developers />
       <FeedbackNote />
@@ -30,7 +43,8 @@ export default function Landing() {
 
 function Rules() {
   return (
-    <section className="rules-sky relative isolate overflow-hidden text-white">
+    <section id="rules" className="rules-sky relative overflow-hidden text-white">
+      <Birds />
       <div className="mx-auto grid max-w-6xl gap-8 px-5 py-20 md:grid-cols-2">
         <div className="slate grid content-start gap-3 p-6 lg:p-8">
           <h2 className="font-pixel text-3xl leading-tight font-semibold lg:text-4xl">{t("Your excuses get no mercy")}</h2>
