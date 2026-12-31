@@ -1,6 +1,7 @@
 """The Scout on Sarvam's Managed Agents: real events and places, checked before anyone sees them."""
 
 from datetime import timedelta
+from zoneinfo import ZoneInfo
 
 import httpx
 import pytest
@@ -14,7 +15,9 @@ RUN, PARK = "https://run.test/hyderabad", "https://park.test/lake"
 
 
 def soon(days):
-    return (players.now().date() + timedelta(days=days)).isoformat()
+    """Counted from the player's own today, which starts before the server's."""
+    today = players.now().astimezone(ZoneInfo("Asia/Kolkata")).date()
+    return (today + timedelta(days=days)).isoformat()
 
 
 def event(**changes):

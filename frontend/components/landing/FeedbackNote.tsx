@@ -21,8 +21,8 @@ export function FeedbackNote() {
   const hop = send.isSuccess ? "peek-happy" : "";
 
   return (
-    <section id="feedback" aria-labelledby="note-title" className="feedback-sky relative isolate overflow-hidden px-5 pb-36 lg:pb-44">
-      <Art name="ledge" lazy sizes="150vw" className="grass -z-10" />
+    <section id="feedback" aria-labelledby="note-title" className="feedback-sky relative overflow-hidden px-5 pb-36 lg:pb-44">
+      <Art name="ledge" lazy sizes="150vw" className="grass" />
       <Voices />
       <div className="note-spot relative mx-auto mt-72 max-w-xl">
         <Art name="avatar-headband" lazy className={`peek left-[6%] sm:left-[12%] ${hop}`} />

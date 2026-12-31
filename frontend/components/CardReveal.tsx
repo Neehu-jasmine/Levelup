@@ -31,7 +31,8 @@ export function CardReveal({ data, onCollection }: { data: Dashboard; onCollecti
   const { mutate } = useMutation({
     mutationFn: cardsSeen,
     onSuccess: (fresh) => {
-      queries.setQueryData(["dashboard"], fresh);
+      // Seeing a card changes no habit, and one may have been ticked since this was asked.
+      queries.setQueryData<Dashboard>(["dashboard"], (old) => ({ ...fresh, habits: old?.habits ?? fresh.habits }));
       return queries.invalidateQueries({ queryKey: ["cards"] });
     },
     onError: (_, keys) => keys.forEach((key) => done.current.delete(key)),

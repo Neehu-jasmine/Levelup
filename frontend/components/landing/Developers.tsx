@@ -27,7 +27,7 @@ export function Developers() {
     sheet.current!.showModal();
   };
   return (
-    <section id="developers" aria-labelledby="developers-title" className="makers relative isolate overflow-clip text-white">
+    <section id="developers" aria-labelledby="developers-title" className="makers relative overflow-clip text-white">
       <div className="relative">
         <div aria-hidden className="pointer-events-none absolute inset-0">
           <Cloud name="cloud-2" className="top-[4%] w-44 opacity-80 md:w-80" seconds={190} delay={-130} />

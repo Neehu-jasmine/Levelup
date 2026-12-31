@@ -138,7 +138,8 @@
 .voice-long { max-height: 15rem; padding: 0 .5rem 1.500rem; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #b9783a transparent; mask-image: linear-gradient(#000 82%, transparent); }
 .voice-away { visibility: hidden; opacity: 0; transform: translateY(1.500rem) rotate(3deg); }
 /* Meet the developers: a campfire scene. Everything that moves is placed in shares of the picture, which is 1610 wide and 953 high. */
-.makers { --lime: #b6f25c; background: linear-gradient(#16336d, #3a62b8 14rem, #669ffa 27rem); }
+.makers { --lime: #b6f25c; }
+.makers::before { background: linear-gradient(#16336d, #3a62b8 14rem, #669ffa 27rem); }
 .makers-title { color: var(--lime); text-shadow: 0 5px 0 #12240b, 0 0 30px #0b1a4d; }
 .makers-blossom { width: 7.500rem; left: -1.700rem; top: 0; translate: 0 3%; }
 .makers-castle { width: 5rem; right: -.6rem; top: 0; translate: 0 4%; }
@@ -159,14 +160,15 @@
 .sea-glint { position: absolute; width: 1.400%; height: 2px; background: #fff; animation: glint 3.400s ease-in-out infinite; }
 @keyframes glint { 0%, 100% { opacity: 0; transform: scaleX(.3); } 50% { opacity: .85; transform: none; } }
 /* The sky goes from the last row of the picture to the first colour of the feedback section. */
-.underside { position: relative; margin-top: -1px; padding-bottom: 5%; background: linear-gradient(#96bdfd, #8597ec 22%, #6f64c6 48%, #503488 74%, #3c1f52); }
+.underside { position: relative; margin-top: -1px; padding-bottom: 5%; }
+.underside::before { background: linear-gradient(#96bdfd, #8597ec 22%, #6f64c6 48%, #503488 74%, #3c1f52); }
 .underside-spray { position: absolute; left: 2%; top: 55%; width: 20%; height: auto; opacity: .55; }
 .night-star { position: absolute; width: max(2px, .22%); aspect-ratio: 1; background: #fff; animation: twinkle-star 3.600s ease-in-out infinite; }
 @keyframes twinkle-star { 50% { opacity: .25; } }
-.feedback-sky { background: linear-gradient(#3c1f52, #3c1f5200 14rem), url(/art/sky-naruto.webp) 50% 100% / cover; }
+.feedback-sky::before { background: linear-gradient(#3c1f52, #3c1f5200 14rem), url(/art/sky-naruto.webp) 50% 100% / cover; }
 /* The sky above the developers is upside down: it starts pale, like the paper before it, and ends in their dark blue. */
-.rules-sky::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(#0000 80%, #fbf0d8), url(/art/sky.webp) 0 0 / 100% 100%; transform: scaleY(-1); }
-.rules-sky::after { content: ""; position: absolute; z-index: -1; inset: 60% 0 0; background: linear-gradient(#16336d00, #16336d); }
+.rules-sky::before { background: linear-gradient(#0000 80%, #fbf0d8), url(/art/sky.webp) 0 0 / 100% 100%; transform: scaleY(-1); }
+.rules-sky::after { content: ""; position: absolute; z-index: -2; inset: 60% 0 0; background: linear-gradient(#16336d00, #16336d); }
 /* A person in the scene is one big button. The light behind the tag's arrow falls on them when they are pointed at. */
 .camper { position: absolute; top: 4%; bottom: 14%; outline: none; }
 .camper-light { position: absolute; inset: 0; backdrop-filter: brightness(1.22) saturate(1.1); mask-image: radial-gradient(closest-side, #000 55%, transparent); opacity: 0; transition: opacity .25s; }
@@ -375,6 +377,45 @@
   .hero .gold-key { min-height: max(3.500rem, var(--u) * 58); font-size: max(1.250rem, var(--u) * 21); padding-inline: max(1.600rem, var(--u) * 28); }
   .nameplate { font-size: max(1rem, var(--u) * 19); }
 }
+
+/* One sky runs down the main page. Every section paints its part behind everything else, and begins in the colour the last one ended with. */
+.landing-sky { --shore: #123f78; --ember: #5a2c58; --rose: #a8668c; --haze: #6c86cf; --blush: #f2cfc6; background: var(--shore); }
+.try-sky::before, .world-sky::before, .morning-paper::before, .rules-sky::before, .makers::before, .underside::before, .feedback-sky::before { content: ""; position: absolute; z-index: -2; inset: 0 0 -1px; }
+.try-sky::before { background: linear-gradient(var(--shore), color-mix(in oklab, var(--shore), var(--night)) 9rem, var(--night) 20rem, var(--dusk) 78%, var(--ember)); transition: opacity .3s; }
+.world-sky::before { background: linear-gradient(var(--from), color-mix(in srgb, var(--from) 55%, transparent) 9%, color-mix(in srgb, var(--from) 0%, transparent) 24%), linear-gradient(0deg, var(--to), color-mix(in srgb, var(--to) 72%, transparent) 8%, color-mix(in srgb, var(--to) 26%, transparent) 19%, color-mix(in srgb, var(--to) 0%, transparent) 30%), var(--art) 50% 100% / cover; }
+.sky-naruto { --from: var(--ember); --to: var(--rose); --art: url(/art/sky-naruto.webp); }
+.sky-avengers { --from: var(--rose); --to: var(--haze); --art: url(/art/sky-avengers.webp); }
+.sky-harry_potter { --from: var(--haze); --to: var(--blush); --art: url(/art/sky-harry_potter.webp); }
+.morning-paper { background: none; }
+.morning-paper::before { background: linear-gradient(var(--blush), #f2cfc600 22rem), linear-gradient(#e9d9b466 2px, transparent 2px) 0 0 / 28px 28px, linear-gradient(90deg, #e9d9b466 2px, transparent 2px) 0 0 / 28px 28px, #fbf0d8; }
+/* The clouds on a seam are one repeating picture, moved by exactly one repeat. */
+.seam { --high: clamp(8rem, 19vw, 17rem); position: relative; z-index: -1; height: 0; opacity: var(--dim); pointer-events: none; }
+/* The first one hides the foot of the opening picture, below the player and the dog. */
+.seam-front { --high: clamp(7rem, 13vw, 12rem); z-index: 1; }
+.seam-front .seam-row { margin-top: calc(var(--high) * .14); }
+.seam-row { position: absolute; left: 0; top: calc(var(--high) * -.62); width: calc(100% + var(--high) * 5.3334); height: var(--high); background: url(/art/cloudbank.webp) 0 0 / auto 100% repeat-x; animation: seam 75s linear infinite; }
+.seam-far { top: calc(var(--high) * -.78); opacity: .55; animation-duration: 130s; animation-direction: reverse; }
+@keyframes seam { to { transform: translateX(calc(var(--high) * -5.3334)); } }
+.off-screen *, .off-screen *::before, .off-screen *::after { animation-play-state: paused !important; }
+.sky-life { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.lantern { position: absolute; top: 100%; width: var(--size); height: calc(var(--size) * 1.25); background: linear-gradient(#ffd98a, #ff9a3a 60%, #ffe9a8); box-shadow: inset 0 3px 0 #a8452a, inset 0 -3px 0 #a8452a, 0 0 22px 5px #ff9a3a88; opacity: 0; animation: lantern linear infinite; }
+@keyframes lantern { 8%, 70% { opacity: .95; } 25% { translate: 1.500rem 0; } 50% { translate: -1rem 0; } 75% { translate: 1.200rem 0; } to { transform: translateY(-110vh); opacity: 0; } }
+.falling-star { position: absolute; width: 9rem; height: 3px; background: linear-gradient(90deg, #fff, #bfe4ff88 30%, transparent); rotate: -28deg; opacity: 0; animation: falling-star 9.500s ease-in infinite; }
+@keyframes falling-star { 0% { transform: translateX(0); opacity: 0; } 2% { opacity: 1; } 9%, 100% { transform: translateX(-46rem); opacity: 0; } }
+.bird { position: absolute; left: 0; display: flex; scale: var(--size); animation: bird 38s linear infinite; }
+.bird i { width: 15px; height: 5px; background: #35508a; transform-origin: 100% 50%; animation: flap .55s steps(3) infinite alternate; }
+.bird i + i { transform-origin: 0 50%; animation-name: flap-right; }
+@keyframes bird { from { transform: translate(-6vw, 0); } to { transform: translate(106vw, -3rem); } }
+@keyframes flap { from { transform: rotate(34deg); } to { transform: rotate(-22deg); } }
+@keyframes flap-right { from { transform: rotate(-34deg); } to { transform: rotate(22deg); } }
+/* The trail through the worlds. Its steps are still until the reader comes past. */
+.quest-trail { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.quest-trail i { position: absolute; width: 8px; height: 8px; margin: -4px; background: #fff; box-shadow: 0 0 0 2px #0b1a4d55; opacity: .38; transition: background .3s, opacity .3s, scale .35s cubic-bezier(.2, .8, .3, 2.6); }
+.quest-trail i.lit { background: #ffc53d; box-shadow: 0 0 0 2px #7a4300, 0 0 14px 3px #ffc53d99; opacity: 1; scale: 1.25; }
+.guide-star { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform; }
+.guide-star b { position: absolute; width: 46px; height: 46px; margin: -23px; background: #fff3b8; clip-path: polygon(40% 0, 60% 0, 60% 28%, 72% 28%, 72% 40%, 100% 40%, 100% 60%, 72% 60%, 72% 72%, 60% 72%, 60% 100%, 40% 100%, 40% 72%, 28% 72%, 28% 60%, 0 60%, 0 40%, 28% 40%, 28% 28%, 40% 28%); animation: guide 1.6s ease-in-out infinite; }
+.guide-star::before { content: ""; position: absolute; width: 130px; height: 130px; margin: -65px; background: radial-gradient(closest-side, #ffe08acc, #ffc53d55 45%, transparent); }
+@keyframes guide { 50% { transform: scale(1.2) rotate(45deg); } }
 
 /* Water and mist slide a repeating strip, by exactly one repeat, so the loop has no seam. */
 .mist, .waterfall { position: absolute; overflow: hidden; container-type: size; pointer-events: none; }
@@ -591,6 +632,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation: none !important; transition: none !important; }
-  .fall-drift, .rise-drift { display: none; }
+  .fall-drift, .rise-drift, .lantern, .falling-star, .bird, .guide-star { display: none; }
+  .quest-trail i { background: #ffc53d; opacity: 1; }
   .unlock-rays { opacity: 1; }
 }

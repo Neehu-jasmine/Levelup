@@ -287,3 +287,15 @@ test("a tap on a developer at the campfire opens their profile", async ({ page }
   await page.keyboard.press("Escape");
   await expect(card).toBeHidden();
 });
+
+test("the trail on the main page lights up as the reader scrolls, without a sideways scroll", async ({ page }) => {
+  await page.goto("/");
+  const lit = page.locator(".quest-trail .lit");
+  await expect(page.locator(".quest-trail i").nth(100)).toBeAttached();
+  await page.locator("#avengers").scrollIntoViewIfNeeded();
+  await expect.poll(() => lit.count()).toBeGreaterThan(30);
+  const far = await lit.count();
+  await page.locator("#try").scrollIntoViewIfNeeded();
+  await expect.poll(() => lit.count()).toBeLessThan(far);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
