@@ -31,8 +31,9 @@ def test_the_whole_journey_is_worth_450_xp():
     assert [len(day.missions) for day in journey.DAYS] == [2, 5, 6, 4]
 
 
-@pytest.fixture
+@pytest.fixture(autouse=True)
 def clock(monkeypatch):
+    """Runs before the player joins, so that nothing depends on the day the tests run."""
     def move(moment):
         monkeypatch.setattr(players, "now", lambda: moment)
 
